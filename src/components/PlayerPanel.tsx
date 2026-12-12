@@ -3,7 +3,7 @@ import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, Tabl
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
-import { computeTotalAddOns, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat } from '../domain/logic';
+import { computeTotalAddOns, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
 import { NumberStepper } from './NumberStepper';
@@ -43,6 +43,8 @@ interface Props {
   canUseSidePot?: boolean | undefined;
   onOpenFeatureGate?: ((feature: AppFeature) => void) | undefined;
   onAcceptDeal?: ((payouts: Map<string, number>, method: string) => void) | undefined;
+  /** Payment tracking: mark the open amount of an entry as paid (or reset it) */
+  onTogglePaid?: ((playerId: string) => void) | undefined;
 }
 
 export const PlayerPanel = memo(function PlayerPanel({
@@ -75,6 +77,7 @@ export const PlayerPanel = memo(function PlayerPanel({
   canUseSidePot,
   onOpenFeatureGate,
   onAcceptDeal,
+  onTogglePaid,
 }: Props) {
   const { t } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
@@ -83,9 +86,12 @@ export const PlayerPanel = memo(function PlayerPanel({
   const [showSidePot, setShowSidePot] = useState(false);
   const [showDealMaker, setShowDealMaker] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
+  const [showPayments, setShowPayments] = useState(false);
+  const paymentConfig = { buyIn, rebuy: rebuyConfig, addOn: addOnConfig, bounty: bountyConfig };
+  const paymentSummary = onTogglePaid ? computePaymentSummary(players, paymentConfig) : null;
 
   const totalAddOns = computeTotalAddOns(players);
-  const prizePool = computePrizePool(players, buyIn, rebuyConfig.rebuyCost, addOnConfig.enabled ? addOnConfig.cost : 0, rebuyConfig.separatePot);
+  const prizePool = computePrizePool(players, buyIn, rebuyConfig.rebuyCost, addOnConfig.enabled ? addOnConfig.cost : 0, rebuyConfig.separatePot, payout);
 
   const nameSizeClass = (() => {
     const maxLen = players.reduce((max, p) => Math.max(max, p.name.length), 0);
@@ -186,6 +192,53 @@ export const PlayerPanel = memo(function PlayerPanel({
         />
       )}
 
+      {/* Payment tracking (cash box) */}
+      {showPayments && onTogglePaid && paymentSummary && (
+        <section className="space-y-1.5" aria-label={t('payments.title')} data-testid="payments-panel">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+              💶 {t('payments.title')}
+            </h3>
+            <span className="text-xs tabular-nums text-gray-700 dark:text-gray-300">
+              {paymentSummary.open > 0
+                ? t('payments.openSummary', { amount: `${paymentSummary.open.toFixed(2)} ${sym}`, n: paymentSummary.openCount })
+                : t('payments.allPaid')}
+            </span>
+          </div>
+          <ul className="space-y-1" role="list">
+            {players.map((player) => {
+              const open = computePlayerOpen(player, paymentConfig);
+              const due = computePlayerDue(player, paymentConfig);
+              return (
+                <li key={player.id} className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-gray-100/60 dark:bg-gray-800/30">
+                  <span className={`text-sm truncate ${player.status === 'eliminated' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
+                    {player.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onTogglePaid(player.id)}
+                    data-testid={`pay-toggle-${player.id}`}
+                    aria-pressed={open === 0}
+                    aria-label={open > 0
+                      ? t('payments.markPaid', { name: player.name, amount: `${open.toFixed(2)} ${sym}` })
+                      : t('payments.markOpen', { name: player.name })}
+                    className={`min-h-9 shrink-0 px-2.5 rounded-md text-xs font-semibold tabular-nums border ${
+                      open > 0
+                        ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700/50'
+                        : 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/50'
+                    }`}
+                  >
+                    {open > 0
+                      ? `${t('payments.open')} ${open.toFixed(2)} ${sym}`
+                      : `✓ ${due.toFixed(2)} ${sym}`}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       {/* Active Players */}
       <div>
         <div className="space-y-1">
@@ -201,6 +254,21 @@ export const PlayerPanel = memo(function PlayerPanel({
                 title={t('lateReg.addPlayer')}
               >
                 + {t('lateReg.addPlayer')}
+              </button>
+            )}
+            {onTogglePaid && (
+              <button
+                onClick={() => setShowPayments((v) => !v)}
+                aria-pressed={showPayments}
+                data-testid="payments-toggle"
+                className={`px-2 py-1 rounded-md text-2xs font-medium transition-colors border ${
+                  showPayments
+                    ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700/40'
+                    : 'bg-gray-100 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/40'
+                }`}
+                title={t('payments.title')}
+              >
+                💶{paymentSummary && paymentSummary.openCount > 0 ? ` ${paymentSummary.openCount}` : ''}
               </button>
             )}
             {onToggleDealerBadges && (

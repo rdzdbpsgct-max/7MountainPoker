@@ -30,6 +30,8 @@ export interface Player {
   bountyEarned?: number | undefined;
   /** Agreed payout from a deal/chop (overrides computed payout) */
   dealPayout?: number | undefined;
+  /** Money this player has already paid in (buy-in, bounty, rebuys, add-on). */
+  paidAmount?: number | undefined;
 }
 
 export type PayoutMode = 'percent' | 'euro';
@@ -55,6 +57,14 @@ export interface PayoutEntry {
 export interface PayoutConfig {
   mode: PayoutMode;
   entries: PayoutEntry[];
+  /** House fee in percent of the gross pool (0–50). */
+  rakePercent?: number | undefined;
+  /** Fixed house fee per entry (buy-in, re-entry, rebuy). */
+  rakePerEntry?: number | undefined;
+  /** Money added to the pool by the host/sponsor. */
+  addedMoney?: number | undefined;
+  /** Guaranteed prize pool — the host tops up any shortfall. */
+  guarantee?: number | undefined;
 }
 
 export type RebuyLimitType = 'levels' | 'time';
@@ -271,6 +281,12 @@ export interface TournamentResult {
   configSnapshot?: TournamentConfig | undefined;
   /** Whether the tournament ended via a deal/chop agreement */
   dealApplied?: boolean | undefined;
+  /** House fee taken from the pool (v7.6.0+) */
+  rake?: number | undefined;
+  /** Money added by the host/sponsor (v7.6.0+) */
+  addedMoney?: number | undefined;
+  /** Shortfall covered by the host because of a guarantee (v7.6.0+) */
+  guaranteeTopUp?: number | undefined;
 }
 
 export interface PlayerStat {

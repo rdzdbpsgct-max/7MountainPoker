@@ -142,8 +142,8 @@ describe('buildLiveGameDay', () => {
     const config = makeConfig(players, { bounty: { enabled: true, amount: 5, type: 'fixed' } });
     const gd = buildLiveGameDay(config, makeLeague())!;
     const anna = gd.participants.find((p) => p.name === 'Anna')!;
-    // cost 10, no payout yet, no knockouts → -10 (no +5 self bounty)
-    expect(anna.netBalance).toBe(-10);
+    // cost 10 buy-in + 5 bounty fee, no payout yet, no knockouts → -15 (no +5 self bounty)
+    expect(anna.netBalance).toBe(-15);
   });
 
   it('treats a re-entered player as active', () => {

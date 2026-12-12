@@ -662,6 +662,27 @@ export const helpSections: HelpSection[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
+    question: { de: 'Wie rechne ich nach dem Turnier ab („Wer zahlt wem“)?', en: 'How do I settle up after the tournament ("who pays whom")?' },
+    answer: {
+      de: 'Auf dem Ergebnis-Screen den Tab „💸 Abrechnung“ öffnen (auch später in der Historie). „Alles hinterher verrechnen“ berechnet so wenige Überweisungen wie möglich; „Einsätze liegen in der Kasse“ zeigt, was die Kasse an wen auszahlt. Mit „Abrechnung kopieren“ geht die Liste direkt in die WhatsApp-Gruppe. Bounty-Einsätze, Rebuys, Add-Ons und Hausgebühr sind eingerechnet.',
+      en: 'On the results screen open the "💸 Settle up" tab (also available later in the history). "Settle everything afterwards" computes as few transfers as possible; "Entries are in the cash box" shows what the box pays to whom. "Copy settle-up" puts the list straight into your WhatsApp group. Bounty fees, rebuys, add-ons and house fee are included.',
+    },
+  },
+  {
+    question: { de: 'Wie behalte ich den Überblick, wer schon bezahlt hat?', en: 'How do I keep track of who has paid?' },
+    answer: {
+      de: 'Im Spiel im Spieler-Panel auf „💶“ tippen: Jede Person zeigt „offen X €“ oder „✓“. Ein Tipp markiert den offenen Betrag als bezahlt. Nimmt jemand später einen Rebuy oder ein Add-On, erscheint nur der neue Betrag als offen. Auf der Handy-Fernbedienung gibt es denselben 💶-Knopf — die Uhr muss dafür nicht angehalten werden.',
+      en: 'In game mode tap "💶" in the player panel: every person shows "open X €" or "✓". One tap marks the open amount as paid. If someone takes a rebuy or add-on later, only the new amount shows as open. The phone remote has the same 💶 button — no need to stop the clock.',
+    },
+  },
+  {
+    question: { de: 'Kann ich eine Hausgebühr, Added Money oder einen garantierten Preispool einstellen?', en: 'Can I set a house fee, added money or a guaranteed prize pool?' },
+    answer: {
+      de: 'Ja: Setup → Struktur → Auszahlung → „Hausgebühr, Added Money & Garantie“. Die Gebühr (in % und/oder pro Einstieg) geht an die Kasse, Added Money und die Aufstockung auf die Garantie zahlt der Gastgeber. Preispool, Auszahlungen, TV-Anzeige und Abrechnung rechnen automatisch mit dem Netto-Pool.',
+      en: 'Yes: setup → structure → payout → "House fee, added money & guarantee". The fee (in % and/or per entry) goes to the cash box; added money and any top-up to the guarantee are paid by the host. Prize pool, payouts, TV display and settle-up all use the net pool automatically.',
+    },
+  },
+  {
     question: { de: 'Ich höre keinen Ton / keine Ansagen — was tun?', en: 'I hear no sound / no announcements — what can I do?' },
     answer: {
       de: 'Im Setup unter „Start → Audio & Ansagen" (und im Spiel unter ⚙️) gibt es den Button „🔊 Ton testen". Bleibt es still, hat der Browser den Ton blockiert: einmal irgendwo auf die Seite tippen — im Spiel erscheint dafür auch ein gelber Hinweis. Auf dem iPhone den Stummschalter prüfen. Ton und Ansagen kommen immer vom Gerät, auf dem der Timer läuft, nicht vom Fernseher.',

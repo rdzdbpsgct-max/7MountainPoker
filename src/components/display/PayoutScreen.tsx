@@ -30,6 +30,7 @@ export function PayoutScreen({
     rebuy.enabled ? rebuy.rebuyCost : undefined,
     addOn.enabled ? addOn.cost : undefined,
     rebuy.separatePot,
+    payout,
   );
   const payoutAmounts = computePayouts(payout, prizePool);
   const paidPlaces = payout.entries.length;

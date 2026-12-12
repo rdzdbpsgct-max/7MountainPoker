@@ -302,6 +302,7 @@ export interface RemoteCommand {
     | 'eliminatePlayer'
     | 'rebuyPlayer'
     | 'addOnPlayer'
+    | 'togglePaid'
     | 'skipBreak'
     | 'extendBreak'
     | 'requestState';
@@ -324,6 +325,8 @@ export interface RemotePlayerInfo {
   r: number;
   /** Has add-on */
   ao: boolean;
+  /** Open amount this entry still has to pay (payment tracking, v7.6.0+) */
+  o?: number | undefined;
 }
 
 /** State updates sent from Host → Controller */
@@ -381,7 +384,7 @@ export const REMOTE_STATE_CONTRACT_VERSION = 2;
 const VALID_COMMAND_ACTIONS: ReadonlySet<RemoteCommand['action']> = new Set([
   'play', 'pause', 'toggle', 'next', 'prev', 'reset',
   'call-the-clock', 'advanceDealer', 'toggleSound',
-  'eliminatePlayer', 'rebuyPlayer', 'addOnPlayer',
+  'eliminatePlayer', 'rebuyPlayer', 'addOnPlayer', 'togglePaid',
   'skipBreak', 'extendBreak',
   'requestState',
 ]);
@@ -791,6 +794,7 @@ export class RemoteHost {
       if (msg.action === 'eliminatePlayer' && typeof p.playerId !== 'string') return;
       if (msg.action === 'rebuyPlayer' && typeof p.playerId !== 'string') return;
       if (msg.action === 'addOnPlayer' && typeof p.playerId !== 'string') return;
+      if (msg.action === 'togglePaid' && typeof p.playerId !== 'string') return;
     }
 
     // requestState: send cached state immediately, no game action needed

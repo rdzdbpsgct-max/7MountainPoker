@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { Player, RebuyConfig, AddOnConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { computePrizePool, formatElapsedTime } from '../domain/logic';
+import { computePrizePool, formatElapsedTime, type PrizePoolAdjustments } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -14,6 +14,8 @@ interface Props {
   estimatedRemaining: number | null;
   currency?: Currency | undefined;
   onShowPayoutOverlay?: (() => void) | undefined;
+  /** House fee / added money / guarantee (PayoutConfig) */
+  prizePoolAdjust?: PrizePoolAdjustments | undefined;
 }
 
 export const GameInfoBar = memo(function GameInfoBar({
@@ -26,6 +28,7 @@ export const GameInfoBar = memo(function GameInfoBar({
   estimatedRemaining,
   currency,
   onShowPayoutOverlay,
+  prizePoolAdjust,
 }: Props) {
   const { t } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
@@ -36,6 +39,7 @@ export const GameInfoBar = memo(function GameInfoBar({
     players, buyIn, rebuyConfig.rebuyCost,
     addOnConfig.enabled ? addOnConfig.cost : 0,
     rebuyConfig.separatePot,
+    prizePoolAdjust,
   );
 
   return (

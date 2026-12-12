@@ -5,6 +5,19 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.6.0] – 2026-12-12
+
+### Geld: Abrechnung, Kasse, Hausgebühr
+
+- **Abrechnung „Wer zahlt wem“**: neuer Tab „💸 Abrechnung“ auf dem Ergebnis-Screen und in der Historie. Zwei Varianten: „Alles hinterher verrechnen“ (möglichst wenige Überweisungen, centgenau) oder „Einsätze liegen in der Kasse“ (Kasse zahlt Preisgeld und Bounties aus). Bilanz pro Spieler, Text zum Kopieren für WhatsApp.
+- **Kasse: bezahlt / offen**: 💶 im Spieler-Panel zeigt pro Einstieg den offenen Betrag (Buy-In, Bounty, Rebuys, Add-On) und markiert ihn mit einem Tipp als bezahlt. Spätere Rebuys erscheinen wieder als offen. Auch über die Handy-Fernbedienung, ohne die Uhr anzuhalten. Rückgängig machbar.
+- **Hausgebühr, Added Money & Garantie** im Auszahlungs-Editor: Gebühr in % und/oder pro Einstieg, Zuschuss, garantierter Preispool mit Aufstockung. Vorschau „Einsätze − Gebühr + Added = Preispool“. Alle Preispool-Anzeigen (Spiel, TV, Fernbedienung, Ergebnis, Liga) rechnen mit dem Netto-Pool. Vorlagen/Auto-Aufteilung behalten die Einstellungen.
+- **Korrektur**: Spielerbilanzen in Ergebnis, Historie und Liga enthalten bei Bounty-Turnieren jetzt den Bounty-Einsatz pro Einstieg (vorher zu hoch ausgewiesen).
+- 7MPX: optionale Felder `rakePercent`, `rakePerEntry`, `addedMoney`, `guarantee` (Vorlage) und `rake`, `addedMoney`, `guaranteeTopUp` (Ergebnis); `v` bleibt 1.
+- 20 neue Unit-/UI-Tests — **1502 Unit grün**.
+
+---
+
 ## [7.5.0] – 2026-12-12
 
 ### Bedienung & Barrierefreiheit

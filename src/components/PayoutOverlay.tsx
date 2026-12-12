@@ -36,8 +36,9 @@ export function PayoutOverlay({ config, players, onClose }: Props) {
         config.rebuy.rebuyCost,
         config.addOn.enabled ? config.addOn.cost : 0,
         config.rebuy.separatePot,
+        config.payout,
       ),
-    [players, config.buyIn, config.rebuy.rebuyCost, config.addOn.enabled, config.addOn.cost, config.rebuy.separatePot],
+    [players, config.buyIn, config.rebuy.rebuyCost, config.addOn.enabled, config.addOn.cost, config.rebuy.separatePot, config.payout],
   );
 
   const payouts = useMemo(

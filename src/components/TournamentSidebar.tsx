@@ -34,6 +34,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
     players, buyIn, rebuyConfig.rebuyCost,
     addOnConfig.enabled ? addOnConfig.cost : 0,
     rebuyConfig.separatePot,
+    payout,
   );
 
   const rebuyPot = rebuyConfig.separatePot ? computeRebuyPot(players, rebuyConfig.rebuyCost ?? buyIn) : 0;

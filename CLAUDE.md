@@ -4,7 +4,7 @@
 
 Poker tournament timer — a fully client-side React/TypeScript SPA for managing home poker tournaments. Handles blind levels, timers, player tracking, rebuys, bounties, chip management, and payouts. No server required, all data persisted in IndexedDB (with localStorage fallback).
 
-**Version**: 7.5.0
+**Version**: 7.6.0
 **Live**: Deployed to [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/) and [Vercel](https://7mountainpoker.vercel.app/)
 
 ## Tech Stack
@@ -23,7 +23,7 @@ Poker tournament timer — a fully client-side React/TypeScript SPA for managing
 npm run dev          # Start dev server (http://localhost:5173/)
 npm run build        # TypeScript compile + Vite bundle → dist/
 npm run lint         # ESLint check
-npm run test         # Vitest run (1482 tests, single run)
+npm run test         # Vitest run (1502 tests, single run)
 npm run test:watch   # Vitest in watch mode
 npm run preview      # Preview production build locally
 ```
@@ -101,6 +101,7 @@ src/
 │   ├── SetupWizard.tsx          # Guided first-time setup wizard (5 steps, currency, "Start now")
 │   ├── SetupAudioSection.tsx    # "Audio & announcements" section in the Start tab (incl. sound test)
 │   ├── SoundTestButton.tsx      # Plays chime + voice sample, explains blocked/muted audio
+│   ├── SettlementPanel.tsx      # "Who pays whom": minimal transfers or cash-box payouts, copy as text
 │   ├── HelpCenter.tsx           # In-app help center — bilingual guide, FAQ, keyboard shortcuts
 │   ├── RemoteControl.tsx        # PeerJS remote control — host QR modal + smartphone controller UI
 │   ├── ShareHub.tsx              # Central share/display/connect modal with QR codes
@@ -132,7 +133,8 @@ src/
 │   ├── players.ts               # Player management, stacks, bubble detection
 │   ├── chips.ts                 # Chip denominations, color-up, compatibility checks
 │   ├── validation.ts            # Config validation, rebuy/late-reg checks
-│   ├── tournament.ts            # Results, payouts, stats, CSV/text export, league standings, mystery bounty
+│   ├── tournament.ts            # Results, payouts, stats, CSV/text export, league standings, mystery bounty; prize pool breakdown (house fee, added money, guarantee)
+│   ├── settlement.ts            # Settle-up (minimizeTransfers, computeSettlement), payment tracking (due/open/paid)
 │   ├── storage.ts               # Cache-First IndexedDB storage layer, migration, in-memory cache
 │   ├── persistence.ts           # Barrel re-export from 5 focused sub-modules (config, templates, history, players, leagues)
 │   ├── configPersistence.ts     # Default configs, config parsing, presets, config/settings/checkpoint persistence, wizard
@@ -210,6 +212,8 @@ src/
 tests/
 ├── hardening.test.tsx          # 25 reliability/data-safety tests (timer overrun, resume clock, backup reminder, history compaction, checkpoint flush, header start)
 ├── usability.test.tsx          # 11 usability/a11y tests (shortcut guards, ±1 min, setup tabs, sound test, header ⋯ menu)
+├── money.test.ts               # 17 tests: prize pool breakdown, bounty fee in balances, settle-up, payment tracking
+├── money-ui.test.tsx           # 3 UI tests: SettlementPanel, PlayerPanel cash box, PayoutEditor house fee
 ├── league-live.test.ts          # 17 live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
 ├── league-live-ui.test.tsx      # 6 LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
 ├── logic.test.ts                # 711 unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
@@ -413,7 +417,7 @@ public/
 
 ## Testing
 
-- **1482 tests** across 26 test files + 1 setup file (+ 24 Playwright E2E specs in `e2e/`)
+- **1502 tests** across 28 test files + 1 setup file (+ 24 Playwright E2E specs in `e2e/`)
 - Core files: `logic.test.ts` (711), `components.test.tsx` (129), `edge-cases.test.ts` (101), `events.test.ts` (52), `integration.test.ts` (51), `tournamentActions.test.tsx` (41), `sound-speech.test.ts` (41), `league-advanced.test.ts` (31), `controls.test.tsx` (26), `hooks.test.tsx` (25), `persistence.test.ts` (25), `i18n.test.ts` (24), `display-channel.test.ts` (19), `hooks-phase1.test.tsx` (19), `alertEngine.test.ts` (18), `entitlements.test.ts` (12), `startValidation.test.ts` (11), `a11y.test.tsx` (6), `toast.test.ts` (6), `monetizationTelemetry.test.ts` (3), `recovery.test.ts` (3)
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures
@@ -458,6 +462,14 @@ Version numbers, test counts, feature lists, and project structure must stay in 
 - Branch protection on `main` requires the status check `quality` (job name in `deploy.yml`) and an up-to-date branch — renaming that job breaks PR merges
 
 ## Changelog
+
+### v7.6.0 — Abrechnung, Kasse & Hausgebühr
+
+- `settlement.ts`: `minimizeTransfers` (greedy, centgenau, ≤ n−1 Überweisungen), `computeSettlement(result, 'direct' | 'cashBox')` mit Kasse (`BANK_ID`) für Rake/Added Money, `computePlayerDue/Open`, `computePaymentSummary`, `togglePlayerPaid`. `Player.paidAmount`.
+- `PayoutConfig.rakePercent/rakePerEntry/addedMoney/guarantee`; `computePrizePoolBreakdown()` + `computePrizePool(..., adjust)` — alle 11 Aufrufer reichen `payout` durch. `TournamentResult.rake/addedMoney/guaranteeTopUp`.
+- Bilanz-Fix: `buildTournamentResult` und `buildGameDayParticipants` ziehen den Bounty-Einsatz pro Einstieg ab.
+- UI: `SettlementPanel` (Ergebnis-Tab + Historie), 💶-Kasse im PlayerPanel, Remote-Befehl `togglePaid` + `RemotePlayerInfo.o`, Rake-Bereich im PayoutEditor.
+- 20 neue Tests — **1502 Unit grün**.
 
 ### v7.5.0 — Bedienung & Barrierefreiheit
 

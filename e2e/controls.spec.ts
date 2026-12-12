@@ -7,7 +7,7 @@ test.describe('Game Controls', () => {
   });
 
   test('play/pause via space bar', async ({ page }) => {
-    const playPauseButton = page.locator('button[aria-pressed]').first();
+    const playPauseButton = page.getByTestId('play-pause');
     await expect(playPauseButton).toHaveAttribute('aria-pressed', 'false', { timeout: 5000 });
 
     // Timer should start in stopped state — press space to start
