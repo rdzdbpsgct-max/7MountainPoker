@@ -1103,27 +1103,35 @@ export class RemoteController {
 
     this.conn = null;
 
+    // Show the error state after a few attempts, but keep retrying in the
+    // background with a capped backoff — a short Wi-Fi drop must not leave the
+    // remote dead until someone taps "retry".
     if (this.reconnectAttempts < this.maxReconnectAttempts) {
       this.setStatus('reconnecting');
-      const delay = Math.pow(2, this.reconnectAttempts + 1) * 1000; // 2s, 4s, 8s
-      this.reconnectTimer = setTimeout(() => {
-        if (this.destroyed) return;
-        this.reconnectAttempts++;
-        // Destroy old peer and create fresh connection
-        if (this.peer) {
-          try { this.peer.destroy(); } catch { /* ignore */ }
-          this.peer = null;
-        }
-        void this.connect();
-      }, delay);
-    } else {
+    } else if (this._status !== 'error') {
       this.setStatus('error');
       this.callbacks.onError?.('Connection failed after multiple attempts');
     }
+    const delay = Math.min(30_000, Math.pow(2, this.reconnectAttempts + 1) * 1000); // 2s, 4s, 8s, 16s, 30s…
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = setTimeout(() => {
+      if (this.destroyed) return;
+      this.reconnectAttempts++;
+      // Destroy old peer and create fresh connection
+      if (this.peer) {
+        try { this.peer.destroy(); } catch { /* ignore */ }
+        this.peer = null;
+      }
+      void this.connect();
+    }, delay);
   }
 
   /** Retry connection (called manually after error) */
   retry(): void {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
     this.reconnectAttempts = 0;
     this.destroyed = false;
     if (this.peer) {

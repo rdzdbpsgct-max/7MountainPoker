@@ -6,6 +6,8 @@ import { LanguageProvider } from './i18n'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import App from './App.tsx'
 import { initStorage } from './domain/storage'
+import { requestPersistentStorage } from './domain/dataSafety'
+import { installAudioResumeListeners } from './domain/audioContext'
 import { trackSessionStarted } from './domain/monetizationTelemetry'
 import { parseDisplayHash } from './domain/remote'
 // @ts-expect-error — virtual module provided by vite-plugin-pwa at build time
@@ -117,6 +119,7 @@ let appRendered = false;
 function renderAppOnce() {
   if (appRendered) return;
   appRendered = true;
+  installAudioResumeListeners();
   trackSessionStarted();
   renderApp();
 }
@@ -130,6 +133,12 @@ initStorage()
   .then(() => {
     window.clearTimeout(timeoutId);
     renderAppOnce();
+    // Installed apps get persistent storage silently in Chromium — protects
+    // leagues/history from eviction. Browsers in tab mode are asked later,
+    // after a tournament finished (see App.tsx), to avoid an early prompt.
+    if (window.matchMedia?.('(display-mode: standalone)').matches) {
+      void requestPersistentStorage();
+    }
   })
   .catch((err) => {
     window.clearTimeout(timeoutId);

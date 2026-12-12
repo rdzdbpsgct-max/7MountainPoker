@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.3.1-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.4.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1446%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1471%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -83,6 +83,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | PWA | Installierbar auf Mobile/Desktop, offline nutzbar |
 | Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
+| Datensicherung | Backup-Dialog (💾): Export, Wiederherstellen mit Rückfrage + Vorab-Sicherung, dauerhafter Browser-Speicher, Erinnerung; Turnier nach Absturz mit weitergelaufener Uhr fortsetzen |
 | Turnier-Checkpoint | Automatische Spielstandsicherung, Wiederherstellung nach Browser-Crash |
 | Barrierefreiheit | ARIA-Labels, Dialog-Rollen, Auto-Fokus, Escape-zum-Schließen |
 | Kompatibilität | Safe Area Insets, dynamische Viewport-Höhe, optimierte Touch-Targets, numerische Tastatur, Tablet-Layout |
@@ -204,6 +205,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | PWA | Installable on mobile/desktop, works offline |
 | Wake Lock | Screen stays on during active timer (no sleep mode) |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
+| Data safety | Backup dialog (💾): export, restore with confirmation + pre-backup, persistent browser storage, reminder; resume a tournament after a crash with the clock still running |
 | Tournament checkpoint | Auto-save game state, recovery after browser crash |
 | Tournament history | Persistent results across sessions (max 50), expandable standings, player statistics, WhatsApp text copy, CSV download |
 | Accessibility | ARIA labels, dialog roles, auto-focus, escape-to-close |
@@ -388,7 +390,7 @@ public/
 tests/
   logic.test.ts         # Domain-Logik / domain logic
   league-live.test.ts   # Liga live / live league table
-                        # gesamt / total: 1446 Tests (24 Testdateien / test files)
+                        # gesamt / total: 1471 Tests (25 Testdateien / test files)
 ```
 
 ## Architektur / Architecture

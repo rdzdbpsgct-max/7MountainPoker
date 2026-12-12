@@ -12,6 +12,8 @@ import {
   loadTournamentHistory,
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
+import { shouldShowBackupReminder, snoozeBackupReminder } from '../domain/dataSafety';
+import { getCached } from '../domain/storage';
 import { CollapsibleSection } from './CollapsibleSection';
 import { NumberStepper } from './NumberStepper';
 
@@ -19,11 +21,12 @@ interface Props {
   config: TournamentConfig;
   setConfig: React.Dispatch<React.SetStateAction<TournamentConfig>>;
   pendingCheckpoint: TournamentCheckpoint | null;
-  onRestoreCheckpoint: () => void;
+  onRestoreCheckpoint: (continueClock?: boolean) => void;
   onDismissCheckpoint: () => void;
   onSwitchToGame: () => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
   startErrors: string[];
+  onOpenBackup: () => void;
 }
 
 export function SetupTabBasis({
@@ -35,23 +38,20 @@ export function SetupTabBasis({
   onSwitchToGame,
   onConfirm,
   startErrors,
+  onOpenBackup,
 }: Props) {
   const { t } = useTranslation();
 
   // Load leagues for the dropdown (refresh when component mounts)
   const [leagues, setLeagues] = useState<League[]>(() => loadLeagues());
 
-  // Backup reminder: show after 5+ tournaments and 30+ days since last backup
-  const BACKUP_KEY = 'poker-timer-last-backup';
-  const [showBackupReminder, setShowBackupReminder] = useState(() => {
-    const historyCount = loadTournamentHistory().length;
-    if (historyCount < 5) return false;
-    const lastBackup = localStorage.getItem(BACKUP_KEY);
-    const daysSinceBackup = lastBackup ? (Date.now() - Number(lastBackup)) / (1000 * 60 * 60 * 24) : Infinity;
-    return daysSinceBackup >= 30;
-  });
-  const dismissBackupReminder = useCallback(() => {
-    localStorage.setItem(BACKUP_KEY, String(Date.now()));
+  // Backup reminder: league game days or a few tournaments, no real backup for 14 days.
+  // "Later" only snoozes — it never counts as a backup.
+  const [showBackupReminder, setShowBackupReminder] = useState(() =>
+    shouldShowBackupReminder(loadTournamentHistory().length, getCached('gameDays').length),
+  );
+  const snoozeReminder = useCallback(() => {
+    snoozeBackupReminder();
     setShowBackupReminder(false);
   }, []);
 
@@ -126,14 +126,23 @@ export function SetupTabBasis({
               date: new Date(pendingCheckpoint.savedAt).toLocaleString(),
             })}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
-              onClick={onRestoreCheckpoint}
-              className="px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
-              style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))', boxShadow: `0 4px 6px -1px var(--accent-900)` }}
+              onClick={() => onRestoreCheckpoint(false)}
+              className="min-h-11 px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
+              style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))', boxShadow: `0 4px 6px -1px var(--accent-900)` }}
             >
               {t('checkpoint.restore')}
             </button>
+            {pendingCheckpoint.timer.wasRunning && (
+              <button
+                onClick={() => onRestoreCheckpoint(true)}
+                className="min-h-11 px-4 py-2 rounded-lg text-sm font-medium border-2 border-amber-400 dark:border-amber-600/60 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/30"
+                title={t('checkpoint.continueClockHint')}
+              >
+                ⏱ {t('checkpoint.continueClock')}
+              </button>
+            )}
             <button
               onClick={onDismissCheckpoint}
               className="px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
@@ -149,12 +158,18 @@ export function SetupTabBasis({
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-600/40 rounded-xl p-4 space-y-2 shadow-md animate-fade-in">
           <p className="text-blue-700 dark:text-blue-300 text-sm font-medium">{t('backup.reminderTitle')}</p>
           <p className="text-gray-500 dark:text-gray-400 text-xs">{t('backup.reminderDetail')}</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
-              onClick={dismissBackupReminder}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors border border-gray-200 dark:border-gray-700/40"
+              onClick={() => { setShowBackupReminder(false); onOpenBackup(); }}
+              className="min-h-11 px-4 py-2 text-sm font-semibold rounded-lg text-white btn-accent-gradient"
             >
-              {t('backup.dismiss')}
+              💾 {t('backup.reminderAction')}
+            </button>
+            <button
+              onClick={snoozeReminder}
+              className="min-h-11 px-4 py-2 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors border border-gray-300 dark:border-gray-700/40"
+            >
+              {t('common.later')}
             </button>
           </div>
         </div>

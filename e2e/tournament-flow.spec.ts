@@ -6,13 +6,15 @@ test.describe('Tournament Flow — Core Lifecycle', () => {
     // Skip wizard, go to setup
     await goToSetup(page);
 
-    // Verify setup page renders — start button visible
+    // A fresh setup has no players: the header start must refuse (validated start path)
     const startBtn = page.locator('button:has-text("▶")').first();
     await expect(startBtn).toBeVisible({ timeout: 10000 });
-    await expect(startBtn).toBeEnabled();
-
-    // Click start to enter game mode
     await startBtn.click();
+    await expect(page.locator('.font-mono.font-bold.tabular-nums')).toHaveCount(0);
+
+    // Quick start creates players and enters game mode
+    await page.getByTestId('quick-start-toggle-turbo').click();
+    await page.getByTestId('quick-start-go-turbo').click();
 
     // Verify game mode shows timer (font-mono.font-bold.tabular-nums)
     const timerDisplay = page.locator('.font-mono.font-bold.tabular-nums').first();

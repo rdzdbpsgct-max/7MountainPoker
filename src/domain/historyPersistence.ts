@@ -8,25 +8,35 @@ import { getCached, setCached, deleteCachedItem, MAX_HISTORY_ENTRIES } from './s
 
 export const MAX_HISTORY = MAX_HISTORY_ENTRIES;
 
-/** Save a tournament result to history (prepend, trim to MAX_HISTORY). Returns true if oldest entries were trimmed. */
-export function saveTournamentResult(result: TournamentResult): boolean {
+/**
+ * Drops the event log of everything beyond the newest MAX_HISTORY entries.
+ * Results are never deleted — league, series and player statistics depend on them.
+ */
+function compactHistory(history: TournamentResult[]): TournamentResult[] {
+  if (history.length <= MAX_HISTORY) return history;
+  return history.map((r, i) => {
+    if (i < MAX_HISTORY || !r.events || r.events.length === 0) return r;
+    const rest = { ...r };
+    delete rest.events;
+    return rest;
+  });
+}
+
+/** Save a tournament result to history (prepend). Results are never dropped; old event logs are compacted. */
+export function saveTournamentResult(result: TournamentResult): void {
   const history = [...getCached('history')];
   history.unshift(result);
-  const trimmed = history.length > MAX_HISTORY;
-  if (trimmed) history.length = MAX_HISTORY;
-  setCached('history', history);
+  setCached('history', compactHistory(history));
 
   // Auto-save player names to persistent database
   syncPlayersToDatabase(result.players.map((p) => p.name));
-  return trimmed;
 }
 
-/** Save multiple tournament results to history in a single batch (prepend, trim to MAX_HISTORY). */
+/** Save multiple tournament results to history in a single batch (prepend). */
 export function saveTournamentResults(results: TournamentResult[]): void {
   const history = [...getCached('history')];
   history.unshift(...results);
-  if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
-  setCached('history', history);
+  setCached('history', compactHistory(history));
 }
 
 /** Load all tournament history from storage cache. */

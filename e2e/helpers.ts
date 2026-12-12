@@ -75,9 +75,10 @@ export async function startTournament(page: Page) {
 export async function startTournamentFast(page: Page) {
   await goToSetup(page);
 
-  const startBtn = page.locator('button:has-text("▶")').first();
-  await expect(startBtn).toBeEnabled({ timeout: 5000 });
-  await startBtn.click();
+  // A fresh setup has no players, and every start path validates the config —
+  // so use the built-in quick start, which creates players and starts directly.
+  await page.getByTestId('quick-start-toggle-turbo').click();
+  await page.getByTestId('quick-start-go-turbo').click();
 
   await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
 }

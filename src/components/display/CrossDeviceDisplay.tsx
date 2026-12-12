@@ -3,6 +3,7 @@ import type { DisplayStatePayload } from '../../domain/displayChannel';
 import { isDisplayMessage, deserializeColorUpMap } from '../../domain/displayChannel';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
+import { useWakeLock } from '../../hooks/useWakeLock';
 
 const CallTheClock = lazy(() => import('../CallTheClock').then((m) => ({ default: m.CallTheClock })));
 
@@ -47,8 +48,10 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const destroyedRef = useRef(false);
 
+  /** After this many attempts the error banner (with manual retry) shows — retries continue. */
   const MAX_RECONNECT = 3;
   const BACKOFF_BASE = 2000;
+  const BACKOFF_MAX = 30_000;
 
   // Breaks the connect <-> attemptReconnect callback cycle so both can declare
   // complete dependency arrays (keeps React Compiler optimization enabled).
@@ -157,13 +160,12 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
   const attemptReconnect = useCallback(() => {
     if (destroyedRef.current) return;
     const attempt = reconnectAttemptRef.current;
-    if (attempt >= MAX_RECONNECT) {
-      setStatus('error');
-      return;
-    }
-    setStatus('reconnecting');
+    // A display usually hangs on a wall — never give up. Show the error banner
+    // after a few attempts, but keep retrying with a capped backoff.
+    setStatus(attempt >= MAX_RECONNECT ? 'error' : 'reconnecting');
     reconnectAttemptRef.current = attempt + 1;
-    const delay = BACKOFF_BASE * Math.pow(2, attempt); // 2s, 4s, 8s
+    const delay = Math.min(BACKOFF_MAX, BACKOFF_BASE * Math.pow(2, attempt)); // 2s, 4s, 8s, 16s, 30s…
+    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     reconnectTimerRef.current = setTimeout(() => {
       if (!destroyedRef.current) {
         void connect();
@@ -237,10 +239,29 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
   }, []);
 
   const handleRetry = useCallback(() => {
+    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     reconnectAttemptRef.current = 0;
     setStatus('connecting');
     void connect();
   }, [connect]);
+
+  // Network back / screen woke up → retry right away instead of waiting for the backoff.
+  useEffect(() => {
+    const retryIfDown = () => {
+      if (document.visibilityState === 'visible' && (status === 'error' || status === 'reconnecting')) {
+        handleRetry();
+      }
+    };
+    window.addEventListener('online', retryIfDown);
+    document.addEventListener('visibilitychange', retryIfDown);
+    return () => {
+      window.removeEventListener('online', retryIfDown);
+      document.removeEventListener('visibilitychange', retryIfDown);
+    };
+  }, [status, handleRetry]);
+
+  // Keep the TV/tablet screen on while it shows the tournament.
+  useWakeLock(true);
 
   // --- Render ---
 
@@ -319,7 +340,7 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
       {/* Error banner overlay (when we have state but lost connection) */}
       {status === 'error' && (
         <div className="fixed top-0 left-0 right-0 z-[60] bg-red-500/20 border-b border-red-500/30 px-4 py-2 text-center text-sm text-red-400 flex items-center justify-center gap-3">
-          <span>{t('share.display.connectionError' as Parameters<typeof t>[0])}</span>
+          <span>{t('share.display.connectionError' as Parameters<typeof t>[0])} {t('display.autoRetry')}</span>
           <button
             onClick={handleRetry}
             className="px-3 py-1 text-white rounded-lg text-xs font-medium active:scale-95 transition-transform"

@@ -276,12 +276,18 @@ function enqueueCustomAudioIfAvailable(announcementKey: string): boolean {
   const customFile = getCustomAudioForAnnouncement(announcementKey, voiceLanguage);
   if (!customFile) return false;
 
-  // Create a blob URL from the ArrayBuffer and enqueue as audio
-  const blob = new Blob([customFile.data], { type: customFile.mimeType });
-  const url = URL.createObjectURL(blob);
+  // Reuse one blob URL per uploaded file (avoids leaking a new URL per announcement).
+  let url = customAudioUrlCache.get(customFile.id);
+  if (!url) {
+    const blob = new Blob([customFile.data], { type: customFile.mimeType });
+    url = URL.createObjectURL(blob);
+    customAudioUrlCache.set(customFile.id, url);
+  }
   enqueue({ mode: 'audio', files: [url] });
   return true;
 }
+
+const customAudioUrlCache = new Map<string, string>();
 
 // ---------------------------------------------------------------------------
 // Convenience functions — both DE and EN have MP3 audio files

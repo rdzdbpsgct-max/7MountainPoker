@@ -23,12 +23,15 @@ interface UseAppHeaderCallbacksDeps {
     setShowTour: (v: boolean) => void;
     setShowWizard: (v: boolean) => void;
     setShowGameSettings: (v: boolean) => void;
+    setShowDataBackup: (v: boolean) => void;
   };
   canUseSeries: boolean;
   openFeatureGate: (feature: AppFeature) => void;
   remoteHostRef: React.RefObject<RemoteHost | null>;
   startRemoteHost: () => void;
   tournamentFinished: boolean;
+  /** Regular, validated tournament start (same path as the review tab button). */
+  startTournament: () => void;
 }
 
 interface AppHeaderCallbacks {
@@ -39,6 +42,7 @@ interface AppHeaderCallbacks {
   onShowTemplates: () => void;
   onToggleLeagueMode: () => void;
   onShowHistory: () => void;
+  onShowBackup: () => void;
   onShowInstallGuide: () => void;
   onShowHelp: () => void;
   onShowStats: () => void;
@@ -65,7 +69,7 @@ export function useAppHeaderCallbacks(
 ): AppHeaderCallbacks {
   const {
     mode, setMode, modals, canUseSeries, openFeatureGate,
-    remoteHostRef, startRemoteHost, tournamentFinished,
+    remoteHostRef, startRemoteHost, tournamentFinished, startTournament,
   } = deps;
 
   const onStartRemoteHost = useCallback(() => {
@@ -75,8 +79,9 @@ export function useAppHeaderCallbacks(
 
   const onToggleSetupGame = useCallback(() => {
     if (mode === 'league') setMode('setup');
-    else setMode('game');
-  }, [mode, setMode]);
+    // Never bypass validation, player reset, table seating and audio unlock.
+    else startTournament();
+  }, [mode, setMode, startTournament]);
 
   const onToggleLeagueMode = useCallback(() => {
     if (mode !== 'league') trackFeatureUsed('league', 'league');
@@ -115,6 +120,7 @@ export function useAppHeaderCallbacks(
     onShowTemplates: () => modals.setShowTemplates(true),
     onToggleLeagueMode,
     onShowHistory: () => modals.setShowHistory(true),
+    onShowBackup: () => modals.setShowDataBackup(true),
     onShowInstallGuide: () => modals.setShowInstallGuide(true),
     onShowHelp: () => modals.setShowHelp(true),
     onShowStats: () => modals.setShowStats(true),

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { SetStateAction } from 'react';
 import type { Settings, TableMove, TournamentCheckpoint, TournamentConfig, TournamentEvent } from '../domain/types';
-import { clearCheckpoint, distributePlayersToTables, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
+import { clearCheckpoint, computeResumedPosition, distributePlayersToTables, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
 import { announceTournamentStart, cancelSpeech, initSpeech } from '../domain/speech';
 import { showToast } from '../domain/toast';
 import type { TranslationKey } from '../i18n';
@@ -12,6 +12,7 @@ export interface TimerModeTransitions {
   restart: () => void;
   resetLevel: () => void;
   restoreLevel: (levelIndex: number, remainingSeconds: number) => void;
+  start?: (() => void) | undefined;
 }
 
 type ConfirmBeforeAction = (
@@ -194,7 +195,7 @@ export function useTournamentModeTransitions({
     setMode,
   ]);
 
-  const restoreFromCheckpoint = useCallback(() => {
+  const restoreFromCheckpoint = useCallback((continueClock = false) => {
     if (!pendingCheckpoint) return;
 
     const { config: sanitizedConfig, removedMissingLeagueLink, removedMissingSeriesLink } = sanitizeRecoveredConfig(
@@ -211,10 +212,24 @@ export function useTournamentModeTransitions({
 
     setConfig(sanitizedConfig);
     setSettings(pendingCheckpoint.settings);
-    timer.restoreLevel(
-      pendingCheckpoint.timer.currentLevelIndex,
-      pendingCheckpoint.timer.remainingSeconds,
-    );
+    const resumeRunning = continueClock && pendingCheckpoint.timer.wasRunning === true;
+    if (resumeRunning) {
+      // The clock kept running in the real room while the browser was gone.
+      const elapsed = (Date.now() - Date.parse(pendingCheckpoint.savedAt)) / 1000;
+      const pos = computeResumedPosition(
+        sanitizedConfig.levels,
+        pendingCheckpoint.timer.currentLevelIndex,
+        pendingCheckpoint.timer.remainingSeconds,
+        Number.isFinite(elapsed) ? elapsed : 0,
+      );
+      timer.restoreLevel(pos.levelIndex, pos.remainingSeconds);
+      if (pos.remainingSeconds > 0) timer.start?.();
+    } else {
+      timer.restoreLevel(
+        pendingCheckpoint.timer.currentLevelIndex,
+        pendingCheckpoint.timer.remainingSeconds,
+      );
+    }
     // Restore tournament events from checkpoint (if available)
     if (pendingCheckpoint.events) {
       setTournamentEvents(pendingCheckpoint.events);

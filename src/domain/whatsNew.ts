@@ -10,6 +10,20 @@ export interface WhatsNewRelease {
 
 export const WHATS_NEW: WhatsNewRelease[] = [
   {
+    version: '7.4.0',
+    features: [
+      { key: 'whatsNew.dataBackup', icon: '💾' },
+      { key: 'whatsNew.resumeClock', icon: '⏱' },
+      { key: 'whatsNew.reliability', icon: '🛡️' },
+    ],
+  },
+  {
+    version: '7.3.0',
+    features: [
+      { key: 'whatsNew.liveLeague', icon: '🏆' },
+    ],
+  },
+  {
     version: '6.13.0',
     features: [
       { key: 'whatsNew.undoToast', icon: '↩️' },
@@ -28,6 +42,17 @@ export const WHATS_NEW: WhatsNewRelease[] = [
 ];
 
 const VERSION_KEY = 'poker-timer-last-version';
+
+/** Numeric semver comparison ("7.10.0" > "7.9.0", unlike string comparison). */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
 
 export function shouldShowWhatsNew(): boolean {
   try {
@@ -51,7 +76,7 @@ export function markVersionSeen(): void {
 export function getUnseenReleases(): WhatsNewRelease[] {
   try {
     const lastSeen = localStorage.getItem(VERSION_KEY) || '0.0.0';
-    return WHATS_NEW.filter(r => r.version > lastSeen).slice(0, 3);
+    return WHATS_NEW.filter(r => compareVersions(r.version, lastSeen) > 0).slice(0, 3);
   } catch {
     return [];
   }

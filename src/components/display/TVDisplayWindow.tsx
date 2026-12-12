@@ -3,6 +3,7 @@ import type { DisplayStatePayload, DisplayMessage } from '../../domain/displayCh
 import { createDisplayChannel, deserializeColorUpMap, isDisplayMessage, sendDisplayMessage, withDisplayContract } from '../../domain/displayChannel';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
+import { useWakeLock } from '../../hooks/useWakeLock';
 
 const CallTheClock = lazy(() => import('../CallTheClock').then((m) => ({ default: m.CallTheClock })));
 
@@ -14,6 +15,8 @@ const CallTheClock = lazy(() => import('../CallTheClock').then((m) => ({ default
  */
 export function TVDisplayWindow() {
   const { t } = useTranslation();
+  // The TV window is meant to stay on for the whole evening.
+  useWakeLock(true);
   const channelRef = useRef<BroadcastChannel | null>(null);
 
   // Full display state from admin

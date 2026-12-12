@@ -2652,7 +2652,7 @@ describe('Tournament History persistence', () => {
     expect(remaining[0].name).toBe('T2');
   });
 
-  it('caps history at MAX_HISTORY entries', () => {
+  it('keeps all history entries beyond MAX_HISTORY (no silent deletion)', () => {
     const levels: Level[] = [{ id: '1', type: 'level', durationSeconds: 600, smallBlind: 25, bigBlind: 50 }];
     const config = makeConfig({
       name: 'Cap',
@@ -2668,7 +2668,8 @@ describe('Tournament History persistence', () => {
       saveTournamentResult(buildTournamentResult({ ...config, name: `T${i}` }, 600, 1));
     }
     const history = loadTournamentHistory();
-    expect(history).toHaveLength(100);
+    // Results are never dropped any more — league/series stats depend on them
+    expect(history).toHaveLength(105);
     // Most recent should be first
     expect(history[0].name).toBe('T104');
   });
@@ -2943,7 +2944,7 @@ describe('Storage Layer', () => {
     expect(leagues[0].name).toBe('Persistent');
   });
 
-  it('MAX_HISTORY limit is enforced via saveTournamentResult', () => {
+  it('saveTournamentResult keeps every result (compaction only)', () => {
     // Create 201 results
     for (let i = 0; i < 201; i++) {
       saveTournamentResult({
@@ -2967,7 +2968,7 @@ describe('Storage Layer', () => {
         levelsPlayed: 3,
       });
     }
-    expect(getCached('history').length).toBeLessThanOrEqual(200);
+    expect(getCached('history').length).toBe(201);
   });
 
   it('isStorageReady returns true after init', async () => {

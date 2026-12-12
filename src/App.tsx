@@ -61,6 +61,7 @@ import { useAppHeaderCallbacks } from './hooks/useAppHeaderCallbacks';
 import { ToastContainer } from './components/Toast';
 import { useRemoteHostBridge } from './hooks/useRemoteHostBridge';
 import { collectStartErrors } from './domain/startValidation';
+import { requestPersistentStorage } from './domain/dataSafety';
 import { generatePlayerId } from './domain/helpers';
 import { shouldShowWhatsNew, markVersionSeen, getUnseenReleases } from './domain/whatsNew';
 import type { WhatsNewRelease } from './domain/whatsNew';
@@ -103,6 +104,7 @@ const CustomAudioEditor = lazy(() => import('./components/CustomAudioEditor').th
 const ShareHub = lazy(() => import('./components/ShareHub').then(m => ({ default: m.ShareHub })));
 const IcmCalculator = lazy(() => import('./components/IcmCalculator').then(m => ({ default: m.IcmCalculator })));
 const LeagueLiveTable = lazy(() => import('./components/LeagueLiveTable').then(m => ({ default: m.LeagueLiveTable })));
+const DataBackupModal = lazy(() => import('./components/DataBackupModal').then(m => ({ default: m.DataBackupModal })));
 const LicenseActivation = lazy(() => import('./components/LicenseActivation').then(m => ({ default: m.LicenseActivation })));
 const GameSettingsModal = lazy(() => import('./components/GameSettingsModal').then(m => ({ default: m.GameSettingsModal })));
 
@@ -194,14 +196,18 @@ function App() {
 
   const [pendingCheckpoint, setPendingCheckpoint] = useState<TournamentCheckpoint | null>(() => loadCheckpoint());
 
-  // Clock display in game mode — update every second for reliable sync
+  // Clock display in game mode — re-render exactly at each minute boundary
   const [clockTime, setClockTime] = useState(() => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
   useEffect(() => {
     if (mode !== 'game') return;
-    const update = () => setClockTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    let id: ReturnType<typeof setTimeout>;
+    const update = () => {
+      const now = new Date();
+      setClockTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      id = setTimeout(update, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+    };
     update();
-    const id = setInterval(update, 30_000);
-    return () => clearInterval(id);
+    return () => clearTimeout(id);
   }, [mode]);
 
   // Index of the last rebuy level (for level-based rebuy).
@@ -329,7 +335,9 @@ function App() {
   }, [settings.audioCategories]);
 
   // Wake Lock: prevent screen from sleeping during active tournament
-  useWakeLock(mode === 'game' && timer.timerState.status === 'running');
+  // Keep the host screen on for the whole tournament — also during pauses
+  // (break discussions, chip race), not only while the clock runs.
+  useWakeLock(mode === 'game');
 
   // PWA install prompt
   const { canPrompt: canInstallPrompt, isInstalled: isPWAInstalled, promptInstall } = useInstallPrompt();
@@ -664,8 +672,9 @@ function App() {
             if (staleSeries) saveSeries(removeTournamentFromSeries(staleSeries, stale.resultId));
           }
         }
-        const trimmed = saveTournamentResult(finishedResult);
-        if (trimmed) showToast(t('history.trimmed'));
+        saveTournamentResult(finishedResult);
+        // A finished tournament is worth protecting from browser eviction.
+        void requestPersistentStorage();
         let gameDayId: string | undefined;
         // Auto-create GameDay when tournament is linked to a league
         if (config.leagueId) {
@@ -887,10 +896,19 @@ function App() {
     onUndo: handleUndo, onRedo: handleRedo,
   }), [undoStack.canUndo, undoStack.canRedo, undoStack.undoLabel, undoStack.redoLabel, handleUndo, handleRedo]);
 
+  const startTournamentValidated = useCallback(() => {
+    if (startErrors.length > 0) {
+      showToast(startErrors[0]!);
+      return;
+    }
+    switchToGame();
+  }, [startErrors, switchToGame]);
+
   const headerCallbacks = useAppHeaderCallbacks(
     {
       mode, setMode, modals, canUseSeries, openFeatureGate,
       remoteHostRef, startRemoteHost, tournamentFinished,
+      startTournament: startTournamentValidated,
     },
     { setSettings, handleExitToSetup },
   );
@@ -917,7 +935,8 @@ function App() {
       </Suspense></SectionErrorBoundary>
     )}
     <div className="min-h-full flex flex-col">
-      {updateAvailable && (
+      {/* Never tempt a reload mid-tournament — the banner waits until the game is over. */}
+      {updateAvailable && !(mode === 'game' && !tournamentFinished) && (
         <div className="bg-amber-100 dark:bg-amber-900/30 border-b border-amber-300 dark:border-amber-700/50 px-4 py-2 flex items-center justify-center gap-3 text-sm">
           <span className="text-amber-800 dark:text-amber-200">{t('app.updateAvailable')}</span>
           <button
@@ -926,8 +945,8 @@ function App() {
               if (updateFn) void updateFn();
               else window.location.reload();
             }}
-            className="px-3 py-1 rounded-lg text-white font-medium text-xs"
-            style={{ background: 'var(--accent-600)' }}
+            className="min-h-9 px-3 py-1 rounded-lg text-white font-medium text-xs"
+            style={{ background: 'var(--accent-700)' }}
           >
             {t('app.updateNow')}
           </button>
@@ -1009,6 +1028,7 @@ function App() {
             onSwitchToGame={switchToGame}
             onConfirm={confirmBeforeAction}
             startErrors={startErrors}
+            onOpenBackup={() => modals.setShowDataBackup(true)}
             canUseMultiTable={canUseMultiTable}
             onOpenFeatureGate={openFeatureGate}
           />
@@ -1105,6 +1125,7 @@ function App() {
             config={config}
             onLoad={setConfig}
             onClose={() => modals.setShowTemplates(false)}
+            onOpenBackup={() => modals.setShowDataBackup(true)}
           />
         </Suspense></SectionErrorBoundary>
       )}
@@ -1244,6 +1265,13 @@ function App() {
             isLive={leagueDisplayData.isLive}
             onClose={() => modals.setShowLeagueLive(false)}
           />
+        </Suspense></SectionErrorBoundary>
+      )}
+
+      {/* Data backup & restore */}
+      {modals.showDataBackup && (
+        <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
+          <DataBackupModal onClose={() => modals.setShowDataBackup(false)} />
         </Suspense></SectionErrorBoundary>
       )}
 
