@@ -255,7 +255,7 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
               <p className="text-sm text-amber-300/80">{t('remote.versionMismatchHint')}</p>
               <button
                 onClick={() => window.location.reload()}
-                className="px-6 py-3 bg-amber-600 text-white rounded-xl text-sm font-medium active:scale-95 transition-transform mt-2"
+                className="px-6 py-3 bg-amber-700 text-white rounded-xl text-sm font-medium active:scale-95 transition-transform mt-2"
               >
                 {t('remote.reload')}
               </button>
@@ -291,7 +291,7 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
               <button
                 onClick={handleRetry}
                 className="px-6 py-3 text-white rounded-xl text-sm font-medium active:scale-95 transition-transform"
-                style={{ backgroundColor: 'var(--accent-600)' }}
+                style={{ backgroundColor: 'var(--accent-700)' }}
               >
                 {t('remote.retry')}
               </button>
@@ -432,7 +432,7 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
                 <button
                   onClick={() => sendCmd('toggle')}
                   className="aspect-square flex items-center justify-center text-white rounded-xl text-3xl active:scale-95 transition-transform shadow-lg"
-                  style={{ backgroundColor: 'var(--accent-600)', boxShadow: '0 10px 15px -3px var(--accent-900)' }}
+                  style={{ backgroundColor: 'var(--accent-700)', boxShadow: '0 10px 15px -3px var(--accent-900)' }}
                   title={state?.timerStatus === 'running' ? t('remote.pause') : t('remote.play')}
                   aria-label={state?.timerStatus === 'running' ? t('remote.pause') : t('remote.play')}
                 >

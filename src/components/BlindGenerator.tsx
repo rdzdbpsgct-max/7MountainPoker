@@ -119,7 +119,7 @@ export function BlindGenerator({ startingChips, anteEnabled, anteMode, playerCou
                     <span className="text-sm font-medium">{speed.label}</span>
                     <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{speed.desc}</span>
                     {estimate && (
-                      <span className={`text-xs mt-1 ${isSelected ? '' : 'text-gray-400 dark:text-gray-500'}`} style={isSelected ? { color: 'var(--accent-400)' } : undefined}>
+                      <span className={`text-xs mt-1 ${isSelected ? '' : 'text-gray-500 dark:text-gray-400'}`} style={isSelected ? { color: 'var(--accent-400)' } : undefined}>
                         {formatDuration(estimate.totalSeconds)}
                       </span>
                     )}
@@ -145,7 +145,7 @@ export function BlindGenerator({ startingChips, anteEnabled, anteMode, playerCou
                 />
                 <span className="text-sm text-gray-500 dark:text-gray-400">{t('blindGenerator.minutes')}</span>
               </div>
-              <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
+              <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                 <span>{t('blindGenerator.estimatedResult')}</span>
                 <span className="font-medium" style={{ color: 'var(--accent-400)' }}>{formatDuration(endTimeEstimate)}</span>
               </div>
@@ -154,13 +154,13 @@ export function BlindGenerator({ startingChips, anteEnabled, anteMode, playerCou
         )}
 
         {/* Level count info */}
-        <p className="text-xs text-gray-400 dark:text-gray-500">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
           {t('blindGenerator.levels', { n: previewPlayLevels.length, b: previewBreaks.length })}
         </p>
 
         {/* Preview table */}
         <div>
-          <h4 className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">
+          <h4 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
             {t('blindGenerator.preview')}
           </h4>
           <div className="max-h-60 overflow-y-auto space-y-0.5">
@@ -188,16 +188,16 @@ export function BlindGenerator({ startingChips, anteEnabled, anteMode, playerCou
                     key={level.id || idx}
                     className="flex items-center px-2 py-1 bg-gray-100/80 dark:bg-gray-800/40 rounded-lg text-xs border border-gray-200 dark:border-gray-700/20"
                   >
-                    <span className="text-gray-400 dark:text-gray-500 w-12">L{playNum}</span>
+                    <span className="text-gray-500 dark:text-gray-400 w-12">L{playNum}</span>
                     <span className="text-gray-900 dark:text-white font-mono">
                       {level.smallBlind}/{level.bigBlind}
                     </span>
                     {anteEnabled && level.ante != null && level.ante > 0 && (
-                      <span className="text-gray-400 dark:text-gray-500 ml-2">
+                      <span className="text-gray-500 dark:text-gray-400 ml-2">
                         (Ante {level.ante})
                       </span>
                     )}
-                    <span className="text-gray-400 dark:text-gray-500 ml-auto">
+                    <span className="text-gray-500 dark:text-gray-400 ml-auto">
                       {formatTime(level.durationSeconds)}
                     </span>
                   </div>

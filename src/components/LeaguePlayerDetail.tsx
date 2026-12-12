@@ -39,7 +39,7 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
   }, [stats.placeDistribution]);
 
   const formLabel = (f: 'W' | 'C' | 'X') => {
-    if (f === 'W') return { label: 'W', color: 'bg-amber-500 text-white' };
+    if (f === 'W') return { label: 'W', color: 'bg-amber-400 text-gray-900' };
     if (f === 'C') return { label: 'C', color: 'bg-green-500 text-white' };
     return { label: 'X', color: 'bg-gray-400 dark:bg-gray-600 text-white' };
   };
@@ -62,7 +62,7 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
+            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
           >
             ✕
           </button>
@@ -207,7 +207,7 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
                           ) : h.wins < h.losses ? (
                             <span className="text-red-600 dark:text-red-400">{h.wins - h.losses}</span>
                           ) : (
-                            <span className="text-gray-400">0</span>
+                            <span className="text-gray-500 dark:text-gray-400">0</span>
                           )}
                         </td>
                       </tr>

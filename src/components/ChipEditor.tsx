@@ -113,7 +113,7 @@ export function ChipEditor({ chips, onChange, levels }: Props) {
 
       {chips.enabled && (
         <div className="space-y-3 pl-2 border-l-2" style={{ borderColor: 'var(--accent-700)' }}>
-          <p className="text-xs text-gray-400 dark:text-gray-500">{t('chipEditor.description')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('chipEditor.description')}</p>
 
           {/* Preset buttons */}
           <div>
@@ -349,7 +349,7 @@ function ColorUpScheduleEditor({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h4 className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+        <h4 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
           {t('chipEditor.colorUpSchedule')}
         </h4>
         <button
@@ -361,7 +361,7 @@ function ColorUpScheduleEditor({
       </div>
 
       {schedule.length === 0 ? (
-        <p className="text-xs text-gray-400 dark:text-gray-500">{t('chipEditor.noSchedule')}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('chipEditor.noSchedule')}</p>
       ) : (
         <div className="space-y-1.5">
           {grouped.map(([levelIdx, denoms]) => (
@@ -377,8 +377,8 @@ function ColorUpScheduleEditor({
                       style={{ backgroundColor: denom.color }}
                     />
                     <span className="text-gray-700 dark:text-gray-300 w-12 truncate">{denom.label}</span>
-                    <span className="text-gray-400 dark:text-gray-500 font-mono">{denom.value.toLocaleString()}</span>
-                    <span className="text-gray-300 dark:text-gray-600 mx-1">→</span>
+                    <span className="text-gray-500 dark:text-gray-400 font-mono">{denom.value.toLocaleString()}</span>
+                    <span className="text-gray-500 dark:text-gray-400 mx-1">→</span>
                     <select
                       value={levelIdx}
                       onChange={(e) => handleChangeLevelIndex(entryIdx, Number(e.target.value))}
@@ -461,7 +461,7 @@ function AddColorUpRow({
           </option>
         ))}
       </select>
-      <span className="text-gray-300 dark:text-gray-600">→</span>
+      <span className="text-gray-500 dark:text-gray-400">→</span>
       {/* Level selector */}
       <select
         value={selectedLevel}

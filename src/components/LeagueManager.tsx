@@ -291,7 +291,7 @@ function LeagueEntry({
             <span className="font-medium text-gray-900 dark:text-white truncate">
               {league.name || t('league.namePlaceholder')}
             </span>
-            <span className="text-xs text-gray-400 dark:text-gray-500 tabular-nums">{dateStr}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{dateStr}</span>
           </div>
           <div className="flex items-center gap-3 mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             <span>{league.pointSystem.entries.length} {t('league.points')}</span>
@@ -339,7 +339,7 @@ function LeagueEntry({
                         min={0}
                         step={1}
                       />
-                      <span className="text-gray-400 dark:text-gray-500 text-xs">{t('league.points')}</span>
+                      <span className="text-gray-500 dark:text-gray-400 text-xs">{t('league.points')}</span>
                       <button
                         onClick={() => {
                           const entries = league.pointSystem.entries.filter((_, idx) => idx !== i);

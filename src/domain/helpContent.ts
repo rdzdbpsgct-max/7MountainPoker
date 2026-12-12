@@ -662,6 +662,20 @@ export const helpSections: HelpSection[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
+    question: { de: 'Ich höre keinen Ton / keine Ansagen — was tun?', en: 'I hear no sound / no announcements — what can I do?' },
+    answer: {
+      de: 'Im Setup unter „Start → Audio & Ansagen" (und im Spiel unter ⚙️) gibt es den Button „🔊 Ton testen". Bleibt es still, hat der Browser den Ton blockiert: einmal irgendwo auf die Seite tippen — im Spiel erscheint dafür auch ein gelber Hinweis. Auf dem iPhone den Stummschalter prüfen. Ton und Ansagen kommen immer vom Gerät, auf dem der Timer läuft, nicht vom Fernseher.',
+      en: 'In setup under "Start → Audio & announcements" (and in game under ⚙️) there is a "🔊 Test sound" button. If it stays silent the browser blocked audio: tap anywhere on the page once — a yellow notice appears in game mode for this. On iPhone, check the mute switch. Sound and announcements always come from the device running the timer, not from the TV.',
+    },
+  },
+  {
+    question: { de: 'Kann ich die Tastenkürzel abschalten?', en: 'Can I turn off the keyboard shortcuts?' },
+    answer: {
+      de: 'Ja: Spiel → ⚙️ Einstellungen → „Tastenkürzel aktiv". Unabhängig davon reagieren die Kürzel nicht, solange ein Dialog offen ist oder ein Eingabefeld bzw. Button den Fokus hat — die Leertaste löst dann den Button aus, nicht den Timer. ⌘Z / Strg+Z (Rückgängig) funktioniert immer.',
+      en: 'Yes: game → ⚙️ settings → "Keyboard shortcuts active". Independently of that, shortcuts do not react while a dialog is open or an input or button has focus — Space then activates the button, not the timer. ⌘Z / Ctrl+Z (undo) always works.',
+    },
+  },
+  {
     question: { de: 'Wie teile ich eine Vorlage oder ein Ergebnis mit einem anderen Gerät?', en: 'How do I share a template or result with another device?' },
     answer: {
       de: 'Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Den kopierten Link schickst du z. B. per Messenger — wer ihn öffnet, bekommt Vorlage, Ergebnis oder Liga-Tabelle direkt in der App angezeigt bzw. importiert.',
@@ -859,4 +873,5 @@ export const shortcutEntries: ShortcutEntry[] = [
   { key: '\u2318\u21E7Z', label: { de: 'Wiederherstellen (Redo)', en: 'Redo' }, context: 'game' },
   { key: 'Esc', label: { de: 'TV-Modus beenden', en: 'Exit TV Mode' }, context: 'game' },
   { key: '\u2190 \u2192', label: { de: 'TV-Screens wechseln', en: 'Switch TV screens' }, context: 'game' },
+  { key: 'P', label: { de: 'TV-Wechsel anhalten / Screen anheften', en: 'Pause TV rotation / pin screen' }, context: 'game' },
 ];

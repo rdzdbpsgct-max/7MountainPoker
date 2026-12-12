@@ -87,7 +87,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
       {/* Settings (only when enabled) */}
       {addOn.enabled && (
         <div className="space-y-3 pl-2 border-l-2" style={{ borderColor: 'var(--accent-700)' }}>
-          <p className="text-xs text-gray-400 dark:text-gray-500">{t('addOnEditor.description')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('addOnEditor.description')}</p>
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('addOnEditor.cost')}</label>
@@ -97,7 +97,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
                 min={1}
                 step={1}
               />
-              <span className="text-gray-400 dark:text-gray-500 text-xs">{sym}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
             </div>
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('addOnEditor.chips')}</label>
@@ -111,7 +111,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
                 step={1000}
                 inputClassName="w-24"
               />
-              <span className="text-gray-400 dark:text-gray-500 text-xs">{t('unit.chips')}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">{t('unit.chips')}</span>
             </div>
           </div>
         </div>

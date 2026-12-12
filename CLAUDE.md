@@ -4,7 +4,7 @@
 
 Poker tournament timer — a fully client-side React/TypeScript SPA for managing home poker tournaments. Handles blind levels, timers, player tracking, rebuys, bounties, chip management, and payouts. No server required, all data persisted in IndexedDB (with localStorage fallback).
 
-**Version**: 7.4.0
+**Version**: 7.5.0
 **Live**: Deployed to [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/) and [Vercel](https://7mountainpoker.vercel.app/)
 
 ## Tech Stack
@@ -23,7 +23,7 @@ Poker tournament timer — a fully client-side React/TypeScript SPA for managing
 npm run dev          # Start dev server (http://localhost:5173/)
 npm run build        # TypeScript compile + Vite bundle → dist/
 npm run lint         # ESLint check
-npm run test         # Vitest run (1471 tests, single run)
+npm run test         # Vitest run (1482 tests, single run)
 npm run test:watch   # Vitest in watch mode
 npm run preview      # Preview production build locally
 ```
@@ -98,7 +98,9 @@ src/
 │   ├── RebuyStatus.tsx          # Rebuy active indicator
 │   ├── BubbleIndicator.tsx      # Bubble / In The Money visual banner
 │   ├── SetupPage.tsx            # Setup mode UI — collapsible sections, config editors, audio settings, start button
-│   ├── SetupWizard.tsx          # Guided first-time setup wizard (6 steps)
+│   ├── SetupWizard.tsx          # Guided first-time setup wizard (5 steps, currency, "Start now")
+│   ├── SetupAudioSection.tsx    # "Audio & announcements" section in the Start tab (incl. sound test)
+│   ├── SoundTestButton.tsx      # Plays chime + voice sample, explains blocked/muted audio
 │   ├── HelpCenter.tsx           # In-app help center — bilingual guide, FAQ, keyboard shortcuts
 │   ├── RemoteControl.tsx        # PeerJS remote control — host QR modal + smartphone controller UI
 │   ├── ShareHub.tsx              # Central share/display/connect modal with QR codes
@@ -184,6 +186,7 @@ src/
 │   ├── useCheckpointManager.ts  # Checkpoint auto-save management
 │   ├── useDisplayBridge.ts      # Display bridge (BroadcastChannel + PeerJS)
 │   ├── useWakeLock.ts           # Wake Lock API wrapper
+│   ├── useAudioBlocked.ts       # Detects a suspended/interrupted AudioContext (game-mode notice)
 │   ├── useConfirmDialog.ts      # Confirm dialog state management
 │   ├── useEntitlements.ts        # Entitlements state + 11 canUse* feature-gate flags
 │   ├── useGameUiState.ts         # Game-mode UI state (lastHand, handForHand, dealerBadges, sidePot, tableMoves, addOnEndLevel)
@@ -206,6 +209,7 @@ src/
 
 tests/
 ├── hardening.test.tsx          # 25 reliability/data-safety tests (timer overrun, resume clock, backup reminder, history compaction, checkpoint flush, header start)
+├── usability.test.tsx          # 11 usability/a11y tests (shortcut guards, ±1 min, setup tabs, sound test, header ⋯ menu)
 ├── league-live.test.ts          # 17 live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
 ├── league-live-ui.test.tsx      # 6 LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
 ├── logic.test.ts                # 711 unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
@@ -322,7 +326,7 @@ public/
 - **Drift-free timer**: Uses `Date.now()` wall-clock timestamps, not interval counters
 - **Sound**: Web Audio API oscillators — no external audio files. Sound functions return Promises for precise voice coordination (victory: 1700ms, bubble: 1450ms, ITM: 700ms)
 - **Voice announcements**: Triple-fallback system — ElevenLabs pre-recorded MP3s (German: Ava, English: voice `xctasy8XvGp2cVO9HL9k`), HTMLAudioElement fallback, Web Speech API (`speechSynthesis`) as last resort. 295 MP3 files per language in `public/audio/de/` and `public/audio/en/` (590 total, PWA-cached for offline use). `audioPlayer.ts` handles gapless sequential MP3 playback via Web Audio API with trailing-silence trimming, falls back to HTMLAudioElement for maximum browser compatibility; `speech.ts` unified queue supports both `audio` and `speech` items. Manifest-based file lookup (110 blind pairs, 20 ante values, 25 levels, 30 break durations 1–30 min) determines MP3 availability; falls back to Web Speech API for missing files or dynamic content (player names, mystery bounty amounts). `VoiceSwitcher` header toggle (sound-only / voice). Announces: tournament start ("Shuffle up and deal!"), level changes, breaks (start + 30s warning + break over), 5-minute warning, last hand (before break / end of level), bubble, dynamic player count milestones (based on paid places — announces from paidPlaces down to 3 + heads-up), ITM, eliminations, rebuy taken, tournament winner (personalized with name), add-on, rebuy end, color-up (+ next-break warning), timer paused/resumed, mystery bounty draw, call the clock (start + expired), late registration closed, table moves (MP3 intro + speech details), table dissolution (MP3 intro + speech details), final table. Verbal countdown for last 10 seconds (play levels only, beeps during breaks). Sound effects finish before voice starts (delay-based coordination).
-- **Keyboard shortcuts** (in App.tsx): Space (play/pause), N (next level), V (previous), R (reset), F (clean view toggle), L (last hand toggle), T (TV display mode toggle), H (hand-for-hand toggle), C (call the clock), Cmd+Z (undo), Cmd+Shift+Z (redo)
+- **Keyboard shortcuts** (in App.tsx): Space (play/pause), N (next level), V (previous), R (reset), F (clean view toggle), L (last hand toggle), T (TV display mode toggle), H (hand-for-hand toggle), C (call the clock), Cmd+Z (undo), Cmd+Shift+Z (redo); P in TV mode pauses rotation. Single-key shortcuts can be switched off (`settings.keyboardShortcutsEnabled`) and are ignored while a modal (`aria-modal`) is open, when an interactive element has focus (`isInteractiveTarget`) or on key repeat
 - **TV Display Mode**: Dedicated fullscreen overlay (`DisplayMode.tsx`) optimized for projectors/TVs at 3+ meter distance. Split-layout: **Timer always visible** (top ~55% — level label, blinds, countdown, progress bar, next level preview, banners) + **8 rotating secondary screens** (bottom ~45% — Players → Stats → Payout → Blind Schedule → Chips → Seating → League → Side-Pots, every 15 seconds). Players screen: active grid with CL badge, rebuys, eliminated compact. Stats screen: prizepool, active players, avg BB, elapsed/remaining, rebuys, add-ons, bounty pool. Payout screen: places with amounts, medal emojis top 3, bubble indicator. Dark background, large timer (8rem). Manual navigation via arrow keys. Indicator dots for secondary screens. Exit via T/Escape. Lazy-loaded (~13.5 KB chunk). 📺 button in header during game mode.
 - **Ante calculation**: Two modes — Standard (~12.5% of big blind, rounded to "nice" values) or Big Blind Ante (BBA, ante = big blind). Toggle in setup when ante is enabled. `AnteMode` type in `types.ts`
 - **Blind structure generator**: 3 speeds (fast/normal/slow) with distinct BB progressions scaled from 20k reference; chip-aware rounding via `roundToChipMultiple()` when denominations are active
@@ -409,7 +413,7 @@ public/
 
 ## Testing
 
-- **1471 tests** across 25 test files + 1 setup file (+ 23 Playwright E2E specs in `e2e/`)
+- **1482 tests** across 26 test files + 1 setup file (+ 24 Playwright E2E specs in `e2e/`)
 - Core files: `logic.test.ts` (711), `components.test.tsx` (129), `edge-cases.test.ts` (101), `events.test.ts` (52), `integration.test.ts` (51), `tournamentActions.test.tsx` (41), `sound-speech.test.ts` (41), `league-advanced.test.ts` (31), `controls.test.tsx` (26), `hooks.test.tsx` (25), `persistence.test.ts` (25), `i18n.test.ts` (24), `display-channel.test.ts` (19), `hooks-phase1.test.tsx` (19), `alertEngine.test.ts` (18), `entitlements.test.ts` (12), `startValidation.test.ts` (11), `a11y.test.tsx` (6), `toast.test.ts` (6), `monetizationTelemetry.test.ts` (3), `recovery.test.ts` (3)
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures
@@ -454,6 +458,15 @@ Version numbers, test counts, feature lists, and project structure must stay in 
 - Branch protection on `main` requires the status check `quality` (job name in `deploy.yml`) and an up-to-date branch — renaming that job breaks PR merges
 
 ## Changelog
+
+### v7.5.0 — Bedienung & Barrierefreiheit
+
+- Assistent 5 Schritte + Währung + „Jetzt starten“ (`onComplete(config, startNow)`); Setup-Tabs mit Kurzlabels/Status-ARIA; Wischen nur bei Finger-Geste außerhalb interaktiver Elemente.
+- `SoundTestButton`, `SetupAudioSection` (Audio jetzt im Tab „Start“), `useAudioBlocked` + Hinweisbanner im Spiel; ShareHub-Hinweis zur Tonquelle.
+- `useTimer.adjustTime` (±60 s ohne Pause) + Buttons in Controls; Kopfbereich-⋯-Menü (`HeaderMenu`), alle Header-/Controls-Ziele ≥44 px.
+- Tastenkürzel abschaltbar + Guards (Dialog, Fokus, Repeat); TV-Rotation pausier-/anheftbar (P); Screenreader-Timer nur Levelwechsel + 5/1-Minuten-Marke.
+- Kontraste WCAG AA (`--accent-800`, Buttons 700→800, Grautöne); Dialog-Rollen ergänzt; TV-Spaltenköpfe/„Pts“/„Close“ übersetzt. Tour filtert fehlende Ziele.
+- 11 neue Unit-Tests + 1 E2E — **1482 Unit + 24 E2E grün**.
 
 ### v7.4.0 — Zuverlässigkeit & Datensicherheit
 

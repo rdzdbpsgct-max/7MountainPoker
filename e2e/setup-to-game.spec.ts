@@ -22,6 +22,18 @@ test.describe('Setup to Game', () => {
     await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
   });
 
+  test('wizard "start now" goes straight into a running-ready tournament', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('poker-timer-tour-completed', 'true');
+    });
+    await page.goto('/');
+    await expect(page.locator('text=Willkommen!').first()).toBeVisible({ timeout: 15000 });
+    const next = page.getByTestId('wizard-next');
+    for (let i = 0; i < 4; i++) await next.click();
+    await page.getByTestId('wizard-start-now').click();
+    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+  });
+
   test('wizard is skipped when already completed', async ({ page }) => {
     await goToSetup(page);
     // Should be on setup page directly — no wizard

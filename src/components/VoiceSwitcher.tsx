@@ -15,7 +15,7 @@ export function VoiceSwitcher({ settings, onChange }: Props) {
         onClick={() => onChange({ ...settings, voiceEnabled: false })}
         title={t('settings.sound')}
         aria-label={t('settings.sound')}
-        className={`px-2 py-1.5 text-xs font-medium transition-colors ${
+        className={`min-h-11 min-w-10 inline-flex items-center justify-center px-2 py-1.5 text-xs font-medium transition-colors ${
           !active
             ? 'text-white'
             : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -30,7 +30,7 @@ export function VoiceSwitcher({ settings, onChange }: Props) {
         onClick={() => onChange({ ...settings, voiceEnabled: true })}
         title={t('settings.voice')}
         aria-label={t('settings.voice')}
-        className={`px-2 py-1.5 text-xs font-medium transition-colors ${
+        className={`min-h-11 min-w-10 inline-flex items-center justify-center px-2 py-1.5 text-xs font-medium transition-colors ${
           active
             ? 'text-white'
             : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'

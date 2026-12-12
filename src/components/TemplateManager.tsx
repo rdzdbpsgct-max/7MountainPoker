@@ -172,7 +172,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
           <h3 id="template-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('templates.title')}</h3>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/60 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/60 transition-colors"
             aria-label={t('templates.close')}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -210,7 +210,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
             <span>↓</span> {t('templates.saveToFile')}
           </button>
           {!hasNativeSavePicker && (
-            <p className="text-gray-300 dark:text-gray-600 text-2xs leading-tight">
+            <p className="text-gray-500 dark:text-gray-400 text-2xs leading-tight">
               {t('templates.saveHint')}
             </p>
           )}
@@ -239,7 +239,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
         {/* Template list */}
         <div className="flex-1 overflow-y-auto space-y-1 min-h-0">
           {templates.length === 0 ? (
-            <p className="text-gray-400 dark:text-gray-500 text-sm py-4 text-center">
+            <p className="text-gray-500 dark:text-gray-400 text-sm py-4 text-center">
               {t('templates.noTemplates')}
             </p>
           ) : (
@@ -250,7 +250,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-gray-900 dark:text-white text-sm font-medium truncate">{tmpl.name}</p>
-                  <p className="text-gray-400 dark:text-gray-500 text-xs">
+                  <p className="text-gray-500 dark:text-gray-400 text-xs">
                     {formatDate(tmpl.createdAt)}
                     {' · '}
                     {t('templates.players', { n: tmpl.config.players.length })}
@@ -261,7 +261,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
                 <button
                   onClick={() => handleLoad(tmpl)}
                   className="px-3 py-1.5 rounded text-xs font-medium transition-colors text-white"
-                  style={{ backgroundColor: 'var(--accent-600)' }}
+                  style={{ backgroundColor: 'var(--accent-700)' }}
                 >
                   {t('templates.load')}
                 </button>
@@ -290,7 +290,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
           <button
             onClick={handleToggleJson}
             aria-expanded={showJson}
-            className="w-full flex items-center justify-between text-xs text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+            className="w-full flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
           >
             <span className="uppercase tracking-wider">{t('templates.jsonSection')}</span>
             <ChevronIcon open={showJson} className="text-gray-500 dark:text-gray-400" />

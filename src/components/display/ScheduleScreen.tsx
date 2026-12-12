@@ -22,10 +22,10 @@ export function ScheduleScreen({ levels, currentLevelIndex }: Props) {
       <table className="w-full flex-1 overflow-hidden">
         <thead className="sr-only">
           <tr>
-            <th scope="col">Level</th>
-            <th scope="col">Blinds</th>
-            <th scope="col">Ante</th>
-            <th scope="col">Duration</th>
+            <th scope="col">{t('display.col.level')}</th>
+            <th scope="col">{t('display.col.blinds')}</th>
+            <th scope="col">{t('display.col.ante')}</th>
+            <th scope="col">{t('display.col.duration')}</th>
           </tr>
         </thead>
         <tbody>

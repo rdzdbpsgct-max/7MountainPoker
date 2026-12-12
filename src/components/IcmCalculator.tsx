@@ -104,7 +104,7 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
             <span className="font-semibold text-gray-900 dark:text-gray-100">
               {totalPayout > 0 ? `${sym}${totalPayout.toLocaleString()}` : '—'}
             </span>
-            <span className="text-gray-400">|</span>
+            <span className="text-gray-500 dark:text-gray-400">|</span>
             <span className="text-gray-500 dark:text-gray-400">{t('icm.totalChips')}:</span>
             <span className="font-semibold text-gray-900 dark:text-gray-100">
               {totalChips > 0 ? totalChips.toLocaleString() : '—'}

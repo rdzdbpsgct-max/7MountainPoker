@@ -15,7 +15,7 @@ test.describe('Navigation — Mode Switching', () => {
     await expect(header).toBeVisible({ timeout: 5000 });
 
     // Level label should show "Level 1"
-    const levelLabel = page.locator('[aria-live="polite"] p.uppercase').first();
+    const levelLabel = page.getByTestId('level-label');
     await expect(levelLabel).toBeVisible({ timeout: 5000 });
     await expect(levelLabel).toContainText('Level 1');
   });

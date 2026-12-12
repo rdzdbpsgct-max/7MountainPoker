@@ -39,7 +39,7 @@ export function AlertEditor({ alerts, onChange }: Props) {
   return (
     <div className="space-y-3">
       {alerts.length === 0 && (
-        <p className="text-sm text-gray-400 dark:text-gray-500 italic">{t('alerts.empty')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 italic">{t('alerts.empty')}</p>
       )}
 
       {alerts.map((alert) => (
@@ -117,7 +117,7 @@ export function AlertEditor({ alerts, onChange }: Props) {
                 step={5}
                 inputClassName="w-16"
               />
-              <span className="text-xs text-gray-400 dark:text-gray-500">s</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">s</span>
             </div>
           )}
           {alert.trigger === 'player_count' && (

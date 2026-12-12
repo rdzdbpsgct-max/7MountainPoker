@@ -53,7 +53,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
           <button
             onClick={onStartGameDay}
             className="px-3 py-1.5 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
           >
             {t('league.gameDays.startNew')}
           </button>
@@ -67,7 +67,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
           <button
             onClick={onStartGameDay}
             className="px-4 py-2 text-white rounded-lg font-medium"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
           >
             {t('league.gameDays.startFirst')}
           </button>
@@ -96,7 +96,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                           {gd.label ?? formatDate(gd.date)}
                         </span>
                         {gd.label && (
-                          <span className="text-xs text-gray-400 dark:text-gray-500">
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
                             {formatDate(gd.date)}
                           </span>
                         )}
@@ -144,7 +144,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                               </td>
                               <td className="px-3 py-1.5 font-medium text-gray-900 dark:text-white">
                                 {p.name}
-                                {p.isGuest && <span className="ml-1 text-xs text-gray-400">(G)</span>}
+                                {p.isGuest && <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(G)</span>}
                               </td>
                               <td className="px-3 py-1.5" style={{ color: 'var(--accent-text)' }}>{p.points}</td>
                               <td className="px-3 py-1.5 text-gray-600 dark:text-gray-300">{p.payout.toFixed(0)} {currencySymbol}</td>
@@ -165,7 +165,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                         {onEditGameDay && (
                           <button
                             onClick={() => onEditGameDay(gd)}
-                            className="text-xs px-2 py-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+                            className="text-xs px-2 py-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
                           >
                             {t('league.gameDays.edit')}
                           </button>
@@ -180,7 +180,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                             </button>
                             <button
                               onClick={() => setConfirmDeleteId(null)}
-                              className="text-xs px-2 py-1 text-gray-400"
+                              className="text-xs px-2 py-1 text-gray-500 dark:text-gray-400"
                             >
                               {t('league.view.cancel')}
                             </button>
@@ -188,7 +188,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                         ) : (
                           <button
                             onClick={() => setConfirmDeleteId(gd.id)}
-                            className="text-xs px-2 py-1 text-gray-400 hover:text-red-500 transition-colors"
+                            className="text-xs px-2 py-1 text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
                           >
                             {t('league.gameDays.delete')}
                           </button>

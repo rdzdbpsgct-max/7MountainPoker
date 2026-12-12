@@ -28,14 +28,14 @@ export async function completeWizard(page: Page) {
   await expect(page.locator('text=Willkommen!').first()).toBeVisible({ timeout: 15000 });
   await next.click();
 
-  // Steps 2–5: Players, Buy-In, Blind Speed, Tips — leave defaults, advance
-  for (let i = 0; i < 4; i++) {
+  // Steps 2–4: Players, Buy-In, Blind Speed — leave defaults, advance
+  for (let i = 0; i < 3; i++) {
     await expect(next).toBeVisible();
     await next.click();
   }
 
-  // Step 6: Review — start the tournament setup
-  await page.getByTestId('wizard-start').click();
+  // Step 5: Review — open the setup for fine-tuning (instead of starting right away)
+  await page.getByTestId('wizard-customize').click();
 
   // Now we should be on the setup page — wait for the start button with the ▶ prefix
   // Use a more specific selector to avoid matching the wizard's "Turnier starten!" button

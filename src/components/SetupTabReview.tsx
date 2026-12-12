@@ -4,17 +4,20 @@ import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { computeBlindStructureSummary, estimatePlayedLevels, estimateDuration, formatBlindStructureAsCSV } from '../domain/logic';
 import { LoadingFallback } from './LoadingFallback';
+import { SetupAudioSection } from './SetupAudioSection';
 const SetupQRCode = lazy(() => import('./SetupQRCode').then(m => ({ default: m.SetupQRCode })));
 
 interface Props {
   config: TournamentConfig;
   settings: Settings;
+  onSettingsChange: (s: Settings) => void;
+  onShowCustomAudio: () => void;
   startErrors: string[];
   onSwitchToGame: () => void;
   onTabChange: (tab: number) => void;
 }
 
-export function SetupTabReview({ config, settings, startErrors, onSwitchToGame, onTabChange }: Props) {
+export function SetupTabReview({ config, settings, onSettingsChange, onShowCustomAudio, startErrors, onSwitchToGame, onTabChange }: Props) {
   const { t } = useTranslation();
   const cs = CURRENCY_SYMBOLS[config.currency ?? 'EUR'];
 
@@ -56,8 +59,11 @@ export function SetupTabReview({ config, settings, startErrors, onSwitchToGame, 
         <Row label={t('setup.reviewPrizepool' as Parameters<typeof t>[0])} value={`${prizepool} ${cs}`} onClick={() => onTabChange(0)} />
         <Row label={t('setup.reviewRebuy' as Parameters<typeof t>[0])} value={config.rebuy?.enabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewBounty' as Parameters<typeof t>[0])} value={config.bounty?.enabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />
-        <Row label={t('setup.reviewSound' as Parameters<typeof t>[0])} value={settings.soundEnabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />
+        <Row label={t('setup.reviewSound' as Parameters<typeof t>[0])} value={settings.soundEnabled ? '\u2713' : '\u2014'} onClick={() => document.getElementById('setup-audio')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
       </div>
+
+      {/* Audio & announcements incl. sound test — checked right before starting */}
+      <SetupAudioSection settings={settings} onSettingsChange={onSettingsChange} onShowCustomAudio={onShowCustomAudio} />
 
       {/* Errors */}
       {startErrors.length > 0 && (
@@ -77,7 +83,7 @@ export function SetupTabReview({ config, settings, startErrors, onSwitchToGame, 
           backgroundColor: 'color-mix(in srgb, var(--accent-500) 10%, transparent)',
           borderColor: 'color-mix(in srgb, var(--accent-500) 30%, transparent)'
         }}>
-          <p className="font-medium" style={{ color: 'var(--accent-500)' }}>
+          <p className="font-medium text-[var(--accent-text)] dark:text-[var(--accent-400)]">
             {t('setup.reviewReady' as Parameters<typeof t>[0])}
           </p>
         </div>
@@ -91,7 +97,7 @@ export function SetupTabReview({ config, settings, startErrors, onSwitchToGame, 
           !canStart ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed' : 'text-white'
         }`}
         style={canStart ? {
-          background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))',
+          background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))',
           boxShadow: '0 10px 15px -3px var(--accent-900)',
           animation: 'countdown-pulse 2s ease-in-out infinite'
         } : undefined}
@@ -133,7 +139,7 @@ export function SetupTabReview({ config, settings, startErrors, onSwitchToGame, 
       </Suspense>
 
       {/* Legal footer links */}
-      <div className="flex justify-center gap-4 text-xs text-gray-400 dark:text-gray-500 pt-4 pb-2 no-print">
+      <div className="flex justify-center gap-4 text-xs text-gray-500 dark:text-gray-400 pt-4 pb-2 no-print">
         <a href="https://7mountain-poker.vercel.app/impressum" target="_blank" rel="noopener noreferrer" className="hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
           {t('footer.impressum')}
         </a>
@@ -155,7 +161,7 @@ function Row({ label, value, onClick }: { label: string; value: string; onClick:
       <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       <span className="text-sm text-gray-800 dark:text-gray-200 font-medium flex items-center gap-1">
         {value}
-        <svg className="w-3.5 h-3.5 text-gray-300 dark:text-gray-600 group-hover:text-[var(--accent-500)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 group-hover:text-[var(--accent-500)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
       </span>

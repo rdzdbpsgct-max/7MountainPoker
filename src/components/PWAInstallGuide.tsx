@@ -77,7 +77,7 @@ function PlatformCard({ platform, defaultOpen }: { platform: Platform; defaultOp
               <li key={i} className="flex items-start gap-2.5">
                 <span
                   className="mt-0.5 flex items-center justify-center w-5 h-5 rounded-full text-2xs font-bold text-white shrink-0"
-                  style={{ backgroundColor: 'var(--accent-600)' }}
+                  style={{ backgroundColor: 'var(--accent-700)' }}
                 >
                   {i + 1}
                 </span>
@@ -109,7 +109,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
           </h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
             aria-label={t('accessibility.close')}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -120,7 +120,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
 
         {/* Installed badge */}
         {isInstalled && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: 'var(--accent-600)' }}>
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: 'var(--accent-700)' }}>
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
@@ -150,7 +150,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
         {/* Platform cards */}
         {!isInstalled && (
           <div className="space-y-2">
-            <h3 className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+            <h3 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               {t('pwa.instructions' as never)}
             </h3>
             {sortedPlatforms.map((p, i) => (
@@ -161,7 +161,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
 
         {/* Benefits */}
         <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
-          <h3 className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2">
+          <h3 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
             {t('pwa.benefitsTitle' as never)}
           </h3>
           <div className="grid grid-cols-1 gap-1.5">
@@ -178,7 +178,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
 
         {/* iOS note */}
         {platform === 'ios' && !isInstalled && (
-          <p className="text-xs text-gray-400 dark:text-gray-500 italic leading-relaxed">
+          <p className="text-xs text-gray-500 dark:text-gray-400 italic leading-relaxed">
             {t('pwa.iosNote' as never)}
           </p>
         )}

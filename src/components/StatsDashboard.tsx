@@ -249,16 +249,16 @@ export function StatsDashboard({ onClose }: Props) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden animate-scale-in flex flex-col">
+      <div role="dialog" aria-modal="true" aria-labelledby="stats-dashboard-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden animate-scale-in flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700/40">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+          <h2 id="stats-dashboard-title" className="text-lg font-bold text-gray-900 dark:text-white">
             {t('dashboard.title' as Parameters<typeof t>[0])}
           </h2>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-            aria-label="Close"
+            aria-label={t('common.close')}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -506,7 +506,7 @@ export function StatsDashboard({ onClose }: Props) {
                           className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-all border ${
                             active
                               ? 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 shadow-sm'
-                              : 'bg-transparent border-gray-200 dark:border-gray-700/40 text-gray-400 dark:text-gray-500'
+                              : 'bg-transparent border-gray-200 dark:border-gray-700/40 text-gray-500 dark:text-gray-400'
                           }`}
                         >
                           <span

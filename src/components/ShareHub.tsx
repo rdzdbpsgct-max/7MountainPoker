@@ -107,7 +107,7 @@ function ShareHubInner({
           </h3>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl"
+            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl"
             aria-label={t('shareHub.close' as TKey)}
           >
             &times;
@@ -117,7 +117,7 @@ function ShareHubInner({
         {/* Session ID */}
         {sessionId ? (
           <div className="text-center py-2">
-            <p className="text-xs text-gray-400 dark:text-gray-500 mb-1">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
               {t('shareHub.sessionId' as TKey)}
             </p>
             <p className="text-xl font-mono font-bold tracking-widest text-gray-900 dark:text-white select-all">
@@ -129,6 +129,14 @@ function ShareHubInner({
             {t('shareHub.noSession' as TKey)}
           </div>
         )}
+
+        <p
+          className="flex items-start gap-2 rounded-lg border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
+          data-testid="sharehub-audio-hint"
+        >
+          <span aria-hidden="true">🔊</span>
+          <span>{t('shareHub.audioHint')}</span>
+        </p>
 
         {/* Section: Display on another device */}
         <SectionCard
@@ -189,7 +197,7 @@ function ShareHubInner({
               />
             </div>
           ) : (
-            <p className="text-xs text-gray-400 dark:text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               {t('shareHub.startFirst' as TKey)}
             </p>
           )}
@@ -257,7 +265,7 @@ function ShareHubInner({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-gray-400 dark:text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               {t('shareHub.startFirst' as TKey)}
             </p>
           )}
@@ -460,7 +468,7 @@ function StatusDot({ connected, label }: { connected: boolean; label: string }) 
           color: connected ? 'var(--accent-500)' : undefined,
         }}
       >
-        <span className={connected ? '' : 'text-gray-400 dark:text-gray-500'}>{label}</span>
+        <span className={connected ? '' : 'text-gray-500 dark:text-gray-400'}>{label}</span>
       </span>
     </div>
   );

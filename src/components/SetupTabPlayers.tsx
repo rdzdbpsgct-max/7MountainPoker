@@ -107,7 +107,7 @@ export function SetupTabPlayers({
     <div className="space-y-4">
       {/* Optional subtitle with player summary */}
       {playersSummary && (
-        <p className="text-xs text-gray-400 dark:text-gray-500">{playersSummary}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{playersSummary}</p>
       )}
 
       <PlayerManager
@@ -164,7 +164,7 @@ export function SetupTabPlayers({
             {config.tables && config.tables.length > 0 && (
               <div className="space-y-3 pl-2 border-l-2" style={{ borderColor: 'var(--accent-700)' }}>
                 {config.players.length >= 6 && (
-                  <p className="text-xs text-gray-400 dark:text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {t('multiTable.suggested', { n: Math.max(2, Math.ceil(config.players.length / 8)) })}
                   </p>
                 )}
@@ -183,7 +183,7 @@ export function SetupTabPlayers({
                   <div key={tbl.id} className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-gray-600 dark:text-gray-400 min-w-[80px]">{tbl.name}</span>
-                      <label className="text-xs text-gray-400 dark:text-gray-500">{t('multiTable.seatsAtTable', { table: tbl.name })}</label>
+                      <label className="text-xs text-gray-500 dark:text-gray-400">{t('multiTable.seatsAtTable', { table: tbl.name })}</label>
                       <NumberStepper
                         value={tbl.maxSeats}
                         onChange={(v) => handleSetTableSeats(tbl.id, v)}
@@ -253,7 +253,7 @@ export function SetupTabPlayers({
                           {seatInfos.filter(s => s.name || s.locked).map((sp, i) => (
                             <span key={sp.seat}>
                               {i > 0 && ', '}
-                              <span className="text-gray-400 dark:text-gray-500">{t('multiTable.seatShort', { n: sp.seat })}</span>
+                              <span className="text-gray-500 dark:text-gray-400">{t('multiTable.seatShort', { n: sp.seat })}</span>
                               ={sp.locked ? (
                                 <button
                                   onClick={() => setConfig(prev => ({ ...prev, tables: toggleSeatLock(prev.tables ?? [], tbl.id, sp.seat) }))}
@@ -270,7 +270,7 @@ export function SetupTabPlayers({
                                 <button
                                   key={s.seat}
                                   onClick={() => setConfig(prev => ({ ...prev, tables: toggleSeatLock(prev.tables ?? [], tbl.id, s.seat) }))}
-                                  className="text-gray-400 dark:text-gray-600 hover:text-red-400 dark:hover:text-red-400 ml-0.5"
+                                  className="text-gray-500 dark:text-gray-400 hover:text-red-400 dark:hover:text-red-400 ml-0.5"
                                   title={t('multiTable.lockSeat', { n: s.seat })}
                                 >
                                   S{s.seat}&#128275;

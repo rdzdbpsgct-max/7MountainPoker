@@ -25,13 +25,22 @@ export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
     t('setup.tabStart' as Parameters<typeof t>[0]),
   ];
 
+  const shortLabels = [
+    t('setup.tabShortBasis'),
+    t('setup.tabShortPlayers'),
+    t('setup.tabShortStructure'),
+    t('setup.tabShortStart'),
+  ];
+  const statusText = (s: TabStatus) =>
+    s === 'complete' ? t('setup.tabStatusComplete') : s === 'warning' ? t('setup.tabStatusWarning') : t('setup.tabStatusIncomplete');
+
   const completedCount = Object.values(tabStatus).filter(s => s === 'complete').length;
   const progress = Math.round((completedCount / 4) * 100);
 
   return (
     <div className="sticky top-0 z-20 bg-white/80 dark:bg-gray-900/60 backdrop-blur-md border-b border-gray-200 dark:border-gray-700/40">
       <div className="max-w-2xl mx-auto">
-        <div role="tablist" className="flex">
+        <div role="tablist" className="flex" data-tour="setup-tabs">
           {tabKeys.map((key, i) => {
             const status = tabStatus[key];
             const isActive = activeTab === i;
@@ -41,21 +50,22 @@ export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
                 role="tab"
                 data-testid={`setup-tab-${i}`}
                 aria-selected={isActive}
+                aria-label={`${tabLabels[i]} – ${statusText(status)}`}
                 onClick={() => onTabChange(i)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors relative
+                className={`flex-1 min-h-12 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-3 text-sm font-medium transition-colors relative
                   ${isActive
-                    ? 'text-[var(--accent-500)] border-b-2 border-[var(--accent-500)]'
-                    : 'text-gray-400 dark:text-gray-500 hover:text-gray-200 dark:hover:text-gray-300'
+                    ? 'text-[var(--accent-text)] dark:text-[var(--accent-400)] border-b-2 border-[var(--accent-500)]'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                   }`}
               >
-                <span className="hidden sm:inline">{TAB_ICONS[i]}</span>
+                <span aria-hidden="true" className="text-lg sm:text-sm leading-none">{TAB_ICONS[i]}</span>
                 <span className="hidden sm:inline">{tabLabels[i]}</span>
-                <span className="sm:hidden text-lg">{TAB_ICONS[i]}</span>
+                <span className="sm:hidden text-2xs leading-tight">{shortLabels[i]}</span>
                 {status === 'complete' && (
-                  <span className="text-[var(--accent-500)] text-xs">{'\u2713'}</span>
+                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-[var(--accent-500)] text-xs">{'\u2713'}</span>
                 )}
                 {status === 'warning' && (
-                  <span className="text-amber-500 text-xs">{'\u26A0'}</span>
+                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-amber-500 text-xs">{'\u26A0'}</span>
                 )}
               </button>
             );

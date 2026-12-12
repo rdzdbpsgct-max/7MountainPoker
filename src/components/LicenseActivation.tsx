@@ -73,7 +73,7 @@ export function LicenseActivation({ onClose, onActivated }: Props) {
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl leading-none"
+            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl leading-none"
             aria-label={t('shared.close')}
           >
             &times;
@@ -158,7 +158,7 @@ export function LicenseActivation({ onClose, onActivated }: Props) {
               onClick={handleActivate}
               disabled={!input.trim() || loading}
               className="px-5 py-2 text-sm font-medium text-white rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+              style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
             >
               {loading ? '...' : t('license.activate')}
             </button>

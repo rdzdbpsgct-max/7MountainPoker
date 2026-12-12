@@ -44,7 +44,7 @@ export function FeatureGateModal({
           </div>
           <button
             onClick={onClose}
-            className="px-2 py-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-md transition-colors"
+            className="px-2 py-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-md transition-colors"
             aria-label={t('app.cancel')}
           >
             ✕
@@ -79,7 +79,7 @@ export function FeatureGateModal({
           <button
             onClick={onUpgrade}
             className="px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all duration-200 shadow-md active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
           >
             {t('paywall.upgrade')}
           </button>

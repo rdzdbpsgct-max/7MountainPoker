@@ -95,11 +95,11 @@ export function LeagueLiveTable({ onClose, leagueName, standings, isLive }: Prop
                           <span className="text-gray-500 dark:text-gray-400">{t('leagueLive.place', { place: s.livePlace })}</span>
                         )}
                         {s.livePoints !== undefined && s.livePoints > 0 && (
-                          <span className="ml-1 text-gray-400 dark:text-gray-500">
+                          <span className="ml-1 text-gray-500 dark:text-gray-400">
                             {s.liveStatus === 'active' ? t('leagueLive.atLeast', { n: s.livePoints }) : `+${s.livePoints}`}
                           </span>
                         )}
-                        {s.liveStatus === undefined && <span className="text-gray-300 dark:text-gray-600">—</span>}
+                        {s.liveStatus === undefined && <span className="text-gray-500 dark:text-gray-400">—</span>}
                       </td>
                     )}
                     <td className="px-3 py-2 text-right font-bold" style={{ color: 'var(--accent-500)' }}>{s.points}</td>

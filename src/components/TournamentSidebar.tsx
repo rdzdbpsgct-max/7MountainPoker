@@ -50,21 +50,21 @@ export const TournamentSidebar = memo(function TournamentSidebar({
 
   return (
     <div className="w-full">
-      <h3 className="text-2xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2">
+      <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">
         {t('sidebar.tournamentInfo')}
       </h3>
 
       {/* Prize Pool */}
       <div className="px-3 py-2 rounded-lg bg-gray-100/60 dark:bg-gray-800/30 border border-gray-200/40 dark:border-gray-700/15 mb-2">
         <div className="flex items-center justify-between">
-          <span className="text-2xs text-gray-400 dark:text-gray-500 uppercase">{t('sidebar.prizePool')}</span>
+          <span className="text-2xs text-gray-500 dark:text-gray-400 uppercase">{t('sidebar.prizePool')}</span>
           <span className="text-sm font-bold text-gray-900 dark:text-white font-mono tabular-nums">
             {prizePool.toLocaleString()} {sym}
           </span>
         </div>
         {rebuyConfig.separatePot && rebuyPot > 0 && (
           <div className="flex items-center justify-between mt-0.5">
-            <span className="text-2xs text-gray-400 dark:text-gray-500">{t('sidebar.rebuyPot')}</span>
+            <span className="text-2xs text-gray-500 dark:text-gray-400">{t('sidebar.rebuyPot')}</span>
             <span className="text-xs text-gray-500 dark:text-gray-400 font-mono tabular-nums">
               + {rebuyPot.toLocaleString()} {sym}
             </span>
@@ -72,7 +72,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
         )}
         {bountyConfig.enabled && bountyPool > 0 && (
           <div className="flex items-center justify-between mt-0.5">
-            <span className="text-2xs text-gray-400 dark:text-gray-500">{t('sidebar.bountyPool')}</span>
+            <span className="text-2xs text-gray-500 dark:text-gray-400">{t('sidebar.bountyPool')}</span>
             <span className="text-xs text-amber-600 dark:text-amber-400 font-mono tabular-nums">
               {bountyPool.toLocaleString()} {sym}
             </span>
@@ -86,12 +86,12 @@ export const TournamentSidebar = memo(function TournamentSidebar({
           <div className="flex items-center justify-between gap-3">
             {rebuyConfig.enabled && (
               <div className="flex items-center gap-1.5">
-                <span className="text-2xs text-gray-400 dark:text-gray-500 uppercase">{t('sidebar.rebuys')}</span>
+                <span className="text-2xs text-gray-500 dark:text-gray-400 uppercase">{t('sidebar.rebuys')}</span>
                 <span className="text-sm font-bold font-mono tabular-nums" style={{ color: 'var(--accent-400)' }}>
                   {totalRebuys}
                 </span>
                 {rebuyConfig.rebuyCost != null && totalRebuys > 0 && (
-                  <span className="text-2xs text-gray-400 dark:text-gray-500">
+                  <span className="text-2xs text-gray-500 dark:text-gray-400">
                     ({(totalRebuys * (rebuyConfig.rebuyCost ?? buyIn)).toLocaleString()} {sym})
                   </span>
                 )}
@@ -99,7 +99,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
             )}
             {addOnConfig.enabled && (
               <div className="flex items-center gap-1.5">
-                <span className="text-2xs text-gray-400 dark:text-gray-500 uppercase">{t('sidebar.addOns')}</span>
+                <span className="text-2xs text-gray-500 dark:text-gray-400 uppercase">{t('sidebar.addOns')}</span>
                 <span className="text-sm font-bold font-mono tabular-nums" style={{ color: 'var(--accent-400)' }}>
                   {totalAddOns}
                 </span>
@@ -113,8 +113,8 @@ export const TournamentSidebar = memo(function TournamentSidebar({
       {payouts.length > 0 && (
         <div className="px-3 py-2 rounded-lg bg-gray-100/60 dark:bg-gray-800/30 border border-gray-200/40 dark:border-gray-700/15">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-2xs text-gray-400 dark:text-gray-500 uppercase">{t('sidebar.payouts')}</span>
-            <span className="text-2xs text-gray-400 dark:text-gray-500">
+            <span className="text-2xs text-gray-500 dark:text-gray-400 uppercase">{t('sidebar.payouts')}</span>
+            <span className="text-2xs text-gray-500 dark:text-gray-400">
               {activePlayers} {t('sidebar.playersLeft')}
             </span>
           </div>
@@ -127,7 +127,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
                   key={place}
                   className={`flex items-center justify-between py-0.5 text-xs transition-colors ${
                     isInMoney
-                      ? 'text-gray-300 dark:text-gray-600'
+                      ? 'text-gray-500 dark:text-gray-400'
                       : place <= 3
                         ? 'text-gray-800 dark:text-gray-200 font-medium'
                         : 'text-gray-600 dark:text-gray-400'

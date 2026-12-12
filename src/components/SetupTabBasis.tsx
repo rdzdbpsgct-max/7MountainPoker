@@ -238,7 +238,7 @@ export function SetupTabBasis({
 
       {/* Quick Start Presets */}
       <div className="space-y-2" data-tour="presets">
-        <p className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('preset.title')}</p>
+        <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('preset.title')}</p>
         <div className="flex gap-2 flex-wrap">
           {getBuiltInPresets().map((preset) => (
             <div
@@ -266,7 +266,7 @@ export function SetupTabBasis({
                 className="w-full px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 group"
               >
                 <span className="block text-sm font-medium text-gray-800 dark:text-gray-100 group-hover:text-[var(--accent-600)]">{t(preset.nameKey as Parameters<typeof t>[0])}</span>
-                <span className="block text-xs text-gray-400 dark:text-gray-500">{t(preset.descKey as Parameters<typeof t>[0])}</span>
+                <span className="block text-xs text-gray-500 dark:text-gray-400">{t(preset.descKey as Parameters<typeof t>[0])}</span>
               </button>
               <div className="border-t border-gray-200 dark:border-gray-700/40">
                 <button
@@ -325,7 +325,7 @@ export function SetupTabBasis({
           />
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs text-gray-400 dark:text-gray-500">{t('app.buyIn')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400">{t('app.buyIn')}</label>
               <NumberStepper
                 value={config.buyIn}
                 onChange={(newBuyIn) => {
@@ -357,7 +357,7 @@ export function SetupTabBasis({
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs text-gray-400 dark:text-gray-500">{t('app.startingChips')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400">{t('app.startingChips')}</label>
               <NumberStepper
                 value={config.startingChips}
                 onChange={(raw) => {
@@ -386,7 +386,7 @@ export function SetupTabBasis({
           </div>
           {/* League dropdown + import */}
           <div className="flex items-center gap-2 flex-wrap">
-            <label className="text-xs text-gray-400 dark:text-gray-500">{t('league.assignLeague')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400">{t('league.assignLeague')}</label>
             <select
               value={config.leagueId ?? ''}
               onChange={(e) => {

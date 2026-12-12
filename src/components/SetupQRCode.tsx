@@ -14,7 +14,7 @@ export function SetupQRCode() {
         bgColor={theme === 'dark' ? '#111827' : '#f9fafb'}
         fgColor={theme === 'dark' ? '#e5e7eb' : '#111827'}
       />
-      <span className="text-xs text-gray-400 dark:text-gray-500 text-center">
+      <span className="text-xs text-gray-500 dark:text-gray-400 text-center">
         {t('finished.qrApp')}
       </span>
     </div>

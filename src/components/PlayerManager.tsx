@@ -157,12 +157,12 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               style={dragOverIndex === i && draggedIndex !== null ? { borderTopColor: 'var(--accent-500)' } : undefined}
             >
               {/* Drag handle */}
-              <span className="cursor-grab active:cursor-grabbing text-gray-300 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-400 text-sm select-none" title={t('playerManager.dragTooltip')}>
+              <span className="cursor-grab active:cursor-grabbing text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-400 text-sm select-none" title={t('playerManager.dragTooltip')}>
                 ⠿
               </span>
 
               {/* Seat number */}
-              <span className="text-gray-400 dark:text-gray-500 text-xs w-5 text-right shrink-0">{i + 1}.</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs w-5 text-right shrink-0">{i + 1}.</span>
 
               {/* Dealer badge */}
               {i === dealerIndex ? (
@@ -175,7 +175,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               ) : (
                 <button
                   onClick={() => handleSetDealer(i)}
-                  className="w-5 h-5 rounded-full border border-gray-200 dark:border-gray-700/40 text-gray-300 dark:text-gray-600 hover:border-red-500 hover:text-red-400 text-2xs font-bold flex items-center justify-center shrink-0 transition-colors"
+                  className="w-5 h-5 rounded-full border border-gray-200 dark:border-gray-700/40 text-gray-500 dark:text-gray-400 hover:border-red-500 hover:text-red-400 text-2xs font-bold flex items-center justify-center shrink-0 transition-colors"
                   title={t('playerManager.setDealer')}
                 >
                   D
@@ -239,7 +239,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
         <button
           onClick={() => setShowShuffleConfirm(true)}
           className="px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200"
-          style={{ backgroundColor: 'var(--accent-600)' }}
+          style={{ backgroundColor: 'var(--accent-700)' }}
         >
           🔀 {t('playerManager.shuffle')}
         </button>
@@ -272,7 +272,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
         <button
           onClick={onShuffleToTables}
           className="px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200"
-          style={{ backgroundColor: 'var(--accent-600)' }}
+          style={{ backgroundColor: 'var(--accent-700)' }}
         >
           🎲 {t('players.shuffleToTables')}
         </button>

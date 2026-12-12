@@ -73,7 +73,7 @@ export function HelpCenter({ onClose }: Props) {
         <div className="px-5 pt-4">
           <div className="relative">
             <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500 pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400 pointer-events-none"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -188,7 +188,7 @@ function SectionAccordion({
         </div>
         <ChevronIcon
           open={expanded}
-          className="text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300"
+          className="text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300"
         />
       </button>
 
@@ -234,7 +234,7 @@ function FaqAccordion({
         </span>
         <ChevronIcon
           open={expanded}
-          className="text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300"
+          className="text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300"
         />
       </button>
 
@@ -284,7 +284,7 @@ function ShortcutsTable({ language, t }: { language: Language; t: TFn }) {
 
 function NoResults({ query, t }: { query: string; t: TFn }) {
   return (
-    <div className="text-center py-8 text-gray-400 dark:text-gray-500 text-sm">
+    <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
       {t('help.noResults', { q: query })}
     </div>
   );

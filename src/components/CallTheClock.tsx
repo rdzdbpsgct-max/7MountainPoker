@@ -88,7 +88,7 @@ export function CallTheClock({ durationSeconds, soundEnabled, voiceEnabled, onCl
         <h2 className="text-lg font-bold text-white mb-2 uppercase tracking-wider">
           {t('callTheClock.title')}
         </h2>
-        <p className="text-sm text-gray-400 mb-6">{t('callTheClock.subtitle')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{t('callTheClock.subtitle')}</p>
 
         {/* Large countdown */}
         <div className={`text-8xl font-mono font-bold tabular-nums mb-6 transition-colors ${

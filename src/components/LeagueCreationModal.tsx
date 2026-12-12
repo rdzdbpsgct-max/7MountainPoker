@@ -74,7 +74,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
+            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
             aria-label={t('accessibility.close')}
           >
             ✕
@@ -112,7 +112,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
 
             {/* Preset buttons */}
             <div className="flex gap-1.5 mb-3">
-              <span className="text-xs text-gray-400 dark:text-gray-500 self-center mr-0.5">{t('league.creation.presets')}:</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 self-center mr-0.5">{t('league.creation.presets')}:</span>
               {POINT_PRESETS.map((p) => {
                 const label = p.key === 'simple' ? t('league.preset.simple') : p.key === 'top10' ? t('league.preset.top10') : t('league.preset.standard');
                 return (
@@ -144,7 +144,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
                     min={0}
                     step={1}
                   />
-                  <span className="text-gray-400 dark:text-gray-500 text-xs">{t('league.settings.pointsAbbr')}</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-xs">{t('league.settings.pointsAbbr')}</span>
                   <button
                     onClick={() => setEntries(entries.filter((_, idx) => idx !== i))}
                     className="ml-1 text-red-400 hover:text-red-600 dark:hover:text-red-300 text-sm px-1.5 py-0.5 rounded transition-colors"
@@ -185,7 +185,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
                 </button>
               ))}
             </div>
-            <p className="text-2xs text-gray-400 dark:text-gray-500 mt-1.5">
+            <p className="text-2xs text-gray-500 dark:text-gray-400 mt-1.5">
               {t('league.creation.rankingHint')}
             </p>
           </div>
@@ -202,7 +202,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
           <button
             onClick={handleCreate}
             className="px-4 py-2 text-white rounded-lg text-sm font-medium shadow-md transition-all duration-200 active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
           >
             {t('league.view.create')}
           </button>

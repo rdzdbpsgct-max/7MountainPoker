@@ -68,7 +68,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
                 min={1}
                 step={1}
               />
-              <span className="text-gray-400 dark:text-gray-500 text-xs">{sym}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
             </div>
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('rebuyEditor.chips')}</label>
@@ -82,7 +82,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
                 step={1000}
                 inputClassName="w-24"
               />
-              <span className="text-gray-400 dark:text-gray-500 text-xs">{t('unit.chips')}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">{t('unit.chips')}</span>
             </div>
           </div>
 
@@ -137,7 +137,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
                 step={1}
                 inputClassName="w-14"
               />
-              <span className="text-gray-400 dark:text-gray-500 text-xs">{t('rebuyEditor.hours')}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">{t('rebuyEditor.hours')}</span>
               <NumberStepper
                 value={minutes}
                 onChange={(v) => setTimeLimitFromHoursMinutes(hours, v)}
@@ -146,7 +146,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
                 step={1}
                 inputClassName="w-14"
               />
-              <span className="text-gray-400 dark:text-gray-500 text-xs">{t('rebuyEditor.minutes')}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">{t('rebuyEditor.minutes')}</span>
             </div>
           )}
 
@@ -161,7 +161,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
               step={1}
               inputClassName="w-16"
             />
-            <span className="text-gray-400 dark:text-gray-500 text-xs">
+            <span className="text-gray-500 dark:text-gray-400 text-xs">
               {rebuy.maxRebuysPerPlayer === undefined ? t('rebuyEditor.unlimited') : ''}
             </span>
           </div>
@@ -172,13 +172,13 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
               onClick={() => onChange({ ...rebuy, separatePot: !rebuy.separatePot })}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 rebuy.separatePot
-                  ? 'bg-amber-700 hover:bg-amber-600 text-white'
+                  ? 'bg-amber-700 hover:bg-amber-700 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >
               {t('rebuyEditor.separatePot')}
             </button>
-            <span className="text-xs text-gray-400 dark:text-gray-500">{t('rebuyEditor.separatePotHint')}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{t('rebuyEditor.separatePotHint')}</span>
           </div>
 
           {/* Re-Entry */}
@@ -194,7 +194,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
               >
                 {t('rebuyEditor.reEntry')}
               </button>
-              <span className="text-xs text-gray-400 dark:text-gray-500">{t('rebuyEditor.reEntryHint')}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{t('rebuyEditor.reEntryHint')}</span>
             </div>
             {rebuy.reEntryEnabled && (
               <div className="flex items-center gap-2">
@@ -207,7 +207,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
                   step={1}
                   inputClassName="w-16"
                 />
-                <span className="text-gray-400 dark:text-gray-500 text-xs">
+                <span className="text-gray-500 dark:text-gray-400 text-xs">
                   {rebuy.maxReEntries === undefined ? t('rebuyEditor.unlimited') : ''}
                 </span>
               </div>

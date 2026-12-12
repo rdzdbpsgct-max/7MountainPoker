@@ -294,7 +294,7 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
           <button
             onClick={handleRetry}
             className="px-6 py-3 text-white rounded-xl text-sm font-medium active:scale-95 transition-transform"
-            style={{ backgroundColor: 'var(--accent-600)' }}
+            style={{ backgroundColor: 'var(--accent-700)' }}
           >
             {t('remote.retry' as Parameters<typeof t>[0])}
           </button>
@@ -344,7 +344,7 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
           <button
             onClick={handleRetry}
             className="px-3 py-1 text-white rounded-lg text-xs font-medium active:scale-95 transition-transform"
-            style={{ backgroundColor: 'var(--accent-600)' }}
+            style={{ backgroundColor: 'var(--accent-700)' }}
           >
             {t('remote.retry' as Parameters<typeof t>[0])}
           </button>
