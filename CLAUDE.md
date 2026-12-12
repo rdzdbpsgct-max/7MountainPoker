@@ -447,7 +447,7 @@ Version numbers, test counts, feature lists, and project structure must stay in 
 - When chips are enabled, the blind generator uses the smallest chip denomination as rounding base
 - Playwright E2E runs against `npm run preview` (= `dist/`) and reuses a running server locally — run `npm run build` first, otherwise E2E tests an old build
 - Keep the `minimatch` override on `^10` — minimatch 11 breaks Workbox brace globs (PWA precache drops to 4 entries)
-- Branch protection on `main` requires a status check named `build`, but the workflow has no such job (jobs: `quality`, `e2e`, `e2e-cross-pr`, …) — PRs need an admin merge until the rule is updated
+- Branch protection on `main` requires the status check `quality` (job name in `deploy.yml`) and an up-to-date branch — renaming that job breaks PR merges
 
 ## Changelog
 
