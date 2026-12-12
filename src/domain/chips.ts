@@ -268,3 +268,65 @@ export function scheduleToColorUpMap(
   }
   return result;
 }
+
+// ---------------------------------------------------------------------------
+// Starting stack split (how many chips of each colour per player)
+// ---------------------------------------------------------------------------
+
+export interface StackSplitEntry {
+  denomId: string;
+  value: number;
+  count: number;
+}
+
+/** Value share of the starting stack for the smaller denominations (largest gets the rest). */
+const SPLIT_SHARES: Record<number, number[]> = {
+  2: [0.25],
+  3: [0.1, 0.3],
+  4: [0.05, 0.15, 0.3],
+  5: [0.04, 0.08, 0.18, 0.3],
+};
+
+/**
+ * Suggest how a starting stack is made up of the available chips: plenty of small
+ * chips for blinds and change, the bulk in the larger colours. Denominations larger
+ * than half the stack are not used. Returns null when the stack cannot be expressed.
+ */
+export function computeStartingStackSplit(
+  startingChips: number,
+  denominations: ChipDenomination[],
+): StackSplitEntry[] | null {
+  if (!Number.isFinite(startingChips) || startingChips <= 0) return null;
+  const unique = [...new Map(denominations.filter((d) => d.value > 0).map((d) => [d.value, d])).values()]
+    .sort((a, b) => a.value - b.value);
+  let usable = unique.filter((d) => d.value <= startingChips / 2);
+  if (usable.length === 0) usable = unique.filter((d) => d.value <= startingChips);
+  if (usable.length === 0) return null;
+  // At most five colours per stack — keep the smallest ones
+  if (usable.length > 5) usable = usable.slice(0, 5);
+
+  const counts = new Map<string, number>(usable.map((d) => [d.id, 0]));
+  let remaining = startingChips;
+  const shares = SPLIT_SHARES[usable.length] ?? [];
+  for (let i = 0; i < usable.length - 1; i++) {
+    const d = usable[i]!;
+    const target = Math.floor((startingChips * (shares[i] ?? 0)) / d.value);
+    const count = Math.max(target, i === 0 ? 4 : 2);
+    const affordable = Math.min(count, Math.floor(remaining / d.value));
+    counts.set(d.id, affordable);
+    remaining -= affordable * d.value;
+  }
+  // Fill the rest greedily from the largest colour down
+  for (let i = usable.length - 1; i >= 0 && remaining > 0; i--) {
+    const d = usable[i]!;
+    const n = Math.floor(remaining / d.value);
+    if (n > 0) {
+      counts.set(d.id, (counts.get(d.id) ?? 0) + n);
+      remaining -= n * d.value;
+    }
+  }
+  if (remaining !== 0) return null;
+  return usable
+    .map((d) => ({ denomId: d.id, value: d.value, count: counts.get(d.id) ?? 0 }))
+    .filter((e) => e.count > 0);
+}

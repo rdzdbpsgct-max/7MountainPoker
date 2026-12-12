@@ -212,3 +212,54 @@ export function addAddOnToStack(player: Player, addOnChips: number): Player {
   if (player.chips === undefined) return player;
   return { ...player, chips: player.chips + (addOnChips || 0) };
 }
+
+/** Maximum number of players the setup accepts */
+export const MAX_SETUP_PLAYERS = 20;
+
+/**
+ * Parse a pasted list of names (WhatsApp message, spreadsheet column, CSV line).
+ * Splits on new lines, commas, semicolons and tabs, strips list markers like
+ * "1.", "2)", "-", "•", drops empties and case-insensitive duplicates.
+ */
+export function parsePlayerNameList(text: string, max = MAX_SETUP_PLAYERS): string[] {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const raw of text.split(/[\n\r,;\t]+/)) {
+    const name = raw
+      .replace(/\uFE0F/gu, '')
+      .replace(/^\s*\d+\s*[.):]/u, '')
+      .replace(/^[\s\-–•*✅👍☑]+/u, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 50);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    names.push(name);
+    if (names.length >= max) break;
+  }
+  return names;
+}
+
+/**
+ * Replace the player list with the given names. Existing entries keep their ids
+ * (seat order stays stable); missing ones are created. Needs at least 2 names.
+ */
+export function applyPlayerNameList(players: Player[], names: string[]): Player[] {
+  if (names.length < 2) return players;
+  return names.map((name, i) => {
+    const existing = players[i];
+    if (existing) return { ...existing, name };
+    return {
+      id: generatePlayerId(),
+      name,
+      rebuys: 0,
+      addOn: false,
+      status: 'active' as const,
+      placement: null,
+      eliminatedBy: null,
+      knockouts: 0,
+    };
+  });
+}

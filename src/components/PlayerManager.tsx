@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { Player } from '../domain/types';
-import { generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase } from '../domain/logic';
+import { generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, parsePlayerNameList, applyPlayerNameList } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 
@@ -19,6 +19,9 @@ interface Props {
 function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled, onShuffleToTables }: Props) {
   const { t } = useTranslation();
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [showPaste, setShowPaste] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+  const pastedNames = useMemo(() => parsePlayerNameList(pasteText), [pasteText]);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [showShuffleConfirm, setShowShuffleConfirm] = useState(false);
 
@@ -125,7 +128,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
   return (
     <div className="space-y-3">
       {/* Player count */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <label className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('playerManager.count')}</label>
         <NumberStepper
           value={players.length}
@@ -134,7 +137,52 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
           max={20}
           step={1}
         />
+        <button
+          type="button"
+          onClick={() => setShowPaste((v) => !v)}
+          aria-expanded={showPaste}
+          data-testid="player-paste-toggle"
+          className="ml-auto min-h-11 px-3 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-700/60 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        >
+          📋 {t('playerManager.pasteList')}
+        </button>
       </div>
+
+      {/* Paste a name list (WhatsApp, spreadsheet, CSV) */}
+      {showPaste && (
+        <div className="space-y-2 p-3 rounded-xl border border-gray-200 dark:border-gray-700/40 bg-gray-50 dark:bg-gray-800/40 animate-fade-in">
+          <label className="block text-xs text-gray-600 dark:text-gray-400" htmlFor="player-paste-input">{t('playerManager.pasteHint')}</label>
+          <textarea
+            id="player-paste-input"
+            value={pasteText}
+            onChange={(e) => setPasteText(e.target.value)}
+            rows={4}
+            maxLength={4000}
+            placeholder={t('playerManager.pastePlaceholder')}
+            data-testid="player-paste-input"
+            className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
+              {t('playerManager.pasteCount', { n: pastedNames.length })}
+            </span>
+            <button
+              type="button"
+              disabled={pastedNames.length < 2}
+              data-testid="player-paste-apply"
+              onClick={() => {
+                onChange(applyPlayerNameList(players, pastedNames), 0);
+                setPasteText('');
+                setShowPaste(false);
+              }}
+              className="ml-auto min-h-11 px-4 rounded-lg text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.97] transition"
+              style={{ backgroundColor: 'var(--accent-700)' }}
+            >
+              {t('playerManager.pasteApply', { n: pastedNames.length })}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Player list with seating controls */}
       {players.length > 0 && (

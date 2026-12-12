@@ -281,6 +281,7 @@ export function decodeResult7mpx(input: string): TournamentResult | null {
       knockouts: num(pr.knockouts, 0),
       bountyEarned: num(pr.bountyEarned, 0),
       netBalance: num(pr.netBalance, 0),
+      ...(typeof pr.eliminatedBy === 'string' && pr.eliminatedBy ? { eliminatedBy: str(pr.eliminatedBy).slice(0, 60) } : {}),
     };
   });
 

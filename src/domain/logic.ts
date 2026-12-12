@@ -10,6 +10,8 @@ export * from './chips';
 export * from './validation';
 export * from './tournament';
 export * from './settlement';
+export * from './branding';
+export * from './achievements';
 export * from './persistence';
 export * from './tables';
 export * from './league';

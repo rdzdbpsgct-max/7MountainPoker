@@ -455,6 +455,7 @@ export function shouldMergeToFinalTable(tables: Table[], players: Player[]): boo
 export function mergeToFinalTable(
   tables: Table[],
   players: Player[],
+  options?: { redraw?: boolean; random?: () => number },
 ): { tables: Table[]; moves: TableMove[]; unseated: string[] } {
   const moves: TableMove[] = [];
   const unseated: string[] = [];
@@ -484,6 +485,15 @@ export function mergeToFinalTable(
     }
   }
 
+  // Redraw: random seat order at the final table (standard tournament practice)
+  if (options?.redraw) {
+    const rnd = options.random ?? Math.random;
+    for (let i = allPlayers.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [allPlayers[i], allPlayers[j]] = [allPlayers[j]!, allPlayers[i]!];
+    }
+  }
+
   // Clear final table seats first
   finalTable.seats = finalTable.seats.map(s => ({ ...s, playerId: null }));
   finalTable.name = 'Final Table';
@@ -499,8 +509,9 @@ export function mergeToFinalTable(
     }
     finalTable.seats[seatIdx] = { ...finalTable.seats[seatIdx]!, playerId };
 
-    // Only create move if player was NOT already at the final table
-    if (fromTable.id !== finalTable.id) {
+    // Create a move if the player changes table — or seat, after a redraw
+    const toSeatNumber = finalTable.seats[seatIdx]!.seatNumber;
+    if (fromTable.id !== finalTable.id || (options?.redraw && fromSeat !== toSeatNumber)) {
       moves.push({
         playerId,
         playerName: playerMap.get(playerId)?.name ?? 'Unknown',

@@ -16,6 +16,7 @@ import { RebuyEditor } from './RebuyEditor';
 import { AddOnEditor } from './AddOnEditor';
 import { BountyEditor } from './BountyEditor';
 import { ChipEditor } from './ChipEditor';
+import { StackSplitPreview } from './StackSplitPreview';
 import { BlindGenerator } from './BlindGenerator';
 import { CollapsibleSection } from './CollapsibleSection';
 import { CollapsibleSubSection } from './CollapsibleSubSection';
@@ -290,6 +291,13 @@ export function SetupTabStructure({
           onChange={(chips) => setConfig((prev) => ({ ...prev, chips }))}
           levels={config.levels}
         />
+        {config.chips.enabled && (
+          <StackSplitPreview
+            startingChips={config.startingChips}
+            denominations={config.chips.denominations}
+            playerCount={config.players.length}
+          />
+        )}
         {/* Chip-Blind compatibility warning */}
         {blindChipConflicts.length > 0 && (
           <div className="mt-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg">

@@ -158,6 +158,8 @@ Entspricht dem `TournamentResult`.
   „Wer zahlt wem“ genutzt; fehlen sie, ist die Kasse ausgeglichen.
 - Seit v7.6.0 enthält `netBalance` bei Bounty-Turnieren auch den Bounty-Einsatz
   pro Einstieg (vorher zu hoch ausgewiesen).
+- Optional seit v7.7.0: `players[*].eliminatedBy` – Name der Person, die diesen
+  Spieler rausgeworfen hat (für die Liga-Statistik „Angstgegner“).
 
 `netBalance` ist abgeleitet (Auszahlung − Einsätze) und wird mitgeführt, damit
 Empfänger ohne Neuberechnung anzeigen können; sie DÜRFEN es aber neu berechnen.

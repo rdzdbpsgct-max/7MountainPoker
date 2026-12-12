@@ -465,7 +465,8 @@ export function buildTournamentResult(
   }
 
   // Aggregate re-entry groups into single player results
-  const aggregated: { name: string; bestPlace: number; bestChips: number | undefined; isActive: boolean; totalRebuys: number; hasAddOn: boolean; totalKnockouts: number; totalBuyIns: number; totalBountyEarned: number; dealPayout: number | undefined }[] = [];
+  const nameById = new Map(config.players.map((pl) => [pl.id, pl.name]));
+  const aggregated: { name: string; bestPlace: number; bestChips: number | undefined; isActive: boolean; totalRebuys: number; hasAddOn: boolean; totalKnockouts: number; totalBuyIns: number; totalBountyEarned: number; dealPayout: number | undefined; eliminatedBy: string | undefined }[] = [];
   for (const group of reEntryGroups.values()) {
     const bestInstance = group.reduce((best, p) => {
       if (p.status === 'active') return p;
@@ -487,6 +488,7 @@ export function buildTournamentResult(
       totalBuyIns: group.length, // Each entry costs one buy-in
       totalBountyEarned: group.reduce((sum, p) => sum + (p.bountyEarned ?? 0), 0),
       dealPayout: group.find((p) => p.dealPayout !== undefined)?.dealPayout,
+      eliminatedBy: !isActive && bestInstance.eliminatedBy ? nameById.get(bestInstance.eliminatedBy) : undefined,
     });
   }
 
@@ -526,6 +528,7 @@ export function buildTournamentResult(
       knockouts: p.totalKnockouts,
       bountyEarned,
       netBalance: payout + bountyEarned - totalCost,
+      ...(p.eliminatedBy && p.eliminatedBy !== p.name ? { eliminatedBy: p.eliminatedBy } : {}),
     };
   });
 

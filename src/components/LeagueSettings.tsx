@@ -49,6 +49,8 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
   const [decayFactor, setDecayFactor] = useState(
     () => league.weightedPointsConfig?.decayFactor ?? 0.85,
   );
+  const [countBestResults, setCountBestResults] = useState(() => league.countBestResults ?? 0);
+  const [qualificationSpots, setQualificationSpots] = useState(() => league.qualificationSpots ?? 0);
   const [minParticipation, setMinParticipation] = useState(
     () => league.minParticipation ?? 0,
   );
@@ -138,10 +140,12 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
       eloConfig: rankingAlgorithm === 'elo' ? { startRating: eloStartRating, kFactor: eloKFactor } : league.eloConfig,
       weightedPointsConfig: rankingAlgorithm === 'weightedPoints' ? { decayFactor } : league.weightedPointsConfig,
       minParticipation,
+      countBestResults: countBestResults > 0 ? countBestResults : undefined,
+      qualificationSpots: qualificationSpots > 0 ? qualificationSpots : undefined,
     };
     saveLeague(updated);
     onSaved();
-  }, [league, pointEntries, criteria, seasons, activeSeasonId, rankingAlgorithm, eloStartRating, eloKFactor, decayFactor, minParticipation, onSaved]);
+  }, [league, pointEntries, criteria, seasons, activeSeasonId, rankingAlgorithm, eloStartRating, eloKFactor, decayFactor, minParticipation, countBestResults, qualificationSpots, onSaved]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -247,6 +251,24 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                 <p className="text-2xs text-gray-500 dark:text-gray-400">{t('league.ranking.decayHint')}</p>
               </div>
             )}
+          </div>
+
+          {/* Drop results: best N count */}
+          <div data-testid="league-best-results">
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.ranking.bestResults')}</h3>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 pr-4">{t('league.ranking.bestResultsHint')}</p>
+              <NumberStepper value={countBestResults} onChange={setCountBestResults} min={0} max={52} step={1} label={t('league.ranking.bestResults')} />
+            </div>
+          </div>
+
+          {/* Qualification spots */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.ranking.qualification')}</h3>
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 pr-4">{t('league.ranking.qualificationHint')}</p>
+              <NumberStepper value={qualificationSpots} onChange={setQualificationSpots} min={0} max={50} step={1} label={t('league.ranking.qualification')} />
+            </div>
           </div>
 
           {/* Minimum Participation */}

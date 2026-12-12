@@ -217,6 +217,15 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
         </div>
       )}
 
+      {/* Unbalance alarm */}
+      {isUnbalanced && (
+        <div role="status" data-testid="table-unbalanced" className="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-900/20 text-xs text-amber-800 dark:text-amber-200">
+          ⚖️ {t('multiTable.unbalancedAlarm', {
+            tables: activeTables.map((tbl) => `${tbl.name}: ${activeCountMap.get(tbl.id) ?? 0}`).join(' · '),
+          })}
+        </div>
+      )}
+
       {/* Balance button */}
       {activeTables.length > 1 && (
         <button

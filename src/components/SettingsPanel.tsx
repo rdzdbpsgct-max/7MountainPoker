@@ -7,6 +7,7 @@ import { NumberStepper } from './NumberStepper';
 import { useTheme } from '../theme';
 import { CollapsibleSubSection } from './CollapsibleSubSection';
 import { SoundTestButton } from './SoundTestButton';
+import { BrandingEditor } from './BrandingEditor';
 
 interface Props {
   settings: Settings;
@@ -315,6 +316,14 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
               />
               <span className="text-xs text-gray-500 dark:text-gray-400">s</span>
             </div>
+          </div>
+
+          {/* Club branding */}
+          <div className="pt-3 border-t border-gray-200/60 dark:border-gray-700/30">
+            <BrandingEditor
+              branding={settings.displayBranding}
+              onChange={(displayBranding) => onChange({ ...settings, displayBranding })}
+            />
           </div>
         </div>
       </CollapsibleSubSection>

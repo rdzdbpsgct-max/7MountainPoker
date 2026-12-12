@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { GameDay } from '../domain/types';
 import type { LeaguePlayerStats } from '../domain/league';
-import { computeLeaguePlayerStats } from '../domain/logic';
+import { computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -19,6 +19,9 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
     () => computeLeaguePlayerStats(playerName, gameDays),
     [playerName, gameDays],
   );
+
+  const badges = useMemo(() => computePlayerBadges(playerName, gameDays), [playerName, gameDays]);
+  const rivalries = useMemo(() => computeRivalries(playerName, gameDays), [playerName, gameDays]);
 
   const totalGames = stats.pointsHistory.length;
   const totalPoints = totalGames > 0 ? stats.pointsHistory[totalGames - 1]!.cumulative : 0;
@@ -69,6 +72,48 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
         </div>
 
         <div className="px-5 py-4 space-y-4">
+          {/* Badges */}
+          {badges.length > 0 && (
+            <div data-testid="player-badges">
+              <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
+                {t('league.badges.title')}
+              </h3>
+              <ul className="flex flex-wrap gap-2">
+                {badges.map((b) => (
+                  <li
+                    key={b.id}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/40 text-sm"
+                    title={t(`league.badges.${b.id}Desc` as Parameters<typeof t>[0], { n: b.value })}
+                  >
+                    <span aria-hidden="true">{b.icon}</span>
+                    <span className="font-medium text-gray-800 dark:text-gray-100">{t(`league.badges.${b.id}` as Parameters<typeof t>[0])}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">×{b.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Rivalries */}
+          {(rivalries.nemesis || rivalries.favoriteVictim) && (
+            <div className="grid grid-cols-2 gap-2" data-testid="player-rivals">
+              {rivalries.nemesis && (
+                <div className="p-2.5 rounded-lg bg-red-50 dark:bg-red-900/15 border border-red-200 dark:border-red-800/30">
+                  <div className="text-xs text-red-700 dark:text-red-300">😈 {t('league.badges.nemesis')}</div>
+                  <div className="font-semibold text-gray-900 dark:text-white truncate">{rivalries.nemesis.name}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">{t('league.badges.nemesisDesc', { n: rivalries.nemesis.count })}</div>
+                </div>
+              )}
+              {rivalries.favoriteVictim && (
+                <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/15 border border-emerald-200 dark:border-emerald-800/30">
+                  <div className="text-xs text-emerald-700 dark:text-emerald-300">🎯 {t('league.badges.victim')}</div>
+                  <div className="font-semibold text-gray-900 dark:text-white truncate">{rivalries.favoriteVictim.name}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">{t('league.badges.victimDesc', { n: rivalries.favoriteVictim.count })}</div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Form (last 5) */}
           {stats.formLast5.length > 0 && (
             <div>

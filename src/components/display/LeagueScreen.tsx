@@ -58,6 +58,9 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
                 {isLive && <td className="py-2 text-center"><RankChangeBadge change={s.rankChange} /></td>}
                 <td className="py-2 font-medium">
                   {s.name}
+                  {s.qualified && (
+                    <span className="ml-2 px-1.5 rounded-md text-sm font-bold bg-emerald-900/50 text-emerald-300" aria-label={t('league.ranking.qualifiedBadge')}>Q</span>
+                  )}
                   {s.corrections !== 0 && (
                     <span className={`ml-1 text-xs ${s.corrections > 0 ? 'text-green-400' : 'text-red-400'}`}>
                       ({s.corrections > 0 ? '+' : ''}{s.corrections})

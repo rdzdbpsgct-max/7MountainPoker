@@ -140,6 +140,8 @@ export interface MultiTableConfig {
   dissolveThreshold: number;
   /** Automatically balance tables after each elimination */
   autoBalanceOnElimination: boolean;
+  /** Redraw seats randomly when the final table forms. Default: true */
+  finalTableRedraw?: boolean | undefined;
 }
 
 export interface TournamentConfig {
@@ -180,6 +182,18 @@ export interface DisplayScreenConfig {
 
 export type DisplayLayout = 'standard' | 'compact' | 'timer-only' | 'ultra-large';
 
+/** Club branding shown on the TV display (all optional) */
+export interface DisplayBranding {
+  clubName?: string | undefined;
+  tagline?: string | undefined;
+  /** Small PNG/JPEG/WebP data URL (scaled to max 256 px) */
+  logoDataUrl?: string | undefined;
+  /** Text for the sponsor/club slide in the rotation */
+  sponsorText?: string | undefined;
+  /** Burn-in protection: shift the display by a few pixels. Default: on */
+  burnInShift?: boolean | undefined;
+}
+
 export type AccentColor = 'emerald' | 'blue' | 'purple' | 'red' | 'amber' | 'cyan';
 
 export type BackgroundImage = 'none' | 'felt-green' | 'felt-blue' | 'felt-red' | 'casino' | 'dark-wood' | 'abstract' | 'midnight' | 'sunset';
@@ -204,6 +218,8 @@ export interface Settings {
   displayRotationInterval?: number | undefined;
   /** Display layout for TV mode. Default: 'standard'. */
   displayLayout?: DisplayLayout | undefined;
+  /** Club branding for TV mode (logo, name, tagline, sponsor slide). */
+  displayBranding?: DisplayBranding | undefined;
   /** Per-category audio toggles. All default to true. */
   audioCategories?: {
     voice: boolean;
@@ -248,6 +264,8 @@ export interface PlayerResult {
   knockouts: number;
   bountyEarned: number;
   netBalance: number;
+  /** Name of the player who eliminated this one (last elimination) */
+  eliminatedBy?: string | undefined;
 }
 
 export interface TournamentResult {
@@ -389,6 +407,10 @@ export interface League {
   weightedPointsConfig?: WeightedPointsConfig | undefined;
   /** Minimum game days to appear in standings (absolute count) */
   minParticipation?: number | undefined;
+  /** Only the best N game-day results count (drop results); 0/undefined = all */
+  countBestResults?: number | undefined;
+  /** Top N places qualify (e.g. for a final table); 0/undefined = off */
+  qualificationSpots?: number | undefined;
 }
 
 export interface LeagueStanding {
@@ -418,6 +440,10 @@ export interface ExtendedLeagueStanding extends LeagueStanding {
   weightedPoints?: number | undefined;
   /** Whether player meets minimum participation threshold */
   meetsMinParticipation?: boolean | undefined;
+  /** Points not counted because only the best N results count */
+  droppedPoints?: number | undefined;
+  /** Within the qualification spots (league.qualificationSpots) */
+  qualified?: boolean | undefined;
   /** Live: status in the currently running league tournament (undefined = not playing today) */
   liveStatus?: 'active' | 'eliminated' | undefined;
   /** Live: final place in today's tournament (only set when eliminated) */
@@ -440,6 +466,8 @@ export interface GameDayParticipant {
   netBalance: number;
   /** Number of players eliminated by this player */
   knockouts?: number | undefined;
+  /** Name of the player who eliminated this one (for nemesis statistics) */
+  eliminatedBy?: string | undefined;
   /** When true, this player is a guest and may be excluded from overall standings */
   isGuest?: boolean | undefined;
   /** Optional link to RegisteredPlayer for stable identity */

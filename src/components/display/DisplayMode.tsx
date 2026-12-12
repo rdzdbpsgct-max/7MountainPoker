@@ -1,9 +1,9 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, memo } from 'react';
-import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Table, ExtendedLeagueStanding, DisplayScreenConfig, DisplayLayout, Currency } from '../../domain/types';
+import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Table, ExtendedLeagueStanding, DisplayScreenConfig, DisplayLayout, Currency, DisplayBranding } from '../../domain/types';
 import { CURRENCY_SYMBOLS } from '../../domain/types';
 import { getLayoutConfig } from '../../domain/displayLayouts';
 import { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL } from '../../domain/configPersistence';
-import { formatTime, getLevelLabel, getBlindsText, computePrizePool, computeAverageStackInBB, computeRebuyPot, isRebuyActive } from '../../domain/logic';
+import { formatTime, getLevelLabel, getBlindsText, computePrizePool, computeAverageStackInBB, computeRebuyPot, isRebuyActive, hasSponsorSlide, computeBurnInOffset } from '../../domain/logic';
 import { useTranslation } from '../../i18n';
 import { PlayersScreen } from './PlayersScreen';
 import { StatsScreen } from './StatsScreen';
@@ -15,7 +15,7 @@ import { LeagueScreen } from './LeagueScreen';
 import { SidePotScreen } from './SidePotScreen';
 import type { SidePotDisplayData } from './SidePotScreen';
 
-type SecondaryScreen = 'players' | 'stats' | 'payout' | 'schedule' | 'chips' | 'seating' | 'league' | 'sidepot';
+type SecondaryScreen = 'players' | 'stats' | 'payout' | 'schedule' | 'chips' | 'seating' | 'league' | 'sponsor' | 'sidepot';
 
 interface Props {
   timerState: TimerState;
@@ -46,6 +46,7 @@ interface Props {
   displayScreens?: DisplayScreenConfig[] | undefined;
   displayRotationInterval?: number | undefined;
   displayLayout?: DisplayLayout | undefined;
+  branding?: DisplayBranding | undefined;
   currency?: Currency | undefined;
 }
 
@@ -181,6 +182,7 @@ export function DisplayMode({
   displayScreens,
   displayRotationInterval,
   displayLayout,
+  branding,
   currency,
 }: Props) {
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
@@ -223,11 +225,21 @@ export function DisplayMode({
     if (enabledScreenIds.has('chips') && chipConfig?.enabled) screens.push('chips');
     if (enabledScreenIds.has('seating') && players.length > 0) screens.push('seating');
     if (enabledScreenIds.has('league') && leagueStandings && leagueStandings.length > 0) screens.push('league');
+    if (hasSponsorSlide(branding)) screens.push('sponsor');
     if (sidePotData && sidePotData.pots.length > 0) screens.push('sidepot');
     // Fallback: ensure at least one screen
     if (screens.length === 0) screens.push('players');
     return screens;
-  }, [enabledScreenIds, chipConfig?.enabled, players.length, leagueStandings, sidePotData]);
+  }, [enabledScreenIds, chipConfig?.enabled, players.length, leagueStandings, sidePotData, branding]);
+
+  // Burn-in protection: shift the whole display by a few pixels every couple of minutes
+  const burnInEnabled = branding?.burnInShift !== false;
+  const [burnIn, setBurnIn] = useState(() => computeBurnInOffset(Date.now()));
+  useEffect(() => {
+    if (!burnInEnabled) return;
+    const id = setInterval(() => setBurnIn(computeBurnInOffset(Date.now())), 30_000);
+    return () => clearInterval(id);
+  }, [burnInEnabled]);
 
   const screensRef = useRef(secondaryScreens);
   useEffect(() => {
@@ -285,8 +297,10 @@ export function DisplayMode({
   }, [handleKeyDown]);
 
   // Ticker banner items (must be before early return to satisfy hook rules)
+  const tagline = branding?.tagline;
   const tickerItems = useMemo(() => {
     const items: string[] = [];
+    if (tagline) items.push(tagline);
     items.push(`${activePlayerCount}/${totalPlayerCount} ${t('display.playersRemaining')}`);
     const pool = computePrizePool(players, buyIn, rebuy.rebuyCost, addOn.enabled ? addOn.cost : 0, rebuy.separatePot, payout);
     items.push(`${t('stats.prizePool')}: ${pool} ${sym}`);
@@ -311,7 +325,7 @@ export function DisplayMode({
       items.push(t('display.rebuyActive'));
     }
     return items;
-  }, [activePlayerCount, totalPlayerCount, players, buyIn, rebuy, addOn, payout, levels, timerState.currentLevelIndex, averageStack, tournamentElapsed, t, sym]);
+  }, [tagline, activePlayerCount, totalPlayerCount, players, buyIn, rebuy, addOn, payout, levels, timerState.currentLevelIndex, averageStack, tournamentElapsed, t, sym]);
 
   const currentLevel = levels[timerState.currentLevelIndex];
   if (!currentLevel) return null;
@@ -334,12 +348,27 @@ export function DisplayMode({
     : undefined;
 
   return (
-    <div role="region" aria-label={tournamentName || t('app.title')} className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col select-none overflow-hidden">
-      {/* Top bar: tournament name + players + exit */}
+    <div
+      role="region"
+      aria-label={tournamentName || t('app.title')}
+      className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col select-none overflow-hidden"
+      style={burnInEnabled ? { transform: `translate(${burnIn.x}px, ${burnIn.y}px)` } : undefined}
+      data-testid="display-root"
+    >
+      {/* Top bar: club branding + tournament name + players + exit */}
       <div className="flex items-center justify-between px-6 py-2 border-b border-gray-800/60">
-        <h1 className="text-base font-bold text-gray-300 tracking-tight truncate max-w-[50vw]">
-          {tournamentName || t('app.title')}
-        </h1>
+        <div className="flex items-center gap-3 min-w-0 max-w-[55vw]">
+          {branding?.logoDataUrl && (
+            <img src={branding.logoDataUrl} alt="" className="h-8 w-auto max-w-24 object-contain shrink-0" data-testid="display-logo" />
+          )}
+          {branding?.clubName && (
+            <span className="text-base font-semibold text-gray-200 truncate shrink-0 max-w-[25vw]">{branding.clubName}</span>
+          )}
+          {branding?.clubName && <span className="text-gray-600" aria-hidden="true">·</span>}
+          <h1 className="text-base font-bold text-gray-300 tracking-tight truncate">
+            {tournamentName || t('app.title')}
+          </h1>
+        </div>
         <div className="flex items-center gap-4">
           {/* Secondary screen indicator dots */}
           {secondaryScreens.length > 1 && (
@@ -364,6 +393,7 @@ export function DisplayMode({
                   chips: t('display.screen.chips'),
                   seating: t('display.screen.seating'),
                   league: t('display.screen.league'),
+                  sponsor: t('display.screen.sponsor'),
                   sidepot: t('display.screen.sidepot'),
                 };
                 return (
@@ -538,6 +568,19 @@ export function DisplayMode({
             )}
             {activeSecondary === 'league' && leagueName && leagueStandings && (
               <LeagueScreen leagueName={leagueName} standings={leagueStandings} currency={currency} />
+            )}
+            {activeSecondary === 'sponsor' && branding && (
+              <div className="h-full flex flex-col items-center justify-center gap-4 px-8 text-center animate-fade-in" data-testid="display-sponsor">
+                {branding.logoDataUrl && (
+                  <img src={branding.logoDataUrl} alt="" className="max-h-[45%] max-w-[50%] object-contain" />
+                )}
+                {branding.clubName && (
+                  <p className="font-bold text-gray-100" style={{ fontSize: 'clamp(1.75rem, 4vw, 3.5rem)' }}>{branding.clubName}</p>
+                )}
+                {branding.sponsorText && (
+                  <p className="text-gray-300 max-w-4xl" style={{ fontSize: 'clamp(1.1rem, 2.4vw, 2rem)' }}>{branding.sponsorText}</p>
+                )}
+              </div>
             )}
             {activeSecondary === 'sidepot' && sidePotData && (
               <SidePotScreen data={sidePotData} />

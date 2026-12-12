@@ -13,6 +13,7 @@ import type {
   PotResult,
   PlayerPayout,
   DisplayScreenConfig,
+  DisplayBranding,
   DisplayLayout,
   Currency,
 } from './types';
@@ -54,6 +55,7 @@ export interface DisplayStatePayload {
   displayRotationInterval?: number | undefined;
   /** Display layout variant. undefined = 'standard'. */
   displayLayout?: DisplayLayout | undefined;
+  branding?: DisplayBranding | undefined;
   /** Currency code for display. undefined = 'EUR'. */
   currency?: Currency | undefined;
 }
