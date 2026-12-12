@@ -12,5 +12,5 @@ export function RankChangeBadge({ change }: { change: number | undefined }) {
   if (change < 0) {
     return <span className="text-xs font-semibold text-red-600 dark:text-red-400" aria-label={t('leagueLive.down', { n: -change })}>▼{-change}</span>;
   }
-  return <span className="text-xs text-gray-400 dark:text-gray-500" aria-label={t('leagueLive.same')}>–</span>;
+  return <span className="text-xs text-gray-500 dark:text-gray-400" aria-label={t('leagueLive.same')}>–</span>;
 }

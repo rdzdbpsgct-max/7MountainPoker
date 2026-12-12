@@ -8,7 +8,7 @@ export function LanguageSwitcher() {
         onClick={() => setLanguage('de')}
         title="Deutsch"
         aria-label={t('language.selectDE')}
-        className={`px-2.5 py-1.5 text-sm font-medium transition-colors ${
+        className={`min-h-11 min-w-10 px-2.5 py-1.5 text-sm font-medium transition-colors ${
           language === 'de'
             ? 'text-white'
             : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -21,7 +21,7 @@ export function LanguageSwitcher() {
         onClick={() => setLanguage('en')}
         title="English"
         aria-label={t('language.selectEN')}
-        className={`px-2.5 py-1.5 text-sm font-medium transition-colors ${
+        className={`min-h-11 min-w-10 px-2.5 py-1.5 text-sm font-medium transition-colors ${
           language === 'en'
             ? 'text-white'
             : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'

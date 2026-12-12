@@ -107,7 +107,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
                 min={1}
                 step={1}
               />
-              <span className="text-gray-400 dark:text-gray-500 text-xs">{sym}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
             </div>
           )}
 
@@ -126,7 +126,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
                       min={1}
                       step={1}
                     />
-                    <span className="text-gray-400 dark:text-gray-500 text-xs">{sym}</span>
+                    <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
                     <button
                       onClick={() => removePoolEntry(i)}
                       className="ml-1 px-2 py-1 text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs font-medium transition-colors"
@@ -154,7 +154,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
 
               {/* Quick presets */}
               <div className="space-y-1">
-                <label className="text-xs text-gray-400 dark:text-gray-500">{t('bountyEditor.poolPreset')}</label>
+                <label className="text-xs text-gray-500 dark:text-gray-400">{t('bountyEditor.poolPreset')}</label>
                 <div className="flex flex-wrap gap-1.5">
                   {MYSTERY_PRESETS.map((preset, i) => (
                     <button
@@ -170,7 +170,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
             </div>
           )}
 
-          <p className="text-xs text-gray-400 dark:text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {t('bountyEditor.description')}
           </p>
         </div>

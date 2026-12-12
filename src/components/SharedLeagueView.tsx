@@ -70,7 +70,7 @@ export function SharedLeagueView({ leagueName, standings, onClose }: Props) {
                   s.rank === 1 ? 'text-amber-500' :
                   s.rank === 2 ? 'text-gray-600 dark:text-gray-300' :
                   s.rank === 3 ? 'text-amber-700' :
-                  'text-gray-400 dark:text-gray-500'
+                  'text-gray-500 dark:text-gray-400'
                 }`}>
                   {medal(s.rank)}
                 </span>

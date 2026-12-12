@@ -228,7 +228,7 @@ export function LeagueView({ onStartTournament }: Props) {
                   <button
                     onClick={handleStartGameDay}
                     className="px-3 py-1.5 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md active:scale-[0.97]"
-                    style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+                    style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
                   >
                     {t('league.gameDays.startNew')}
                   </button>
@@ -252,7 +252,7 @@ export function LeagueView({ onStartTournament }: Props) {
                   </button>
                   <button
                     onClick={() => setShowSettings(true)}
-                    className="px-3 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-sm transition-colors"
+                    className="px-3 py-2 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-sm transition-colors"
                     title={t('league.settings.title')}
                     aria-label={t('league.settings.title')}
                   >
@@ -270,12 +270,12 @@ export function LeagueView({ onStartTournament }: Props) {
                         autoFocus
                       />
                       <button onClick={() => handleRenameLeague(selectedLeague.id)} className="text-xs px-3 py-1.5 rounded" style={{ color: 'var(--accent-text)' }} aria-label={t('accessibility.confirm')}>✓</button>
-                      <button onClick={() => setEditingName(null)} className="text-xs text-gray-400 px-3 py-1.5 rounded" aria-label={t('accessibility.cancel')}>✗</button>
+                      <button onClick={() => setEditingName(null)} className="text-xs text-gray-500 dark:text-gray-400 px-3 py-1.5 rounded" aria-label={t('accessibility.cancel')}>✗</button>
                     </div>
                   ) : (
                     <button
                       onClick={() => { setEditingName(selectedLeague.id); setEditNameValue(selectedLeague.name); }}
-                      className="px-3 py-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-sm transition-colors"
+                      className="px-3 py-2 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-sm transition-colors"
                       title={t('league.view.editName')}
                       aria-label={t('league.view.editName')}
                     >
@@ -285,12 +285,12 @@ export function LeagueView({ onStartTournament }: Props) {
                   {confirmDeleteId === selectedLeague.id ? (
                     <div className="flex items-center gap-1">
                       <button onClick={() => handleDeleteLeague(selectedLeague.id)} className="text-xs px-3 py-1.5 text-red-600 dark:text-red-400 font-medium">{t('league.view.confirmDelete')}</button>
-                      <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-3 py-1.5 text-gray-400">{t('league.view.cancel')}</button>
+                      <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-3 py-1.5 text-gray-500 dark:text-gray-400">{t('league.view.cancel')}</button>
                     </div>
                   ) : (
                     <button
                       onClick={() => setConfirmDeleteId(selectedLeague.id)}
-                      className="px-3 py-2 text-gray-400 hover:text-red-500 text-sm transition-colors"
+                      className="px-3 py-2 text-gray-500 dark:text-gray-400 hover:text-red-500 text-sm transition-colors"
                       title={t('league.view.deleteLeague')}
                       aria-label={t('accessibility.delete')}
                     >
@@ -322,7 +322,7 @@ export function LeagueView({ onStartTournament }: Props) {
             <button
               onClick={() => setShowCreationModal(true)}
               className="px-4 py-2 text-white rounded-lg font-medium shadow-md"
-              style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+              style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
             >
               {t('league.view.createFirst')}
             </button>
@@ -458,8 +458,8 @@ export function LeagueView({ onStartTournament }: Props) {
       {/* Correction Modal (Step 17) */}
       {showCorrectionModal && selectedLeague && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm animate-scale-in p-5 space-y-4">
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">{t('league.correction.title')}</h3>
+          <div role="dialog" aria-modal="true" aria-labelledby="league-correction-title" className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm animate-scale-in p-5 space-y-4">
+            <h3 id="league-correction-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('league.correction.title')}</h3>
 
             <div>
               <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.correction.player')}</label>
@@ -484,7 +484,7 @@ export function LeagueView({ onStartTournament }: Props) {
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
                 placeholder={t('league.correction.pointsPlaceholder')}
               />
-              <p className="text-2xs text-gray-400 mt-0.5">{t('league.correction.hint')}</p>
+              <p className="text-2xs text-gray-500 dark:text-gray-400 mt-0.5">{t('league.correction.hint')}</p>
             </div>
 
             <div>
@@ -504,7 +504,7 @@ export function LeagueView({ onStartTournament }: Props) {
                 onClick={handleAddCorrection}
                 disabled={!correctionPlayer.trim() || correctionPoints === 0}
                 className="px-4 py-2 text-white rounded-lg text-sm font-medium shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+                style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
               >
                 {t('league.correction.add')}
               </button>

@@ -5,6 +5,26 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.5.0] – 2026-12-12
+
+### Bedienung & Barrierefreiheit
+
+- **Einrichtungs-Assistent**: 5 statt 6 Schritte, Währung wählbar, am Ende „▶ Jetzt starten“ (startet wirklich das Turnier) oder „Erst anpassen“. Als echter Dialog für Screenreader ausgezeichnet.
+- **Setup-Tabs**: Kurzbeschriftung auch auf dem Handy, Status (vollständig / Warnung / unvollständig) wird vorgelesen, 48 px hohe Tabs. Wischen wechselt den Tab nur noch bei klarer Wischgeste mit dem Finger — nicht mehr beim Ziehen von Reglern oder Spielern.
+- **Ton testen**: Button „🔊 Ton testen“ in Start → Audio & Ansagen und in den Spiel-Einstellungen. Im Spiel erscheint ein gelber Hinweis, wenn der Browser den Ton blockiert — ein Tipp genügt. Teilen-Dialog erklärt, dass der Ton immer vom Timer-Gerät kommt.
+- **Audio-Einstellungen** liegen jetzt im Tab „Start“ direkt vor dem Turnierstart.
+- **Zeitkorrektur −1′ / +1′** im Spiel, ohne die Uhr anzuhalten.
+- **Kopfbereich**: seltene Funktionen (Serien, Historie, Statistik, App installieren, Assistent, Tour) im ⋯-Menü; alle Schaltflächen mindestens 44 px groß.
+- **Tastenkürzel** abschaltbar (⚙️). Kürzel reagieren nicht mehr, solange ein Dialog offen ist oder ein Button/Eingabefeld den Fokus hat; gedrückt gehaltene Tasten springen nicht mehr mehrere Level weiter. ⌘Z bleibt immer aktiv.
+- **TV-Modus**: Wechsel der unteren Screens anhalten (⏸ / Taste P) oder Screen per Punkt anheften, z. B. die Auszahlung in der Bubble.
+- **Screenreader**: Timer meldet nur noch Levelwechsel sowie 5- und 1-Minuten-Marke statt alle 15 Sekunden; Dialog-Rollen für Statistik, Liga-Korrektur und „Was ist neu“.
+- **Kontraste** nach WCAG AA: weiße Schrift auf Akzentfarben 700/800, graue Hilfetexte dunkler (Hell) bzw. heller (Dunkel), Amber-Badges lesbar.
+- **Tour** zeigt nur noch auf vorhandene Elemente (Vorlagen, Setup-Tabs, Ligen, Datensicherung).
+- Übersetzt: TV-Spaltenköpfe, „Pts“, „Close“.
+- 11 neue Unit-Tests + 1 E2E — **1482 Unit + 24 E2E grün**.
+
+---
+
 ## [7.4.0] – 2026-12-12
 
 ### Zuverlässigkeit & Datensicherheit

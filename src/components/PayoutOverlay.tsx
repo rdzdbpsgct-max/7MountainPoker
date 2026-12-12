@@ -56,7 +56,7 @@ export function PayoutOverlay({ config, players, onClose }: Props) {
         </h2>
         <button
           onClick={onClose}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
           aria-label={t('payout.overlay.close')}
         >
           ✕
@@ -94,7 +94,7 @@ export function PayoutOverlay({ config, players, onClose }: Props) {
           onChange={(e) => setSimulatedCount(Number(e.target.value))}
           className="w-full accent-[var(--accent-500)]"
         />
-        <div className="flex justify-between text-2xs text-gray-400 mt-0.5">
+        <div className="flex justify-between text-2xs text-gray-500 dark:text-gray-400 mt-0.5">
           <span>{sliderMin}</span>
           <span>{totalPlayers}</span>
         </div>

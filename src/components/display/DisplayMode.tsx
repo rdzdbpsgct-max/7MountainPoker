@@ -235,10 +235,12 @@ export function DisplayMode({
   }, [secondaryScreens]);
 
   const [activeSecondary, setActiveSecondary] = useState<SecondaryScreen>('players');
+  // Rotation can be paused / a screen pinned (WCAG 2.2.2), e.g. payouts during the bubble.
+  const [rotationPaused, setRotationPaused] = useState(false);
 
   // Auto-rotate secondary area at configured interval
   useEffect(() => {
-    if (secondaryScreens.length <= 1) return;
+    if (secondaryScreens.length <= 1 || rotationPaused) return;
     const id = setInterval(() => {
       setActiveSecondary((prev) => {
         const screens = screensRef.current;
@@ -247,7 +249,7 @@ export function DisplayMode({
       });
     }, rotationIntervalMs);
     return () => clearInterval(id);
-  }, [secondaryScreens, rotationIntervalMs]);
+  }, [secondaryScreens, rotationIntervalMs, rotationPaused]);
 
   // Keyboard: Arrow keys for manual secondary navigation, T/Escape to exit
   const handleKeyDown = useCallback(
@@ -266,6 +268,9 @@ export function DisplayMode({
           const idx = screens.indexOf(prev);
           return screens[(idx - 1 + screens.length) % screens.length]!;
         });
+      } else if (e.code === 'KeyP') {
+        e.preventDefault();
+        setRotationPaused((p) => !p);
       } else if (e.code === 'KeyT' || e.code === 'Escape') {
         e.preventDefault();
         onExit();
@@ -329,7 +334,7 @@ export function DisplayMode({
     : undefined;
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col select-none overflow-hidden">
+    <div role="region" aria-label={tournamentName || t('app.title')} className="fixed inset-0 z-50 bg-gray-950 text-white flex flex-col select-none overflow-hidden">
       {/* Top bar: tournament name + players + exit */}
       <div className="flex items-center justify-between px-6 py-2 border-b border-gray-800/60">
         <h1 className="text-base font-bold text-gray-300 tracking-tight truncate max-w-[50vw]">
@@ -338,30 +343,43 @@ export function DisplayMode({
         <div className="flex items-center gap-4">
           {/* Secondary screen indicator dots */}
           {secondaryScreens.length > 1 && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setRotationPaused((p) => !p)}
+                data-testid="display-rotation-toggle"
+                aria-pressed={rotationPaused}
+                aria-label={rotationPaused ? t('display.resumeRotation') : t('display.pauseRotation')}
+                title={rotationPaused ? t('display.resumeRotation') : t('display.pauseRotation')}
+                className={`min-w-8 min-h-8 px-2 rounded-md text-xs font-semibold transition-colors ${rotationPaused ? 'bg-amber-500 text-gray-900' : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800'}`}
+              >
+                {rotationPaused ? `📌 ${t('display.pinned')}` : '⏸'}
+              </button>
               {secondaryScreens.map((s) => {
                 const screenLabels: Record<SecondaryScreen, string> = {
-                  players: 'Player Overview',
-                  stats: 'Statistics',
-                  payout: 'Payouts',
-                  schedule: 'Blind Schedule',
-                  chips: 'Chip Values',
-                  seating: 'Seating',
-                  league: 'League',
-                  sidepot: 'Side Pots',
+                  players: t('display.screen.players'),
+                  stats: t('display.screen.stats'),
+                  payout: t('display.screen.payout'),
+                  schedule: t('display.screen.schedule'),
+                  chips: t('display.screen.chips'),
+                  seating: t('display.screen.seating'),
+                  league: t('display.screen.league'),
+                  sidepot: t('display.screen.sidepot'),
                 };
                 return (
                   <button
                     key={s}
-                    onClick={() => setActiveSecondary(s)}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      s === activeSecondary
-                        ? ''
-                        : 'bg-gray-600 hover:bg-gray-500'
-                    }`}
-                    style={s === activeSecondary ? { backgroundColor: 'var(--accent-400)', boxShadow: `0 0 6px var(--accent-glow)` } : undefined}
-                    aria-label={screenLabels[s]}
-                  />
+                    type="button"
+                    onClick={() => { setActiveSecondary(s); setRotationPaused(true); }}
+                    className="min-w-6 min-h-8 flex items-center justify-center group"
+                    aria-label={`${screenLabels[s]} – ${t('display.pinScreen')}`}
+                    aria-current={s === activeSecondary ? 'true' : undefined}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${s === activeSecondary ? '' : 'bg-gray-600 group-hover:bg-gray-400'}`}
+                      style={s === activeSecondary ? { backgroundColor: 'var(--accent-400)', boxShadow: `0 0 6px var(--accent-glow)` } : undefined}
+                    />
+                  </button>
                 );
               })}
             </div>
@@ -476,7 +494,7 @@ export function DisplayMode({
       {layoutConfig.showSecondary && (
         <>
           <div className="border-t border-gray-800/60" />
-          <div className="overflow-hidden px-6 py-3 animate-fade-in" aria-live="polite" style={{ flex: layoutConfig.secondaryFlex }} key={activeSecondary}>
+          <div className="overflow-hidden px-6 py-3 animate-fade-in" style={{ flex: layoutConfig.secondaryFlex }} key={activeSecondary}>
             {activeSecondary === 'players' && (
               <PlayersScreen players={players} />
             )}
@@ -533,9 +551,9 @@ export function DisplayMode({
       {/* Bottom bar: rotation hint */}
       {layoutConfig.showRotationHint && (
         <div className="px-6 py-1 border-t border-gray-800/60 text-center">
-          <p className="text-gray-600 text-2xs">
+          <p className="text-gray-400 text-2xs">
             {secondaryScreens.length > 1
-              ? `${t('display.rotationHint', { n: rotationIntervalMs / 1000 })} · ← → ${t('display.navigate')}`
+              ? `${rotationPaused ? t('display.pinned') : t('display.rotationHint', { n: rotationIntervalMs / 1000 })} · ← → ${t('display.navigate')} · P ${t('display.pauseKey')}`
               : `← → ${t('display.navigate')}`
             }
           </p>

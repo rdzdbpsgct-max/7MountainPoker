@@ -303,7 +303,7 @@ function SeriesEntry({
             <span className="font-medium text-gray-900 dark:text-white truncate">
               {series.name || t('series.namePlaceholder')}
             </span>
-            <span className="text-xs text-gray-400 dark:text-gray-500 tabular-nums">{dateStr}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{dateStr}</span>
             {isLinked && (
               <span className="text-xs px-1.5 py-0.5 rounded-full font-medium" style={{ backgroundColor: 'color-mix(in srgb, var(--accent-500) 15%, transparent)', color: 'var(--accent-text)' }}>
                 {t('series.linked')}
@@ -417,7 +417,7 @@ function SeriesEntry({
                         min={0}
                         step={1}
                       />
-                      <span className="text-gray-400 dark:text-gray-500 text-xs">{t('series.rankingPoints')}</span>
+                      <span className="text-gray-500 dark:text-gray-400 text-xs">{t('series.rankingPoints')}</span>
                       <button
                         onClick={() => {
                           const entries = series.pointSystem.entries.filter((_, idx) => idx !== i);
@@ -589,7 +589,7 @@ function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
               <td className="py-1.5 pr-2 tabular-nums">{MEDAL[i] ?? i + 1}</td>
               <td className="py-1.5 pr-2 font-medium">
                 {s.name}
-                {!s.qualified && <span className="ml-1 text-xs text-gray-400">(*)</span>}
+                {!s.qualified && <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(*)</span>}
               </td>
               <td className="py-1.5 pr-2 text-center tabular-nums font-bold">{s.points}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.tournaments}</td>

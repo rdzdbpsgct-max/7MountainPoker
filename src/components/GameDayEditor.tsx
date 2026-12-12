@@ -188,7 +188,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
+            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
             aria-label={t('accessibility.close')}
           >
             ✕
@@ -249,7 +249,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
               min={0}
               max={999999}
             />
-            <span className="text-xs text-gray-400">{currencySymbol}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{currencySymbol}</span>
           </div>
 
           {/* Add Player */}
@@ -268,7 +268,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
             <button
               onClick={handleAddPlayer}
               className="px-3 py-1.5 text-white rounded-lg text-sm font-medium"
-              style={{ backgroundColor: 'var(--accent-600)' }}
+              style={{ backgroundColor: 'var(--accent-700)' }}
             >
               + {t('league.editor.addPlayer')}
             </button>
@@ -367,7 +367,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => handleMoveUp(idx)}
-                              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-8 min-h-8"
+                              className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-8 min-h-8"
                               disabled={idx === 0}
                               aria-label={t('accessibility.moveUp')}
                             >
@@ -375,7 +375,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                             </button>
                             <button
                               onClick={() => handleMoveDown(idx)}
-                              className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-8 min-h-8"
+                              className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-8 min-h-8"
                               disabled={idx === participants.length - 1}
                               aria-label={t('accessibility.moveDown')}
                             >
@@ -434,7 +434,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
             onClick={handleSave}
             disabled={participants.length < 2}
             className="px-4 py-2 text-white rounded-lg text-sm font-medium shadow-md transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
           >
             {t('league.editor.save')}
           </button>

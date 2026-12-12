@@ -327,7 +327,7 @@ export function LeagueCharts({ standings, gameDays, currencySymbol }: Props) {
               className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-all border ${
                 active
                   ? 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 shadow-sm'
-                  : 'bg-transparent border-gray-200 dark:border-gray-700/40 text-gray-400 dark:text-gray-500'
+                  : 'bg-transparent border-gray-200 dark:border-gray-700/40 text-gray-500 dark:text-gray-400'
               }`}
             >
               <span

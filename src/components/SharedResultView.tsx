@@ -56,12 +56,12 @@ export function SharedResultView({ result, onClose }: Props) {
                     player.place === 1 ? 'text-amber-500' :
                     player.place === 2 ? 'text-gray-600 dark:text-gray-300' :
                     player.place === 3 ? 'text-amber-700' :
-                    'text-gray-400 dark:text-gray-500'
+                    'text-gray-500 dark:text-gray-400'
                   }`}>
                     {placeEmoji(player.place)}
                   </span>
                   <span className={`text-sm truncate ${
-                    player.payout > 0 ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-400 dark:text-gray-500'
+                    player.payout > 0 ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400'
                   }`}>
                     {player.name}
                   </span>

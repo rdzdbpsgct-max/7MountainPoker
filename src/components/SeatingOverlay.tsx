@@ -63,10 +63,10 @@ export function SeatingOverlay({ tables, players, onDismiss }: Props) {
                         className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs ${
                           player
                             ? 'text-gray-900 dark:text-white'
-                            : 'text-gray-400 dark:text-gray-600'
+                            : 'text-gray-500 dark:text-gray-400'
                         }`}
                       >
-                        <span className="font-mono text-gray-400 dark:text-gray-500 w-5 shrink-0">
+                        <span className="font-mono text-gray-500 dark:text-gray-400 w-5 shrink-0">
                           {seatNumber}
                         </span>
                         {player ? (

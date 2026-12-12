@@ -87,7 +87,7 @@ export function TournamentLog({ events, players, onClose }: Props) {
                   ? 'text-white shadow-sm'
                   : 'bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/40'
               }`}
-              style={isActive ? { backgroundColor: 'var(--accent-600)', borderColor: 'var(--accent-500)' } : undefined}
+              style={isActive ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-500)' } : undefined}
             >
               {t(translationKey as Parameters<typeof t>[0])}
             </button>

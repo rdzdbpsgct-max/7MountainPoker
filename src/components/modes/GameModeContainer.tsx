@@ -185,7 +185,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
           {!ui.cleanView && config.players.length > 0 && (
             <button
               onClick={actions.onTogglePlayerPanel}
-              className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 w-6 h-20 items-center justify-center bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-gray-700/90 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-r-lg text-xs transition-all duration-200 border-r border-y border-gray-200/60 dark:border-gray-700/20 shadow-md shadow-gray-300/20 dark:shadow-black/20 hover:w-7"
+              className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 w-6 h-20 items-center justify-center bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-gray-700/90 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-r-lg text-xs transition-all duration-200 border-r border-y border-gray-200/60 dark:border-gray-700/20 shadow-md shadow-gray-300/20 dark:shadow-black/20 hover:w-7"
               title={ui.showPlayerPanel ? t('app.hidePlayers') : t('app.showPlayers')}
             >
               {ui.showPlayerPanel ? '\u25C0' : '\u25B6'}
@@ -194,7 +194,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
           {!ui.cleanView && (
             <button
               onClick={actions.onToggleSidebar}
-              className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-30 w-6 h-20 items-center justify-center bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-gray-700/90 text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-l-lg text-xs transition-all duration-200 border-l border-y border-gray-200/60 dark:border-gray-700/20 shadow-md shadow-gray-300/20 dark:shadow-black/20 hover:w-7"
+              className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-30 w-6 h-20 items-center justify-center bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-gray-700/90 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-l-lg text-xs transition-all duration-200 border-l border-y border-gray-200/60 dark:border-gray-700/20 shadow-md shadow-gray-300/20 dark:shadow-black/20 hover:w-7"
               title={ui.showSidebar ? t('app.hideSidebar') : t('app.showSidebar')}
             >
               {ui.showSidebar ? '\u25B6' : '\u25C0'}
@@ -267,6 +267,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
               onRedo={undo?.onRedo}
               undoLabel={undo?.undoLabel}
               redoLabel={undo?.redoLabel}
+              onAdjustTime={timer.adjustTime}
             />
           </div>
 
@@ -280,7 +281,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
                     ? 'text-white shadow-sm'
                     : 'bg-white/60 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 border-gray-200/60 dark:border-gray-700/30'
                 }`}
-                style={ui.showPlayerPanel ? { backgroundColor: 'var(--accent-600)', borderColor: 'var(--accent-700)' } : undefined}
+                style={ui.showPlayerPanel ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-700)' } : undefined}
               >
                 {t('app.players')}
               </button>
@@ -292,7 +293,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
                   ? 'text-white shadow-sm'
                   : 'bg-white/60 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 border-gray-200/60 dark:border-gray-700/30'
               }`}
-              style={ui.showSidebar ? { backgroundColor: 'var(--accent-600)', borderColor: 'var(--accent-700)' } : undefined}
+              style={ui.showSidebar ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-700)' } : undefined}
             >
               {t('app.sidebar')}
             </button>

@@ -170,7 +170,7 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
                             : 'bg-gray-100 dark:bg-gray-700/50 text-gray-700 dark:text-gray-300'
                         }`}
                       >
-                        <span className="text-gray-400 dark:text-gray-500 mr-0.5">{seat.seatNumber}.</span>
+                        <span className="text-gray-500 dark:text-gray-400 mr-0.5">{seat.seatNumber}.</span>
                         {playerName}
                         {isDealer && <span className="ml-0.5 text-red-500 dark:text-red-400 font-bold">D</span>}
                       </span>
@@ -184,7 +184,7 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
                   return (
                     <span
                       key={seat.seatNumber}
-                      className="px-1.5 py-0.5 text-xs rounded bg-gray-50 dark:bg-gray-800/30 text-gray-300 dark:text-gray-600"
+                      className="px-1.5 py-0.5 text-xs rounded bg-gray-50 dark:bg-gray-800/30 text-gray-500 dark:text-gray-400"
                     >
                       {seat.seatNumber}. {t('multiTable.emptySeat')}
                     </span>
@@ -205,10 +205,10 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
               className="bg-gray-100/50 dark:bg-gray-800/20 border border-gray-200 dark:border-gray-700/20 rounded-lg px-2.5 py-1.5 opacity-50"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-500 dark:text-gray-500 line-through">
+                <span className="text-xs text-gray-500 dark:text-gray-400 line-through">
                   {tbl.name}
                 </span>
-                <span className="text-2xs text-gray-400 dark:text-gray-600 uppercase">
+                <span className="text-2xs text-gray-500 dark:text-gray-400 uppercase">
                   {t('multiTable.dissolved')}
                 </span>
               </div>
@@ -223,7 +223,7 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
           onClick={handleBalance}
           className={`w-full px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
             isUnbalanced
-              ? 'bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-900/30 active:scale-[0.97]'
+              ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-md shadow-amber-900/30 active:scale-[0.97]'
               : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
           }`}
         >
@@ -295,7 +295,7 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
                 {balancePreview.moves.length > 0 && (
                   <button
                     onClick={handleApplyBalance}
-                    className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-900/30 active:scale-[0.97] transition-all duration-200"
+                    className="flex-1 px-4 py-2.5 rounded-lg text-sm font-medium bg-amber-700 hover:bg-amber-800 text-white shadow-md shadow-amber-900/30 active:scale-[0.97] transition-all duration-200"
                   >
                     {t('multiTable.balanceApply')}
                   </button>
@@ -309,7 +309,7 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
       {/* Recent moves log */}
       {recentMoves.length > 0 && (
         <div className="space-y-1 animate-fade-in">
-          <h4 className="text-2xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+          <h4 className="text-2xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
             {t('multiTable.moveLog')}
           </h4>
           {recentMoves.map((move, i) => (

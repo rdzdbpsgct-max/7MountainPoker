@@ -296,7 +296,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
                     className="w-12 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1.5 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
                     min={0}
                   />
-                  <span className="text-gray-400 dark:text-gray-500 text-xs">Pts</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-xs">{t('league.settings.pointsAbbr')}</span>
                 </div>
               ))}
             </div>
@@ -357,7 +357,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
                           </span>
                         )}
                         {dimmed && (
-                          <span className="ml-1 text-2xs text-gray-400 dark:text-gray-500" title={t('league.ranking.notQualified')}>*</span>
+                          <span className="ml-1 text-2xs text-gray-500 dark:text-gray-400" title={t('league.ranking.notQualified')}>*</span>
                         )}
                       </td>
                       {rankingAlgorithm === 'points' && (

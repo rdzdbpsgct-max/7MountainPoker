@@ -301,6 +301,25 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
     });
   }, []);
 
+  /**
+   * Fine time correction (e.g. ±60 s) without pausing a running clock.
+   * Keeps the remaining time within [1 s, level duration].
+   */
+  const adjustTime = useCallback((deltaSeconds: number) => {
+    lastCountdownSecRef.current = null;
+    levelEndAudioPlayedRef.current = false;
+    setTimerState((prev) => {
+      const duration = levels[prev.currentLevelIndex]?.durationSeconds ?? 0;
+      const target = Math.max(1, Math.min(duration, prev.remainingSeconds + deltaSeconds));
+      const delta = target - prev.remainingSeconds;
+      if (delta === 0) return prev;
+      if (prev.status === 'running' && prev.remainingAtStart !== null) {
+        return { ...prev, remainingAtStart: prev.remainingAtStart + delta, remainingSeconds: target };
+      }
+      return { ...prev, remainingSeconds: target };
+    });
+  }, [levels]);
+
   const restoreLevel = useCallback((levelIndex: number, remaining: number) => {
     clearTick();
     navHistoryRef.current = [];
@@ -327,6 +346,7 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
     restart,
     setRemainingSeconds,
     extendLevel,
+    adjustTime,
     restoreLevel,
   };
 }

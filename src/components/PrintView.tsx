@@ -184,7 +184,7 @@ export function PrintView({ config, result, leagueStandings, leagueName }: Props
       )}
 
       {/* Footer info */}
-      <div className="text-xs text-gray-400 text-center mt-8">
+      <div className="text-xs text-gray-500 dark:text-gray-400 text-center mt-8">
         {t('app.buyIn')}: {config.buyIn} {currencySymbol} &middot; {t('app.startingChips')}: {config.startingChips.toLocaleString()}
         {config.rebuy.enabled && ` \u00b7 ${t('app.rebuy')}`}
         {config.addOn.enabled && ` \u00b7 ${t('app.addOn')}`}

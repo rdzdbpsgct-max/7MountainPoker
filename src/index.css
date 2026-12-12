@@ -99,22 +99,23 @@
 /* === Accent Color Utilities === */
 
 @utility btn-accent-gradient {
-  background: linear-gradient(to bottom, var(--accent-600), var(--accent-700));
+  /* 700/800 keep white button text above 4.5:1 for every accent colour (WCAG AA) */
+  background: linear-gradient(to bottom, var(--accent-700), var(--accent-800));
   box-shadow: 0 4px 6px -1px var(--accent-900);
   &:hover {
-    background: linear-gradient(to bottom, var(--accent-500), var(--accent-600));
+    background: linear-gradient(to bottom, var(--accent-600), var(--accent-700));
   }
 }
 
 @utility bg-accent-700 {
   background-color: var(--accent-700);
   &:hover {
-    background-color: var(--accent-600);
+    background-color: var(--accent-800);
   }
 }
 
 @utility bg-accent-800 {
-  background-color: color-mix(in srgb, var(--accent-700) 80%, black);
+  background-color: var(--accent-800);
   &:hover {
     background-color: var(--accent-700);
   }
@@ -130,6 +131,7 @@
   --accent-500: #10b981;
   --accent-600: #059669;
   --accent-700: #047857;
+  --accent-800: #065f46;
   --accent-900: rgba(6,78,59,0.3);
   --accent-ring: rgba(16,185,129,0.25);
   --accent-glow: rgba(16,185,129,0.4);

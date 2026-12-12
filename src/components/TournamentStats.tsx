@@ -105,7 +105,7 @@ export function TournamentStats({
 function StatItem({ label, value, tooltip, warn }: { label: string; value: string; tooltip?: string | undefined; warn?: boolean | undefined }) {
   return (
     <div className="flex items-center gap-1" title={tooltip}>
-      <span className="text-gray-500 dark:text-gray-500">{label}:</span>
+      <span className="text-gray-500 dark:text-gray-400">{label}:</span>
       <span className={`font-medium font-mono ${warn ? 'text-amber-600 dark:text-amber-400' : 'text-gray-800 dark:text-gray-100'}`}>{value}</span>
       {warn && <span className="text-amber-500">⚠</span>}
     </div>

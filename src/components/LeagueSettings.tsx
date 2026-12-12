@@ -149,7 +149,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700/40">
           <h2 id="league-settings-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('league.settings.title')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors" aria-label={t('accessibility.close')}>✕</button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors" aria-label={t('accessibility.close')}>✕</button>
         </div>
 
         <div className="p-5 space-y-5">
@@ -158,7 +158,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.standings.pointSystem')}</h3>
             {/* Presets */}
             <div className="flex gap-1.5 mb-3 flex-wrap">
-              <span className="text-xs text-gray-400 dark:text-gray-500 self-center mr-0.5">{t('league.creation.presets')}:</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 self-center mr-0.5">{t('league.creation.presets')}:</span>
               {POINT_PRESETS.map((p) => {
                 const label = p.key === 'simple' ? t('league.preset.simple') : p.key === 'top10' ? t('league.preset.top10') : t('league.preset.standard');
                 return (
@@ -184,7 +184,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                     min={0}
                     step={1}
                   />
-                  <span className="text-gray-400 dark:text-gray-500 text-xs">{t('league.settings.pointsAbbr')}</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-xs">{t('league.settings.pointsAbbr')}</span>
                   <button
                     onClick={() => handleRemovePlace(e.place)}
                     className="ml-1 text-red-400 hover:text-red-600 dark:hover:text-red-300 text-sm px-1.5 py-0.5 rounded transition-colors"
@@ -244,7 +244,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                   <label className="text-xs font-medium text-gray-600 dark:text-gray-300">{t('league.ranking.decay')}</label>
                   <NumberStepper value={decayFactor} onChange={setDecayFactor} min={0.5} max={1.0} step={0.05} />
                 </div>
-                <p className="text-2xs text-gray-400 dark:text-gray-500">{t('league.ranking.decayHint')}</p>
+                <p className="text-2xs text-gray-500 dark:text-gray-400">{t('league.ranking.decayHint')}</p>
               </div>
             )}
           </div>
@@ -265,11 +265,11 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
             <div className="space-y-1">
               {criteria.map((c, idx) => (
                 <div key={c} className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/40 rounded-lg px-3 py-1.5">
-                  <span className="text-xs text-gray-400 w-4">{idx + 1}.</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 w-4">{idx + 1}.</span>
                   <span className="flex-1 text-sm text-gray-900 dark:text-white">{criterionLabel(c)}</span>
                   <button
                     onClick={() => handleMoveCriterion(idx, 'up')}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1"
+                    className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1"
                     disabled={idx === 0}
                     aria-label={t('accessibility.moveUp')}
                   >
@@ -277,7 +277,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                   </button>
                   <button
                     onClick={() => handleMoveCriterion(idx, 'down')}
-                    className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1"
+                    className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1"
                     disabled={idx === criteria.length - 1}
                     aria-label={t('accessibility.moveDown')}
                   >
@@ -325,19 +325,19 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                     />
                     <span className="flex-1 text-sm text-gray-900 dark:text-white">
                       {s.name}
-                      <span className="ml-2 text-xs text-gray-400">
+                      <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
                         {s.startDate}{s.endDate ? ` — ${s.endDate}` : ''}
                       </span>
                     </span>
                     {activeSeasonId === s.id && (
-                      <span className="text-2xs px-1.5 py-0.5 rounded-full text-white font-medium" style={{ backgroundColor: 'var(--accent-600)' }}>
+                      <span className="text-2xs px-1.5 py-0.5 rounded-full text-white font-medium" style={{ backgroundColor: 'var(--accent-700)' }}>
                         {t('league.settings.active')}
                       </span>
                     )}
                     {!s.endDate && (
                       <button
                         onClick={() => handleCloseSeason(s.id)}
-                        className="text-xs text-gray-400 hover:text-red-500 transition-colors"
+                        className="text-xs text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
                       >
                         {t('league.settings.closeSeason')}
                       </button>
@@ -346,13 +346,13 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                 ))}
                 <button
                   onClick={() => setActiveSeasonId(undefined)}
-                  className={`text-xs px-2 py-1 rounded transition-colors ${!activeSeasonId ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                  className={`text-xs px-2 py-1 rounded transition-colors ${!activeSeasonId ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}`}
                 >
                   {t('league.settings.noSeason')}
                 </button>
               </div>
             ) : (
-              <p className="text-xs text-gray-400">{t('league.settings.noSeasons')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('league.settings.noSeasons')}</p>
             )}
 
             {isAddingSeason ? (
@@ -367,7 +367,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                   autoFocus
                 />
                 <button onClick={handleCreateSeason} className="text-sm px-2 py-1" style={{ color: 'var(--accent-text)' }} aria-label={t('accessibility.confirm')}>✓</button>
-                <button onClick={() => setIsAddingSeason(false)} className="text-sm text-gray-400 px-2 py-1" aria-label={t('accessibility.cancel')}>✕</button>
+                <button onClick={() => setIsAddingSeason(false)} className="text-sm text-gray-500 dark:text-gray-400 px-2 py-1" aria-label={t('accessibility.cancel')}>✕</button>
               </div>
             ) : (
               <button
@@ -388,7 +388,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
           <button
             onClick={handleSave}
             className="px-4 py-2 text-white rounded-lg text-sm font-medium shadow-md transition-all duration-200 active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))' }}
+            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
           >
             {t('league.settings.save')}
           </button>

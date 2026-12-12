@@ -164,12 +164,12 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
               step={payout.mode === 'percent' ? 5 : 1}
               inputClassName="w-24"
             />
-            <span className="text-gray-400 dark:text-gray-500 text-sm">
+            <span className="text-gray-500 dark:text-gray-400 text-sm">
               {payout.mode === 'percent' ? '%' : currencySymbol}
             </span>
             {/* Live preview for percent mode */}
             {payout.mode === 'percent' && prizePool != null && prizePool > 0 && (
-              <span className="text-gray-400 dark:text-gray-500 text-xs ml-1">
+              <span className="text-gray-500 dark:text-gray-400 text-xs ml-1">
                 → {(entry.value / 100 * prizePool).toFixed(0)} {currencySymbol}
               </span>
             )}
@@ -206,7 +206,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
 
       {/* Sum display for percent + live total */}
       {payout.mode === 'percent' && (
-        <p className="text-xs text-gray-400 dark:text-gray-500">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
           {t('payoutEditor.sum')} {payout.entries.reduce((s, e) => s + e.value, 0)}%
           {prizePool != null && prizePool > 0 && (
             <span className="ml-3">{t('payout.total')}: {prizePool.toFixed(0)} {currencySymbol}</span>

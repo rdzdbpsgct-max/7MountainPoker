@@ -35,6 +35,8 @@ import { useTournamentActions } from './hooks/useTournamentActions';
 import { useTournamentModeTransitions } from './hooks/useTournamentModeTransitions';
 import { useDisplayBridge } from './hooks/useDisplayBridge';
 import { useWakeLock } from './hooks/useWakeLock';
+import { useAudioBlocked } from './hooks/useAudioBlocked';
+import { initAudio } from './domain/sounds';
 import { useConfirmDialog } from './hooks/useConfirmDialog';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
@@ -52,6 +54,7 @@ import {
   announceLateRegistrationClosed,
   announceBreakSkipped,
   announceBreakExtended,
+  initSpeech,
 } from './domain/speech';
 import { setAudioMasterVolume, setAudioLanguage, setAudioCategories } from './domain/audioService';
 // Setup-mode components (static imports — used immediately on load)
@@ -484,6 +487,7 @@ function App() {
 
   // Voice: Late registration closed
   const prevLateRegRef = useRef(lateRegOpen);
+  const audioBlocked = useAudioBlocked(mode === 'game' && !tournamentFinished && settings.soundEnabled);
   useEffect(() => {
     if (mode === 'game' && settings.voiceEnabled && prevLateRegRef.current && !lateRegOpen && config.lateRegistration?.enabled) {
       announceLateRegistrationClosed(t);
@@ -639,6 +643,7 @@ function App() {
 
   useKeyboardShortcuts({
     mode,
+    enabled: settings.keyboardShortcutsEnabled !== false,
     onToggleStartPause: timer.toggleStartPause,
     onNextLevel: timer.nextLevel,
     onPreviousLevel: timer.previousLevel,
@@ -935,6 +940,16 @@ function App() {
       </Suspense></SectionErrorBoundary>
     )}
     <div className="min-h-full flex flex-col">
+      {audioBlocked && (
+        <button
+          type="button"
+          onClick={() => { initAudio(); initSpeech(); }}
+          data-testid="audio-blocked"
+          className="w-full min-h-11 bg-amber-100 dark:bg-amber-900/40 border-b border-amber-300 dark:border-amber-700/50 px-4 py-2 text-sm font-medium text-amber-900 dark:text-amber-100 flex items-center justify-center gap-2"
+        >
+          <span aria-hidden="true">🔇</span>{t('app.audioBlocked')}
+        </button>
+      )}
       {/* Never tempt a reload mid-tournament — the banner waits until the game is over. */}
       {updateAvailable && !(mode === 'game' && !tournamentFinished) && (
         <div className="bg-amber-100 dark:bg-amber-900/30 border-b border-amber-300 dark:border-amber-700/50 px-4 py-2 flex items-center justify-center gap-3 text-sm">
@@ -1165,10 +1180,15 @@ function App() {
       {modals.showWizard && mode === 'setup' && !pendingCheckpoint && (
         <SectionErrorBoundary><Suspense fallback={null}>
           <SetupWizard
-            onComplete={(wizardConfig) => {
+            onComplete={(wizardConfig, startNow) => {
               setConfig(wizardConfig);
               modals.setShowWizard(false);
-              // Show onboarding tour after wizard if not already completed
+              if (startNow) {
+                // "Jetzt starten" really starts: same validated path as every other start.
+                switchToGame();
+                return;
+              }
+              // Fine-tuning in setup: show the short tour once
               if (!isTourCompleted()) {
                 wizardTourTimeoutRef.current = setTimeout(() => modals.setShowTour(true), 500);
               }
@@ -1366,8 +1386,8 @@ function App() {
       {showWhatsNew && whatsNewReleases.length > 0 && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => { markVersionSeen(); setShowWhatsNew(false); }} />
-          <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('whatsNew.title')}</h2>
+          <div role="dialog" aria-modal="true" aria-labelledby="whats-new-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">
+            <h2 id="whats-new-title" className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('whatsNew.title')}</h2>
             <div className="space-y-4 max-h-80 overflow-y-auto">
               {whatsNewReleases.map(release => (
                 <div key={release.version}>

@@ -19,7 +19,7 @@ export function ThemeSwitcher() {
           key={m.mode}
           onClick={() => setMode(m.mode)}
           title={t(m.key)}
-          className={`px-2.5 py-1.5 text-sm font-medium transition-colors ${
+          className={`min-h-11 min-w-10 px-2.5 py-1.5 text-sm font-medium transition-colors ${
             mode === m.mode
               ? 'text-white'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'

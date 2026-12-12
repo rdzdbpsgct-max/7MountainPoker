@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import type { TournamentConfig } from '../domain/types';
+import type { TournamentConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { BlindSpeed } from '../domain/logic';
 import {
@@ -15,12 +15,14 @@ import { useTranslation } from '../i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NumberStepper } from './NumberStepper';
 
-type WizardStep = 'welcome' | 'players' | 'buyIn' | 'blindSpeed' | 'tips' | 'review';
+type WizardStep = 'welcome' | 'players' | 'buyIn' | 'blindSpeed' | 'review';
 
-const STEPS: WizardStep[] = ['welcome', 'players', 'buyIn', 'blindSpeed', 'tips', 'review'];
+const STEPS: WizardStep[] = ['welcome', 'players', 'buyIn', 'blindSpeed', 'review'];
+const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP', 'CHF', 'SEK'];
 
 interface Props {
-  onComplete: (config: TournamentConfig) => void;
+  /** startNow = true starts the tournament right away; false opens the setup for fine-tuning. */
+  onComplete: (config: TournamentConfig, startNow: boolean) => void;
   onSkip: () => void;
 }
 
@@ -31,6 +33,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
   const [buyIn, setBuyIn] = useState(10);
   const [startingChips, setStartingChips] = useState(20000);
   const [speed, setSpeed] = useState<BlindSpeed>('normal');
+  const [currency, setCurrency] = useState<Currency>('EUR');
 
   const stepIndex = STEPS.indexOf(step);
   const isFirst = stepIndex === 0;
@@ -56,13 +59,14 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
     return t('blindGenerator.duration', { h, m });
   };
 
-  const handleComplete = useCallback(() => {
+  const handleComplete = useCallback((startNow: boolean) => {
     const base = defaultConfig();
     const levels = generateBlindStructure({ startingChips, speed, anteEnabled: false });
     const players = defaultPlayers(playerCount, t);
     const config: TournamentConfig = {
       ...base,
       buyIn,
+      currency,
       startingChips,
       levels,
       players,
@@ -71,8 +75,8 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
       addOn: { ...base.addOn, cost: buyIn, chips: startingChips },
     };
     markWizardCompleted();
-    onComplete(config);
-  }, [startingChips, speed, playerCount, buyIn, t, onComplete]);
+    onComplete(config, startNow);
+  }, [startingChips, speed, playerCount, buyIn, currency, t, onComplete]);
 
   const handleSkip = useCallback(() => {
     markWizardCompleted();
@@ -87,9 +91,10 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white/95 dark:bg-gray-900/95 border border-gray-200 dark:border-gray-700/50 rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in">
+      <div role="dialog" aria-modal="true" aria-labelledby="wizard-step-title" className="bg-white/95 dark:bg-gray-900/95 border border-gray-200 dark:border-gray-700/50 rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in">
         {/* Step indicator dots */}
-        <div className="flex justify-center gap-2 mb-6">
+        <p className="sr-only" aria-live="polite">{t('wizard.stepOf', { n: stepIndex + 1, total: STEPS.length })}</p>
+        <div className="flex justify-center gap-2 mb-6" aria-hidden="true">
           {STEPS.map((s, i) => (
             <div
               key={s}
@@ -110,7 +115,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
         <div className="min-h-[260px] flex flex-col items-center justify-center animate-fade-in" key={step}>
           {step === 'welcome' && (
             <div className="text-center space-y-4">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{t('wizard.welcome')}</h2>
+              <h2 id="wizard-step-title" className="text-3xl font-bold text-gray-900 dark:text-white">{t('wizard.welcome')}</h2>
               <p className="text-gray-500 dark:text-gray-400 text-lg">{t('wizard.welcomeDesc')}</p>
               <div className="flex justify-center pt-4">
                 <LanguageSwitcher />
@@ -120,7 +125,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
           {step === 'players' && (
             <div className="text-center space-y-6">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.players')}</h2>
+              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.players')}</h2>
               <div className="flex justify-center">
                 <NumberStepper
                   value={playerCount}
@@ -131,7 +136,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                   inputClassName="w-20 text-center text-2xl"
                 />
               </div>
-              <p className="text-gray-400 dark:text-gray-500 text-sm">
+              <p className="text-gray-500 dark:text-gray-400 text-sm">
                 {t('section.playerCount', { n: playerCount })}
               </p>
             </div>
@@ -139,7 +144,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
           {step === 'buyIn' && (
             <div className="text-center space-y-6">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.buyInStep')}</h2>
+              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.buyInStep')}</h2>
               <div className="flex flex-col items-center gap-4">
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('app.buyIn')}</label>
@@ -150,7 +155,24 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     step={1}
                     inputClassName="w-20 text-center"
                   />
-                  <span className="text-gray-400 dark:text-gray-500 text-sm">{CURRENCY_SYMBOLS['EUR']}</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-sm">{CURRENCY_SYMBOLS[currency]}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('wizard.currency')}</span>
+                  <div role="radiogroup" aria-label={t('wizard.currency')} className="flex rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600/60">
+                    {CURRENCIES.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        role="radio"
+                        aria-checked={currency === c}
+                        onClick={() => setCurrency(c)}
+                        className={`min-w-11 min-h-11 px-2 text-sm font-medium transition-colors ${currency === c ? 'bg-accent-700 text-white' : 'bg-white dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+                      >
+                        {CURRENCY_SYMBOLS[c]}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('app.startingChips')}</label>
@@ -161,7 +183,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     step={1000}
                     inputClassName="w-24 text-center"
                   />
-                  <span className="text-gray-400 dark:text-gray-500 text-sm">{t('unit.chips')}</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-sm">{t('unit.chips')}</span>
                 </div>
               </div>
             </div>
@@ -169,7 +191,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
           {step === 'blindSpeed' && (
             <div className="text-center space-y-6 w-full">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.blindSpeed')}</h2>
+              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.blindSpeed')}</h2>
               <div className="flex flex-col gap-3">
                 {speeds.map((s) => {
                   const estimate = estimates.find((e) => e.speed === s.key);
@@ -190,7 +212,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                         <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">{s.desc}</span>
                       </div>
                       {estimate && (
-                        <span className={`text-sm font-medium ${isSelected ? '' : 'text-gray-400 dark:text-gray-500'}`} style={isSelected ? { color: 'var(--accent-400)' } : undefined}>
+                        <span className={`text-sm font-medium ${isSelected ? '' : 'text-gray-500 dark:text-gray-400'}`} style={isSelected ? { color: 'var(--accent-400)' } : undefined}>
                           {formatDuration(estimate.totalSeconds)}
                         </span>
                       )}
@@ -201,36 +223,9 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
             </div>
           )}
 
-          {step === 'tips' && (
-            <div className="text-center space-y-5 w-full">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.tips')}</h2>
-                <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{t('wizard.tipsDesc')}</p>
-              </div>
-              <div className="flex flex-col gap-3">
-                {([
-                  { icon: '\uD83D\uDCF1', title: t('wizard.tipRemote'), desc: t('wizard.tipRemoteDesc') },
-                  { icon: '\uD83D\uDCFA', title: t('wizard.tipTV'), desc: t('wizard.tipTVDesc') },
-                  { icon: '\uD83C\uDFA4', title: t('wizard.tipVoice'), desc: t('wizard.tipVoiceDesc') },
-                ] as const).map((tip) => (
-                  <div
-                    key={tip.title}
-                    className="flex items-start gap-3 px-4 py-3 rounded-xl text-left bg-gray-50/80 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/40"
-                  >
-                    <span className="text-2xl leading-none mt-0.5">{tip.icon}</span>
-                    <div>
-                      <p className="font-semibold text-gray-900 dark:text-white text-sm">{tip.title}</p>
-                      <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">{tip.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {step === 'review' && (
             <div className="text-center space-y-4 w-full">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.review')}</h2>
+              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.review')}</h2>
               <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-4 space-y-2 text-left">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500 dark:text-gray-400">{t('app.players')}</span>
@@ -238,7 +233,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500 dark:text-gray-400">{t('app.buyIn')}</span>
-                  <span className="text-gray-900 dark:text-white font-medium">{buyIn} {CURRENCY_SYMBOLS['EUR']}</span>
+                  <span className="text-gray-900 dark:text-white font-medium">{buyIn} {CURRENCY_SYMBOLS[currency]}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500 dark:text-gray-400">{t('app.startingChips')}</span>
@@ -268,7 +263,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
         <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200 dark:border-gray-700/40">
           <button
             onClick={handleSkip}
-            className="text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            className="min-h-11 px-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
           >
             {t('wizard.skip')}
           </button>
@@ -276,24 +271,33 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
             {!isFirst && (
               <button
                 onClick={goBack}
-                className="px-4 py-2 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+                className="min-h-11 px-4 py-2 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
               >
                 {t('wizard.back')}
               </button>
             )}
             {isLast ? (
-              <button
-                data-testid="wizard-start"
-                onClick={handleComplete}
-                className="px-6 py-2 btn-accent-gradient text-white rounded-lg text-sm font-bold transition-all duration-200 active:scale-[0.97]"
-              >
-                {t('wizard.start')}
-              </button>
+              <>
+                <button
+                  data-testid="wizard-customize"
+                  onClick={() => handleComplete(false)}
+                  className="min-h-11 px-4 py-2 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+                >
+                  {t('wizard.customize')}
+                </button>
+                <button
+                  data-testid="wizard-start-now"
+                  onClick={() => handleComplete(true)}
+                  className="min-h-11 px-5 py-2 btn-accent-gradient text-white rounded-lg text-sm font-bold transition-all duration-200 active:scale-[0.97]"
+                >
+                  {t('wizard.startNow')}
+                </button>
+              </>
             ) : (
               <button
                 data-testid="wizard-next"
                 onClick={goNext}
-                className="px-6 py-2 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
+                className="min-h-11 px-6 py-2 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
               >
                 {t('wizard.next')}
               </button>

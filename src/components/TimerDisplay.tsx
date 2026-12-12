@@ -24,7 +24,7 @@ function NextLevelInfo({ levels, currentLevelIndex, largeDisplay }: { levels: Le
   const nextLabel = getLevelLabel(nextLvl, nextIdx, levels);
   return (
     <div className="text-center">
-      <p className={`text-gray-400 dark:text-gray-500 ${largeDisplay ? 'text-sm' : 'text-xs'} uppercase tracking-wider`}>
+      <p className={`text-gray-500 dark:text-gray-400 ${largeDisplay ? 'text-sm' : 'text-xs'} uppercase tracking-wider`}>
         {t('timer.next')} {nextLabel}
       </p>
       {nextLvl.type === 'break' ? (
@@ -98,7 +98,7 @@ function ScrubSlider({
 
   return (
     <div className="w-full flex items-center gap-3">
-      <span className="text-xs text-gray-400 dark:text-gray-500 w-12 text-right">0:00</span>
+      <span className="text-xs text-gray-500 dark:text-gray-400 w-12 text-right">0:00</span>
       <div
         ref={trackRef}
         className="flex-1 relative cursor-pointer touch-none py-2"
@@ -144,7 +144,7 @@ function ScrubSlider({
           />
         </div>
       </div>
-      <span className="text-xs text-gray-400 dark:text-gray-500 w-12">
+      <span className="text-xs text-gray-500 dark:text-gray-400 w-12">
         {formatTime(duration)}
       </span>
     </div>
@@ -156,13 +156,16 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
   const [scrubbing, setScrubbing] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  // Screen reader announcement — only changes every 15s or during countdown (≤10s)
-  // Pure derived value: aria-live="polite" announces only when text changes
+  // Screen reader announcement — changes only on a level change and at the
+  // 5-minute and 1-minute marks, so the rest of the page stays usable.
   const displaySeconds = Math.floor(timerState.remainingSeconds);
   const currentLevel = levels[timerState.currentLevelIndex];
   const srLabel = currentLevel ? getLevelLabel(currentLevel, timerState.currentLevelIndex, levels) : '';
-  const srSnapshotSeconds = displaySeconds <= 10 ? displaySeconds : Math.floor(displaySeconds / 15) * 15;
-  const srAnnouncement = currentLevel ? `${srLabel}: ${formatTime(srSnapshotSeconds)}` : '';
+  const srBlinds = currentLevel?.type === 'level' ? ` — ${currentLevel.smallBlind ?? 0} / ${currentLevel.bigBlind ?? 0}` : '';
+  const srMark = displaySeconds <= 60 ? 60 : displaySeconds <= 300 ? 300 : null;
+  const srAnnouncement = currentLevel
+    ? `${srLabel}${srBlinds}${srMark ? `. ${t('timer.srRemaining', { time: formatTime(srMark) })}` : ''}`
+    : '';
 
   if (!currentLevel) return null;
 
@@ -198,8 +201,9 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
       </div>
 
       {/* Level info */}
-      <div className="text-center" aria-live="polite">
+      <div className="text-center">
         <p
+          data-testid="level-label"
           className={`font-bold uppercase tracking-wider ${
             isBreak ? 'text-amber-400' : ''
           } ${largeDisplay ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}
@@ -273,7 +277,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
             : timerState.status === 'paused'
             ? 'text-yellow-400 opacity-80'
             : remaining <= 0
-            ? 'text-gray-400 dark:text-gray-500'
+            ? 'text-gray-500 dark:text-gray-400'
             : 'text-gray-900 dark:text-white animate-timer-glow'
         }`}
         aria-label={formatTime(remaining)}
@@ -282,7 +286,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
         {formatTime(remaining)}
       </div>
       {/* Screen reader: periodic timer announcement (every 15s + countdown) */}
-      <div aria-live="polite" role="timer" className="sr-only">{srAnnouncement}</div>
+      <div aria-live="polite" role="status" className="sr-only">{srAnnouncement}</div>
 
       {/* Time-Scrub Controls (hidden in clean view) */}
       {!cleanView && onScrub && (
@@ -291,7 +295,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
             onClick={() => setScrubbing((v) => !v)}
             className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
               scrubbing
-                ? 'bg-amber-700 hover:bg-amber-600 text-white'
+                ? 'bg-amber-700 hover:bg-amber-700 text-white'
                 : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'
             }`}
           >
@@ -314,7 +318,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
 
       {/* Status (hidden in clean view) */}
       {!cleanView && (
-        <p className="text-sm text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+        <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-widest">
           {timerState.status === 'running'
             ? t('timer.running')
             : timerState.status === 'paused'

@@ -19,7 +19,7 @@ export const LevelPreview = memo(function LevelPreview({ timerState, levels }: P
 
   return (
     <div className="w-full max-w-xl">
-      <h3 className="text-2xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2">{t('levelPreview.title')}</h3>
+      <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">{t('levelPreview.title')}</h3>
       <div className="space-y-0.5">
         {visibleLevels.map(({ level, i }) => {
           const isCurrent = i === timerState.currentLevelIndex;
@@ -40,10 +40,10 @@ export const LevelPreview = memo(function LevelPreview({ timerState, levels }: P
               <span className="flex items-center gap-1.5 min-w-0">
                 <span className="truncate">{getLevelLabel(level, i, levels)}</span>
                 {level.type === 'level' && (
-                  <span className={`text-xs shrink-0 ${isCurrent ? 'opacity-70' : 'text-gray-400 dark:text-gray-500'}`}>{getBlindsText(level)}</span>
+                  <span className={`text-xs shrink-0 ${isCurrent ? 'opacity-70' : 'text-gray-500 dark:text-gray-400'}`}>{getBlindsText(level)}</span>
                 )}
               </span>
-              <span className={`font-mono text-xs shrink-0 ml-2 ${isCurrent ? 'opacity-70' : 'text-gray-400 dark:text-gray-500'}`}>
+              <span className={`font-mono text-xs shrink-0 ml-2 ${isCurrent ? 'opacity-70' : 'text-gray-500 dark:text-gray-400'}`}>
                 {formatTime(level.durationSeconds)}
               </span>
             </div>

@@ -166,7 +166,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             step={1}
             inputClassName="w-16"
           />
-          <span className="text-gray-400 dark:text-gray-500 text-xs">{t('config.min')}</span>
+          <span className="text-gray-500 dark:text-gray-400 text-xs">{t('config.min')}</span>
           <button
             onClick={applyGlobalDuration}
             className="px-3 py-1.5 bg-accent-800 text-white rounded text-xs font-medium transition-colors"
@@ -183,7 +183,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             step={1}
             inputClassName="w-16"
           />
-          <span className="text-gray-400 dark:text-gray-500 text-xs">{t('config.min')}</span>
+          <span className="text-gray-500 dark:text-gray-400 text-xs">{t('config.min')}</span>
           <button
             onClick={applyGlobalBreakDuration}
             className="px-3 py-1.5 bg-amber-800 hover:bg-amber-700 text-amber-200 rounded text-xs font-medium transition-colors"
@@ -196,7 +196,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
       {/* Levels */}
       <div className="space-y-2">
         {config.levels.length === 0 && (
-          <div className="px-4 py-8 text-center text-gray-400 dark:text-gray-500 text-sm">
+          <div className="px-4 py-8 text-center text-gray-500 dark:text-gray-400 text-sm">
             {t('config.emptyLevels')}
           </div>
         )}
@@ -216,7 +216,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             >
               {/* Drag grip handle */}
               <span
-                className="cursor-grab active:cursor-grabbing touch-none text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 select-none px-1 flex items-center"
+                className="cursor-grab active:cursor-grabbing touch-none text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 select-none px-1 flex items-center"
                 onPointerDown={(e) => handleDragStart(e, i)}
                 onPointerMove={handleDragMove}
                 onPointerUp={handleDragEnd}
@@ -233,7 +233,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
               </span>
 
               {/* Index */}
-              <span className="text-gray-400 dark:text-gray-500 text-xs w-6 text-center">{i + 1}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs w-6 text-center">{i + 1}</span>
 
             {/* Type badge */}
             <span
@@ -249,7 +249,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
 
             {/* Duration */}
             <div className="flex items-center gap-1">
-              <label className="text-gray-400 dark:text-gray-500 text-xs">{t('config.min')}:</label>
+              <label className="text-gray-500 dark:text-gray-400 text-xs">{t('config.min')}:</label>
               <NumberStepper
                 value={Math.round(level.durationSeconds / 60)}
                 onChange={(v) =>
@@ -259,14 +259,14 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                 step={1}
                 inputClassName="w-16"
               />
-              <span className="text-gray-300 dark:text-gray-600 text-xs font-mono">{formatTime(level.durationSeconds)}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-xs font-mono">{formatTime(level.durationSeconds)}</span>
             </div>
 
             {/* Blinds (only for level type) */}
             {level.type === 'level' && (
               <>
                 <div className="flex items-center gap-1">
-                  <label className="text-gray-400 dark:text-gray-500 text-xs">SB:</label>
+                  <label className="text-gray-500 dark:text-gray-400 text-xs">SB:</label>
                   <NumberStepper
                     value={level.smallBlind ?? 0}
                     onChange={(v) => updateLevel(i, { smallBlind: v })}
@@ -276,7 +276,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                   />
                 </div>
                 <div className="flex items-center gap-1">
-                  <label className="text-gray-400 dark:text-gray-500 text-xs">BB:</label>
+                  <label className="text-gray-500 dark:text-gray-400 text-xs">BB:</label>
                   <NumberStepper
                     value={level.bigBlind ?? 0}
                     onChange={(v) => updateLevel(i, { bigBlind: v })}
@@ -287,7 +287,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                 </div>
                 {anteEnabled && (
                   <div className="flex items-center gap-1">
-                    <label className="text-gray-400 dark:text-gray-500 text-xs">{t('timer.ante')}:</label>
+                    <label className="text-gray-500 dark:text-gray-400 text-xs">{t('timer.ante')}:</label>
                     <NumberStepper
                       value={level.ante ?? 0}
                       onChange={(v) => updateLevel(i, { ante: v })}
@@ -303,7 +303,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             {/* Break label */}
             {level.type === 'break' && (
               <div className="flex items-center gap-1">
-                <label className="text-gray-400 dark:text-gray-500 text-xs">{t('config.label')}</label>
+                <label className="text-gray-500 dark:text-gray-400 text-xs">{t('config.label')}</label>
                 <input
                   type="text"
                   value={level.label ?? t('logic.defaultBreakLabel')}
@@ -318,7 +318,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
               <button
                 onClick={() => moveLevel(i, -1)}
                 disabled={i === 0}
-                className="p-2 text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 text-xs"
+                className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 text-xs"
                 title={t('config.moveUp')}
                 aria-label={t('accessibility.moveUp')}
               >
@@ -327,7 +327,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
               <button
                 onClick={() => moveLevel(i, 1)}
                 disabled={i === config.levels.length - 1}
-                className="p-2 text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 text-xs"
+                className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 text-xs"
                 title={t('config.moveDown')}
                 aria-label={t('accessibility.moveDown')}
               >
@@ -335,7 +335,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
               </button>
               <button
                 onClick={() => duplicateLevel(i)}
-                className="p-2 text-gray-400 dark:text-gray-500 hover:text-blue-400 text-xs"
+                className="p-2 text-gray-500 dark:text-gray-400 hover:text-blue-400 text-xs"
                 title={t('config.duplicate')}
                 aria-label={t('config.duplicate')}
               >
@@ -344,7 +344,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
               <button
                 onClick={() => removeLevel(i)}
                 disabled={config.levels.length <= 1}
-                className="p-2 text-gray-400 dark:text-gray-500 hover:text-red-400 disabled:opacity-30 text-xs"
+                className="p-2 text-gray-500 dark:text-gray-400 hover:text-red-400 disabled:opacity-30 text-xs"
                 title={t('config.delete')}
                 aria-label={t('accessibility.delete')}
               >

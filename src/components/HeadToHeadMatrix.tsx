@@ -119,7 +119,7 @@ export function HeadToHeadMatrix({ matrix }: Props) {
                             : `${rowName} vs ${players[j]}: ${t('league.h2h.noData')}`
                       }
                     >
-                      <span className={`${isDiag ? 'text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}`}>
+                      <span className={`${isDiag ? 'text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-200'}`}>
                         {cellText(entry, isDiag)}
                       </span>
                     </td>
@@ -132,7 +132,7 @@ export function HeadToHeadMatrix({ matrix }: Props) {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-3 px-4 py-2 border-t border-gray-200 dark:border-gray-700/40 text-2xs text-gray-400 dark:text-gray-500">
+      <div className="flex items-center justify-center gap-3 px-4 py-2 border-t border-gray-200 dark:border-gray-700/40 text-2xs text-gray-500 dark:text-gray-400">
         <span className="flex items-center gap-1">
           <span className="inline-block w-3 h-3 rounded bg-green-200 dark:bg-green-900/60" /> {t('league.h2h.wins')}
         </span>

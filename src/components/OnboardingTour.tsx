@@ -8,12 +8,14 @@ interface TourStep {
   descriptionKey: string;
 }
 
+// Every target must be visible on the setup start screen (tab "Basis" + header).
+// Steps whose target is not rendered are skipped instead of pointing into nothing.
 const TOUR_STEPS: TourStep[] = [
   { target: 'presets', titleKey: 'tour.step1.title', descriptionKey: 'tour.step1.desc' },
-  { target: 'blind-generator', titleKey: 'tour.step2.title', descriptionKey: 'tour.step2.desc' },
+  { target: 'setup-tabs', titleKey: 'tour.step2.title', descriptionKey: 'tour.step2.desc' },
   { target: 'templates', titleKey: 'tour.step3.title', descriptionKey: 'tour.step3.desc' },
   { target: 'leagues', titleKey: 'tour.step4.title', descriptionKey: 'tour.step4.desc' },
-  { target: 'start-tournament', titleKey: 'tour.step5.title', descriptionKey: 'tour.step5.desc' },
+  { target: 'backup', titleKey: 'tour.step5.title', descriptionKey: 'tour.step5.desc' },
 ];
 
 interface Props {
@@ -56,7 +58,10 @@ export function OnboardingTour({ onComplete }: Props) {
   const [layout, setLayout] = useState<LayoutResult | null>(null);
   const rafRef = useRef(0);
 
-  const currentStep = TOUR_STEPS[step];
+  const [steps] = useState(() =>
+    TOUR_STEPS.filter((s) => typeof document === 'undefined' || document.querySelector(`[data-tour="${s.target}"]`) !== null),
+  );
+  const currentStep = steps[step];
 
   // Recompute layout using requestAnimationFrame for accurate positioning
   const updateLayout = useCallback(() => {
@@ -107,13 +112,13 @@ export function OnboardingTour({ onComplete }: Props) {
   }, [updateLayout]);
 
   const handleNext = useCallback(() => {
-    if (step < TOUR_STEPS.length - 1) {
+    if (step < steps.length - 1) {
       setStep(s => s + 1);
     } else {
       markTourCompleted();
       onComplete();
     }
-  }, [step, onComplete]);
+  }, [step, steps.length, onComplete]);
 
   const handleSkip = useCallback(() => {
     markTourCompleted();
@@ -131,7 +136,10 @@ export function OnboardingTour({ onComplete }: Props) {
     return () => window.removeEventListener('keydown', handleKey);
   }, [handleNext, handleSkip, step]);
 
-  if (!currentStep) return null;
+  if (!currentStep) {
+    if (steps.length === 0) queueMicrotask(onComplete);
+    return null;
+  }
 
   // Spotlight cutout using box-shadow
   const spotlightStyle: React.CSSProperties = layout ? {
@@ -190,7 +198,7 @@ export function OnboardingTour({ onComplete }: Props) {
 
         {/* Step indicator */}
         <div className="flex items-center gap-1.5 mb-3">
-          {TOUR_STEPS.map((_, i) => (
+          {steps.map((_, i) => (
             <div
               key={i}
               className={`h-1.5 rounded-full transition-all duration-300 ${
@@ -201,8 +209,8 @@ export function OnboardingTour({ onComplete }: Props) {
               style={i === step ? { backgroundColor: 'var(--accent-500)' } : undefined}
             />
           ))}
-          <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">
-            {step + 1}/{TOUR_STEPS.length}
+          <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
+            {step + 1}/{steps.length}
           </span>
         </div>
 
@@ -218,7 +226,7 @@ export function OnboardingTour({ onComplete }: Props) {
         <div className="flex items-center justify-between">
           <button
             onClick={handleSkip}
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
           >
             {t('tour.skip' as never)}
           </button>
@@ -234,9 +242,9 @@ export function OnboardingTour({ onComplete }: Props) {
             <button
               onClick={handleNext}
               className="px-4 py-1.5 text-xs text-white rounded-lg font-medium transition-colors"
-              style={{ backgroundColor: 'var(--accent-600)' }}
+              style={{ backgroundColor: 'var(--accent-700)' }}
             >
-              {step < TOUR_STEPS.length - 1 ? t('tour.next' as never) : t('tour.finish' as never)}
+              {step < steps.length - 1 ? t('tour.next' as never) : t('tour.finish' as never)}
             </button>
           </div>
         </div>

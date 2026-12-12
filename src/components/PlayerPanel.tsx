@@ -152,7 +152,7 @@ export const PlayerPanel = memo(function PlayerPanel({
       {/* Stack Tracking */}
       {onInitStacks && onClearStacks && (
         <div className="flex items-center justify-between">
-          <h3 className="text-2xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+          <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
             {t('playerPanel.stackTracking')}
           </h3>
           <div className="flex gap-1">
@@ -189,7 +189,7 @@ export const PlayerPanel = memo(function PlayerPanel({
       {/* Active Players */}
       <div>
         <div className="space-y-1">
-          <h3 className="text-2xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+          <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
             {t('playerPanel.activePlayers')} ({allActivePlayers.length}{filterLower ? ` / ${activePlayers.length}` : ''})
           </h3>
           <div className="flex flex-wrap items-center gap-1">
@@ -282,7 +282,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             >
               {/* Name row — full width */}
               <div className="flex items-center gap-1">
-                <span className="text-gray-400 dark:text-gray-500 text-xs shrink-0">#{seatIndex + 1}</span>
+                <span className="text-gray-500 dark:text-gray-400 text-xs shrink-0">#{seatIndex + 1}</span>
                 {showDealerBadges !== false && isDealer && (
                   <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white text-2xs font-bold shrink-0 ring-2 ring-red-500/30">D</span>
                 )}
@@ -295,13 +295,13 @@ export const PlayerPanel = memo(function PlayerPanel({
                 {multiTableActive && (() => {
                   const info = findPlayerSeat(tables!, player.id);
                   return info ? (
-                    <span className="text-2xs text-gray-400 dark:text-gray-500 font-mono shrink-0">
+                    <span className="text-2xs text-gray-500 dark:text-gray-400 font-mono shrink-0">
                       {t('multiTable.seatShort', { n: info.seat.seatNumber })}
                     </span>
                   ) : null;
                 })()}
                 {chipLeaderId === player.id && (
-                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-500 text-white text-2xs font-bold shrink-0 ring-2 ring-amber-400/30" title={t('playerPanel.chipLeader')}>C</span>
+                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-400 text-gray-900 text-2xs font-bold shrink-0 ring-2 ring-amber-400/30" title={t('playerPanel.chipLeader')}>C</span>
                 )}
                 {bountyConfig.enabled && player.knockouts > 0 && (
                   <span className="text-xs text-amber-600 dark:text-amber-400 shrink-0 ml-auto">
@@ -323,7 +323,7 @@ export const PlayerPanel = memo(function PlayerPanel({
               {/* Stack edit row */}
               {player.chips !== undefined && onUpdateStack && (
                 <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-2xs text-gray-400 dark:text-gray-500">{t('playerPanel.stack')}</span>
+                  <span className="text-2xs text-gray-500 dark:text-gray-400">{t('playerPanel.stack')}</span>
                   <NumberStepper
                     value={player.chips}
                     onChange={(v) => onUpdateStack(player.id, v)}
@@ -339,7 +339,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 {/* Rebuy controls (only during active rebuy phase) */}
                 {rebuyActive && (
                   <div className="flex items-center gap-1" title={t('app.rebuy')}>
-                    <span className="text-2xs text-gray-400 dark:text-gray-500">RB</span>
+                    <span className="text-2xs text-gray-500 dark:text-gray-400">RB</span>
                     <button
                       onClick={() =>
                         onUpdateRebuys(player.id, Math.max(0, player.rebuys - 1))
@@ -433,7 +433,7 @@ export const PlayerPanel = memo(function PlayerPanel({
       {/* Eliminated Players */}
       {eliminatedPlayers.length > 0 && (
         <div>
-          <h3 className="text-2xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+          <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
             {t('playerPanel.eliminated')}
           </h3>
           <ul className="mt-1 space-y-1" role="list">
@@ -443,7 +443,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   className="px-3 py-1.5 bg-gray-100/50 dark:bg-gray-800/20 rounded-lg opacity-40 space-y-0.5"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs text-gray-400 dark:text-gray-500 font-bold w-6 text-right shrink-0">
+                    <span className="text-xs text-gray-500 dark:text-gray-400 font-bold w-6 text-right shrink-0">
                       {player.placement}.
                     </span>
                     <span className={`${nameSizeClass} text-gray-500 dark:text-gray-400 line-through truncate`}>
@@ -452,7 +452,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   </div>
                   <div className="flex items-center flex-wrap gap-1.5">
                     {bountyConfig.enabled && (
-                      <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
+                      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                         {player.knockouts > 0 && (
                           <span className="text-amber-500/70">
                             {player.knockouts} KO

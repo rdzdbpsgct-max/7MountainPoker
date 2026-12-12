@@ -24,8 +24,7 @@ test.describe('Game Controls', () => {
   });
 
   test('next/previous level via keyboard', async ({ page }) => {
-    // Use the level label in the timer display — scoped via aria-live container to avoid matching stats headers
-    const levelLabel = page.locator('[aria-live="polite"] p.uppercase').first();
+    const levelLabel = page.getByTestId('level-label');
     await expect(levelLabel).toBeVisible({ timeout: 5000 });
     await expect(levelLabel).toContainText('Level 1');
 

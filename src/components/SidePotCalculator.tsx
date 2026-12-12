@@ -347,7 +347,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label={t('accessibility.close')}
           >
             ✕
@@ -375,7 +375,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     ? 'text-white'
                     : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
-                style={mode === 'quick' ? { backgroundColor: 'var(--accent-600)' } : undefined}
+                style={mode === 'quick' ? { backgroundColor: 'var(--accent-700)' } : undefined}
               >
                 {t('sidePot.quickMode')}
               </button>
@@ -386,7 +386,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     ? 'text-white'
                     : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
-                style={mode === 'advanced' ? { backgroundColor: 'var(--accent-600)' } : undefined}
+                style={mode === 'advanced' ? { backgroundColor: 'var(--accent-700)' } : undefined}
               >
                 {t('sidePot.advancedMode')}
               </button>
@@ -414,7 +414,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                           ? 'border-transparent text-white'
                           : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
                       }`}
-                      style={isInHand ? { backgroundColor: 'var(--accent-600)' } : undefined}
+                      style={isInHand ? { backgroundColor: 'var(--accent-700)' } : undefined}
                       aria-label={isInHand ? t('sidePot.quickDeselectPlayer') : t('sidePot.quickSelectPlayer')}
                     >
                       {isInHand && <span className="text-xs">✓</span>}
@@ -500,7 +500,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
         {/* Player rows (Advanced Mode) */}
         {mode === 'advanced' && <div className="px-5 py-4 space-y-2">
           {/* Column headers */}
-          <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-gray-400 dark:text-gray-500 font-medium px-1">
+          <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-gray-500 dark:text-gray-400 font-medium px-1">
             <span className="w-24 shrink-0">{t('sidePot.headerName')}</span>
             <span className="flex-1">{t('sidePot.headerInvested')}</span>
             <span className="w-28 shrink-0 text-center">{t('sidePot.headerStatus')}</span>
@@ -552,7 +552,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
               {players.length > 2 ? (
                 <button
                   onClick={() => handleRemovePlayer(player.id)}
-                  className="w-7 h-7 shrink-0 flex items-center justify-center text-gray-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors text-sm"
+                  className="w-7 h-7 shrink-0 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors text-sm"
                   title={t('sidePot.removePlayer')}
                   aria-label={t('accessibility.remove')}
                 >
@@ -581,7 +581,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
             </button>
             <button
               onClick={handleReset}
-              className="px-3 py-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg text-sm transition-colors"
+              className="px-3 py-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg text-sm transition-colors"
             >
               {t('sidePot.reset')}
             </button>
@@ -604,12 +604,12 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
         {mode === 'advanced' && result.pots.length > 0 && (
           <div className="px-5 py-4 border-t border-gray-200 dark:border-gray-700/40 space-y-2">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 font-medium">
+              <h3 className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 font-medium">
                 {result.pots.length === 1 ? t('sidePot.resultMainOnly') : t('sidePot.resultTitle')}
               </h3>
               <button
                 onClick={handleCopyResult}
-                className="px-2 py-1 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
+                className="px-2 py-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors"
                 title={t('sidePot.copyResult')}
               >
                 {String.fromCodePoint(0x1F4CB)} {t('sidePot.copyResult')}
@@ -653,7 +653,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                   {/* Winner selection buttons */}
                   {pot.eligiblePlayerIds.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <span className="text-2xs text-gray-400 dark:text-gray-500 self-center mr-0.5">{t('sidePot.winnerLabel')}:</span>
+                      <span className="text-2xs text-gray-500 dark:text-gray-400 self-center mr-0.5">{t('sidePot.winnerLabel')}:</span>
                       {pot.eligiblePlayerIds.map((playerId) => {
                         const isWinner = potWinners.has(playerId);
                         const name = playerNameById.get(playerId) ?? playerId;
@@ -667,7 +667,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                                 : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-600/60 hover:border-gray-400 dark:hover:border-gray-500'
                             }`}
                             style={isWinner ? {
-                              backgroundColor: 'var(--accent-600)',
+                              backgroundColor: 'var(--accent-700)',
                               borderColor: 'var(--accent-600)',
                               boxShadow: '0 1px 2px var(--accent-glow)',
                             } : undefined}
@@ -707,7 +707,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
         {/* Payout Overview (Advanced Mode) */}
         {mode === 'advanced' && showPayout && payoutResult && (
           <div className="px-5 py-4 border-t border-gray-200 dark:border-gray-700/40 space-y-2 animate-fade-in">
-            <h3 className="text-xs uppercase tracking-wider text-gray-400 dark:text-gray-500 font-medium mb-2">
+            <h3 className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 font-medium mb-2">
               {t('sidePot.payoutTitle')}
             </h3>
 
@@ -738,7 +738,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     <span>{t('sidePot.headerInvested')}: {p.invested.toLocaleString()}</span>
                     <span>{t('sidePot.payoutLabel')}: {p.payout.toLocaleString()}</span>
                     {p.perPot.length > 1 && (
-                      <span className="text-gray-400 dark:text-gray-500">
+                      <span className="text-gray-500 dark:text-gray-400">
                         ({p.perPot.map((pp) => {
                           const potLabel = pp.potIndex === 0 ? 'M' : `S${pp.potIndex}`;
                           return `${potLabel}: ${pp.amount.toLocaleString()}`;
@@ -747,7 +747,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     )}
                   </div>
                   {isZero && p.payout === 0 && (
-                    <div className="mt-0.5 text-2xs text-gray-400 dark:text-gray-500">{t('sidePot.noWinnings')}</div>
+                    <div className="mt-0.5 text-2xs text-gray-500 dark:text-gray-400">{t('sidePot.noWinnings')}</div>
                   )}
                 </div>
               );
@@ -755,7 +755,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
 
             {/* Odd chip info */}
             {payoutResult.oddChips.length > 0 && (
-              <div className="px-3 pt-1 text-2xs text-gray-400 dark:text-gray-500 space-y-0.5">
+              <div className="px-3 pt-1 text-2xs text-gray-500 dark:text-gray-400 space-y-0.5">
                 {payoutResult.oddChips.map((oc, i) => (
                   <div key={i}>
                     {t('sidePot.oddChip', { n: oc.remainder, player: playerNameById.get(oc.awardedTo) ?? oc.awardedTo })}
@@ -768,7 +768,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
 
         {/* Empty state (Advanced Mode) */}
         {mode === 'advanced' && result.pots.length === 0 && players.length >= 2 && (
-          <div className="px-5 py-4 border-t border-gray-200 dark:border-gray-700/40 text-center text-sm text-gray-400 dark:text-gray-500">
+          <div className="px-5 py-4 border-t border-gray-200 dark:border-gray-700/40 text-center text-sm text-gray-500 dark:text-gray-400">
             {t('sidePot.noResult')}
           </div>
         )}

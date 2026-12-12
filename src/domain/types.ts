@@ -201,6 +201,8 @@ export interface Settings {
     countdown: boolean;
     alerts: boolean;
   } | undefined;
+  /** Single-key game shortcuts (Space, N, V, …). Default: true. Can be disabled (WCAG 2.1.4). */
+  keyboardShortcutsEnabled?: boolean | undefined;
 }
 
 export interface TournamentCheckpoint {

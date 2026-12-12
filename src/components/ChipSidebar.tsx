@@ -33,10 +33,10 @@ export const ChipSidebar = memo(function ChipSidebar({ chipConfig, colorUpMap, c
         onClick={() => setCollapsed((v) => !v)}
         className="flex items-center justify-between w-full text-left group"
       >
-        <h3 className="text-2xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors">
+        <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors">
           {t('chipSidebar.title')}
         </h3>
-        <ChevronIcon open={!collapsed} className="text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
+        <ChevronIcon open={!collapsed} className="text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
       </button>
 
       {!collapsed && (
@@ -56,14 +56,14 @@ export const ChipSidebar = memo(function ChipSidebar({ chipConfig, colorUpMap, c
                 />
                 <span
                   className={`flex-1 ${
-                    isRemoved ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-300'
+                    isRemoved ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'
                   }`}
                 >
                   {denom.label}
                 </span>
                 <span
                   className={`font-mono text-xs tabular-nums ${
-                    isRemoved ? 'line-through text-gray-300 dark:text-gray-600' : 'text-gray-500 dark:text-gray-400'
+                    isRemoved ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-500 dark:text-gray-400'
                   }`}
                 >
                   {denom.value.toLocaleString()}
@@ -98,7 +98,7 @@ export const ChipSidebar = memo(function ChipSidebar({ chipConfig, colorUpMap, c
                   })()}
                 </div>
               ) : (
-                <p className="text-xs text-gray-400 dark:text-gray-500 px-2.5">{t('chipSidebar.noMore')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 px-2.5">{t('chipSidebar.noMore')}</p>
               )}
             </div>
           )}

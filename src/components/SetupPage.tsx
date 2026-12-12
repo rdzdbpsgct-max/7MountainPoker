@@ -89,17 +89,26 @@ export function SetupPage({
   }, [goToTab]);
 
   // --- Swipe detection via pointer events ---
-  const pointerStartRef = useRef<number | null>(null);
+  // Only touch swipes that start on plain content and move clearly sideways switch
+  // tabs — never drags on sliders, inputs, buttons or drag-and-drop rows.
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = useCallback((e: React.PointerEvent) => {
-    pointerStartRef.current = e.clientX;
+    const target = e.target as HTMLElement | null;
+    if (e.pointerType === 'mouse' || target?.closest('input, textarea, select, button, a, label, [draggable="true"], [role="slider"], [data-no-swipe]')) {
+      pointerStartRef.current = null;
+      return;
+    }
+    pointerStartRef.current = { x: e.clientX, y: e.clientY };
   }, []);
   const onPointerUp = useCallback((e: React.PointerEvent) => {
-    if (pointerStartRef.current === null) return;
-    const diff = e.clientX - pointerStartRef.current;
-    if (Math.abs(diff) > 80) {
-      goToTab(activeTabRef.current + (diff > 0 ? -1 : 1));
-    }
+    const start = pointerStartRef.current;
     pointerStartRef.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 80 && Math.abs(dx) > 2 * Math.abs(dy)) {
+      goToTab(activeTabRef.current + (dx > 0 ? -1 : 1));
+    }
   }, [goToTab]);
 
   // --- Inline validation error panel (collapsible, visible on non-review tabs) ---
@@ -151,9 +160,6 @@ export function SetupPage({
             <SetupTabStructure
               config={config}
               setConfig={setConfig}
-              settings={settings}
-              onSettingsChange={onSettingsChange}
-              onShowCustomAudio={onShowCustomAudio}
               canUseMultiTable={canUseMultiTable}
               onOpenFeatureGate={onOpenFeatureGate}
             />
@@ -162,6 +168,8 @@ export function SetupPage({
             <SetupTabReview
               config={config}
               settings={settings}
+              onSettingsChange={onSettingsChange}
+              onShowCustomAudio={onShowCustomAudio}
               startErrors={startErrors}
               onSwitchToGame={onSwitchToGame}
               onTabChange={goToTab}
@@ -218,7 +226,7 @@ export function SetupPage({
             <button
               onClick={() => goToTab(activeTab + 1)}
               className="px-6 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] ml-auto"
-              style={{ background: 'linear-gradient(to bottom, var(--accent-600), var(--accent-700))', boxShadow: '0 4px 6px -1px var(--accent-900)' }}
+              style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))', boxShadow: '0 4px 6px -1px var(--accent-900)' }}
             >
               {t('setup.tabNext' as Parameters<typeof t>[0])} {'\u2192'}
             </button>
