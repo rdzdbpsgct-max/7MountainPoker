@@ -196,7 +196,9 @@ export function buildGameDayParticipants(
     const perAddOnCost = result.addOnCost ?? result.buyIn; // backward-compat fallback
     const rebuyCost = result.rebuyEnabled ? p.rebuys * perRebuyCost : 0;
     const addOnCost = p.addOn ? perAddOnCost : 0;
-    const totalCost = result.buyIn + rebuyCost + addOnCost;
+    // Bounties are paid on top of the buy-in
+    const bountyFee = result.bountyEnabled ? result.bountyAmount : 0;
+    const totalCost = result.buyIn + rebuyCost + addOnCost + bountyFee;
     const registeredPlayerId = playerIdMap.get(normalizePlayerName(p.name));
     return {
       name: p.name,

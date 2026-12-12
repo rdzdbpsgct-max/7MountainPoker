@@ -5,6 +5,8 @@ import { validatePayoutConfig, defaultPayoutForPlayerCount } from '../domain/log
 import { PAYOUT_TEMPLATES } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
+import { CollapsibleSubSection } from './CollapsibleSubSection';
+import type { PrizePoolBreakdown } from '../domain/logic';
 
 interface Props {
   payout: PayoutConfig;
@@ -13,9 +15,13 @@ interface Props {
   prizePool?: number | undefined;
   currency?: Currency | undefined;
   playerCount?: number | undefined;
+  /** Gross pool → house fee → added money → guarantee (for the preview line) */
+  breakdown?: PrizePoolBreakdown | undefined;
 }
 
-export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, currency, playerCount }: Props) {
+type MoneyField = 'rakePercent' | 'rakePerEntry' | 'addedMoney' | 'guarantee';
+
+export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, currency, playerCount, breakdown }: Props) {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -76,7 +82,8 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
 
   const applyAutoSplit = () => {
     if (!playerCount) return;
-    const autoConfig = defaultPayoutForPlayerCount(playerCount);
+    // Keep house fee / guarantee settings when the split is replaced
+    const autoConfig = { ...payout, ...defaultPayoutForPlayerCount(playerCount) };
     onChange(autoConfig);
     setErrors(validate(autoConfig));
   };
@@ -84,10 +91,21 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
   const applyTemplate = (templateId: string) => {
     const tpl = PAYOUT_TEMPLATES.find(t => t.id === templateId);
     if (!tpl) return;
-    const updated: PayoutConfig = { mode: 'percent', entries: [...tpl.entries] };
+    const updated: PayoutConfig = { ...payout, mode: 'percent', entries: [...tpl.entries] };
     onChange(updated);
     setErrors(validate(updated));
   };
+
+  const setMoney = (field: MoneyField, value: number) => {
+    const updated: PayoutConfig = { ...payout };
+    if (value > 0) updated[field] = value;
+    else delete updated[field];
+    onChange(updated);
+  };
+
+  const moneyActive = (payout.rakePercent ?? 0) > 0 || (payout.rakePerEntry ?? 0) > 0
+    || (payout.addedMoney ?? 0) > 0 || (payout.guarantee ?? 0) > 0;
+  const fmt = (n: number) => `${n.toFixed(n % 1 === 0 ? 0 : 2)} ${currencySymbol}`;
 
   return (
     <div className="space-y-3">
@@ -203,6 +221,48 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
           ))}
         </div>
       )}
+
+      {/* House fee, added money, guarantee */}
+      <CollapsibleSubSection
+        title={t('payoutEditor.moneyTitle')}
+        defaultOpen={moneyActive}
+        {...(moneyActive ? { summary: t('payoutEditor.moneyActive') } : {})}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="payout-money">
+          {([
+            ['rakePercent', t('payoutEditor.rakePercent'), '%', 1, 50],
+            ['rakePerEntry', t('payoutEditor.rakePerEntry'), currencySymbol, 1, 1000],
+            ['addedMoney', t('payoutEditor.addedMoney'), currencySymbol, 5, 100000],
+            ['guarantee', t('payoutEditor.guarantee'), currencySymbol, 10, 1000000],
+          ] as const).map(([field, label, unit, step, max]) => (
+            <div key={field} className="space-y-1">
+              <span className="block text-xs text-gray-500 dark:text-gray-400">{label}</span>
+              <div className="flex items-center gap-2">
+                <NumberStepper
+                  value={payout[field] ?? 0}
+                  onChange={(v) => setMoney(field, v)}
+                  min={0}
+                  max={max}
+                  step={step}
+                  inputClassName="w-24"
+                  label={label}
+                />
+                <span className="text-gray-500 dark:text-gray-400 text-sm">{unit}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t('payoutEditor.moneyHint')}</p>
+        {breakdown && breakdown.gross > 0 && moneyActive && (
+          <p className="text-xs text-gray-700 dark:text-gray-300 mt-2 tabular-nums" data-testid="payout-breakdown">
+            {t('payoutEditor.breakdownGross')} {fmt(breakdown.gross)}
+            {breakdown.rake > 0 && <> − {t('payoutEditor.breakdownRake')} {fmt(breakdown.rake)}</>}
+            {breakdown.addedMoney > 0 && <> + {t('payoutEditor.breakdownAdded')} {fmt(breakdown.addedMoney)}</>}
+            {breakdown.guaranteeTopUp > 0 && <> + {t('payoutEditor.breakdownTopUp')} {fmt(breakdown.guaranteeTopUp)}</>}
+            {' '}= <strong>{t('payoutEditor.breakdownNet')} {fmt(breakdown.net)}</strong>
+          </p>
+        )}
+      </CollapsibleSubSection>
 
       {/* Sum display for percent + live total */}
       {payout.mode === 'percent' && (

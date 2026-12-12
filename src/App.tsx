@@ -400,6 +400,7 @@ function App() {
     clearStacks,
     updatePlayerRebuys,
     updatePlayerAddOn,
+    togglePlayerPaid,
     handleAdvanceDealer,
     addLatePlayer,
     handleReEntry,
@@ -581,6 +582,7 @@ function App() {
     onEliminatePlayer: eliminatePlayer,
     onUpdatePlayerRebuys: updatePlayerRebuys,
     onUpdatePlayerAddOn: updatePlayerAddOn,
+    onTogglePlayerPaid: togglePlayerPaid,
     setShowCallTheClock: modals.setShowCallTheClock,
     setSettings,
     onAppendEvent: handleAppendEvent,
@@ -840,6 +842,7 @@ function App() {
     onToggleSidebar: () => setShowSidebar((v: boolean) => !v),
     onUpdatePlayerRebuys: updatePlayerRebuys,
     onUpdatePlayerAddOn: updatePlayerAddOn,
+    onTogglePlayerPaid: togglePlayerPaid,
     onEliminatePlayer: eliminatePlayer,
     onReinstatePlayer: reinstatePlayer,
     onAdvanceDealer: handleAdvanceDealer,
@@ -871,7 +874,7 @@ function App() {
   }), [
     setShowPlayerPanel, setShowSidebar, toggleCleanView,
     setShowCallTheClock, setShowPayoutOverlay, setShowIcm, setShowInstallGuideModal,
-    updatePlayerRebuys, updatePlayerAddOn, eliminatePlayer, reinstatePlayer,
+    updatePlayerRebuys, updatePlayerAddOn, togglePlayerPaid, eliminatePlayer, reinstatePlayer,
     handleAdvanceDealer, handleToggleDealerBadges, updatePlayerStack, initStacks, clearStacks,
     addLatePlayer, handleReEntry, setSidePotData, handleSkipBreak, handleExtendBreak,
     handleResetLevel, handleRestartTournament, handleLastHand, handleHandForHand, handleNextHand,
@@ -1269,7 +1272,7 @@ function App() {
           <IcmCalculator
             players={config.players}
             payout={config.payout}
-            prizePool={computePrizePool(config.players, config.buyIn, config.rebuy.enabled ? config.rebuy.rebuyCost : undefined, config.addOn.enabled ? config.addOn.cost : 0, config.rebuy.separatePot)}
+            prizePool={computePrizePool(config.players, config.buyIn, config.rebuy.enabled ? config.rebuy.rebuyCost : undefined, config.addOn.enabled ? config.addOn.cost : 0, config.rebuy.separatePot, config.payout)}
             currency={config.currency}
             onClose={() => modals.setShowIcm(false)}
           />

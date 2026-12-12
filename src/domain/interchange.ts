@@ -304,6 +304,9 @@ export function decodeResult7mpx(input: string): TournamentResult | null {
     levelsPlayed: num(p.levelsPlayed, 0),
     ...(currency ? { currency } : {}),
     ...(typeof p.dealApplied === 'boolean' ? { dealApplied: p.dealApplied } : {}),
+    ...(num(p.rake) > 0 ? { rake: num(p.rake) } : {}),
+    ...(num(p.addedMoney) > 0 ? { addedMoney: num(p.addedMoney) } : {}),
+    ...(num(p.guaranteeTopUp) > 0 ? { guaranteeTopUp: num(p.guaranteeTopUp) } : {}),
   };
   return result;
 }

@@ -5,6 +5,7 @@ import { computeTotalRebuys, computeTotalAddOns, computePrizePool, computePayout
 import { useTranslation } from '../i18n';
 import { useTheme } from '../theme';
 import { ChevronIcon } from './ChevronIcon';
+import { SettlementPanel } from './SettlementPanel';
 import { QRCodeSVG } from 'qrcode.react';
 import { showToast } from '../domain/toast';
 
@@ -40,7 +41,7 @@ export function TournamentFinished({
   const { resolved: theme } = useTheme();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const allExpanded = expandedIds.size > 0;
-  const [activeTab, setActiveTab] = useState<'standings' | 'log'>('standings');
+  const [activeTab, setActiveTab] = useState<'standings' | 'log' | 'settle'>('standings');
   const [capturing, setCapturing] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -147,7 +148,7 @@ export function TournamentFinished({
   }, [capturing, t, theme]);
   const totalRebuys = computeTotalRebuys(players);
   const totalAddOns = computeTotalAddOns(players);
-  const prizePool = computePrizePool(players, buyIn, rebuy.rebuyCost, addOn.enabled ? addOn.cost : 0, rebuy.separatePot);
+  const prizePool = computePrizePool(players, buyIn, rebuy.rebuyCost, addOn.enabled ? addOn.cost : 0, rebuy.separatePot, payout);
   const payoutAmounts = computePayouts(payout, prizePool);
   const payoutMap = new Map(payoutAmounts.map((p) => [p.place, p.amount]));
   const maxPaidPlace = payoutAmounts.length > 0 ? Math.max(...payoutAmounts.map((p) => p.place)) : 0;
@@ -239,24 +240,35 @@ export function TournamentFinished({
           </div>
         ) : null}
 
-        {/* Tab switcher (only when events available) */}
-        {events && events.length > 0 && (
-          <div className="flex gap-1">
-            {(['standings', 'log'] as const).map(tab => (
+        {/* Tab switcher: standings, settle-up (when a result exists), event log (when events exist) */}
+        {(tournamentResult || (events && events.length > 0)) && (
+          <div className="flex gap-1 flex-wrap" role="tablist">
+            {([
+              'standings' as const,
+              ...(tournamentResult ? ['settle' as const] : []),
+              ...(events && events.length > 0 ? ['log' as const] : []),
+            ]).map(tab => (
               <button
                 key={tab}
+                role="tab"
+                aria-selected={activeTab === tab}
+                data-testid={`finished-tab-${tab}`}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`min-h-11 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   activeTab === tab
                     ? 'text-white'
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
                 }`}
                 style={activeTab === tab ? { backgroundColor: 'var(--accent-700)' } : undefined}
               >
-                {t(tab === 'standings' ? 'finished.tabStandings' : 'finished.tabLog')}
+                {t(tab === 'standings' ? 'finished.tabStandings' : tab === 'settle' ? 'finished.tabSettle' : 'finished.tabLog')}
               </button>
             ))}
           </div>
+        )}
+
+        {activeTab === 'settle' && tournamentResult && (
+          <SettlementPanel result={tournamentResult} currency={currency} />
         )}
 
         {/* Event Log tab — visual timeline */}

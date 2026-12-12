@@ -35,17 +35,65 @@ export function computeTotalAddOns(players: Player[]): number {
 }
 
 /** Calculate the total prize pool from buy-ins, rebuys, and add-ons. Excludes rebuys when a separate rebuy pot is configured. */
-export function computePrizePool(
+/** Optional house fee / added money / guarantee settings (stored on PayoutConfig). */
+export interface PrizePoolAdjustments {
+  rakePercent?: number | undefined;
+  rakePerEntry?: number | undefined;
+  addedMoney?: number | undefined;
+  guarantee?: number | undefined;
+}
+
+export interface PrizePoolBreakdown {
+  /** Sum of all buy-ins, rebuys (unless separate pot) and add-ons */
+  gross: number;
+  /** House fee (percent + per entry), never more than the gross pool */
+  rake: number;
+  addedMoney: number;
+  /** Amount the host adds so the pool reaches the guarantee */
+  guaranteeTopUp: number;
+  /** Prize pool that is paid out to the players */
+  net: number;
+}
+
+function nonNegative(value: number | undefined, max = Number.MAX_SAFE_INTEGER): number {
+  if (value === undefined || !Number.isFinite(value) || value <= 0) return 0;
+  return Math.min(value, max);
+}
+
+const roundCents = (n: number) => Math.round(n * 100) / 100;
+
+/** Prize pool with house fee, added money and guarantee broken down. */
+export function computePrizePoolBreakdown(
   players: Player[], buyIn: number,
   rebuyCost?: number, addOnCost?: number,
   separateRebuyPot?: boolean,
-): number {
+  adjust?: PrizePoolAdjustments,
+): PrizePoolBreakdown {
   const totalRebuys = computeTotalRebuys(players);
   const totalAddOns = computeTotalAddOns(players);
   const costPerRebuy = rebuyCost ?? buyIn;
   const costPerAddOn = addOnCost ?? buyIn;
   const rebuyTotal = separateRebuyPot ? 0 : (totalRebuys * costPerRebuy);
-  return (players.length * buyIn) + rebuyTotal + (totalAddOns * costPerAddOn);
+  const gross = (players.length * buyIn) + rebuyTotal + (totalAddOns * costPerAddOn);
+
+  const entries = players.length + (separateRebuyPot ? 0 : totalRebuys);
+  const rakeRaw = gross * nonNegative(adjust?.rakePercent, 50) / 100 + entries * nonNegative(adjust?.rakePerEntry);
+  const rake = roundCents(Math.min(gross, rakeRaw));
+  const addedMoney = roundCents(nonNegative(adjust?.addedMoney));
+  const beforeGuarantee = roundCents(gross - rake + addedMoney);
+  const guarantee = nonNegative(adjust?.guarantee);
+  const guaranteeTopUp = players.length > 0 && guarantee > beforeGuarantee ? roundCents(guarantee - beforeGuarantee) : 0;
+  return { gross, rake, addedMoney, guaranteeTopUp, net: roundCents(beforeGuarantee + guaranteeTopUp) };
+}
+
+/** Prize pool paid out to players (after house fee, plus added money / guarantee). */
+export function computePrizePool(
+  players: Player[], buyIn: number,
+  rebuyCost?: number, addOnCost?: number,
+  separateRebuyPot?: boolean,
+  adjust?: PrizePoolAdjustments,
+): number {
+  return computePrizePoolBreakdown(players, buyIn, rebuyCost, addOnCost, separateRebuyPot, adjust).net;
 }
 
 /** Calculate the separate rebuy pot total (rebuys x cost per rebuy). */
@@ -396,12 +444,14 @@ export function buildTournamentResult(
   levelsPlayed: number,
   events?: TournamentEvent[],
 ): TournamentResult {
-  const prizePool = computePrizePool(
+  const breakdown = computePrizePoolBreakdown(
     config.players, config.buyIn,
     config.rebuy.enabled ? config.rebuy.rebuyCost : undefined,
     config.addOn.enabled ? config.addOn.cost : undefined,
     config.rebuy.separatePot,
+    config.payout,
   );
+  const prizePool = breakdown.net;
   const payouts = computePayouts(config.payout, prizePool);
   const payoutMap = new Map(payouts.map((p) => [p.place, p.amount]));
 
@@ -456,9 +506,12 @@ export function buildTournamentResult(
     const place = p.isActive ? (i + 1) : (p.bestPlace !== 999 ? p.bestPlace : i + 1);
     // Deal payouts override computed payouts from payout schedule
     const payout = p.dealPayout !== undefined ? p.dealPayout : (payoutMap.get(place) ?? 0);
+    // Bounties are paid on top of the buy-in (one bounty per entry)
+    const bountyFee = config.bounty.enabled ? p.totalBuyIns * config.bounty.amount : 0;
     const totalCost = p.totalBuyIns * config.buyIn
       + p.totalRebuys * (config.rebuy.enabled ? config.rebuy.rebuyCost : config.buyIn)
-      + (p.hasAddOn ? (config.addOn.enabled ? config.addOn.cost : config.buyIn) : 0);
+      + (p.hasAddOn ? (config.addOn.enabled ? config.addOn.cost : config.buyIn) : 0)
+      + bountyFee;
     // Winner collects their own bounty chip (last player standing keeps their bounty)
     const selfBounty = p.isActive && config.bounty.enabled && config.bounty.type === 'fixed' ? config.bounty.amount : 0;
     const bountyEarned = config.bounty.enabled
@@ -501,6 +554,9 @@ export function buildTournamentResult(
       : undefined,
     events: events ?? [],
     dealApplied: events?.some((e) => e.type === 'deal_accepted') ?? false ? true : undefined,
+    ...(breakdown.rake > 0 ? { rake: breakdown.rake } : {}),
+    ...(breakdown.addedMoney > 0 ? { addedMoney: breakdown.addedMoney } : {}),
+    ...(breakdown.guaranteeTopUp > 0 ? { guaranteeTopUp: breakdown.guaranteeTopUp } : {}),
     // Store config snapshot for tournament cloning (without players — those are in result.players)
     configSnapshot: {
       ...config,

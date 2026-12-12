@@ -3,7 +3,7 @@ import type { SetStateAction } from 'react';
 import type { RemoteCommand, RemotePlayerInfo } from '../domain/remote';
 import type { Level, Player, Settings, TimerState, TournamentConfig, TournamentEvent } from '../domain/types';
 import type { TranslationKey } from '../i18n';
-import { computePrizePool, computeAverageStackInBB, createEvent } from '../domain/logic';
+import { computePrizePool, computeAverageStackInBB, createEvent, computePlayerOpen } from '../domain/logic';
 import { useRemoteControl } from './useRemoteControl';
 
 type AppMode = 'setup' | 'game' | 'league';
@@ -38,6 +38,7 @@ interface UseRemoteHostBridgeParams {
   onEliminatePlayer: (playerId: string, eliminatedBy: string | null) => void;
   onUpdatePlayerRebuys: (playerId: string, newCount: number) => void;
   onUpdatePlayerAddOn: (playerId: string, hasAddOn: boolean) => void;
+  onTogglePlayerPaid?: ((playerId: string) => void) | undefined;
   setShowCallTheClock: (value: SetStateAction<boolean>) => void;
   setSettings: (value: SetStateAction<Settings>) => void;
   onAppendEvent: (event: TournamentEvent) => void;
@@ -56,7 +57,7 @@ function buildNextLevelLabel(levels: Level[], currentIndex: number, t: (key: str
   return `Level ${nextPlayNumber}: ${next.smallBlind}/${next.bigBlind}${next.ante ? ` (${next.ante})` : ''}`;
 }
 
-function buildRemotePlayerList(players: Player[]): RemotePlayerInfo[] {
+function buildRemotePlayerList(players: Player[], config: Pick<TournamentConfig, 'buyIn' | 'rebuy' | 'addOn' | 'bounty'>): RemotePlayerInfo[] {
   // For message-size budget: only include active players when list is large
   const list = players.length > 18
     ? players.filter((p) => p.status === 'active')
@@ -68,6 +69,7 @@ function buildRemotePlayerList(players: Player[]): RemotePlayerInfo[] {
     s: p.status === 'eliminated' ? 'e' as const : 'a' as const,
     r: p.rebuys,
     ao: p.addOn,
+    o: computePlayerOpen(p, config),
   }));
 }
 
@@ -89,6 +91,7 @@ export function useRemoteHostBridge({
   onEliminatePlayer,
   onUpdatePlayerRebuys,
   onUpdatePlayerAddOn,
+  onTogglePlayerPaid,
   setShowCallTheClock,
   setSettings,
   onAppendEvent,
@@ -103,6 +106,8 @@ export function useRemoteHostBridge({
   useEffect(() => { rebuyRef.current = onUpdatePlayerRebuys; });
   const addOnRef = useRef(onUpdatePlayerAddOn);
   useEffect(() => { addOnRef.current = onUpdatePlayerAddOn; });
+  const paidRef = useRef(onTogglePlayerPaid);
+  useEffect(() => { paidRef.current = onTogglePlayerPaid; });
   const appendEventRef = useRef(onAppendEvent);
   useEffect(() => { appendEventRef.current = onAppendEvent; });
 
@@ -180,6 +185,13 @@ export function useRemoteHostBridge({
         }
         break;
       }
+      case 'togglePaid': {
+        const playerId = cmd.payload?.playerId as string | undefined;
+        if (playerId && playersRef.current.some((p) => p.id === playerId)) {
+          paidRef.current?.(playerId);
+        }
+        break;
+      }
       case 'skipBreak':
         timerControls.nextLevel();
         appendEventRef.current(createEvent('break_skipped', currentLevelIndexRef.current, {}));
@@ -235,6 +247,8 @@ export function useRemoteHostBridge({
         config.players, config.buyIn,
         config.rebuy.enabled ? config.rebuy.rebuyCost : undefined,
         config.addOn.enabled ? config.addOn.cost : undefined,
+        config.rebuy.separatePot,
+        config.payout,
       );
       const avgStackBB = bigBlind && bigBlind > 0
         ? computeAverageStackInBB(averageStackRef.current, bigBlind)
@@ -253,7 +267,7 @@ export function useRemoteHostBridge({
         isBubble: bubbleActive,
         tournamentName: config.name,
         soundEnabled: settings.soundEnabled,
-        players: buildRemotePlayerList(config.players),
+        players: buildRemotePlayerList(config.players, { buyIn: config.buyIn, rebuy: config.rebuy, addOn: config.addOn, bounty: config.bounty }),
         bountyEnabled,
         rebuyActive,
         addOnWindowOpen,
@@ -296,6 +310,8 @@ export function useRemoteHostBridge({
     config.buyIn,
     config.rebuy,
     config.addOn,
+    config.bounty,
+    config.payout,
     t,
     remoteHostRef,
   ]);

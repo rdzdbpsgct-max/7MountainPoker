@@ -75,6 +75,7 @@ export interface GameModeActions {
   onToggleSidebar: () => void;
   onUpdatePlayerRebuys: (playerId: string, newCount: number) => void;
   onUpdatePlayerAddOn: (playerId: string, hasAddOn: boolean) => void;
+  onTogglePlayerPaid?: ((playerId: string) => void) | undefined;
   onEliminatePlayer: (playerId: string, eliminatedBy: string | null) => void;
   onReinstatePlayer: (playerId: string) => void;
   onAdvanceDealer: () => void;
@@ -157,6 +158,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
               averageStack={state.averageStack}
               onUpdateRebuys={actions.onUpdatePlayerRebuys}
               onUpdateAddOn={actions.onUpdatePlayerAddOn}
+              onTogglePaid={actions.onTogglePlayerPaid}
               onEliminatePlayer={actions.onEliminatePlayer}
               onReinstatePlayer={actions.onReinstatePlayer}
               onAdvanceDealer={actions.onAdvanceDealer}
@@ -213,6 +215,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
               estimatedRemaining={estimatedRemaining}
               currency={config.currency}
               onShowPayoutOverlay={actions.onShowPayoutOverlay}
+              prizePoolAdjust={config.payout}
             />
             <TimerDisplay
               timerState={timer.timerState}

@@ -288,7 +288,7 @@ export function DisplayMode({
   const tickerItems = useMemo(() => {
     const items: string[] = [];
     items.push(`${activePlayerCount}/${totalPlayerCount} ${t('display.playersRemaining')}`);
-    const pool = computePrizePool(players, buyIn, rebuy.rebuyCost, addOn.enabled ? addOn.cost : 0, rebuy.separatePot);
+    const pool = computePrizePool(players, buyIn, rebuy.rebuyCost, addOn.enabled ? addOn.cost : 0, rebuy.separatePot, payout);
     items.push(`${t('stats.prizePool')}: ${pool} ${sym}`);
     const rPot = rebuy.separatePot ? computeRebuyPot(players, rebuy.rebuyCost) : 0;
     if (rPot > 0) items.push(`${t('rebuy.separatePotLabel')}: ${rPot} ${sym}`);
@@ -311,7 +311,7 @@ export function DisplayMode({
       items.push(t('display.rebuyActive'));
     }
     return items;
-  }, [activePlayerCount, totalPlayerCount, players, buyIn, rebuy, addOn, levels, timerState.currentLevelIndex, averageStack, tournamentElapsed, t, sym]);
+  }, [activePlayerCount, totalPlayerCount, players, buyIn, rebuy, addOn, payout, levels, timerState.currentLevelIndex, averageStack, tournamentElapsed, t, sym]);
 
   const currentLevel = levels[timerState.currentLevelIndex];
   if (!currentLevel) return null;
@@ -500,6 +500,7 @@ export function DisplayMode({
             )}
             {activeSecondary === 'stats' && (
               <StatsScreen
+                prizePoolAdjust={payout}
                 players={players}
                 levels={levels}
                 currentLevelIndex={timerState.currentLevelIndex}

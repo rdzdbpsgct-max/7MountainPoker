@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Player, Level, RebuyConfig, AddOnConfig, BountyConfig, TournamentResult, Currency } from '../../domain/types';
 import { CURRENCY_SYMBOLS } from '../../domain/types';
+import type { PrizePoolAdjustments } from '../../domain/logic';
 import {
   computePrizePool, computeTotalRebuys, computeTotalAddOns, computeRebuyPot,
   computeAverageStackInBB, formatElapsedTime, computeEstimatedRemainingSeconds,
@@ -22,6 +23,7 @@ interface Props {
   activePlayerCount: number;
   totalPlayerCount: number;
   currency?: Currency | undefined;
+  prizePoolAdjust?: PrizePoolAdjustments | undefined;
 }
 
 export function StatsScreen({
@@ -38,6 +40,7 @@ export function StatsScreen({
   activePlayerCount,
   totalPlayerCount,
   currency,
+  prizePoolAdjust,
 }: Props) {
   const { t } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
@@ -47,6 +50,7 @@ export function StatsScreen({
     rebuy.enabled ? rebuy.rebuyCost : undefined,
     addOn.enabled ? addOn.cost : undefined,
     rebuy.separatePot,
+    prizePoolAdjust,
   );
 
   const currentLevel = levels[currentLevelIndex];

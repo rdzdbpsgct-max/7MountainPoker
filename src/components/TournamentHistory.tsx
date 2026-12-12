@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { SettlementPanel } from './SettlementPanel';
 import type { TournamentResult, PlayerStat, Currency } from '../domain/types';
 import type { TournamentConfig } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
@@ -197,6 +198,7 @@ function HistoryEntry({
   copied: boolean;
 }) {
   const { t, language } = useTranslation();
+  const [showSettle, setShowSettle] = useState(false);
   const sym = CURRENCY_SYMBOLS[(result.currency ?? 'EUR') as Currency];
   const winner = result.players.find((p) => p.place === 1);
   const dateStr = new Date(result.date).toLocaleDateString(language === 'de' ? 'de-DE' : 'en-US', {
@@ -294,8 +296,18 @@ function HistoryEntry({
             </table>
           </div>
 
+          {showSettle && <SettlementPanel result={result} />}
+
           {/* Actions */}
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex items-center gap-2 pt-1 flex-wrap">
+            <button
+              onClick={() => setShowSettle((v) => !v)}
+              aria-expanded={showSettle}
+              data-testid="history-settle"
+              className="px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+            >
+              {t('finished.tabSettle')}
+            </button>
             <button
               onClick={onCopyText}
               className="px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors border border-gray-200 dark:border-gray-700/40"

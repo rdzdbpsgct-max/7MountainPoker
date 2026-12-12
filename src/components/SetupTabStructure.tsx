@@ -7,6 +7,7 @@ import {
   applyDefaultAntes,
   checkBlindChipCompatibility,
   computeBlindStructureSummary,
+  computePrizePoolBreakdown,
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { ConfigEditor } from './ConfigEditor';
@@ -32,6 +33,12 @@ export function SetupTabStructure({
   setConfig,
 }: Props) {
   const { t } = useTranslation();
+  const payoutBreakdown = useMemo(
+    () => (config.players.length > 0
+      ? computePrizePoolBreakdown(config.players, config.buyIn, undefined, undefined, false, config.payout)
+      : undefined),
+    [config.players, config.buyIn, config.payout],
+  );
 
   // --- Section summaries ---
   const chipsSummary = useMemo(() => {
@@ -173,7 +180,8 @@ export function SetupTabStructure({
           payout={config.payout}
           onChange={(payout) => setConfig((prev) => ({ ...prev, payout }))}
           maxPlaces={Math.max(config.players.length, 20)}
-          prizePool={config.players.length > 0 ? config.players.length * config.buyIn : undefined}
+          prizePool={payoutBreakdown?.net}
+          breakdown={payoutBreakdown}
           currency={config.currency}
           playerCount={config.players.length || undefined}
         />

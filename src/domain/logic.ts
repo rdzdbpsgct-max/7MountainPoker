@@ -9,6 +9,7 @@ export * from './players';
 export * from './chips';
 export * from './validation';
 export * from './tournament';
+export * from './settlement';
 export * from './persistence';
 export * from './tables';
 export * from './league';

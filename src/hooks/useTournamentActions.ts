@@ -22,6 +22,7 @@ import {
   announceMysteryBounty,
 } from '../domain/speech';
 import type { TranslationKey } from '../i18n/translations';
+import { togglePlayerPaid as togglePaid } from '../domain/settlement';
 
 type TranslationFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
@@ -146,6 +147,15 @@ export function useTournamentActions({
       onAppendEvent(createEvent('addon_taken', currentLevelIndex, { playerId }));
     }
   }, [setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
+
+  // --- Payment tracking: mark the open amount as paid / reset ---
+  const togglePlayerPaid = useCallback((playerId: string) => {
+    pushUndo('undo.actions.payment');
+    setConfig((prev) => ({
+      ...prev,
+      players: prev.players.map((p) => (p.id === playerId ? togglePaid(p, prev) : p)),
+    }));
+  }, [setConfig, pushUndo]);
 
   // --- Advance dealer ---
   const handleAdvanceDealer = useCallback(() => {
@@ -420,6 +430,7 @@ export function useTournamentActions({
     clearStacks,
     updatePlayerRebuys,
     updatePlayerAddOn,
+    togglePlayerPaid,
     handleAdvanceDealer,
     addLatePlayer,
     handleReEntry,

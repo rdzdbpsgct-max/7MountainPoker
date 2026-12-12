@@ -21,7 +21,7 @@ test.describe('Tournament Flow — Core Lifecycle', () => {
     await expect(timerDisplay).toBeVisible({ timeout: 15000 });
 
     // Verify controls work — play/pause button exists with aria-pressed
-    const playPauseBtn = page.locator('button[aria-pressed]').first();
+    const playPauseBtn = page.getByTestId('play-pause');
     await expect(playPauseBtn).toBeVisible({ timeout: 5000 });
 
     // Timer starts paused

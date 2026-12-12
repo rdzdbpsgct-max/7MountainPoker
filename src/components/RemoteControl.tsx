@@ -521,6 +521,7 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
                   }}
                   onRebuy={(playerId) => sendCmd('rebuyPlayer', { playerId })}
                   onAddOn={(playerId, hasAddOn) => sendCmd('addOnPlayer', { playerId, hasAddOn })}
+                  onTogglePaid={(playerId) => sendCmd('togglePaid', { playerId })}
                   bountyEnabled={state.bountyEnabled ?? false}
                   rebuyActive={state.rebuyActive ?? false}
                   addOnWindowOpen={state.addOnWindowOpen ?? false}
@@ -563,6 +564,7 @@ interface PlayerSectionProps {
   onConfirmEliminate: (playerId: string, eliminatedBy: string | null) => void;
   onRebuy: (playerId: string) => void;
   onAddOn: (playerId: string, hasAddOn: boolean) => void;
+  onTogglePaid: (playerId: string) => void;
   bountyEnabled: boolean;
   rebuyActive: boolean;
   addOnWindowOpen: boolean;
@@ -581,6 +583,7 @@ function PlayerSection({
   onConfirmEliminate,
   onRebuy,
   onAddOn,
+  onTogglePaid,
   bountyEnabled,
   rebuyActive,
   addOnWindowOpen,
@@ -626,6 +629,7 @@ function PlayerSection({
                   onConfirmEliminate={(eliminatedBy) => onConfirmEliminate(player.id, eliminatedBy)}
                   onRebuy={() => onRebuy(player.id)}
                   onAddOn={(hasAddOn) => onAddOn(player.id, hasAddOn)}
+                  onTogglePaid={() => onTogglePaid(player.id)}
                   bountyEnabled={bountyEnabled}
                   rebuyActive={rebuyActive}
                   addOnWindowOpen={addOnWindowOpen}
@@ -649,6 +653,7 @@ interface PlayerRowProps {
   onConfirmEliminate: (eliminatedBy: string | null) => void;
   onRebuy: () => void;
   onAddOn: (hasAddOn: boolean) => void;
+  onTogglePaid: () => void;
   bountyEnabled: boolean;
   rebuyActive: boolean;
   addOnWindowOpen: boolean;
@@ -664,6 +669,7 @@ function PlayerRow({
   onConfirmEliminate,
   onRebuy,
   onAddOn,
+  onTogglePaid,
   bountyEnabled,
   rebuyActive,
   addOnWindowOpen,
@@ -686,6 +692,21 @@ function PlayerRow({
 
         {/* Action buttons */}
         <div className="flex items-center gap-1.5 shrink-0">
+          {/* Payment: open amount → tap marks it as paid */}
+          {player.o !== undefined && (
+            <button
+              onClick={onTogglePaid}
+              aria-pressed={player.o === 0}
+              aria-label={player.o > 0 ? t('remote.markPaid', { amount: player.o.toFixed(2) }) : t('remote.paid')}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-95 transition-transform border tabular-nums ${
+                player.o > 0
+                  ? 'bg-amber-900/30 text-amber-300 border-amber-700/40'
+                  : 'bg-emerald-900/30 text-emerald-300 border-emerald-700/40'
+              }`}
+            >
+              {player.o > 0 ? `💶 ${player.o % 1 === 0 ? player.o : player.o.toFixed(2)}` : '💶 ✓'}
+            </button>
+          )}
           {/* Rebuy button — only during rebuy phase */}
           {rebuyActive && (
             <button

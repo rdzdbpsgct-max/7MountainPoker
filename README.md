@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.5.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.6.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1482%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1502%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -83,6 +83,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | PWA | Installierbar auf Mobile/Desktop, offline nutzbar |
 | Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
+| Abrechnung & Kasse | „Wer zahlt wem“ mit minimalen Überweisungen (WhatsApp-Text), Kasse bezahlt/offen pro Spieler (auch per Fernbedienung), Hausgebühr in %/pro Einstieg, Added Money, garantierter Preispool |
 | Bedienung & Barrierefreiheit | Assistent mit „Jetzt starten“, Ton-Test + Hinweis bei blockiertem Ton, ±1 Minute ohne Pause, ⋯-Menü, 44-px-Tippflächen, abschaltbare Tastenkürzel, TV-Wechsel anhalten (P), WCAG-AA-Kontraste |
 | Datensicherung | Backup-Dialog (💾): Export, Wiederherstellen mit Rückfrage + Vorab-Sicherung, dauerhafter Browser-Speicher, Erinnerung; Turnier nach Absturz mit weitergelaufener Uhr fortsetzen |
 | Turnier-Checkpoint | Automatische Spielstandsicherung, Wiederherstellung nach Browser-Crash |
@@ -206,6 +207,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | PWA | Installable on mobile/desktop, works offline |
 | Wake Lock | Screen stays on during active timer (no sleep mode) |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
+| Settle-up & cash box | "Who pays whom" with minimal transfers (WhatsApp text), cash box paid/open per player (also via remote), house fee in %/per entry, added money, guaranteed prize pool |
 | Usability & accessibility | Wizard with "Start now", sound test + notice when audio is blocked, ±1 minute without pausing, ⋯ menu, 44 px touch targets, optional keyboard shortcuts, pause TV rotation (P), WCAG AA contrast |
 | Data safety | Backup dialog (💾): export, restore with confirmation + pre-backup, persistent browser storage, reminder; resume a tournament after a crash with the clock still running |
 | Tournament checkpoint | Auto-save game state, recovery after browser crash |
@@ -392,7 +394,7 @@ public/
 tests/
   logic.test.ts         # Domain-Logik / domain logic
   league-live.test.ts   # Liga live / live league table
-                        # gesamt / total: 1482 Tests (26 Testdateien / test files)
+                        # gesamt / total: 1502 Tests (28 Testdateien / test files)
 ```
 
 ## Architektur / Architecture

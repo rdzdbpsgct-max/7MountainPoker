@@ -83,6 +83,7 @@ export const Controls = memo(function Controls({
           title={t('controls.startPauseTooltip')}
           aria-label={isRunning ? t('controls.pause') : t('controls.start')}
           aria-pressed={isRunning}
+          data-testid="play-pause"
         >
           {isRunning ? t('controls.pause') : isStopped && timerState.remainingSeconds <= 0 ? t('controls.end') : t('controls.start')}
         </button>

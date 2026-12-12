@@ -111,6 +111,10 @@ Entspricht der `TournamentConfig`.
   `bigBlind`/`ante` bedeutungslos und dürfen fehlen.
 - `payout.mode`: `"percent"` (Werte summieren zu 100) oder `"fixed"`
   (absolute Beträge).
+- `payout` darf seit v7.6.0 zusätzlich die optionalen Felder `rakePercent`
+  (Hausgebühr in % vom Pool, 0–50), `rakePerEntry` (Hausgebühr pro Einstieg),
+  `addedMoney` (Zuschuss) und `guarantee` (garantierter Preispool) enthalten.
+  Fehlen sie, gilt der klassische Preispool. `v` bleibt 1.
 - `players` ist **optional** — eine Vorlage kann ohne konkrete Namen geteilt
   werden. Empfänger erzeugt sonst Default-Namen in seiner UI-Sprache.
 - **Keine internen IDs.** `levels[*]` und `players[*]` enthalten bewusst **keine**
@@ -148,6 +152,12 @@ Entspricht dem `TournamentResult`.
   "truncated": false
 }
 ```
+
+- Optional seit v7.6.0: `rake` (Hausgebühr an die Kasse), `addedMoney` und
+  `guaranteeTopUp` (vom Gastgeber zugeschossen). Sie werden für die Abrechnung
+  „Wer zahlt wem“ genutzt; fehlen sie, ist die Kasse ausgeglichen.
+- Seit v7.6.0 enthält `netBalance` bei Bounty-Turnieren auch den Bounty-Einsatz
+  pro Einstieg (vorher zu hoch ausgewiesen).
 
 `netBalance` ist abgeleitet (Auszahlung − Einsätze) und wird mitgeführt, damit
 Empfänger ohne Neuberechnung anzeigen können; sie DÜRFEN es aber neu berechnen.
