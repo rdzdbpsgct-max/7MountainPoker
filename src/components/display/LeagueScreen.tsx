@@ -1,6 +1,7 @@
 import type { ExtendedLeagueStanding, Currency } from '../../domain/types';
 import { CURRENCY_SYMBOLS } from '../../domain/types';
 import { useTranslation } from '../../i18n';
+import { RankChangeBadge } from '../RankChangeBadge';
 
 interface Props {
   leagueName: string;
@@ -12,6 +13,8 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
   const { t } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
   const top10 = standings.slice(0, 10);
+  // Live while today's tournament is counted provisionally (live fields present)
+  const isLive = standings.some((s) => s.liveStatus !== undefined);
 
   const medal = (rank: number) => {
     if (rank === 1) return '🏆';
@@ -22,15 +25,23 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
 
   return (
     <div className="h-full flex flex-col p-4">
-      <h2 className="text-2xl font-bold text-white text-center mb-3">
-        ♠ {leagueName}
+      <h2 className="text-2xl font-bold text-white text-center mb-3 flex items-center justify-center gap-3">
+        <span>♠ {leagueName}</span>
+        {isLive && (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-bold uppercase bg-red-600 text-white">
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse" aria-hidden="true" />
+            {t('leagueLive.liveBadge')}
+          </span>
+        )}
       </h2>
       <div className="flex-1 overflow-hidden">
         <table className="w-full text-lg">
           <thead>
             <tr className="border-b-2 border-gray-600 text-gray-400 text-sm">
               <th className="py-2 text-left w-12">#</th>
+              {isLive && <th className="py-2 w-12"><span className="sr-only">{t('leagueLive.change')}</span></th>}
               <th className="py-2 text-left">{t('display.leagueName')}</th>
+              {isLive && <th className="py-2 text-left">{t('leagueLive.today')}</th>}
               <th className="py-2 text-right">{t('display.leaguePoints')}</th>
               <th className="py-2 text-right">{t('display.leagueWins')}</th>
               <th className="py-2 text-right">{t('display.leagueGames')}</th>
@@ -44,6 +55,7 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
                 className={`border-b border-gray-700/30 ${s.rank <= 3 ? 'text-white' : 'text-gray-300'}`}
               >
                 <td className="py-2 text-xl">{medal(s.rank)}</td>
+                {isLive && <td className="py-2 text-center"><RankChangeBadge change={s.rankChange} /></td>}
                 <td className="py-2 font-medium">
                   {s.name}
                   {s.corrections !== 0 && (
@@ -52,6 +64,19 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
                     </span>
                   )}
                 </td>
+                {isLive && (
+                  <td className="py-2 text-sm whitespace-nowrap">
+                    {s.liveStatus === 'active' && (
+                      <span className="font-semibold" style={{ color: 'var(--accent-400)' }}>● {t('leagueLive.inPlay')}</span>
+                    )}
+                    {s.liveStatus === 'eliminated' && s.livePlace !== undefined && (
+                      <span className="text-gray-400">{t('leagueLive.place', { place: s.livePlace })}</span>
+                    )}
+                    {s.livePoints !== undefined && s.livePoints > 0 && (
+                      <span className="ml-1 text-gray-500">+{s.livePoints}{s.liveStatus === 'active' ? '+' : ''}</span>
+                    )}
+                  </td>
+                )}
                 <td className="py-2 text-right font-bold" style={{ color: 'var(--accent-400)' }}>
                   {s.points}
                 </td>

@@ -11,9 +11,11 @@ import {
   isInTheMoney,
   buildTournamentResult,
   loadLeagues,
-  computeExtendedStandings,
-  loadGameDaysForLeague,
+  computeLiveLeagueStandings,
+  loadLeagueScopeGameDays,
+  getActiveSeason,
 } from '../domain/logic';
+import type { ExtendedLeagueStanding } from '../domain/types';
 import { collectStartErrors } from '../domain/startValidation';
 import type { TranslationKey } from '../i18n';
 
@@ -53,7 +55,8 @@ export interface GameComputedState {
   winner: TournamentConfig['players'][number] | null;
   finishedResult: TournamentResult | null;
   startErrors: string[];
-  leagueDisplayData: { name: string; standings: ReturnType<typeof computeExtendedStandings> } | undefined;
+  /** League table of the linked league (active season), incl. the running tournament live */
+  leagueDisplayData: { name: string; standings: ExtendedLeagueStanding[]; isLive: boolean } | undefined;
   addOnWindowOpen: boolean;
 }
 
@@ -171,9 +174,15 @@ export function useGameComputedState({
     const leagues = loadLeagues();
     const league = leagues.find((l) => l.id === config.leagueId);
     if (!league) return undefined;
-    const gameDays = loadGameDaysForLeague(league.id);
-    if (gameDays.length === 0) return undefined;
-    return { name: league.name, standings: computeExtendedStandings(league, gameDays) };
+    const season = getActiveSeason(league);
+    const { standings, isLive } = computeLiveLeagueStandings(
+      league,
+      loadLeagueScopeGameDays(league),
+      config,
+      finishedResult?.id ?? null,
+    );
+    if (standings.length === 0) return undefined;
+    return { name: season ? `${league.name} · ${season.name}` : league.name, standings, isLive };
   })();
 
   return {

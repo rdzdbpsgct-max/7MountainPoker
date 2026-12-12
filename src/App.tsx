@@ -102,6 +102,7 @@ const SeriesManager = lazy(() => import('./components/SeriesManager').then(m => 
 const CustomAudioEditor = lazy(() => import('./components/CustomAudioEditor').then(m => ({ default: m.CustomAudioEditor })));
 const ShareHub = lazy(() => import('./components/ShareHub').then(m => ({ default: m.ShareHub })));
 const IcmCalculator = lazy(() => import('./components/IcmCalculator').then(m => ({ default: m.IcmCalculator })));
+const LeagueLiveTable = lazy(() => import('./components/LeagueLiveTable').then(m => ({ default: m.LeagueLiveTable })));
 const LicenseActivation = lazy(() => import('./components/LicenseActivation').then(m => ({ default: m.LicenseActivation })));
 const GameSettingsModal = lazy(() => import('./components/GameSettingsModal').then(m => ({ default: m.GameSettingsModal })));
 
@@ -952,6 +953,7 @@ function App() {
         isOnline={isOnline}
         onToggleTVWindow={handleToggleTVWindow}
         showLogButton={mode === 'game' && !tournamentFinished}
+        onShowLeagueLive={mode === 'game' && leagueDisplayData ? () => modals.setShowLeagueLive(true) : undefined}
         displayCount={displayCount}
         {...headerCallbacks}
       />
@@ -1229,6 +1231,18 @@ function App() {
             prizePool={computePrizePool(config.players, config.buyIn, config.rebuy.enabled ? config.rebuy.rebuyCost : undefined, config.addOn.enabled ? config.addOn.cost : 0, config.rebuy.separatePot)}
             currency={config.currency}
             onClose={() => modals.setShowIcm(false)}
+          />
+        </Suspense></SectionErrorBoundary>
+      )}
+
+      {/* Live league table */}
+      {modals.showLeagueLive && mode === 'game' && leagueDisplayData && (
+        <SectionErrorBoundary><Suspense fallback={null}>
+          <LeagueLiveTable
+            leagueName={leagueDisplayData.name}
+            standings={leagueDisplayData.standings}
+            isLive={leagueDisplayData.isLive}
+            onClose={() => modals.setShowLeagueLive(false)}
           />
         </Suspense></SectionErrorBoundary>
       )}

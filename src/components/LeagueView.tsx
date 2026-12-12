@@ -53,7 +53,18 @@ export function LeagueView({ onStartTournament }: Props) {
   const [correctionPlayer, setCorrectionPlayer] = useState('');
   const [correctionPoints, setCorrectionPoints] = useState(0);
   const [correctionReason, setCorrectionReason] = useState('');
-  const [seasonFilter, setSeasonFilter] = useState<string | 'all'>('all');
+  // Default to the active season of the selected league (the "current year" table)
+  const [seasonFilter, setSeasonFilter] = useState<string | 'all'>(() => {
+    const league = leagues.find((l) => l.id === selectedLeagueId);
+    return (league && getActiveSeason(league)?.id) ?? 'all';
+  });
+
+  /** Select a league and reset the season filter to its active season */
+  const selectLeague = useCallback((id: string | null, list: League[]) => {
+    setSelectedLeagueId(id);
+    const league = list.find((l) => l.id === id);
+    setSeasonFilter((league && getActiveSeason(league)?.id) ?? 'all');
+  }, []);
 
   const selectedLeague = useMemo(
     () => leagues.find((l) => l.id === selectedLeagueId) ?? null,
@@ -92,21 +103,22 @@ export function LeagueView({ onStartTournament }: Props) {
 
   const handleCreateLeague = useCallback((league: League) => {
     saveLeague(league);
-    setLeagues(loadLeagues());
-    setSelectedLeagueId(league.id);
+    const updated = loadLeagues();
+    setLeagues(updated);
+    selectLeague(league.id, updated);
     setShowCreationModal(false);
-  }, []);
+  }, [selectLeague]);
 
   const handleDeleteLeague = useCallback((id: string) => {
     deleteLeague(id);
     const updated = loadLeagues();
     setLeagues(updated);
     if (selectedLeagueId === id) {
-      setSelectedLeagueId(updated.length > 0 ? updated[0]!.id : null);
+      selectLeague(updated.length > 0 ? updated[0]!.id : null, updated);
     }
     setConfirmDeleteId(null);
     showToast(t('toast.leagueDeleted'));
-  }, [selectedLeagueId, t]);
+  }, [selectedLeagueId, selectLeague, t]);
 
   const handleRenameLeague = useCallback((id: string) => {
     if (!editNameValue.trim()) return;
@@ -186,7 +198,7 @@ export function LeagueView({ onStartTournament }: Props) {
               {leagues.length > 0 && (
                 <select
                   value={selectedLeagueId ?? ''}
-                  onChange={(e) => setSelectedLeagueId(e.target.value || null)}
+                  onChange={(e) => selectLeague(e.target.value || null, leagues)}
                   aria-label={t('league.view.title')}
                   className="bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm text-gray-900 dark:text-gray-100 focus:ring-2 focus:outline-none min-w-0"
                 >
