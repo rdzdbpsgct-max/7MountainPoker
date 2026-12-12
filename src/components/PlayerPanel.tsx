@@ -314,14 +314,14 @@ export const PlayerPanel = memo(function PlayerPanel({
                       }
                       setShowMoreActions(false);
                     }}
-                    className="w-full text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                    className="w-full min-h-11 text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
                   >
                     {t('sidePot.title')}
                   </button>
                   {onAcceptDeal && activePlayers.length >= 2 && activePlayers.length <= 6 && (
                     <button
                       onClick={() => { setShowDealMaker(true); setShowMoreActions(false); }}
-                      className="w-full text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                      className="w-full min-h-11 text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
                     >
                       {t('deal.button')}
                     </button>
@@ -329,7 +329,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   {onShowPayoutOverlay && (
                     <button
                       onClick={() => { onShowPayoutOverlay(); setShowMoreActions(false); }}
-                      className="w-full text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                      className="w-full min-h-11 text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
                     >
                       {t('payout.overlay.title')}
                     </button>

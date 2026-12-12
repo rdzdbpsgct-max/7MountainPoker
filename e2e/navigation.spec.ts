@@ -48,3 +48,34 @@ test.describe('Navigation — Mode Switching', () => {
     await expect(page.locator('button:has-text("Spiel starten")').first()).toBeVisible({ timeout: 5000 });
   });
 });
+
+test.describe('Navigation — Header menu', () => {
+  /** Every menu entry must be the topmost element at its own centre, i.e. not covered by sticky content below the header. */
+  async function expectMenuFullyVisible(page: import('@playwright/test').Page) {
+    await page.getByTestId('header-more').click();
+    const items = page.locator('[role="menu"] [role="menuitem"]');
+    await expect(items.first()).toBeVisible({ timeout: 5000 });
+    const count = await items.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const item = items.nth(i);
+      const onTop = await item.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return hit !== null && el.contains(hit);
+      });
+      expect(onTop, `menu item ${i} (${await item.textContent()}) is covered`).toBe(true);
+    }
+  }
+
+  test('⋯ menu is not covered by the setup tabs', async ({ page }) => {
+    await goToSetup(page);
+    await expectMenuFullyVisible(page);
+  });
+
+  test('⋯ menu is not covered in league mode', async ({ page }) => {
+    await goToSetup(page);
+    await page.locator('[data-tour="leagues"]').first().click();
+    await expectMenuFullyVisible(page);
+  });
+});
