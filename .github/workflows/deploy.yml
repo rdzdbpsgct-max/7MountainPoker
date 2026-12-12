@@ -109,8 +109,8 @@ jobs:
       - name: Cross-browser smoke E2E (PR gate)
         run: >
           npm run test:e2e:cross --
-          tests/e2e/setup-to-game.spec.ts
-          tests/e2e/league-multitable.spec.ts
+          e2e/setup-to-game.spec.ts
+          e2e/league-multitable.spec.ts
           --project=chromium
           --project=webkit
           --workers=1
