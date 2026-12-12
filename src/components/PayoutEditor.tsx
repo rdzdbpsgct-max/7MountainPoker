@@ -161,6 +161,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       <div className="flex items-center gap-3">
         <label className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('payoutEditor.paidPlaces')}</label>
         <NumberStepper
+          label={t('payoutEditor.paidPlaces')}
           value={payout.entries.length}
           onChange={(v) => setPlaceCount(v)}
           min={1}
@@ -176,6 +177,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
           <div key={entry.place} data-testid="payout-entry" className="flex items-center gap-2">
             <span className="text-gray-500 dark:text-gray-400 text-sm w-16">{t('payoutEditor.placeN', { n: entry.place })}</span>
             <NumberStepper
+              label={t('payoutEditor.placeN', { n: entry.place })}
               value={entry.value}
               onChange={(v) => updateEntry(i, v)}
               min={0}

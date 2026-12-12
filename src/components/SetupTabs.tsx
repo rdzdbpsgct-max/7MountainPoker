@@ -73,6 +73,7 @@ export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
         </div>
         <div
           role="progressbar"
+          aria-label={t('setup.progressLabel')}
           aria-valuenow={progress}
           aria-valuemin={0}
           aria-valuemax={100}

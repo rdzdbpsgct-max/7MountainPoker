@@ -1,0 +1,406 @@
+# Architektur-Referenz — 7Mountain Poker
+
+> Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
+> Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
+
+## Project Structure
+
+```
+src/
+├── App.tsx                      # Root component: game mode, central state, timer, keyboard shortcuts
+├── main.tsx                     # React entry point, wraps app in ThemeProvider + LanguageProvider
+├── index.css                    # Tailwind base imports, @keyframes animations, @utility classes, CSS custom properties, body gradient
+├── components/                  # UI components (one export per file)
+│   ├── AddOnEditor.tsx          # Add-On config (requires Rebuy, auto-disable)
+│   ├── BlindGenerator.tsx       # Blind structure generator (3 speeds, chip-aware)
+│   ├── BountyEditor.tsx         # Bounty config: fixed amount or mystery bounty pool
+│   ├── ChevronIcon.tsx          # Reusable SVG chevron with rotation animation
+│   ├── ChipEditor.tsx           # Chip denomination management, editable color-up schedule
+│   ├── ChipSidebar.tsx          # Game-mode chip info, next color-up display
+│   ├── CollapsibleSection.tsx   # Reusable collapsible card for setup sections
+│   ├── CollapsibleSubSection.tsx # Lighter collapsible for nesting inside cards
+│   ├── CallTheClock.tsx          # Call-the-Clock shot clock modal
+│   ├── ConfigEditor.tsx         # Blind level table editor
+│   ├── Controls.tsx             # Play/Pause/Next/Prev + icon buttons (Undo, Redo, Last Hand, H4H, Call the Clock) + details toggle
+│   ├── display/                 # TV/Projector display subfolder
+│   │   ├── DisplayMode.tsx      # Main orchestrator — timer + rotating screens
+│   │   ├── PlayersScreen.tsx    # Active players grid
+│   │   ├── StatsScreen.tsx      # Tournament statistics
+│   │   ├── PayoutScreen.tsx     # Payout places display
+│   │   ├── ScheduleScreen.tsx   # Blind schedule table
+│   │   ├── ChipsScreen.tsx      # Chip denominations display
+│   │   ├── SeatingScreen.tsx    # SVG oval poker table seating diagram
+│   │   ├── LeagueScreen.tsx      # League standings display for TV mode
+│   │   ├── CrossDeviceDisplay.tsx  # PeerJS-based cross-device display client
+│   │   └── index.ts             # Barrel export
+│   ├── AppHeader.tsx            # App header: mode toggle, clock, theme/language/voice switchers, feature gates
+│   ├── FeatureGateModal.tsx     # Modal for locked features (freemium paywall)
+│   ├── ErrorBoundary.tsx        # React error boundary with reload fallback
+│   ├── LanguageSwitcher.tsx     # DE/EN toggle
+│   ├── LoadingFallback.tsx      # Suspense fallback with animated pulse dots
+│   ├── MultiTablePanel.tsx      # Game-mode multi-table panel with balancing and moves
+│   ├── PrintView.tsx            # Print-optimized blind structure for window.print()
+│   ├── LeagueManager.tsx        # League CRUD, leaderboard, export
+│   ├── LeagueView.tsx           # Dedicated league mode — standings, game days, finances, corrections
+│   ├── LeagueStandingsTable.tsx  # Sortable league standings with financial data, QR sharing
+│   ├── LeagueGameDays.tsx        # League game day list with expandable details
+│   ├── LeagueFinances.tsx        # League financial overview — per game day and cumulative
+│   ├── DealMaker.tsx             # Deal-Making / Chop Calculator modal (ICM, Chip, Even)
+│   ├── GameDayEditor.tsx         # Manual game day entry modal with player management
+│   ├── GameInfoBar.tsx           # Compact info bar above timer (players, prizepool, avg BB, time)
+│   ├── GameSettingsModal.tsx     # Modal wrapper for SettingsPanel in game mode, includes Reset Level and Restart Tournament
+│   ├── LeagueCharts.tsx           # SVG line charts for league trends (points, placement, balance)
+│   ├── LeagueCreationModal.tsx   # League creation modal — name, point system presets, ranking algorithm
+│   ├── LeagueLiveTable.tsx       # Live league table modal in game mode (🏆) — running tournament counted provisionally
+│   ├── RankChangeBadge.tsx       # ▲/▼/–/New rank movement badge (live table + TV league screen)
+│   ├── LeagueSettings.tsx        # League settings — tiebreaker config, seasons, point system (with presets)
+│   ├── LeaguePlayerDetail.tsx    # League player detail stats modal
+│   ├── HeadToHeadMatrix.tsx      # NxN heatmap table for league player win-loss records
+│   ├── SeriesManager.tsx         # Tournament series CRUD modal with standings and export
+│   ├── CustomAudioEditor.tsx     # Drag & drop audio upload + announcement mapping editor
+│   ├── DataBackupModal.tsx       # Data safety dialog: backup export, confirmed restore (with pre-backup), persistent storage status
+│   ├── IcmCalculator.tsx        # ICM Calculator modal (Malmuth-Harville equity, lazy-loaded)
+│   ├── LevelPreview.tsx         # Next-level sidebar
+│   ├── NumberStepper.tsx        # Custom +/- stepper with long-press support
+│   ├── PayoutEditor.tsx         # Prize distribution config
+│   ├── PlayerManager.tsx        # Add/edit/delete/seat players with drag & drop + autocomplete
+│   ├── PlayerPanel.tsx          # Active players, elimination, bounty tracking
+│   ├── RebuyEditor.tsx          # Rebuy limit config
+│   ├── RebuyStatus.tsx          # Rebuy active indicator
+│   ├── BubbleIndicator.tsx      # Bubble / In The Money visual banner
+│   ├── SetupPage.tsx            # Setup mode UI — collapsible sections, config editors, audio settings, start button
+│   ├── SetupWizard.tsx          # Guided first-time setup wizard (5 steps, currency, "Start now")
+│   ├── SetupAudioSection.tsx    # "Audio & announcements" section in the Start tab (incl. sound test)
+│   ├── SoundTestButton.tsx      # Plays chime + voice sample, explains blocked/muted audio
+│   ├── SettlementPanel.tsx      # "Who pays whom": minimal transfers or cash-box payouts, copy as text
+│   ├── BrandingEditor.tsx       # TV club branding: name, tagline, logo upload (canvas-scaled), sponsor text, burn-in toggle
+│   ├── StackSplitPreview.tsx    # Starting stack split per player + total chips needed
+│   ├── HelpCenter.tsx           # In-app help center — bilingual guide, FAQ, keyboard shortcuts
+│   ├── RemoteControl.tsx        # PeerJS remote control — host QR modal + smartphone controller UI
+│   ├── ShareHub.tsx              # Central share/display/connect modal with QR codes
+│   ├── SettingsPanel.tsx        # Quick-access sound/volume, auto-advance, fullscreen, call-the-clock, accent color, background, TV screen config
+│   ├── SidePotCalculator.tsx    # Side pot calculator modal for all-in situations
+│   ├── TemplateManager.tsx      # Save/load/delete tournament templates, JSON import/export
+│   ├── ThemeSwitcher.tsx        # System/Light/Dark 3-way toggle
+│   ├── VoiceSwitcher.tsx        # Sound/Voice segmented toggle in header
+│   ├── TimerDisplay.tsx         # Main timer, blinds display, progress bar
+│   ├── TournamentLog.tsx        # Tournament event log modal — filter, copy, i18n formatted events
+│   ├── TournamentFinished.tsx   # Results & payout display with screenshot/share/text-copy/CSV/QR + event log tab
+│   ├── SharedLeagueView.tsx      # Shared league standings from QR code
+│   ├── SharedResultView.tsx     # Read-only modal for QR-shared tournament results
+│   ├── TournamentHistory.tsx    # Tournament history modal with standings, player stats, export
+│   ├── Toast.tsx                # Lightweight toast notification system (portal-based, auto-dismiss)
+│   ├── TournamentStats.tsx      # Live stats bar (players, prizepool, avg BB, time)
+│   └── modes/                   # Mode container components (extracted from App.tsx)
+│       ├── GameModeContainer.tsx         # Game mode orchestrator
+│       ├── LeagueModeContainer.tsx       # League mode container
+│       ├── SetupModeContainer.tsx        # Setup mode container
+│       └── TournamentFinishedContainer.tsx # Tournament finished container
+├── domain/                      # Business logic (no React imports)
+│   ├── types.ts                 # All TypeScript interfaces and type aliases
+│   ├── logic.ts                 # Barrel re-exports from all domain modules
+│   ├── helpers.ts               # ID generators, snapSpinnerValue
+│   ├── format.ts                # formatTime, formatElapsedTime, getLevelLabel, getBlindsText
+│   ├── timer.ts                 # computeRemaining, advanceLevel, previousLevel, resetCurrentLevel
+│   ├── blinds.ts                # Blind structure generation, ante calculation, duration estimates
+│   ├── players.ts               # Player management, stacks, bubble detection
+│   ├── chips.ts                 # Chip denominations, color-up, compatibility checks
+│   ├── validation.ts            # Config validation, rebuy/late-reg checks
+│   ├── tournament.ts            # Results, payouts, stats, CSV/text export, league standings, mystery bounty; prize pool breakdown (house fee, added money, guarantee)
+│   ├── settlement.ts            # Settle-up (minimizeTransfers, computeSettlement), payment tracking (due/open/paid)
+│   ├── branding.ts              # sanitizeBranding (logo data-URL whitelist), hasSponsorSlide, computeBurnInOffset
+│   ├── achievements.ts          # League badges (computePlayerBadges) + nemesis/favourite victim (computeRivalries)
+│   ├── storage.ts               # Cache-First IndexedDB storage layer, migration, in-memory cache
+│   ├── persistence.ts           # Barrel re-export from 5 focused sub-modules (config, templates, history, players, leagues)
+│   ├── configPersistence.ts     # Default configs, config parsing, presets, config/settings/checkpoint persistence, wizard
+│   ├── templatePersistence.ts   # Tournament template CRUD, JSON file export/import
+│   ├── historyPersistence.ts    # Tournament history CRUD, player import from history
+│   ├── playerDatabase.ts        # Persistent player name database CRUD, sync from tournaments
+│   ├── leaguePersistence.ts     # League CRUD, league config extraction, league JSON export/import
+│   ├── league.ts                 # League domain logic — game days, standings, finances, tiebreaker, QR
+│   ├── tables.ts                # Multi-table management: seat-level CRUD, distribution, balancing, dissolution, final table merge, per-table dealer
+│   ├── series.ts                # Tournament series management: CRUD, 3 ranking modes, standings, text/CSV/JSON export
+│   ├── customAudio.ts           # Custom audio file management: upload, mapping to announcements, playback integration
+│   ├── pdfExport.ts             # PDF export for tournament results (jsPDF + jspdf-autotable)
+│   ├── tournamentEvents.ts       # Tournament event creation, filtering, i18n-aware text formatting
+│   ├── toast.ts                  # Toast notification context and hook (useToast)
+│   ├── helpContent.ts            # Bilingual help content data — sections, FAQ, keyboard shortcuts
+│   ├── voiceCache.ts            # Voice MP3 offline cache for the active language (audio-index.json, Cache API)
+│   ├── displayChannel.ts         # BroadcastChannel communication for TV display window
+│   ├── displayLayouts.ts         # Display layout variants (Standard, Compact, Timer-Only, Ultra Large)
+│   ├── platform.ts               # Platform detection utility (detectPlatform, detectDesktopOS)
+│   ├── presentationApi.ts        # Presentation API progressive enhancement for second-screen
+│   ├── remote.ts                # PeerJS-based remote control (host + controller, signaling via PeerJS Cloud)
+│   ├── sounds.ts                # Web Audio API sound effects (beeps, victory, bubble, ITM)
+│   ├── speech.ts                # Voice announcements — ElevenLabs MP3 (German) + Web Speech API fallback
+│   ├── audioPlayer.ts           # MP3 playback engine — sequential file playback with timeout fallbacks
+│   ├── audioService.ts          # AudioService facade — centralized volume/language sync across sound modules
+│   ├── undoStack.ts             # Immutable undo/redo stack (UndoStack class, max 30 depth, createUndoSnapshot)
+│   ├── icm.ts                   # ICM Calculator — Malmuth-Harville equity (exact ≤10, Monte Carlo >10)
+│   ├── interchange.ts           # 7MPX share-link format — encode/decode template/result/league, #7mpx= hash (fflate)
+│   ├── cloudExport.ts           # Cloud Export — JSON/CSV/text, Web Share API, File System Access API
+│   ├── dataSafety.ts            # Backup bookkeeping + reminder logic, navigator.storage.persist()/estimate()
+│   ├── entitlements.ts          # Feature gate / freemium entitlement checks, feature discovery
+│   ├── monetizationTelemetry.ts # Telemetry for feature access and trial usage
+│   ├── recovery.ts              # Error recovery and fallback strategies
+│   └── startValidation.ts       # Pre-tournament start validation
+├── hooks/
+│   ├── useTimer.ts              # Drift-free timer hook (wall-clock based, 100ms tick)
+│   ├── useVoiceAnnouncements.ts # Voice announcement effects (extracted from App.tsx)
+│   ├── useGameEvents.ts         # Game event effects: victory, bubble, ITM sounds
+│   ├── useKeyboardShortcuts.ts  # Keyboard shortcut handler (extracted from App.tsx)
+│   ├── useTournamentActions.ts  # Tournament action callbacks (extracted from App.tsx)
+│   ├── useRemoteControl.ts     # Remote control state management hook (PeerJS)
+│   ├── useFeatureGate.ts       # Feature gate hook (entitlement checks)
+│   ├── usePrintViewWarmup.ts   # Warm-up print view for faster capture
+│   ├── useRemoteHostBridge.ts  # Remote host bridge communication
+│   ├── useSharedPayloads.ts    # Shared payload management across modes
+│   ├── useDisplaySession.ts      # Host-side PeerJS display broadcast to connected peers
+│   ├── useTournamentModeTransitions.ts # Tournament mode transition logic
+│   ├── useGameComputedState.ts  # Extracted computed game state from App.tsx
+│   ├── useModalManager.ts       # Centralized modal state management for game mode
+│   ├── useTournamentEventLog.ts # Tournament event log state + effects
+│   ├── useCheckpointManager.ts  # Checkpoint auto-save management
+│   ├── useDisplayBridge.ts      # Display bridge (BroadcastChannel + PeerJS)
+│   ├── useWakeLock.ts           # Wake Lock API wrapper
+│   ├── useAudioBlocked.ts       # Detects a suspended/interrupted AudioContext (game-mode notice)
+│   ├── useConfirmDialog.ts      # Confirm dialog state management
+│   ├── useEntitlements.ts        # Entitlements state + 11 canUse* feature-gate flags
+│   ├── useGameUiState.ts         # Game-mode UI state (lastHand, handForHand, dealerBadges, sidePot, tableMoves, addOnEndLevel)
+│   ├── useUndoManager.ts         # Undo/Redo stack management (push, undo, redo callbacks)
+│   ├── useVoiceCacheWarmup.ts   # Idle warm-up of the voice cache (active language, on language switch / online)
+│   ├── useOnlineStatus.ts       # Online/offline detection
+│   └── useInstallPrompt.ts      # PWA install prompt
+├── theme/                       # Dark/Light mode system
+│   ├── index.ts                 # Public re-exports
+│   ├── ThemeContext.tsx          # React Context provider, system preference listener, localStorage persistence
+│   ├── themeContextValue.ts     # Context value type + ThemeMode type
+│   └── useTheme.ts              # Hook: mode, setMode, resolved
+├── monitoring/                  # Error tracking
+│   └── initSentry.ts           # Sentry initialization (idle-loaded in production)
+└── i18n/                        # Lightweight custom i18n (no react-i18next)
+    ├── index.ts                 # Public re-exports
+    ├── LanguageContext.tsx       # React Context provider, localStorage persistence
+    ├── languageContextValue.ts  # Context value type
+    ├── translations.ts          # DE/EN translation strings (~700 keys per language)
+    └── useTranslation.ts        # Hook: t(key, params) + language state
+
+tests/
+├── hardening.test.tsx          # 25 reliability/data-safety tests (timer overrun, resume clock, backup reminder, history compaction, checkpoint flush, header start)
+├── usability.test.tsx          # 11 usability/a11y tests (shortcut guards, ±1 min, setup tabs, sound test, header ⋯ menu)
+├── money.test.ts               # 17 tests: prize pool breakdown, bounty fee in balances, settle-up, payment tracking
+├── money-ui.test.tsx           # 3 UI tests: SettlementPanel, PlayerPanel cash box, PayoutEditor house fee
+├── league-helpers.test.ts      # 13 tests: drop results, qualification, badges/rivals, eliminatedBy, branding, name list, stack split, final-table redraw
+├── league-helpers-ui.test.tsx  # 3 UI tests: TV branding/sponsor slide, paste list, Q badge
+├── voice-cache.test.ts         # 5 tests: audio index validation, per-language warm-up, refresh on change, first visit, offline
+├── league-live.test.ts          # 17 live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
+├── league-live-ui.test.tsx      # 6 LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
+├── logic.test.ts                # 711 unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
+├── components.test.tsx          # 117 UI component tests (NumberStepper, CollapsibleSection, PrintView, CallTheClock, BubbleIndicator, RebuyStatus, ChevronIcon, CollapsibleSubSection, LanguageSwitcher, ThemeSwitcher, ErrorBoundary, useTimer, useConfirmDialog, LoadingFallback, ConfigEditor, SettingsPanel, PlayerPanel, TournamentLog)
+├── edge-cases.test.ts           # 101 edge case tests (timer, blinds, players, multi-table, format, tournament, validation, helpers)
+├── events.test.ts               # 52 tournament event creation, filtering, i18n formatting tests
+├── integration.test.ts          # 51 cross-module integration tests (checkpoint, timer, config compat, tournament flow, league, audio)
+├── tournamentActions.test.tsx   # 41 useTournamentActions hook tests
+├── sound-speech.test.ts         # 41 sound effects + speech announcement + AudioBuffer cache tests
+├── league-advanced.test.ts      # 31 league advanced tests (tiebreaker, ELO, weighted points, H2H, extended standings)
+├── controls.test.tsx            # 30 Controls component tests (buttons, icon buttons, ARIA, details toggle, break controls)
+├── hooks.test.tsx               # 25 useKeyboardShortcuts + useGameEvents tests
+├── persistence.test.ts          # 25 config/settings/checkpoint save/load round-trips
+├── i18n.test.ts                 # 24 i18n key parity, parameters, placeholder consistency, quality
+├── display-channel.test.ts      # 19 BroadcastChannel serialization + communication tests
+├── hooks-phase1.test.tsx        # 19 useVoiceAnnouncements + phase transition hook tests
+├── alertEngine.test.ts          # 18 alert engine tests (createDefaultAlert, interpolateAlertText, shouldFireAlert)
+├── entitlements.test.ts         # 12 feature gate / entitlement tests
+├── startValidation.test.ts      # 11 pre-tournament start validation tests (collectStartErrors)
+├── a11y.test.tsx                # 6 automated WCAG accessibility tests (axe-core)
+├── toast.test.ts                # 6 toast notification system tests
+├── monetizationTelemetry.test.ts # 3 monetization telemetry tests
+├── recovery.test.ts             # 3 error recovery tests
+└── setup.ts                     # Test setup: jest-dom matchers, matchMedia mock, fake-indexeddb
+
+public/
+├── favicon.svg                  # Spade symbol favicon
+├── pwa-192x192.png              # PWA icon 192×192
+└── pwa-512x512.png              # PWA icon 512×512 (+ maskable)
+```
+
+## Architecture & Patterns
+
+### State Management
+- **App.tsx** owns all tournament state (config, settings, mode) via `useState`
+- **useTimer** hook manages timer state with drift-free wall-clock computation
+- **Props drilling** for passing state and callbacks to child components; large components use **grouped prop objects** (e.g., `GameModeContainer` receives `state: GameModeState`, `ui: GameModeUiState`, `actions: GameModeActions` instead of 51 flat props)
+- **React Context** for i18n (language selection) and theme (dark/light mode)
+- **Storage**: Cache-First IndexedDB architecture (see Storage Architecture below). Simple values remain in localStorage: `poker-timer-theme`, `poker-timer-language`, `poker-timer-accent`, `poker-timer-bg`, `poker-timer-wizard-completed`, `poker-timer-migrated`
+
+### Component Conventions
+- Functional components with hooks only (no class components)
+- Props interface defined as `Props` type above each component
+- Destructured props in function signature: `export function Foo({ bar, baz }: Props)`
+- Single named export per file (no default exports)
+- `useCallback` for stable handler references, `useMemo` for derived values
+
+### Domain Logic Separation
+- `src/domain/` contains pure business logic with no React dependencies
+- `src/domain/types.ts` — all shared types (`Level`, `TournamentConfig`, `Player`, `Settings`, `TimerState`, `League`, `PointSystem`, `LeagueStanding`, etc.)
+- `src/domain/logic.ts` — barrel re-export file; actual logic split into 15 focused modules:
+  - `storage.ts` (IndexedDB cache layer, migration), `helpers.ts` (ID generators, spinner rounding), `format.ts` (time/level formatting), `timer.ts` (level navigation, elapsed time), `blinds.ts` (blind generation, ante calculation), `players.ts` (player management, stacks, bubble), `chips.ts` (chip denominations, color-up), `validation.ts` (config validation, rebuy/late-reg checks), `tournament.ts` (results, payouts, stats, export, league standings, mystery bounty), `persistence.ts` (config parsing, templates, player database, league management, wizard), `tables.ts` (multi-table management, balancing, final table merge), `undoStack.ts` (undo/redo snapshots), `icm.ts` (ICM equity calculation), `cloudExport.ts` (unified export), `audioService.ts` (audio facade)
+- All imports use `from '../domain/logic'` (barrel) — no direct module imports needed
+
+### Storage Architecture (v6.0.0)
+- **Cache-First**: In-memory cache populated from IndexedDB on app start (~50ms)
+- **Reads**: Synchronous from cache — `getCached('history')`, `getCached('config')`, etc.
+- **Writes**: Synchronous cache update + async fire-and-forget IndexedDB persist — `setCached()`, `setCachedItem()`, `deleteCachedItem()`
+- **Init**: `initStorage()` in `main.tsx` before React mount — only async point
+- **Migration**: On first run, copies 8 localStorage keys → IndexedDB, sets `poker-timer-migrated` flag, deletes migrated keys
+- **Fallback**: If IndexedDB unavailable → localStorage-only mode (same API, no code changes)
+- **IndexedDB schema** (`poker-timer-db`, v4): 3 singleton stores (config, settings, checkpoint) + 9 collection stores (templates, history, players, leagues, gameDays, events, series, customAudio, audioMappings — keyPath: `id`)
+- **localStorage retains**: `poker-timer-theme`, `poker-timer-language`, `poker-timer-accent`, `poker-timer-bg`, `poker-timer-wizard-completed`, `poker-timer-migrated`
+
+### i18n
+- Two languages: German (DE, default) and English (EN)
+- `useTranslation()` hook returns `{ t, language, setLanguage }`
+- `t('key')` or `t('key', { n: 5 })` for parameterized strings (template vars: `{n}`, `{place}`, etc.)
+- All user-facing strings must go through `t()` — no hardcoded UI text
+
+### Feature Gating & Entitlements (v6.9.8)
+- **3-Tier Model**: `free` → `premium` → `pro` (defined in `entitlements.ts`)
+- **Default tier**: `'premium'` — all features available. Controlled via `VITE_APP_TIER` env var (or `loadEntitlements()` from localStorage). To activate gating: set `VITE_APP_TIER=free` in Vercel/`.env.local`
+- **12 Premium features**: `tvDisplay`, `remoteControl`, `league`, `multiTable`, `sidePot`, `customAccent`, `customBackground`, `customLayout`, `customAudio`, `pdfExport`, `series`, `icmCalculator` — all gated via `isFeatureAvailable(feature, entitlements)`
+- **Gate checks in App.tsx**: `canUseTVDisplay`, `canUseRemoteControl`, `canUseLeagueMode`, `canUseMultiTable`, `canUseSidePot`, `canUseCustomAccent`, `canUseCustomBackground`, `canUseCustomLayout`, `canUseCustomAudio`, `canUseSeries`, `canUseIcm` — `useMemo` based on entitlements
+- **Gate UI flow**: Button click → `canUse*` check → if false: `openFeatureGate(feature)` shows `FeatureGateModal` → "Upgrade" opens `LicenseActivation` modal → if true: normal action
+- **Gate prop threading**: App.tsx → SetupModeContainer → SetupPage (multiTable); App.tsx → GameModeContainer → PlayerPanel (sidePot); App.tsx → GameModeContainer → SettingsPanel (customAccent/Background/Layout); GameModeContainer safety-guards MultiTablePanel render
+- **License Key System**: HMAC-SHA256 signed keys (`7MP-TIER-EXPIRY-SIGNATURE`), offline-verifiable via Web Crypto API. `license.ts` domain module, `LicenseActivation.tsx` modal, `scripts/generate-license.mjs` CLI generator. Keys stored in `poker-timer-license` localStorage. Activation immediately updates entitlements (reactive `useState`)
+- **Free tier defaults**: Emerald accent only, none/felt-green backgrounds, standard display layout. All 5 core features (TV, Remote, Liga, Multi-Table, Side-Pot) gated. Custom Audio, Series, ICM gated
+- **Feature Discovery**: `markFeatureDiscovered(feature)` called at all premium feature entry points — persisted in localStorage
+- **Usage Telemetry**: `trackFeatureUsed(feature, context)` called at premium feature usage points
+- **Session Telemetry**: `trackSessionStarted()` called once per page load in `main.tsx`
+- **Pro tier** (future): cloud backup, team roles, multi-event — would require a backend (the unused `proBlueprint.ts` type sketch was removed in v7.8.0)
+
+### Styling
+- Tailwind utility classes + custom `@keyframes` and `@utility` in `index.css` — no CSS modules, no CSS-in-JS
+- **Dark/Light mode**: `@custom-variant dark (&:is(.dark *))` in `index.css`; class-based via `.dark` on `<html>`; every component uses `dark:` variants (e.g., `bg-gray-100/80 dark:bg-gray-800/40`)
+- Light theme: `#f9fafb` body, `#111827` text. Dark theme: `#0a0a0f` body with subtle emerald radial-gradient, `#e5e7eb` text
+- CSS custom properties: `--timer-glow-color` / `--timer-glow-color-strong` for theme-aware animation colors
+- Color palette: accent color (active/success, user-selectable), amber (breaks/warnings), red (danger/elimination)
+- Glassmorphism: `backdrop-blur-sm`, soft shadows (`shadow-lg shadow-gray-300/30 dark:shadow-black/20`), semi-transparent backgrounds
+- Buttons: `bg-gradient-to-b` for tactile feel, `active:scale-[0.97]` feedback, `shadow-lg` depth
+- Animations: `animate-fade-in` (content), `animate-timer-glow` (running timer), `animate-countdown-pulse`, `animate-scale-in` (modals), `animate-bubble-pulse`/`animate-itm-flash`/`animate-addon-pulse`
+- Design system hierarchy: Rounding (`rounded-2xl` > `rounded-xl` > `rounded-lg` > `rounded-md`), borders (`border-gray-200 dark:border-gray-700/40` standard), focus (`ring-2 ring-emerald-500/25`)
+- Inputs: Global pattern — `bg-white dark:bg-gray-800/80`, `border-gray-300 dark:border-gray-700/60`, `focus:ring-2 focus:ring-emerald-500/25`, `rounded-lg`
+- NumberStepper: Custom `+`/`-` buttons with long-press support (400ms delay, 100ms repeat), replaces native number input spinners
+- Scrub slider: Custom `ScrubSlider` component in `TimerDisplay.tsx` — mirrors progress bar styling (emerald/amber gradient, glow thumb, pointer events for drag)
+- Responsive: mobile-first, `sm:` and `lg:` breakpoints, flex layouts
+- No component library (fully custom UI)
+
+## Naming Conventions
+
+| Category | Convention | Example |
+|----------|-----------|---------|
+| Components | PascalCase | `TimerDisplay`, `PlayerPanel` |
+| Functions | camelCase | `computeRemaining`, `validateConfig` |
+| Types/Interfaces | PascalCase | `TournamentConfig`, `TimerState` |
+| Files | Match export name | `TimerDisplay.tsx`, `logic.ts` |
+| Translation keys | dot.separated | `setup.players.title`, `game.timer.paused` |
+| localStorage keys | kebab-case | `poker-timer-config` |
+
+## Key Implementation Details
+
+- **Drift-free timer**: Uses `Date.now()` wall-clock timestamps, not interval counters
+- **Sound**: Web Audio API oscillators — no external audio files. Sound functions return Promises for precise voice coordination (victory: 1700ms, bubble: 1450ms, ITM: 700ms)
+- **Voice announcements**: Triple-fallback system — ElevenLabs pre-recorded MP3s (German: Ava, English: voice `xctasy8XvGp2cVO9HL9k`), HTMLAudioElement fallback, Web Speech API (`speechSynthesis`) as last resort. 295 MP3 files per language in `public/audio/de/` and `public/audio/en/` (590 total). Not precached: `audio-index.json` (emitted by the `audioIndexPlugin` in `vite.config.ts`) lists them, and `voiceCache.ts` / `useVoiceCacheWarmup` download only the active language into the runtime cache `audio-cache` when idle (version = content hash, refreshed only when files change). `audioPlayer.ts` handles gapless sequential MP3 playback via Web Audio API with trailing-silence trimming, falls back to HTMLAudioElement for maximum browser compatibility; `speech.ts` unified queue supports both `audio` and `speech` items. Manifest-based file lookup (110 blind pairs, 20 ante values, 25 levels, 30 break durations 1–30 min) determines MP3 availability; falls back to Web Speech API for missing files or dynamic content (player names, mystery bounty amounts). `VoiceSwitcher` header toggle (sound-only / voice). Announces: tournament start ("Shuffle up and deal!"), level changes, breaks (start + 30s warning + break over), 5-minute warning, last hand (before break / end of level), bubble, dynamic player count milestones (based on paid places — announces from paidPlaces down to 3 + heads-up), ITM, eliminations, rebuy taken, tournament winner (personalized with name), add-on, rebuy end, color-up (+ next-break warning), timer paused/resumed, mystery bounty draw, call the clock (start + expired), late registration closed, table moves (MP3 intro + speech details), table dissolution (MP3 intro + speech details), final table. Verbal countdown for last 10 seconds (play levels only, beeps during breaks). Sound effects finish before voice starts (delay-based coordination).
+- **Keyboard shortcuts** (in App.tsx): Space (play/pause), N (next level), V (previous), R (reset), F (clean view toggle), L (last hand toggle), T (TV display mode toggle), H (hand-for-hand toggle), C (call the clock), Cmd+Z (undo), Cmd+Shift+Z (redo); P in TV mode pauses rotation. Single-key shortcuts can be switched off (`settings.keyboardShortcutsEnabled`) and are ignored while a modal (`aria-modal`) is open, when an interactive element has focus (`isInteractiveTarget`) or on key repeat
+- **TV Display Mode**: Dedicated fullscreen overlay (`DisplayMode.tsx`) optimized for projectors/TVs at 3+ meter distance. Split-layout: **Timer always visible** (top ~55% — level label, blinds, countdown, progress bar, next level preview, banners) + **8 rotating secondary screens** (bottom ~45% — Players → Stats → Payout → Blind Schedule → Chips → Seating → League → Side-Pots, every 15 seconds). Players screen: active grid with CL badge, rebuys, eliminated compact. Stats screen: prizepool, active players, avg BB, elapsed/remaining, rebuys, add-ons, bounty pool. Payout screen: places with amounts, medal emojis top 3, bubble indicator. Dark background, large timer (8rem). Manual navigation via arrow keys. Indicator dots for secondary screens. Exit via T/Escape. Lazy-loaded (~13.5 KB chunk). 📺 button in header during game mode.
+- **Ante calculation**: Two modes — Standard (~12.5% of big blind, rounded to "nice" values) or Big Blind Ante (BBA, ante = big blind). Toggle in setup when ante is enabled. `AnteMode` type in `types.ts`
+- **Blind structure generator**: 3 speeds (fast/normal/slow) with distinct BB progressions scaled from 20k reference; chip-aware rounding via `roundToChipMultiple()` when denominations are active
+- **Chip management**: Editable color-up schedule with auto-suggestion; color-up events coupled with next break; duplicate color warnings; auto-sort by value
+- **Chip-blind compatibility**: `checkBlindChipCompatibility()` detects blind values not expressible with current chip denominations
+- **Duration estimates**: Factor in player count to estimate realistic tournament length
+- **Import/export**: Full config as JSON with backward compatibility for old formats (integrated into TemplateManager)
+- **Tournament templates**: Save/load/delete named configs via localStorage or local JSON files (File System Access API with download fallback)
+- **Clean View**: Toggle to hide sidebars (PlayerPanel, LevelPreview, ChipSidebar, MultiTablePanel) and RebuyStatus during game (keyboard: F). GameInfoBar and all Controls remain visible
+- **Auto-start on level jump**: Timer automatically starts when pressing Next/Previous level
+- **Bubble detection**: `isBubble()` and `isInTheMoney()` based on active players vs paid places; `BubbleIndicator` also shows Add-On announcement banner (amber, center-screen) when rebuy phase ends — with break: shown during break + next level (timer runs); without break: timer pauses automatically for add-on
+- **Hand-for-Hand mode**: Manual toggle (keyboard: H) during bubble phase. Activates pause/resume cycle — timer pauses, user clicks "Next Hand" to resume, manually pauses after each hand. Red banner in BubbleIndicator and DisplayMode. Voice announcement on activation. Auto-deactivates when bubble bursts.
+- **Stack Tracking**: Optional per-player `chips` field in Player interface. "Initialize stacks" button in PlayerPanel computes starting chips + rebuys + add-ons. Inline number input for editing stacks. Chip Leader badge ("C" amber circle). Auto-adjusts on rebuy/add-on/elimination. `initializePlayerStacks()`, `findChipLeader()`, `computeAverageStackFromPlayers()` in logic.ts.
+- **Tournament stats**: Live display of players, prizepool, avg stack in BB, elapsed/remaining time
+- **Dark/Light mode**: 3-way toggle (System/Light/Dark) in header; `ThemeProvider` manages mode + system preference listener + `dark` class on `<html>`; `useTheme()` hook; `poker-timer-theme` in localStorage; PWA `theme-color` meta tag updated dynamically
+- **Code splitting**: Game-mode components lazy-loaded via `React.lazy()` + `Suspense`; `html-to-image` dynamically imported only when capturing screenshots; main bundle ~606KB + game chunks (incl. RemoteControl ~9KB)
+- **SVG Chevrons**: `ChevronIcon` component with CSS rotation animation replaces Unicode triangles for collapsible sections
+- **NumberStepper**: Custom `+`/`-` stepper component replaces native number input spinners; long-press support via pointer events (400ms delay, 100ms repeat); optional `snap` function; used across all numeric inputs in setup
+- **Screenshot/share**: `html-to-image` (dynamic import) capture → Web Share API (mobile) or PNG download (desktop); theme-aware background color
+- **QR codes**: Two QR codes on TournamentFinished screen — App-URL (static, Vercel link) and tournament result data (compact pipe-delimited format in URL hash `#r=`). `TournamentResult` passed directly as prop from App.tsx (not read from localStorage — avoids timing issues). `qrcode.react` (`QRCodeSVG`) renders inline SVG captured by html-to-image. `encodeResultForQR()` / `decodeResultFromQR()` in logic.ts. `SharedResultView.tsx` modal for viewing shared results. Theme-aware QR colors.
+- **PWA**: `vite-plugin-pwa` with auto-update service worker, installable on mobile/desktop
+- **Wake Lock**: Screen stays on during active tournament (Wake Lock API, re-acquired on tab focus)
+- **Cross-device compatibility**: Safe area insets (notch/gesture-bar), `100dvh` viewport height, `inputmode="numeric"` on all number inputs, webkit fullscreen prefix, localStorage try-catch for private browsing, tablet breakpoint (`md:` at 768px), touch targets ≥32px
+- **Progressive disclosure in setup**: `CollapsibleSection` card component wraps each setup section; essential sections (Tournament Basics, Players, Blinds) open by default, optional sections (Chips, Payout, Rebuy/Add-On/Bounty) collapsed with summary text; `CollapsibleSubSection` for nested collapsibles inside cards (BlindGenerator, Level Table); Tournament Name + Buy-In merged into "Turnier-Grundlagen" card; Rebuy/Add-On/Bounty grouped into one card; Summary badges visible as subtitles even on open sections
+- **Tournament checkpoint**: Auto-save game state to localStorage on every action in game mode; on restart, offer to resume with timer always paused (timestamps invalid after reload)
+- **Accessibility**: ARIA roles/labels on timer, controls, modals, collapsible sections; `aria-label` on all icon-only buttons (✕, ✓, ▲, ▼, emoji buttons); auto-focus and Escape-to-close on dialogs; `useDialogA11y` hook for consistent dialog behavior; `prefers-reduced-motion` respected
+- **Premium UI**: Glassmorphism (`backdrop-blur-sm`, soft shadows), gradient buttons (`bg-gradient-to-b`), custom animations (9 `@keyframes` in `index.css`), tactile feedback (`active:scale-[0.97]`), timer glow (`animate-timer-glow`), dual body gradient, focus glow on all inputs, custom scrub slider matching progress bar, card hover glow, table row hover states
+- **Clock display**: Real-time clock in game mode header, updated every 30 seconds via `setInterval`
+- **Last Hand**: Toggle button (L key) + amber banner via `BubbleIndicator`, voice announcement via `announceLastHand()` (distinguishes before-break vs end-of-level), auto-reset on level change
+- **Dealer auto-rotation**: `advanceDealer()` in logic.ts skips eliminated players with wrap-around; button in PlayerPanel header
+- **ErrorBoundary**: React class component in `main.tsx` wrapping entire app; catches lazy-load failures and render errors; hardcoded English fallback UI with reload button
+- **Tournament history**: Persistent result storage in `poker-timer-history` (localStorage, max 50 entries). Auto-save on tournament finish. `TournamentHistory.tsx` modal with expandable standings, player statistics tab (`computePlayerStats` aggregation by normalized name), text export (WhatsApp-friendly), CSV download. Accessible from setup header "Historie" button.
+- **Player database**: Persistent player name storage in `poker-timer-players` (localStorage). Auto-save on tournament finish via `syncPlayersToDatabase()`. Autocomplete via native `<datalist>` in PlayerManager. `importPlayersFromHistory()` for one-time migration. Case-insensitive deduplication.
+- **Call the Clock**: Shot-clock countdown modal (`CallTheClock.tsx`, lazy-loaded ~2.3 KB). Configurable duration (10–300s, default 60s) via `callTheClockSeconds` in Settings. Wall-clock-based countdown, progress bar, tension beeps in last 10s, auto-close at 0. Keyboard shortcut `C` to toggle. `NumberStepper` config in SettingsPanel. Voice announcements: `announceCallTheClock()` on start, `announceCallTheClockExpired()` on timeout.
+- **League Creation Modal**: `LeagueCreationModal.tsx` — opened when clicking "+ New League" in LeagueView. Provides: league name field, flexible point system editor (places 1–N, each with NumberStepper, add/remove), 3 quick presets (Standard: 10-7-5-4-3-2-1, Simple: 5-3-1, Top 10: 10-9-8-7-6-5-4-3-2-1), ranking algorithm toggle (points/ELO/weighted). Full configuration in one place at creation time.
+- **League Management**: Multi-league support with point system. `League` type with customizable `PointSystem` (default: 1st→10, 2nd→7, 3rd→5, ..., 7th→1). CRUD in `poker-timer-leagues` (IndexedDB). `LeagueManager.tsx` modal with create/edit/delete, inline point editing, embedded sortable leaderboard. `computeLeagueStandings()` aggregates by normalized player name across league-tagged tournaments. Text export (WhatsApp-friendly) + CSV download. Tournament-to-league assignment via `leagueId` dropdown in Setup. `LeagueSettings.tsx` ⚙️ button also has full point system editor with presets.
+- **League Mode (Homegame Liga)**: Third app mode (`'league'`). `GameDay` entity links tournaments to leagues with per-player financials. `league.ts` domain module with pure functions: GameDay CRUD, `computeExtendedStandings()` (aggregates points, costs, payout, netBalance, participationRate, tiebreaker), `applyTiebreaker()` (configurable criteria chain), `computeLeagueFinances()`, `computeLeaguePlayerStats()`. Season support, guest players, point corrections. QR-sharing via `encodeLeagueStandingsForQR()`. LeagueExport v2 includes GameDays. TV display integration via `LeagueScreen` secondary screen.
+- **Live League Table** (v7.3.0): While a league-linked tournament runs, `computeLiveLeagueStandings()` (league.ts) adds a provisional game day built by `buildLiveGameDay()` from `config.players`: eliminated players count with their final place, players still in with their guaranteed minimum place (= players left) incl. guaranteed payout; fixed self-bounty only once one player is left; re-entries aggregated like `buildTournamentResult`. `rankChange` compares with the table before the tournament. Scope = active season (`loadLeagueScopeGameDays()`). Once the finished result's game day is saved (`tournamentResultId === finishedResult.id`) the provisional day is dropped — no double counting. Live fields (`liveStatus`, `livePlace`, `livePoints`, `rankChange`) are optional on `ExtendedLeagueStanding`, so they travel through `DisplayStatePayload` to TV window and cross-device displays. UI: 🏆 header button → `LeagueLiveTable` modal (lazy), `LeagueScreen` switches to live columns when live fields are present. `createGameDayFromResult()` now delegates participant mapping to the pure `buildGameDayParticipants()`. LeagueView defaults its season filter to the active season.
+- **Player Detail Modal**: Click on player name in LeagueStandingsTable → lazy-loaded `LeaguePlayerDetail.tsx` modal showing per-player stats (points history, place distribution, streaks, form, head-to-head). Uses `computeLeaguePlayerStats()` from league.ts.
+- **QR Sharing for League Standings**: `encodeLeagueStandingsForQR()` creates compact `#ls=` hash URL. `decodeLeagueStandingsFromQR()` parses it back. App.tsx handles `#ls=` on startup and shows `SharedLeagueView.tsx` modal (similar to `#r=` for tournament results).
+- **Registered Player ID**: `GameDayParticipant.registeredPlayerId` links game day participants to the persistent `RegisteredPlayer` database for stable identity across name changes. Populated in `createGameDayFromResult()` (from App.tsx) and `GameDayEditor.tsx` save handler.
+- **Mystery Bounty**: Alternative to fixed bounty — `BountyConfig.type: 'fixed' | 'mystery'`. Configurable pool of random bounty amounts (`mysteryPool: number[]`). `drawMysteryBounty()` randomly draws from pool on elimination. Voice announcement `announceMysteryBounty()` reveals drawn amount. Segmented toggle in BountyEditor with pool editor + presets. Backward-compatible via `parseConfigObject`.
+- **Printable blind structure**: `PrintView.tsx` renders print-optimized blind table, chip values, payout, and tournament info. "Print" button in SetupPage triggers `window.print()`. `@media print` CSS hides all UI except print content. Clean black-on-white design.
+- **Setup Wizard**: Guided 6-step first-time setup (`SetupWizard.tsx`, ~280 lines). Steps: Welcome → Players → Buy-In → Blind Speed → Tips (Remote, TV, Voice) → Review. Shows only on first visit (`poker-timer-wizard-completed` in localStorage). Generates full config with `defaultConfig`, `generateBlindStructure`, `defaultPlayers`. Skippable. `isWizardCompleted()` / `markWizardCompleted()` in persistence.ts.
+- **Help Center**: In-app documentation system (`HelpCenter.tsx`, ~300 lines + `helpContent.ts`, ~600 lines). Bilingual (DE/EN) with 3 tabs: Guide (10 collapsible sections covering all features), FAQ (22 entries), Keyboard Shortcuts (13 entries). Live search filters sections and FAQ. Uses `BottomSheet` for responsive modal. Accessible via **?** icon button in header (**all modes** — setup, game, league). Lazy-loaded ~27KB chunk.
+- **Seating Diagram**: SVG oval poker table in TV Display Mode (`SeatingScreen.tsx`, ~155 lines). Players arranged elliptically around green felt table. Shows active/eliminated status, dealer button (D), chip leader badge (CL). 6th rotating screen in DisplayMode. `viewBox="0 0 1000 600"`, responsive.
+- **Multi-Table Support**: `Table` and `TableMove` types in types.ts. `tables.ts` module with pure functions: `createTable()`, `distributePlayersToTables()`, `getActivePlayersPerTable()`, `removePlayerFromTable()`, `findPlayerTable()`, `balanceTables()` (iterative, max ±1 diff), `shouldMergeToFinalTable()`, `mergeToFinalTable()`. `MultiTablePanel.tsx` (lazy-loaded) shows table list, balance button, move announcements. Setup: CollapsibleSection with table count/seats config, distribute button. Auto-detect final table on elimination. Voice: `announceTableMove()` and `announceFinalTable()` via Web Speech API. `parseConfigObject()` handles backward-compat (undefined if missing).
+- **Tournament Presets**: 3 built-in tournament profiles ("Quick Cash Game", "Standard Home Game", "Deep Stack Tournament") for instant start. `getBuiltInPresets()` in persistence.ts. Preset buttons on SetupPage.
+- **Side-Pot Calculator**: `computeSidePots()` in tournament.ts calculates main/side pots from all-in stacks. `SidePotCalculator.tsx` modal with player stack input and result table. Accessible from PlayerPanel header.
+- **Ticker Banner**: Scrolling info bar at bottom of TV Display Mode. Shows rotating tournament info (next level, avg stack, player count, prizepool). Pure CSS animation (`animate-ticker-scroll`).
+- **Custom Accent Color**: 6 selectable accent colors (emerald, blue, purple, red, amber, cyan). CSS custom properties (`--accent-500/600/400/700/900/ring/glow/glow-strong`). Picker in SettingsPanel. `AccentColor` type in types.ts. All components fully migrated from hardcoded `emerald-*` classes to `var(--accent-*)` — via inline styles, `color-mix()` for semi-transparent variants, 3 CSS `@utility` classes (`btn-accent-gradient`, `bg-accent-700`, `bg-accent-800`) for common button patterns, and Tailwind arbitrary values (`hover:border-[var(--accent-600)]`) for hover states.
+- **Background Patterns**: 9 selectable CSS gradient backgrounds (none, felt-green, felt-blue, felt-red, casino, dark-wood, abstract, midnight, sunset). `--bg-pattern` CSS custom property. Picker in SettingsPanel. `BackgroundImage` type in types.ts.
+- **Display Layout Variants**: 4 TV display layouts — Standard (55/45 split), Compact (40/60, more info), Timer-Only (100/0, no secondary), Ultra Large (70/30, oversized timer). `displayLayouts.ts` with `LayoutConfig` interface, `getLayoutConfig()`, `DISPLAY_LAYOUTS`. DisplayMode.tsx parameterized with dynamic flex, clamp-based font scales, visibility flags. Layout picker in SettingsPanel.
+- **Platform Detection**: `platform.ts` with `detectPlatform()` (android/ios/desktop) and `detectDesktopOS()` (macos/windows/chromeos/linux). Extracted from PWAInstallGuide, shared with ShareHub for platform-aware wireless guides.
+- **Presentation API**: `presentationApi.ts` — progressive enhancement for browser second-screen API. `isPresentationApiAvailable()` capability check. Button in ShareHub only visible in Chrome/Edge. Opens display URL on external screen.
+- **Blinds by End Time**: `generateBlindsByEndTime()` in blinds.ts generates blind structure targeting a specific tournament duration. Tab in BlindGenerator with time picker + live preview.
+- **Re-Entry Mode**: Players can re-enter after elimination (new ID, same person). `reEnterPlayer()` in players.ts. `reEntryEnabled/maxReEntries` in RebuyConfig. Re-entry button on eliminated players. Auto-seat at smallest table.
+- **Seat Locking**: Lock individual seats at multi-table setup. `Seat.locked` property. `toggleSeatLock()` in tables.ts. Locked seats skipped during distribution and balancing.
+- **Druckbare Ergebnisse**: Tournament results printable from TournamentFinished screen via PrintView.
+- **Remote Control (PeerJS)**: Smartphone remote control via PeerJS (WebRTC data channel with cloud-brokered signaling). One-scan flow: host generates peer ID (`PKR-XXXXXXXX`), QR code contains app URL with `#remote=` hash, phone scans → opens app → auto-connects. `RemoteHost` + `RemoteController` classes in `remote.ts`. `RemoteControl.tsx` with host QR modal + touch-optimized fullscreen controller UI (play/pause/next/prev/dealer/sound/call-the-clock + **player management**: collapsible player section with elimination, rebuy, add-on buttons). Bounty-aware eliminator-picker (touch-button grid). `RemotePlayerInfo` compact protocol (~35 bytes/player). `useRemoteControl` hook manages state, `useRemoteHostBridge` bridges commands to tournament actions. Auto-reconnect (3 attempts, exponential backoff). Wake Lock on controller. Keepalive pings every 10s. Lazy-loaded ~14KB chunk.
+- **App.tsx Refactoring**: Extracted `useKeyboardShortcuts` (72 lines) and `useTournamentActions` (317 lines) hooks. App.tsx reduced from ~1543 to ~1300 lines.
+- **UI Integration Tests**: 95 component tests via `@testing-library/react` in `tests/components.test.tsx` covering 17 components/hooks (NumberStepper, CollapsibleSection, CollapsibleSubSection, PrintView, CallTheClock, BubbleIndicator, RebuyStatus, ChevronIcon, LanguageSwitcher, ThemeSwitcher, ErrorBoundary, useTimer, useConfirmDialog, LoadingFallback, ConfigEditor, SettingsPanel, PlayerPanel).
+- **Offline-first**: Core functionality works offline. PeerJS signaling server required only for Remote Control pairing
+- **Tournament Series**: `TournamentSeries` type with `SeriesRankingMode` (`'points' | 'bestN' | 'average'`). `series.ts` module (~283 lines): CRUD, `computeSeriesStandings()`, text/CSV/JSON export. `SeriesManager.tsx` modal (~590 lines, lazy-loaded) for create/edit/delete, standings table, ranking mode selection. Linked to tournaments via `seriesId`. Accessible via "Serien" button in AppHeader.
+- **Extended League Rankings**: 3 algorithms in `league.ts`: Standard points, ELO rating (`computeEloRatings()` with configurable `EloConfig`), weighted points with decay (`computeWeightedPoints()` with `WeightedPointsConfig`). `RankingAlgorithm` type. `computeHeadToHeadMatrix()` for NxN win-loss records. `HeadToHeadMatrix.tsx` heatmap component (~149 lines). Minimum participation threshold with dimming in standings. `LeagueSettings.tsx` extended with ranking config UI.
+- **Custom Audio**: `customAudio.ts` (~150 lines): Upload audio files (MP3/WAV/OGG/AAC, max 5 MB) as `CustomAudioFile` (ArrayBuffer in IndexedDB). Map files to 36 `AnnouncementKey`s via `CustomAudioMapping`. `CustomAudioEditor.tsx` (~390 lines, lazy-loaded) with drag-and-drop upload, file list, announcement mapping. 3 new IndexedDB stores: `series`, `customAudio`, `audioMappings`.
+- **PDF Export**: `pdfExport.ts` (~166 lines): `exportTournamentResultAsPdf()` generates professional PDF with header, standings table, tournament info. Dependencies: `jspdf` + `jspdf-autotable`.
+- **Duration Prognosis**: `estimateTournamentDuration()` in blinds.ts estimates total tournament duration based on player count, blind structure, rebuy/addon probabilities. Displayed in TournamentStats and TV StatsScreen.
+- **Remote Session Persistence**: Peer ID stored in `sessionStorage` — remote connection survives browser refresh. `remoteResizeTable` command for table resize support.
+- **Cross-Device Display**: PeerJS-based display on remote devices (TV, tablet, laptop). Hash `#display=PKR-XXXXX` connects to host session, receives `DisplayStatePayload` via PeerJS data channel. `CrossDeviceDisplay.tsx` renders same `DisplayMode` component as local TV window. Timer interpolation (100ms), auto-reconnect (3 attempts, exponential backoff). Hello handshake protocol (`{ type: 'hello', role: 'display', version: 2 }`) differentiates display from remote controller connections. Host broadcasts to N display peers simultaneously.
+- **Share Hub**: Central `ShareHub.tsx` modal (📡 button in game mode header) for all sharing/display options. Sections: Display on another device (QR + link), Remote control (QR + link), This device (second window + fullscreen), Cable & Wireless guides (AirPlay, Chromecast, HDMI). Live connection status indicators. Auto-starts PeerJS host session when opened.
+- **Undo/Redo System**: Full snapshot-based undo/redo for all tournament actions (eliminate, rebuy, add-on, reinstate, dealer, late reg, re-entry, stacks). `UndoStack` class in `undoStack.ts` (immutable, max 30 depth). `createUndoSnapshot()` captures players + tables + config state. Keyboard: Cmd+Z (undo) / Cmd+Shift+Z (redo). Buttons in Controls component with action labels. 20 translation keys.
+- **ICM Calculator**: Independent Chip Model equity calculation. `icm.ts` implements Malmuth-Harville algorithm — exact recursive permutation for ≤10 players, Monte Carlo simulation (10K iterations) for >10. `IcmCalculator.tsx` modal accessible from game mode sidebar. Lazy-loaded.
+- **Deal-Making / Chop Calculator**: 3 methods in `dealMaking.ts`: `computeEvenChop()` (equal split), `computeChipChop()` (stack-proportional), `computeIcmChop()` (ICM equity via Malmuth-Harville). `DealMaker.tsx` lazy-loaded modal in PlayerPanel (2–6 active players). NumberStepper for manual payout adjustment with sum validation. `acceptDeal` action stores agreed payouts as `Player.dealPayout`, eliminates all deal players with shared placements (equal payouts → same place, e.g. all place 1), creates `deal_accepted` tournament event. `dealApplied` flag in TournamentResult auto-detected from events. `buildTournamentResult` uses `dealPayout` instead of computed payouts when present. TournamentFinished shows deal banner (🤝) with method subtitle instead of winner celebration, deal participants with amounts in badges, and full standings with deal players at top followed by previously eliminated players.
+- **Liga Trend-Charts**: `LeagueCharts.tsx` — lightweight SVG line charts (no external charting library). 3 chart types: cumulative points, placement progression (inverted Y), cumulative financial balance. Per-player data via `computeLeaguePlayerStats()`. 10-color palette, player toggle buttons (default: top 5), responsive `viewBox`. Lazy-loaded as 5th tab in LeagueView. Requires ≥2 game days.
+- **Point-System-Validierung**: `validatePointSystem()` in `league.ts` — sanitizes PointSystem input: filters invalid entries (negative places, NaN/Infinity points, negative points), deduplicates by place, sorts ascending, falls back to default 7-place system if empty/null/undefined.
+- **Cloud Export**: Unified export module `cloudExport.ts` — JSON/CSV/text formats, Web Share API for mobile, File System Access API for desktop save dialogs, Blob download fallback.
+- **Multi-Controller Remote**: `RemoteHost` supports N simultaneous controllers via `Map<string, DataConnection>`. Controller count displayed in ShareHub.
+- **AudioService Facade**: Centralized `audioService.ts` syncs master volume and language across `sounds.ts`, `audioPlayer.ts`, `speech.ts`. Single point for audio configuration changes.
+- **App.tsx State Extraction**: 8 new hooks extracted from App.tsx reducing complexity: `useGameComputedState`, `useTournamentEventLog`, `useCheckpointManager`, `useDisplayBridge`, `useWakeLock`, `useConfirmDialog`, `useOnlineStatus`, `useInstallPrompt`.
+- **Checkpoint Schema Versioning**: Version field in checkpoint for forward compatibility.
+- **Feature Discovery**: `isFeatureDiscovered()`, `markFeatureDiscovered()`, `getUndiscoveredFeatures()` in `entitlements.ts`. Tracks which features users have found.
+- **Conversion Telemetry**: `monetizationTelemetry.ts` tracks feature access patterns for conversion insights.
+
+## Testing
+
+- **1523 tests** across 31 test files + 1 setup file (+ 29 Playwright E2E tests in `e2e/`, incl. `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- Core files: `logic.test.ts` (711), `components.test.tsx` (129), `edge-cases.test.ts` (101), `events.test.ts` (52), `integration.test.ts` (51), `tournamentActions.test.tsx` (41), `sound-speech.test.ts` (41), `league-advanced.test.ts` (31), `controls.test.tsx` (26), `hooks.test.tsx` (25), `persistence.test.ts` (25), `i18n.test.ts` (24), `display-channel.test.ts` (19), `hooks-phase1.test.tsx` (19), `alertEngine.test.ts` (18), `entitlements.test.ts` (12), `startValidation.test.ts` (11), `a11y.test.tsx` (6), `toast.test.ts` (6), `monetizationTelemetry.test.ts` (3), `recovery.test.ts` (3)
+- Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
+- Run `npm run test` before committing — CI will fail on test failures
+- When modifying `logic.ts`, add or update corresponding tests
+- All domain module functions (225+) have test coverage
+- Integration tests cover cross-module flows: checkpoint round-trip, timer lifecycle, config backward compat, tournament flow
+- No snapshot tests. Playwright E2E specs live in `e2e/` (Chromium locally; Chromium + WebKit via `e2e-cross` in CI)

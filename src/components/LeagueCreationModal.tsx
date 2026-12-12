@@ -135,6 +135,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
                     {t('league.place', { n: entry.place })}
                   </span>
                   <NumberStepper
+                    label={t('league.place', { n: entry.place })}
                     value={entry.points}
                     onChange={(v) => {
                       const next = [...entries];

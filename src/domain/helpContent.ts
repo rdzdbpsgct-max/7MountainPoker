@@ -460,8 +460,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Sprachansagen', en: 'Voice Announcements' },
         body: {
-          de: 'Aktiviere Voice über den Mikrofon-Toggle im Header. 468 professionelle MP3-Ansagen (ElevenLabs) für Level-Wechsel, Pausen, Bubble, ITM, Eliminierungen, Turniersieger, Tischwechsel und mehr. Funktioniert auch offline (PWA-gecached).',
-          en: 'Enable voice via the microphone toggle in the header. 468 professional MP3 announcements (ElevenLabs) for level changes, breaks, bubble, ITM, eliminations, tournament winner, table moves, and more. Works offline too (PWA-cached).',
+          de: 'Aktiviere Voice über den Mikrofon-Toggle im Header. Rund 300 professionelle MP3-Ansagen pro Sprache für Level-Wechsel, Pausen, Bubble, ITM, Eliminierungen, Turniersieger, Tischwechsel und mehr. Die App lädt die Ansagen der eingestellten Sprache beim ersten Start im Hintergrund – danach funktionieren sie auch offline.',
+          en: 'Enable voice via the microphone toggle in the header. Around 300 professional MP3 announcements per language for level changes, breaks, bubble, ITM, eliminations, tournament winner, table moves and more. The app downloads the announcements of the selected language in the background on first start – after that they work offline too.',
         },
       },
       {
@@ -652,8 +652,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'PWA & Offline', en: 'PWA & Offline' },
         body: {
-          de: 'Die App ist als Progressive Web App installierbar (Handy + Desktop). Alle Funktionen arbeiten offline — auch Sprachansagen (PWA-gecached). Nur die Fernbedienung benötigt Internet zum Verbindungsaufbau.',
-          en: 'The app is installable as a Progressive Web App (mobile + desktop). All features work offline — including voice announcements (PWA-cached). Only the remote control needs internet for initial connection.',
+          de: 'Die App ist als Progressive Web App installierbar (Handy + Desktop). Alle Funktionen arbeiten offline — auch die Sprachansagen der eingestellten Sprache, sobald sie einmal im Hintergrund geladen wurden (wenige Minuten online genügen). Nur Fernbedienung und Zweitgeräte brauchen Internet zum Verbindungsaufbau.',
+          en: 'The app is installable as a Progressive Web App (mobile + desktop). All features work offline — including the voice announcements of the selected language once they have been loaded in the background (a few minutes online is enough). Only the remote control and second screens need internet to connect.',
         },
       },
     ],

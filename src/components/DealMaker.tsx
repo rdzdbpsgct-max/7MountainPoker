@@ -188,6 +188,7 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
                     </span>
                     <div className="flex-1">
                       <NumberStepper
+                        label={player.name}
                         value={amounts[i]!}
                         onChange={(v) => handleAmountChange(i, v)}
                         min={0}

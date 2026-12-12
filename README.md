@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.7.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.8.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1518%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1523%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -76,11 +76,12 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | QR-Codes | App-URL + Turnierergebnis als QR-Code — scannen und Ergebnis in der App sehen |
 | 7MPX-Links | Vorlagen, Ergebnisse & Liga-Tabellen als kompakten „7MPX"-Link teilen (`#7mpx=`, komprimiert, QR-tauglich) — öffnet direkt in der App auf jedem Gerät |
 | Sound | Countdown-Beeps, Level-Ende, Bubble-Spannung, ITM-Fanfare, Sieges-Melodie (Web Audio API) |
-| Sprachansagen | Professionelle ElevenLabs-MP3-Stimmen (Deutsch + Englisch) für Level-Wechsel, Pausen (1–30 Min), 5-Min-Warnung, Letzte Hand, Bubble, dynamische Spieleranzahl (basierend auf Auszahlungsplätzen), Heads-Up, ITM, Eliminierungen, Rebuys, Sieger, Turnierstart, Color-Up, Tischwechsel, Timer-Status. Dreistufiger Fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 Audio-Dateien (295 pro Sprache), offline via PWA. |
+| Sprachansagen | Professionelle ElevenLabs-MP3-Stimmen (Deutsch + Englisch) für Level-Wechsel, Pausen (1–30 Min), 5-Min-Warnung, Letzte Hand, Bubble, dynamische Spieleranzahl (basierend auf Auszahlungsplätzen), Heads-Up, ITM, Eliminierungen, Rebuys, Sieger, Turnierstart, Color-Up, Tischwechsel, Timer-Status. Dreistufiger Fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 Audio-Dateien (295 pro Sprache). Offline: Die App lädt die Ansagen der eingestellten Sprache einmal im Hintergrund (statt beide Sprachen bei der Installation). |
 | TV-Modus | Split-Layout: Timer permanent oben, 8 rotierende Screens unten (Spieler, Stats, Auszahlung, Blindstruktur, Chips, Sitzplan, Liga, Side-Pots) — optimiert für TV/Beamer. 4 Display-Layouts (Standard, Kompakt, Timer-Only, Ultra Large). Sofortige Anzeige beim Öffnen (auch bei pausiertem Timer) |
 | Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — Display-Link teilen, QR-Code scannen, fertig |
 | Share Hub | Zentrales „Teilen/Anzeigen"-Modal — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
-| PWA | Installierbar auf Mobile/Desktop, offline nutzbar |
+| PWA | Installierbar auf Mobile/Desktop, offline nutzbar; schlanke Installation (~2,5 MB statt ~20 MB) |
+| Barrierefreiheit | Automatische WCAG-2.1-AA-Prüfung (axe) für Setup, Spiel, Einstellungen, Liga und Handy-Layout; alle Eingabefelder beschriftet |
 | Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
 | Liga-Extras & TV-Branding | Streichergebnisse (beste N zählen), Qualifikationsplätze „Q“, Abzeichen & Angstgegner, Club-Logo/Slogan/Sponsorenfolie im TV, Einbrennschutz, Spielerliste einfügen, Startstack-Aufteilung, Neuverlosung am Finaltisch |
@@ -196,7 +197,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | QR Codes | App URL + tournament result as QR code — scan and view results in the app |
 | 7MPX links | Share templates, results & league standings as a compact "7MPX" link (`#7mpx=`, compressed, QR-ready) — opens directly in the app on any device |
 | Sound | Countdown beeps, level end, bubble tension, ITM fanfare, victory melody (Web Audio API) |
-| Voice announcements | Professional ElevenLabs MP3 voices (German + English) for level changes, breaks (1–30 min), 5-min warning, last hand, bubble, dynamic player count milestones (based on paid places), heads-up, ITM, eliminations, rebuys, winner, tournament start, color-up, table moves, timer status. Triple fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 audio files (295 per language), offline via PWA. |
+| Voice announcements | Professional ElevenLabs MP3 voices (German + English) for level changes, breaks (1–30 min), 5-min warning, last hand, bubble, dynamic player count milestones (based on paid places), heads-up, ITM, eliminations, rebuys, winner, tournament start, color-up, table moves, timer status. Triple fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 audio files (295 per language). Offline: the app downloads the selected language once in the background (instead of both languages on install). |
 | Clock display | Real-time clock in game mode header — never lose track of time at the table |
 | Last Hand | Toggle button + keyboard shortcut (L) + amber banner + voice announcement (before break / end of level) |
 | Dealer rotation | One-click dealer button advance, skips eliminated players |
@@ -205,7 +206,8 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — share display link, scan QR code, done |
 | Share Hub | Central "Share/Display" modal — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
 | Fullscreen | Large timer mode for TV or projector display |
-| PWA | Installable on mobile/desktop, works offline |
+| PWA | Installable on mobile/desktop, works offline; lean install (~2.5 MB instead of ~20 MB) |
+| Accessibility | Automated WCAG 2.1 AA checks (axe) for setup, game, settings, league and phone layout; all inputs labelled |
 | Wake Lock | Screen stays on during active timer (no sleep mode) |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
 | League extras & TV branding | Drop results (best N count), qualification spots "Q", badges & nemesis, club logo/tagline/sponsor slide on TV, burn-in protection, paste player list, starting-stack split, final-table redraw |
@@ -391,12 +393,15 @@ src/
     LeagueCreationModal.tsx  # Liga-Erstellungs-Modal mit Punktesystem & Vorlagen / League creation modal with point system & presets
     LeagueLiveTable.tsx  # Liga-Tabelle live im Spielmodus / live league table in game mode
 public/
-  audio/de/             # 295 ElevenLabs MP3 Audiodateien (Deutsch, Stimme: Ava)
+  audio/de/             # 295 ElevenLabs MP3 Audiodateien (Deutsch, Stimme: Ava) — nicht im Precache, siehe voiceCache.ts
   audio/en/             # 295 ElevenLabs MP3 Audiodateien (Englisch)
 tests/
   logic.test.ts         # Domain-Logik / domain logic
   league-live.test.ts   # Liga live / live league table
-                        # gesamt / total: 1518 Tests (30 Testdateien / test files)
+  voice-cache.test.ts   # Offline-Sprachdateien / voice offline cache
+                        # gesamt / total: 1523 Tests (31 Testdateien / test files)
+e2e/
+  a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
 
 ## Architektur / Architecture

@@ -76,7 +76,7 @@ export const GameInfoBar = memo(function GameInfoBar({
       </span>
 
       {estimatedRemaining != null && estimatedRemaining > 0 && (
-        <span className="flex items-center gap-1 opacity-70" title={t('info.remaining')}>
+        <span className="flex items-center gap-1" title={t('info.remaining')}>
           <span className="text-2xs">~</span>
           <span className="font-mono tabular-nums">{Math.round(estimatedRemaining / 60)} min</span>
         </span>

@@ -1715,6 +1715,9 @@ const de = {
   'whatsNew.branding': 'TV mit Club-Logo, Name, Slogan, Sponsorenfolie und Einbrennschutz',
   'whatsNew.badges': 'Abzeichen und Angstgegner im Spielerprofil der Liga',
   'whatsNew.helpers': 'Spielerliste einfügen, Startstack-Aufteilung, Warnung bei ungleichen Tischen, Neuverlosung am Finaltisch',
+  'setup.progressLabel': 'Einrichtungsfortschritt',
+  'whatsNew.leanInstall': 'Schlankere Installation: Die Sprachansagen werden nur noch für deine Sprache im Hintergrund geladen – das Offline-Paket ist rund 8-mal kleiner.',
+  'whatsNew.a11yLabels': 'Besser mit Screenreader: Alle Eingabefelder sind beschriftet, Buttons nennen ihren sichtbaren Text, mehr Kontrast.',
 } as const;
 
 export type TranslationKey = keyof typeof de;
@@ -3431,6 +3434,9 @@ const en: Record<TranslationKey, string> = {
   'whatsNew.branding': 'TV with club logo, name, tagline, sponsor slide and burn-in protection',
   'whatsNew.badges': 'Badges and nemesis in the league player profile',
   'whatsNew.helpers': 'Paste player list, starting-stack split, unbalanced-table warning, final-table redraw',
+  'setup.progressLabel': 'Setup progress',
+  'whatsNew.leanInstall': 'Leaner install: voice announcements are now downloaded in the background for your language only – the offline package is about 8 times smaller.',
+  'whatsNew.a11yLabels': 'Better with screen readers: all inputs are labelled, buttons announce their visible text, higher contrast.',
 };
 
 export const translations: Record<Language, Record<TranslationKey, string>> = { de, en };

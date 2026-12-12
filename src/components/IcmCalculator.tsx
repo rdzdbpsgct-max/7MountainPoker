@@ -129,6 +129,7 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
                   </span>
                   <div className="flex-1">
                     <NumberStepper
+                      label={player.name}
                       value={stacks[i]!}
                       onChange={(v) => handleStackChange(i, v)}
                       min={0}

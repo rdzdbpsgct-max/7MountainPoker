@@ -97,6 +97,7 @@ export function AlertEditor({ alerts, onChange }: Props) {
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{t('alerts.level')}</span>
               <NumberStepper
+                label={t('alerts.level')}
                 value={(alert.levelIndex ?? 0) + 1}
                 onChange={(v) => updateAlert(alert.id, { levelIndex: Math.max(0, v - 1) })}
                 min={1}
@@ -110,6 +111,7 @@ export function AlertEditor({ alerts, onChange }: Props) {
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{t('alerts.seconds')}</span>
               <NumberStepper
+                label={t('alerts.seconds')}
                 value={alert.secondsBefore ?? 60}
                 onChange={(v) => updateAlert(alert.id, { secondsBefore: Math.max(1, v) })}
                 min={1}
@@ -124,6 +126,7 @@ export function AlertEditor({ alerts, onChange }: Props) {
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{t('alerts.playerCount')}</span>
               <NumberStepper
+                label={t('alerts.playerCount')}
                 value={alert.playerCount ?? 2}
                 onChange={(v) => updateAlert(alert.id, { playerCount: Math.max(1, v) })}
                 min={1}

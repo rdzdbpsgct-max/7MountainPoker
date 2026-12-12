@@ -92,6 +92,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('addOnEditor.cost')}</label>
               <NumberStepper
+                label={t('addOnEditor.cost')}
                 value={addOn.cost}
                 onChange={(v) => onChange({ ...addOn, cost: Math.max(1, v) })}
                 min={1}
@@ -102,6 +103,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('addOnEditor.chips')}</label>
               <NumberStepper
+                label={t('addOnEditor.chips')}
                 value={addOn.chips}
                 onChange={(raw) => {
                   const val = snapSpinnerValue(raw, addOn.chips, 1000);

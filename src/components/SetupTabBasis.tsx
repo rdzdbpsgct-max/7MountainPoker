@@ -271,7 +271,7 @@ export function SetupTabBasis({
               <div className="border-t border-gray-200 dark:border-gray-700/40">
                 <button
                   onClick={() => setExpandedPresetId(expandedPresetId === preset.id ? null : preset.id)}
-                  className="w-full px-3 py-1.5 text-xs font-medium text-[var(--accent-600)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
+                  className="w-full px-3 py-1.5 text-xs font-medium text-[var(--accent-700)] dark:text-[var(--accent-400)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
                   data-testid={`quick-start-toggle-${preset.id}`}
                 >
                   {t('setup.quickStart')}
@@ -281,7 +281,7 @@ export function SetupTabBasis({
                   <div className="px-3 pb-2 pt-1 space-y-2 animate-fade-in">
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{t('setup.quickStartPlayers')}</span>
-                      <NumberStepper value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={30} step={1} inputClassName="w-14" />
+                      <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={30} step={1} inputClassName="w-14" />
                     </div>
                     <button
                       onClick={() => {
@@ -344,6 +344,7 @@ export function SetupTabBasis({
                 }}
                 min={1}
                 step={1}
+                label={t('app.buyIn')}
               />
               <select
                 value={config.currency}
@@ -380,6 +381,7 @@ export function SetupTabBasis({
                 min={1}
                 step={1000}
                 inputClassName="w-24"
+                label={t('app.startingChips')}
               />
               <span className="text-gray-500 dark:text-gray-400 text-sm">{t('unit.chips')}</span>
             </div>
@@ -388,6 +390,7 @@ export function SetupTabBasis({
           <div className="flex items-center gap-2 flex-wrap">
             <label className="text-xs text-gray-500 dark:text-gray-400">{t('league.assignLeague')}</label>
             <select
+              aria-label={t('league.assignLeague')}
               value={config.leagueId ?? ''}
               onChange={(e) => {
                 const leagueId = e.target.value || undefined;

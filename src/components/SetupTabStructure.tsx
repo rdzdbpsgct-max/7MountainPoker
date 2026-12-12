@@ -267,6 +267,7 @@ export function SetupTabStructure({
                 <div className="flex items-center gap-2 pl-2 border-l-2" style={{ borderColor: 'var(--accent-700)' }}>
                   <label className="text-sm text-gray-700 dark:text-gray-300">{t('lateReg.untilLevel')}</label>
                   <NumberStepper
+                    label={t('lateReg.untilLevel')}
                     value={config.lateRegistration.levelLimit}
                     onChange={(v) => setConfig((prev) => ({
                       ...prev,

@@ -392,6 +392,7 @@ function SeriesEntry({
               <div className="flex items-center gap-2">
                 <label className="text-xs text-gray-500 dark:text-gray-400">{t('series.minTournaments')}</label>
                 <NumberStepper
+                  label={t('series.minTournaments')}
                   value={series.minTournaments ?? 0}
                   onChange={(v) => onUpdate({ ...series, minTournaments: v > 0 ? v : undefined })}
                   min={0}
@@ -408,6 +409,7 @@ function SeriesEntry({
                     <div key={i} className="flex items-center gap-2">
                       <span className="text-sm text-gray-600 dark:text-gray-400 w-16">{t('series.place', { n: entry.place })}</span>
                       <NumberStepper
+                        label={t('series.place', { n: entry.place })}
                         value={entry.points}
                         onChange={(v) => {
                           const entries = [...series.pointSystem.entries];

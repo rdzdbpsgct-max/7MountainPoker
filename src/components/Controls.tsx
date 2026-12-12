@@ -68,7 +68,7 @@ export const Controls = memo(function Controls({
           onClick={onPrevious}
           className="min-h-11 px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
           title={t('controls.previousTooltip')}
-          aria-label={t('controls.previousTooltip')}
+          aria-keyshortcuts="p"
         >
           {t('controls.previous')}
         </button>
@@ -92,7 +92,7 @@ export const Controls = memo(function Controls({
           onClick={onNext}
           className="min-h-11 px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
           title={t('controls.nextTooltip')}
-          aria-label={t('controls.nextTooltip')}
+          aria-keyshortcuts="n"
         >
           {t('controls.next')}
         </button>
@@ -216,7 +216,7 @@ export const Controls = memo(function Controls({
             onClick={onHandForHand}
             className="min-w-11 h-11 px-3 rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation bg-white dark:bg-gray-800/80 hover:bg-red-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40"
             title={t('controls.handForHand')}
-            aria-label={t('controls.handForHand')}
+            aria-label={`H4H – ${t('controls.handForHand')}`}
           >
             H4H
           </button>
@@ -236,7 +236,7 @@ export const Controls = memo(function Controls({
             onClick={onCallTheClock}
             className="min-w-11 h-11 px-3 rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40"
             title={t('controls.callTheClock')}
-            aria-label={t('controls.callTheClock')}
+            aria-label={`${t('controls.callTheClock')} ${callTheClockSeconds}s`}
           >
             {'\u23F1'} {callTheClockSeconds}s
           </button>

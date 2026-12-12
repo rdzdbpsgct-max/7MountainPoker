@@ -175,6 +175,7 @@ export function ChipEditor({ chips, onChange, levels }: Props) {
 
                   {/* Value input */}
                   <NumberStepper
+                    label={denom.label}
                     value={denom.value}
                     onChange={(v) =>
                       updateDenomination(denom.id, { value: Math.max(1, v) })

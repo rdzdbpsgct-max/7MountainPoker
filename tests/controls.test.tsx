@@ -167,7 +167,7 @@ describe('Controls', () => {
   // --- Icon buttons: Hand-for-Hand ---
   it('renders H4H button when showHandForHand and onHandForHand', () => {
     renderControls({ showHandForHand: true, onHandForHand: noop });
-    expect(screen.getByLabelText('Hand for Hand')).toBeDefined();
+    expect(screen.getByLabelText(/Hand for Hand/)).toBeDefined();
   });
 
   it('renders active H4H button when handForHandActive', () => {
@@ -200,14 +200,14 @@ describe('Controls', () => {
   // --- Icon buttons: Call the Clock ---
   it('renders call the clock button with seconds', () => {
     renderControls({ onCallTheClock: noop, callTheClockSeconds: 60 });
-    const btn = screen.getByLabelText('Call the Clock');
+    const btn = screen.getByLabelText(/Call the Clock/);
     expect(btn.textContent).toContain('60');
   });
 
   it('calls onCallTheClock when button is clicked', () => {
     const handler = vi.fn();
     renderControls({ onCallTheClock: handler, callTheClockSeconds: 30 });
-    fireEvent.click(screen.getByLabelText('Call the Clock'));
+    fireEvent.click(screen.getByLabelText(/Call the Clock/));
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
