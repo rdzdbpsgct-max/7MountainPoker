@@ -157,7 +157,7 @@ export const AppHeader = memo(function AppHeader({
   const { t } = useTranslation();
 
   return (<>
-    <header className="flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 border-b border-gray-300 dark:border-gray-700/30 bg-white/95 dark:bg-gray-900/50 backdrop-blur-sm">
+    <header className="relative z-40 flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 border-b border-gray-300 dark:border-gray-700/30 bg-white/95 dark:bg-gray-900/50 backdrop-blur-sm">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
         <h1 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight truncate">
           {mode === 'game' && tournamentName ? `♠ ♥ ${tournamentName} ♦ ♣` : t('app.title')}

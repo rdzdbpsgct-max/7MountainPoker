@@ -5,6 +5,16 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.8.1] – 2026-12-12
+
+### Korrektur
+
+- **⋯-Menü wurde überdeckt**: Im Setup lag die Tab-Leiste (Spieler / Struktur / Starten) über dem aufgeklappten ⋯-Menü der Kopfzeile, die oberen Einträge waren nicht lesbar und nicht anklickbar. Die Kopfzeile liegt jetzt über allen Seiteninhalten (unter den Dialogen).
+- **Aktionen-Menü der Spielerliste**: alle Einträge mit 44 px Tipp-Höhe (Side-Pot-Rechner war nur 28 px hoch).
+- 2 neue E2E-Tests prüfen, dass jeder Menüeintrag im Setup und im Liga-Modus ganz oben liegt.
+
+---
+
 ## [7.8.0] – 2026-12-12
 
 ### Leistung, Barrierefreiheit & Wartung

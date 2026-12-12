@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.8.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.8.1 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
@@ -21,7 +21,7 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run lint         # ESLint
 npm run test         # Vitest (1523 Tests, 31 Dateien)
-npx playwright test  # 29 E2E-Tests gegen npm run preview (vorher bauen!)
+npx playwright test  # 31 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -62,6 +62,7 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 - `minimatch`-Override auf `^10` lassen — minimatch 11 bricht die Workbox-Globs.
 - Sprach-MP3s sind **nicht** im Precache: `audio-index.json` (Vite-Plugin `audioIndexPlugin`) + `useVoiceCacheWarmup` laden nur die aktive Sprache in `audio-cache`. Neue MP3s unter `public/audio/<lang>/` werden automatisch erfasst.
 - Branch-Schutz auf `main` verlangt den Check `quality` (Jobname in `deploy.yml`) und einen aktuellen Branch.
+- Ebenen: Kopfzeile `relative z-40` (ihr `backdrop-blur` bildet eine eigene Ebene, sonst überdecken Sticky-Leisten das ⋯-Menü); Sticky-Inhalte < z-40, Dialoge ab z-50.
 - Single-Key-Shortcuts nur über `useKeyboardShortcuts` (Guards für Dialoge, Fokus, Key-Repeat); TV-Modus ist `role="region"`, kein Modal.
 - Remote-Protokoll: neue Befehle in Typ, `VALID_COMMAND_ACTIONS` **und** Payload-Validierung in `remote.ts` eintragen.
 - Daten von Zweitgeräten/Links immer bereinigen (`sanitizeBranding`, `decode*7mpx`, Prototype-Pollution-Schutz).
