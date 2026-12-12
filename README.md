@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.2.1-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.3.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1423%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1446%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -98,7 +98,8 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Seat-Locking | Bestimmte Sitzplätze an Tischen sperren (Multi-Table) |
 | Liga-Erstellung | Neues Liga-Erstellungs-Modal: Name, flexibles Punktesystem (Plätze 1–N, Punkte frei konfigurierbar), Vorlagen (Standard, Einfach, Top 10), Ranking-Algorithmus direkt bei Erstellung wählbar |
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
-| Hilfe-Center | Durchsuchbares bilinguales Hilfesystem mit Anleitung (10 Sektionen), FAQ (22 Einträge), Tastenkürzel (13 Einträge) — erreichbar über ?-Button im Header (Setup, Spielmodus & Liga) |
+| Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
+| Hilfe-Center | Durchsuchbares bilinguales Hilfesystem mit Anleitung (10 Sektionen), FAQ (23 Einträge), Tastenkürzel (13 Einträge) — erreichbar über ?-Button im Header (Setup, Spielmodus & Liga) |
 | Fernsteuerung | Turnier vom Smartphone steuern via PeerJS (Play/Pause/Next/Dealer/Sound/Call the Clock + Spieler-Management: Elimination, Rebuy, Add-On + Turnier-Infos: Prizepool, Avg Stack, Spielzeit) — Ein-QR-Verbindung |
 | Turnier-Serien | Serien-Management mit 3 Ranking-Modi (Punkte, Best-N, Durchschnitt), Standings, JSON Import/Export |
 | Erweitertes Liga-System | 3 Ranking-Algorithmen (Punkte, ELO, Gewichtete Punkte), Head-to-Head-Matrix, Minimum-Teilnahme |
@@ -219,7 +220,8 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Seat Locking | Lock specific seats at tables (multi-table) |
 | League Creation | New league creation modal: name, flexible point system (places 1–N, fully configurable), presets (Standard, Simple, Top 10), ranking algorithm selectable at creation |
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
-| Help Center | Searchable bilingual help system with guide (10 sections), FAQ (22 entries), keyboard shortcuts (13 entries) — accessible via ? button in header (setup, game mode & league) |
+| Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
+| Help Center | Searchable bilingual help system with guide (10 sections), FAQ (23 entries), keyboard shortcuts (13 entries) — accessible via ? button in header (setup, game mode & league) |
 | Remote Control | Control tournament from smartphone via PeerJS (Play/Pause/Next/Dealer/Sound/Call the Clock + player management: elimination, rebuy, add-on + tournament info: prize pool, avg stack, elapsed time) — single QR scan |
 | Tournament Series | Series management with 3 ranking modes (points, best-N, average), standings, JSON import/export |
 | Extended League System | 3 ranking algorithms (points, ELO, weighted points), head-to-head matrix, minimum participation |
@@ -379,11 +381,14 @@ src/
     LevelPreview.tsx      # Level-Vorschau / Level preview
     RebuyStatus.tsx      # Rebuy-Anzeige / Rebuy indicator
     LeagueCreationModal.tsx  # Liga-Erstellungs-Modal mit Punktesystem & Vorlagen / League creation modal with point system & presets
+    LeagueLiveTable.tsx  # Liga-Tabelle live im Spielmodus / live league table in game mode
 public/
   audio/de/             # 295 ElevenLabs MP3 Audiodateien (Deutsch, Stimme: Ava)
   audio/en/             # 295 ElevenLabs MP3 Audiodateien (Englisch)
 tests/
-  logic.test.ts         # 1380 Tests (21 Testdateien / test files)
+  logic.test.ts         # Domain-Logik / domain logic
+  league-live.test.ts   # Liga live / live league table
+                        # gesamt / total: 1446 Tests (24 Testdateien / test files)
 ```
 
 ## Architektur / Architecture

@@ -96,7 +96,7 @@ export function LeagueLiveTable({ onClose, leagueName, standings, isLive }: Prop
                         )}
                         {s.livePoints !== undefined && s.livePoints > 0 && (
                           <span className="ml-1 text-gray-400 dark:text-gray-500">
-                            +{s.livePoints}{s.liveStatus === 'active' ? '+' : ''}
+                            {s.liveStatus === 'active' ? t('leagueLive.atLeast', { n: s.livePoints }) : `+${s.livePoints}`}
                           </span>
                         )}
                         {s.liveStatus === undefined && <span className="text-gray-300 dark:text-gray-600">—</span>}

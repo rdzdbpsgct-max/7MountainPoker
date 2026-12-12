@@ -73,7 +73,7 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
                       <span className="text-gray-400">{t('leagueLive.place', { place: s.livePlace })}</span>
                     )}
                     {s.livePoints !== undefined && s.livePoints > 0 && (
-                      <span className="ml-1 text-gray-500">+{s.livePoints}{s.liveStatus === 'active' ? '+' : ''}</span>
+                      <span className="ml-1 text-gray-500">{s.liveStatus === 'active' ? t('leagueLive.atLeast', { n: s.livePoints }) : `+${s.livePoints}`}</span>
                     )}
                   </td>
                 )}

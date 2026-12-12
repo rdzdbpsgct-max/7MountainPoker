@@ -551,6 +551,20 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
+        title: { de: 'Liga-Tabelle live', en: 'Live League Table' },
+        body: {
+          de: 'Läuft ein Turnier, das mit einer Liga verknüpft ist, öffnet der 🏆-Button im Spielmodus die Liga-Tabelle live. Jedes Ausscheiden wird sofort eingerechnet: Ausgeschiedene Spieler zählen mit ihrem Endplatz, Spieler im Turnier mit dem Platz, der ihnen schon sicher ist (z. B. bei noch 7 Spielern Platz 7). Pfeile zeigen die Veränderung gegenüber dem Stand vor dem Turnier. Die Liga-Seite im TV-Modus aktualisiert sich ebenfalls live. Gezählt wird die aktive Saison.',
+          en: 'While a tournament linked to a league is running, the 🏆 button in game mode opens the live league table. Every elimination is counted immediately: eliminated players count with their final place, players still in with the place they are already guaranteed (e.g. 7th with 7 players left). Arrows show the change compared to before the tournament. The league screen in TV mode updates live as well. The active season is counted.',
+        },
+      },
+      {
+        title: { de: 'Jahresliga mit Saisons', en: 'Yearly League with Seasons' },
+        body: {
+          de: 'Für eine Jahresliga mit monatlichen Turnieren: Liga anlegen, unter ⚙️ eine Saison (z. B. „2027“) erstellen und aktivieren. Jedes verknüpfte Turnier wird bei Turnierende automatisch als Spieltag dieser Saison gespeichert. Die Liga-Ansicht zeigt standardmäßig die aktive Saison, alle Saisons sind über den Filter erreichbar. Zum Jahreswechsel einfach die Saison beenden und eine neue aktivieren.',
+          en: 'For a yearly league with monthly tournaments: create a league, then create and activate a season (e.g. "2027") under ⚙️. Every linked tournament is saved automatically as a game day of that season when it ends. The league view shows the active season by default; all seasons are available via the filter. At year end, simply end the season and activate a new one.',
+        },
+      },
+      {
         title: { de: 'Ranking-Algorithmen', en: 'Ranking Algorithms' },
         body: {
           de: 'Drei Ranking-Modi: Standard-Punkte, ELO-Rating (mit konfigurierbarem K-Faktor) und gewichtete Punkte mit Decay (neuere Turniere zählen mehr). Head-to-Head-Matrix als NxN-Heatmap verfügbar.',
@@ -736,6 +750,13 @@ export const faqEntries: FaqEntry[] = [
     answer: {
       de: 'Klicke im Liga-Modus auf "+ Neue Liga". Im Erstellungs-Modal konfigurierst du Name, Punktesystem (Plätze 1–N frei einstellbar, Vorlagen: Standard/Einfach/Top 10) und Ranking-Algorithmus. Verknüpfe dann Turniere mit der Liga — Spieltage werden automatisch oder manuell angelegt. Die Tabelle zeigt Punkte, Finanzen, Statistiken und Head-to-Head-Vergleiche. Einstellungen (Tiebreaker, Saisons, ELO-Konfiguration) sind jederzeit über ⚙️ erreichbar.',
       en: 'Click "+ New League" in league mode. In the creation modal you configure name, point system (places 1–N fully configurable, presets: Standard/Simple/Top 10) and ranking algorithm. Then link tournaments to the league — game days are created automatically or manually. Standings show points, finances, statistics, and head-to-head comparisons. Settings (tiebreaker, seasons, ELO config) are accessible anytime via ⚙️.',
+    },
+  },
+  {
+    question: { de: 'Sehe ich die Liga-Tabelle schon während des Turniers?', en: 'Can I see the league table during the tournament?' },
+    answer: {
+      de: 'Ja. Ist das Turnier mit einer Liga verknüpft, öffnet der 🏆-Button im Spielmodus die Live-Tabelle der aktiven Saison. Scheidet jemand aus, steht sein Endplatz sofort mit Punkten in der Gesamttabelle; Spieler im Turnier stehen mit ihren sicheren Mindestpunkten drin. Auch der Liga-Screen im TV-Modus zeigt den Live-Stand.',
+      en: 'Yes. If the tournament is linked to a league, the 🏆 button in game mode opens the live table of the active season. When someone is eliminated, their final place and points show up in the overall table immediately; players still in are listed with their guaranteed minimum points. The league screen in TV mode shows the live standings too.',
     },
   },
   {

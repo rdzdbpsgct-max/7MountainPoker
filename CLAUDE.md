@@ -4,7 +4,7 @@
 
 Poker tournament timer — a fully client-side React/TypeScript SPA for managing home poker tournaments. Handles blind levels, timers, player tracking, rebuys, bounties, chip management, and payouts. No server required, all data persisted in IndexedDB (with localStorage fallback).
 
-**Version**: 7.2.1
+**Version**: 7.3.0
 **Live**: Deployed to [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/) and [Vercel](https://7mountainpoker.vercel.app/)
 
 ## Tech Stack
@@ -23,7 +23,7 @@ Poker tournament timer — a fully client-side React/TypeScript SPA for managing
 npm run dev          # Start dev server (http://localhost:5173/)
 npm run build        # TypeScript compile + Vite bundle → dist/
 npm run lint         # ESLint check
-npm run test         # Vitest run (1399 tests, single run)
+npm run test         # Vitest run (1446 tests, single run)
 npm run test:watch   # Vitest in watch mode
 npm run preview      # Preview production build locally
 ```
@@ -80,6 +80,8 @@ src/
 │   ├── GameSettingsModal.tsx     # Modal wrapper for SettingsPanel in game mode, includes Reset Level and Restart Tournament
 │   ├── LeagueCharts.tsx           # SVG line charts for league trends (points, placement, balance)
 │   ├── LeagueCreationModal.tsx   # League creation modal — name, point system presets, ranking algorithm
+│   ├── LeagueLiveTable.tsx       # Live league table modal in game mode (🏆) — running tournament counted provisionally
+│   ├── RankChangeBadge.tsx       # ▲/▼/–/New rank movement badge (live table + TV league screen)
 │   ├── LeagueSettings.tsx        # League settings — tiebreaker config, seasons, point system (with presets)
 │   ├── LeaguePlayerDetail.tsx    # League player detail stats modal
 │   ├── HeadToHeadMatrix.tsx      # NxN heatmap table for league player win-loss records
@@ -200,6 +202,8 @@ src/
     └── useTranslation.ts        # Hook: t(key, params) + language state
 
 tests/
+├── league-live.test.ts          # 17 live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
+├── league-live-ui.test.tsx      # 6 LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
 ├── logic.test.ts                # 711 unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
 ├── components.test.tsx          # 117 UI component tests (NumberStepper, CollapsibleSection, PrintView, CallTheClock, BubbleIndicator, RebuyStatus, ChevronIcon, CollapsibleSubSection, LanguageSwitcher, ThemeSwitcher, ErrorBoundary, useTimer, useConfirmDialog, LoadingFallback, ConfigEditor, SettingsPanel, PlayerPanel, TournamentLog)
 ├── edge-cases.test.ts           # 101 edge case tests (timer, blinds, players, multi-table, format, tournament, validation, helpers)
@@ -352,6 +356,7 @@ public/
 - **League Creation Modal**: `LeagueCreationModal.tsx` — opened when clicking "+ New League" in LeagueView. Provides: league name field, flexible point system editor (places 1–N, each with NumberStepper, add/remove), 3 quick presets (Standard: 10-7-5-4-3-2-1, Simple: 5-3-1, Top 10: 10-9-8-7-6-5-4-3-2-1), ranking algorithm toggle (points/ELO/weighted). Full configuration in one place at creation time.
 - **League Management**: Multi-league support with point system. `League` type with customizable `PointSystem` (default: 1st→10, 2nd→7, 3rd→5, ..., 7th→1). CRUD in `poker-timer-leagues` (IndexedDB). `LeagueManager.tsx` modal with create/edit/delete, inline point editing, embedded sortable leaderboard. `computeLeagueStandings()` aggregates by normalized player name across league-tagged tournaments. Text export (WhatsApp-friendly) + CSV download. Tournament-to-league assignment via `leagueId` dropdown in Setup. `LeagueSettings.tsx` ⚙️ button also has full point system editor with presets.
 - **League Mode (Homegame Liga)**: Third app mode (`'league'`). `GameDay` entity links tournaments to leagues with per-player financials. `league.ts` domain module with pure functions: GameDay CRUD, `computeExtendedStandings()` (aggregates points, costs, payout, netBalance, participationRate, tiebreaker), `applyTiebreaker()` (configurable criteria chain), `computeLeagueFinances()`, `computeLeaguePlayerStats()`. Season support, guest players, point corrections. QR-sharing via `encodeLeagueStandingsForQR()`. LeagueExport v2 includes GameDays. TV display integration via `LeagueScreen` secondary screen.
+- **Live League Table** (v7.3.0): While a league-linked tournament runs, `computeLiveLeagueStandings()` (league.ts) adds a provisional game day built by `buildLiveGameDay()` from `config.players`: eliminated players count with their final place, players still in with their guaranteed minimum place (= players left) incl. guaranteed payout; fixed self-bounty only once one player is left; re-entries aggregated like `buildTournamentResult`. `rankChange` compares with the table before the tournament. Scope = active season (`loadLeagueScopeGameDays()`). Once the finished result's game day is saved (`tournamentResultId === finishedResult.id`) the provisional day is dropped — no double counting. Live fields (`liveStatus`, `livePlace`, `livePoints`, `rankChange`) are optional on `ExtendedLeagueStanding`, so they travel through `DisplayStatePayload` to TV window and cross-device displays. UI: 🏆 header button → `LeagueLiveTable` modal (lazy), `LeagueScreen` switches to live columns when live fields are present. `createGameDayFromResult()` now delegates participant mapping to the pure `buildGameDayParticipants()`. LeagueView defaults its season filter to the active season.
 - **Player Detail Modal**: Click on player name in LeagueStandingsTable → lazy-loaded `LeaguePlayerDetail.tsx` modal showing per-player stats (points history, place distribution, streaks, form, head-to-head). Uses `computeLeaguePlayerStats()` from league.ts.
 - **QR Sharing for League Standings**: `encodeLeagueStandingsForQR()` creates compact `#ls=` hash URL. `decodeLeagueStandingsFromQR()` parses it back. App.tsx handles `#ls=` on startup and shows `SharedLeagueView.tsx` modal (similar to `#r=` for tournament results).
 - **Registered Player ID**: `GameDayParticipant.registeredPlayerId` links game day participants to the persistent `RegisteredPlayer` database for stable identity across name changes. Populated in `createGameDayFromResult()` (from App.tsx) and `GameDayEditor.tsx` save handler.
@@ -400,7 +405,7 @@ public/
 
 ## Testing
 
-- **1399 tests** across 21 test files + 1 setup file
+- **1446 tests** across 24 test files + 1 setup file (+ 22 Playwright E2E specs in `e2e/`)
 - Core files: `logic.test.ts` (711), `components.test.tsx` (129), `edge-cases.test.ts` (101), `events.test.ts` (52), `integration.test.ts` (51), `tournamentActions.test.tsx` (41), `sound-speech.test.ts` (41), `league-advanced.test.ts` (31), `controls.test.tsx` (26), `hooks.test.tsx` (25), `persistence.test.ts` (25), `i18n.test.ts` (24), `display-channel.test.ts` (19), `hooks-phase1.test.tsx` (19), `alertEngine.test.ts` (18), `entitlements.test.ts` (12), `startValidation.test.ts` (11), `a11y.test.tsx` (6), `toast.test.ts` (6), `monetizationTelemetry.test.ts` (3), `recovery.test.ts` (3)
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures
@@ -440,8 +445,19 @@ Version numbers, test counts, feature lists, and project structure must stay in 
 - Default player names change when the language is switched (DE: "Spieler 1", EN: "Player 1")
 - PresetPicker was removed in v1.2.0 — blind structures are now generated via BlindGenerator
 - When chips are enabled, the blind generator uses the smallest chip denomination as rounding base
+- Playwright E2E runs against `npm run preview` (= `dist/`) and reuses a running server locally — run `npm run build` first, otherwise E2E tests an old build
+- Keep the `minimatch` override on `^10` — minimatch 11 breaks Workbox brace globs (PWA precache drops to 4 entries)
+- Branch protection on `main` requires a status check named `build`, but the workflow has no such job (jobs: `quality`, `e2e`, `e2e-cross-pr`, …) — PRs need an admin merge until the rule is updated
 
 ## Changelog
+
+### v7.3.0 — Liga-Tabelle live
+
+- **Live-Gesamttabelle während des Turniers**: 🏆-Button im Spielmodus (`LeagueLiveTable`) + Live-Variante des TV-Liga-Screens. Ausgeschiedene zählen mit Endplatz, Spieler im Turnier mit gesichertem Mindestplatz; ▲/▼-Pfeile ggü. Stand vor dem Turnier. Basis: aktive Saison.
+- Domain: `buildLiveGameDay()`, `computeLiveLeagueStandings()`, `loadLeagueScopeGameDays()`, `buildGameDayParticipants()` (aus `createGameDayFromResult` extrahiert). Keine Doppelzählung nach dem Speichern des Spieltags.
+- Fix: TV-Liga-Screen ignorierte die aktive Saison und blieb beim ersten Spieltag einer Liga leer. LeagueView zeigt standardmäßig die aktive Saison.
+- Hilfe-Center: 2 neue Guide-Einträge (Liga live, Jahresliga mit Saisons) + FAQ. 14 neue Translation-Keys pro Sprache.
+- 23 neue Unit-/UI-Tests + 1 E2E — **1446 Unit + 22 E2E grün**.
 
 ### v7.2.1 — Wartung: Abhängigkeiten, Sicherheit & CI
 

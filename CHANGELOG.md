@@ -5,6 +5,20 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.3.0] – 2026-12-12
+
+### Liga-Tabelle live
+
+- **Live-Gesamttabelle während des Turniers**: Ist ein Turnier mit einer Liga verknüpft, öffnet der neue 🏆-Button im Spielmodus die Liga-Tabelle live. Jedes Ausscheiden wird sofort eingerechnet — ausgeschiedene Spieler zählen mit ihrem Endplatz, Spieler im Turnier mit dem Platz, der ihnen schon sicher ist (bei noch 7 Spielern: Platz 7, inkl. gesicherter Mindestauszahlung). ▲/▼-Pfeile zeigen die Veränderung gegenüber dem Stand vor dem Turnier, „Neu" markiert Liga-Neulinge.
+- **TV-Modus live**: Der Liga-Screen im TV-Fenster und auf Zweitgeräten zeigt Live-Badge, Status „im Spiel"/„Platz X" und die Pfeile.
+- **Saison-bewusst**: Live-Tabelle und TV-Screen rechnen mit der aktiven Saison (z. B. „2027" für eine Jahresliga mit Monatsturnieren). Die Liga-Ansicht öffnet standardmäßig ebenfalls die aktive Saison.
+- **Fix**: Der TV-Liga-Screen ignorierte bisher die aktive Saison und blieb beim ersten Turnier einer neuen Liga leer.
+- Keine Doppelzählung: Sobald der Spieltag bei Turnierende gespeichert ist, ersetzt er den vorläufigen Live-Spieltag.
+- Hilfe-Center: neue Einträge „Liga-Tabelle live" und „Jahresliga mit Saisons" + FAQ.
+- 23 neue Unit-/UI-Tests + 1 E2E-Test — 1446 Unit- + 22 E2E-Tests grün.
+
+---
+
 ## [7.2.1] – 2026-12-12
 
 ### Wartung — Abhängigkeiten, Sicherheit & CI

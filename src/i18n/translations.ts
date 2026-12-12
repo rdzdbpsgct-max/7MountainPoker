@@ -934,6 +934,7 @@ const de = {
   'leagueLive.up': '{n} Plätze nach oben',
   'leagueLive.down': '{n} Plätze nach unten',
   'leagueLive.same': 'unverändert',
+  'leagueLive.atLeast': 'mind. +{n}',
 
   // --- Multi-Table ---
   'multiTable.title': 'Multi-Table',
@@ -2492,6 +2493,7 @@ const en: Record<TranslationKey, string> = {
   'leagueLive.up': 'up {n} places',
   'leagueLive.down': 'down {n} places',
   'leagueLive.same': 'unchanged',
+  'leagueLive.atLeast': 'min. +{n}',
 
   // --- Multi-Table ---
   'multiTable.title': 'Multi-Table',
