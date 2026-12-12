@@ -24,12 +24,14 @@ export function NumberStepper({
 }: Props) {
   const { t } = useTranslation();
   const [localValue, setLocalValue] = useState(String(value));
+  const [prevValue, setPrevValue] = useState(value);
+  // Sync local input text when the controlled value changes (render-phase adjustment)
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setLocalValue(String(value));
+  }
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setLocalValue(String(value));
-  }, [value]);
 
   const clamp = useCallback(
     (v: number) => Math.max(min, Math.min(max, v)),

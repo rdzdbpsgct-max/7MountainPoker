@@ -73,7 +73,6 @@ export function useGameEvents({
 
       // Bubble just ended (burst) → show ITM flash
       if (!bubbleActive && prevBubbleRef.current && inTheMoney) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: transient ITM flash triggered by external state transition
         setShowItmFlash(true);
         const play = async () => {
           if (settings.soundEnabled) await playInTheMoneySound();

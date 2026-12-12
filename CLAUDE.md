@@ -4,7 +4,7 @@
 
 Poker tournament timer — a fully client-side React/TypeScript SPA for managing home poker tournaments. Handles blind levels, timers, player tracking, rebuys, bounties, chip management, and payouts. No server required, all data persisted in IndexedDB (with localStorage fallback).
 
-**Version**: 7.2.0
+**Version**: 7.2.1
 **Live**: Deployed to [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/) and [Vercel](https://7mountainpoker.vercel.app/)
 
 ## Tech Stack
@@ -29,7 +29,7 @@ npm run preview      # Preview production build locally
 ```
 
 **CI/CD pipelines**:
-- **GitHub Pages** (`.github/workflows/deploy.yml`): install → lint → test → build (with `VITE_BASE_PATH=/7MountainPoker/`) → deploy to GitHub Pages (Node 20)
+- **GitHub Pages** (`.github/workflows/deploy.yml`): install → lint → test → build (with `VITE_BASE_PATH=/7MountainPoker/`) → deploy to GitHub Pages (Node 22)
 - **Vercel**: Auto-deploy on push to `main`, builds with default base `/`
 
 ## Project Structure
@@ -442,6 +442,12 @@ Version numbers, test counts, feature lists, and project structure must stay in 
 - When chips are enabled, the blind generator uses the smallest chip denomination as rounding base
 
 ## Changelog
+
+### v7.2.1 — Wartung: Abhängigkeiten, Sicherheit & CI
+
+- `dompurify`-Lücke geschlossen (`npm audit --omit=dev`: 0), `npm update` innerhalb semver, Actions auf aktuelle Majors + Node 22, Deploy-Workflow reaktiviert.
+- **Gotcha**: `minimatch`-Override muss auf `^10` bleiben — minimatch 11 bricht Workbox-Brace-Globs (Precache fällt auf 4 Einträge).
+- `NumberStepper`: Render-Phase-Sync statt setState-in-Effect (react-hooks 7.1). 1423 Unit + 21 E2E grün.
 
 ### v7.2.0 — 7MPX-Kompression + QR-Codes (iOS)
 

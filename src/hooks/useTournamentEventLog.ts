@@ -39,7 +39,6 @@ export function useTournamentEventLog({
     const lvl = currentLevelIndex;
     if (lvl !== prevLevelForEventsRef.current) {
       prevLevelForEventsRef.current = lvl;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- event logging on level change
       handleAppendEvent(createEvent('level_start', lvl, { levelNumber: lvl + 1 }));
     }
   }, [mode, currentLevelIndex, handleAppendEvent]);
@@ -53,7 +52,6 @@ export function useTournamentEventLog({
     prevTimerStatusForEventsRef.current = status;
     if (prev === status) return;
     if (status === 'paused' && prev === 'running') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- event logging on timer pause
       handleAppendEvent(createEvent('timer_paused', currentLevelIndex, {}));
     } else if (status === 'running' && prev === 'paused') {
       handleAppendEvent(createEvent('timer_resumed', currentLevelIndex, {}));
@@ -83,7 +81,6 @@ export function useTournamentEventLog({
   useEffect(() => {
     if (mode === 'game' && tournamentFinished && !finishedEventLoggedRef.current) {
       finishedEventLoggedRef.current = true;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- event logging on tournament finish
       handleAppendEvent(createEvent('tournament_finished', currentLevelIndex, {}));
     }
     if (!tournamentFinished) {

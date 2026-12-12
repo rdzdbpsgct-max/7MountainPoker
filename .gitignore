@@ -36,3 +36,7 @@ AUDIT_REPORT.md
 # Test artifacts
 test-results/
 playwright-report/
+
+# Local agent tooling (AGENTS.md is a symlink to CLAUDE.md)
+AGENTS.md
+.agents/
