@@ -83,7 +83,12 @@ export function LeagueLiveTable({ onClose, leagueName, standings, isLive }: Prop
                   >
                     <td className="px-3 py-2 font-semibold text-gray-700 dark:text-gray-300">{s.rank}.</td>
                     {isLive && <td className="px-1 py-2 text-center"><RankChangeBadge change={s.rankChange} /></td>}
-                    <td className="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">{s.name}</td>
+                    <td className="px-3 py-2 font-medium text-gray-900 dark:text-gray-100">
+                      {s.name}
+                      {s.qualified && (
+                        <span className="ml-1.5 px-1.5 rounded-md text-2xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300" aria-label={t('league.ranking.qualifiedBadge')}>Q</span>
+                      )}
+                    </td>
                     {isLive && (
                       <td className="px-3 py-2 text-xs whitespace-nowrap">
                         {s.liveStatus === 'active' && (

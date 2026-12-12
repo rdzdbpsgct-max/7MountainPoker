@@ -662,6 +662,27 @@ export const helpSections: HelpSection[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
+    question: { de: 'Können bei der Jahresliga schwache Ergebnisse gestrichen werden?', en: 'Can weak results be dropped in a season-long league?' },
+    answer: {
+      de: 'Ja: Liga → ⚙️ Einstellungen → „Streichergebnisse: nur die besten N zählen“. Bei 12 Monatsturnieren und N = 10 zählen pro Spieler nur die zehn besten Spieltage; die gestrichenen Punkte stehen klein in Klammern. Unter „Qualifikationsplätze“ legst du fest, wie viele Spieler sich für ein Saisonfinale qualifizieren – sie bekommen ein „Q“, auch in der Live-Tabelle und im TV.',
+      en: 'Yes: league → ⚙️ settings → "Drop results: only the best N count". With 12 monthly tournaments and N = 10 only each player\'s ten best game days count; dropped points show in brackets. "Qualification spots" sets how many players qualify for a season final – they get a "Q", also in the live table and on the TV.',
+    },
+  },
+  {
+    question: { de: 'Wie bekomme ich unser Club-Logo auf den Fernseher?', en: 'How do I get our club logo onto the TV?' },
+    answer: {
+      de: 'Im Spiel ⚙️ → „TV / Anzeige“ → „Club-Branding für den TV“: Clubname, Slogan (läuft im Laufband), Logo und einen Text für die Club-/Sponsorenfolie eintragen. Das Logo wird automatisch verkleinert und auch an Zweitgeräte übertragen. Der Einbrennschutz verschiebt die Anzeige alle 2 Minuten um wenige Pixel.',
+      en: 'In game mode ⚙️ → "TV / display" → "Club branding for the TV": enter club name, tagline (shown in the ticker), logo and a text for the club/sponsor slide. The logo is scaled down automatically and sent to second screens too. Burn-in protection shifts the display by a few pixels every 2 minutes.',
+    },
+  },
+  {
+    question: { de: 'Kann ich die Spielerliste aus WhatsApp übernehmen?', en: 'Can I take the player list from WhatsApp?' },
+    answer: {
+      de: 'Ja: Setup → Spieler → „📋 Liste einfügen“. Nachricht mit den Zusagen einfügen – Nummern, Aufzählungszeichen und Häkchen werden entfernt, doppelte Namen ignoriert.',
+      en: 'Yes: setup → players → "📋 Paste list". Paste the message with the sign-ups – numbers, bullets and check marks are removed, duplicates ignored.',
+    },
+  },
+  {
     question: { de: 'Wie rechne ich nach dem Turnier ab („Wer zahlt wem“)?', en: 'How do I settle up after the tournament ("who pays whom")?' },
     answer: {
       de: 'Auf dem Ergebnis-Screen den Tab „💸 Abrechnung“ öffnen (auch später in der Historie). „Alles hinterher verrechnen“ berechnet so wenige Überweisungen wie möglich; „Einsätze liegen in der Kasse“ zeigt, was die Kasse an wen auszahlt. Mit „Abrechnung kopieren“ geht die Liste direkt in die WhatsApp-Gruppe. Bounty-Einsätze, Rebuys, Add-Ons und Hausgebühr sind eingerechnet.',

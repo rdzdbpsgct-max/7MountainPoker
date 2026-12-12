@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import type { DisplayStatePayload } from '../../domain/displayChannel';
 import { isDisplayMessage, deserializeColorUpMap } from '../../domain/displayChannel';
+import { sanitizeBranding } from '../../domain/branding';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
 import { useWakeLock } from '../../hooks/useWakeLock';
@@ -380,6 +381,7 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
         displayScreens={state.displayScreens}
         displayRotationInterval={state.displayRotationInterval}
         displayLayout={state.displayLayout}
+        branding={sanitizeBranding(state.branding)}
         currency={state.currency}
       />
       {ctcPayload && (

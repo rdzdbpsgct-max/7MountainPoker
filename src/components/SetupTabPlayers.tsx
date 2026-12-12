@@ -225,6 +225,20 @@ export function SetupTabPlayers({
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">{t('multiTable.autoBalance')}</span>
                 </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={config.multiTable?.finalTableRedraw !== false}
+                    onChange={(e) => setConfig((prev) => ({
+                      ...prev,
+                      multiTable: { ...defaultMultiTableConfig(), ...prev.multiTable, finalTableRedraw: e.target.checked },
+                    }))}
+                    className="w-4 h-4 rounded"
+                    style={{ accentColor: 'var(--accent-600)' }}
+                    data-testid="final-table-redraw"
+                  />
+                  <span className="text-sm text-gray-700 dark:text-gray-300">{t('multiTable.finalTableRedraw')}</span>
+                </label>
                 <button
                   onClick={handleDistributePlayers}
                   className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors"

@@ -328,7 +328,9 @@ export function useTournamentActions({
         // Check for final table merge
         const activeTables = updatedTables.filter(t => t.status === 'active');
         if (activeTables.length > 1 && shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
-          const mergeResult = mergeToFinalTable(updatedTables, updatedPlayers);
+          const mergeResult = mergeToFinalTable(updatedTables, updatedPlayers, {
+            redraw: prev.multiTable?.finalTableRedraw !== false,
+          });
           updatedTables = mergeResult.tables;
           allMoves.push(...mergeResult.moves);
         }

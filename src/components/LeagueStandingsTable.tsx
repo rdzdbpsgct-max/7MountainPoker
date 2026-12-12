@@ -359,9 +359,30 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
                         {dimmed && (
                           <span className="ml-1 text-2xs text-gray-500 dark:text-gray-400" title={t('league.ranking.notQualified')}>*</span>
                         )}
+                        {s.qualified && (
+                          <span
+                            className="ml-1.5 inline-flex items-center justify-center px-1.5 rounded-md text-2xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300"
+                            title={t('league.ranking.qualifiedBadge')}
+                            aria-label={t('league.ranking.qualifiedBadge')}
+                            data-testid="league-qualified"
+                          >
+                            Q
+                          </span>
+                        )}
                       </td>
                       {rankingAlgorithm === 'points' && (
-                        <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>{s.points}</td>
+                        <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>
+                          {s.points}
+                          {(s.droppedPoints ?? 0) > 0 && (
+                            <span
+                              className="ml-1 text-2xs font-normal text-gray-500 dark:text-gray-400"
+                              title={t('league.ranking.droppedHint', { n: s.droppedPoints ?? 0 })}
+                              data-testid="league-dropped"
+                            >
+                              (−{s.droppedPoints})
+                            </span>
+                          )}
+                        </td>
                       )}
                       {rankingAlgorithm === 'elo' && (
                         <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>{Math.round(s.eloRating ?? 0)}</td>

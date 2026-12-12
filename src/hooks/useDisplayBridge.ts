@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { TournamentConfig, Settings, PotResult, PlayerPayout, TimerState } from '../domain/types';
 import type { DisplayStatePayload } from '../domain/displayChannel';
 import { serializeColorUpMap } from '../domain/displayChannel';
+import { sanitizeBranding } from '../domain/branding';
 import type { GameComputedState } from './useGameComputedState';
 import { useTVDisplay } from './useTVDisplay';
 import { useDisplaySession } from './useDisplaySession';
@@ -87,8 +88,9 @@ export function useDisplayBridge({
     displayScreens: settings.displayScreens,
     displayRotationInterval: settings.displayRotationInterval,
     displayLayout: settings.displayLayout,
+    branding: sanitizeBranding(settings.displayBranding),
     currency: config.currency,
-  }), [config, computed.colorUpMap, computed.activePlayerCount, computed.bubbleActive, lastHandActive, handForHandActive, computed.averageStack, computed.tournamentElapsed, showDealerBadges, computed.leagueDisplayData, sidePotData, settings.displayScreens, settings.displayRotationInterval, settings.displayLayout]);
+  }), [config, computed.colorUpMap, computed.activePlayerCount, computed.bubbleActive, lastHandActive, handForHandActive, computed.averageStack, computed.tournamentElapsed, showDealerBadges, computed.leagueDisplayData, sidePotData, settings.displayScreens, settings.displayRotationInterval, settings.displayLayout, settings.displayBranding]);
 
   // Local TV window via BroadcastChannel
   const { tvWindowActive, openTVWindow, closeTVWindow } = useTVDisplay({

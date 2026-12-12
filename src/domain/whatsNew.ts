@@ -10,6 +10,15 @@ export interface WhatsNewRelease {
 
 export const WHATS_NEW: WhatsNewRelease[] = [
   {
+    version: '7.7.0',
+    features: [
+      { key: 'whatsNew.leagueDrop', icon: '📉' },
+      { key: 'whatsNew.branding', icon: '📺' },
+      { key: 'whatsNew.badges', icon: '🏅' },
+      { key: 'whatsNew.helpers', icon: '🧰' },
+    ],
+  },
+  {
     version: '7.6.0',
     features: [
       { key: 'whatsNew.settleUp', icon: '💸' },

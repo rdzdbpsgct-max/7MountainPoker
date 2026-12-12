@@ -210,6 +210,7 @@ export function buildGameDayParticipants(
       payout: p.payout,
       netBalance: p.payout + p.bountyEarned - totalCost,
       knockouts: p.knockouts,
+      ...(p.eliminatedBy ? { eliminatedBy: p.eliminatedBy } : {}),
       ...(registeredPlayerId ? { registeredPlayerId } : {}),
     };
   });
@@ -412,6 +413,7 @@ export function computeExtendedStandings(
   const validated = validatePointSystem(league.pointSystem);
   const pointMap = new Map(validated.entries.map((e) => [e.place, e.points]));
   const map = new Map<string, ExtendedLeagueStanding>();
+  const resultPoints = new Map<string, number[]>();
 
   for (const gd of gameDays) {
     for (const p of gd.participants) {
@@ -439,7 +441,11 @@ export function computeExtendedStandings(
         map.set(key, standing);
       }
       standing.tournaments++;
-      standing.points += pointMap.get(p.place) ?? p.points;
+      const gdPoints = pointMap.get(p.place) ?? p.points;
+      standing.points += gdPoints;
+      const list = resultPoints.get(key) ?? [];
+      list.push(gdPoints);
+      resultPoints.set(key, list);
       if (p.place === 1) standing.wins++;
       if (p.payout > 0) standing.cashes++;
       standing.avgPlace += p.place;
@@ -449,6 +455,18 @@ export function computeExtendedStandings(
       standing.totalCost += cost;
       standing.totalPayout += p.payout;
       standing.netBalance += p.netBalance;
+    }
+  }
+
+  // Drop results: only the best N game days count (corrections are added afterwards)
+  const bestN = league.countBestResults;
+  if (bestN != null && bestN > 0) {
+    for (const [key, standing] of map) {
+      const list = resultPoints.get(key) ?? [];
+      if (list.length <= bestN) continue;
+      const counted = [...list].sort((a, b) => b - a).slice(0, bestN).reduce((sum, v) => sum + v, 0);
+      standing.droppedPoints = standing.points - counted;
+      standing.points = counted;
     }
   }
 
@@ -520,6 +538,17 @@ export function computeExtendedStandings(
   // Assign ranks
   for (let i = 0; i < standings.length; i++) {
     standings[i]!.rank = i + 1;
+  }
+
+  // Qualification spots (players below the minimum participation never qualify)
+  const spots = league.qualificationSpots;
+  if (spots != null && spots > 0) {
+    let filled = 0;
+    for (const s of standings) {
+      const eligible = s.meetsMinParticipation !== false;
+      s.qualified = eligible && filled < spots;
+      if (s.qualified) filled++;
+    }
   }
 
   return standings;

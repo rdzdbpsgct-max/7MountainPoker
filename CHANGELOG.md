@@ -5,6 +5,23 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.7.0] – 2026-12-12
+
+### Liga, TV-Branding & Kleinhelfer
+
+- **Streichergebnisse**: Liga-Einstellung „nur die besten N zählen“ (z. B. 10 von 12 Monatsturnieren). Gestrichene Punkte stehen in Klammern; Korrekturen werden danach verrechnet.
+- **Qualifikationsplätze**: die ersten N der Tabelle bekommen ein „Q“ (Liga-Tabelle, Live-Tabelle, TV). Wer die Mindestteilnahme verfehlt, rückt nicht nach.
+- **Abzeichen & Rivalen** im Spielerprofil: Mehrfachsieger, Siegesserie, Geldmaschine, Podest-Stammgast, Comeback, Kopfgeldjäger, Immer dabei, Bubble-Pech – dazu Angstgegner und Lieblingsgegner. Dafür speichern Ergebnis und Spieltag jetzt, wer wen rausgeworfen hat (`eliminatedBy`).
+- **TV-Branding**: Clubname und Logo in der Kopfzeile, Slogan im Laufband, eigene Club-/Sponsorenfolie in der Rotation. Logo wird automatisch verkleinert und auch an Zweitgeräte übertragen (geprüft, nur PNG/JPEG/WebP als Data-URL).
+- **Einbrennschutz**: TV-Anzeige verschiebt sich alle 2 Minuten um wenige Pixel (abschaltbar).
+- **Spielerliste einfügen**: Namen aus WhatsApp/Excel einfügen – Nummern, Aufzählungszeichen, Häkchen und Doppelte werden bereinigt.
+- **Startstack-Aufteilung**: Vorschlag, wie viele Chips welcher Farbe pro Spieler und insgesamt gebraucht werden.
+- **Multi-Table**: deutlicher Hinweis bei unausgeglichenen Tischen; Sitze am Finaltisch werden neu ausgelost (abschaltbar).
+- 7MPX: optional `players[*].eliminatedBy`; `v` bleibt 1.
+- 16 neue Unit-/UI-Tests — **1518 Unit grün**.
+
+---
+
 ## [7.6.0] – 2026-12-12
 
 ### Geld: Abrechnung, Kasse, Hausgebühr
