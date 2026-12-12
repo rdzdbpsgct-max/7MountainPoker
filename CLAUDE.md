@@ -4,7 +4,7 @@
 
 Poker tournament timer — a fully client-side React/TypeScript SPA for managing home poker tournaments. Handles blind levels, timers, player tracking, rebuys, bounties, chip management, and payouts. No server required, all data persisted in IndexedDB (with localStorage fallback).
 
-**Version**: 7.3.0
+**Version**: 7.3.1
 **Live**: Deployed to [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/) and [Vercel](https://7mountainpoker.vercel.app/)
 
 ## Tech Stack
@@ -156,6 +156,7 @@ src/
 │   ├── audioService.ts          # AudioService facade — centralized volume/language sync across sound modules
 │   ├── undoStack.ts             # Immutable undo/redo stack (UndoStack class, max 30 depth, createUndoSnapshot)
 │   ├── icm.ts                   # ICM Calculator — Malmuth-Harville equity (exact ≤10, Monte Carlo >10)
+│   ├── interchange.ts           # 7MPX share-link format — encode/decode template/result/league, #7mpx= hash (fflate)
 │   ├── cloudExport.ts           # Cloud Export — JSON/CSV/text, Web Share API, File System Access API
 │   ├── entitlements.ts          # Feature gate / freemium entitlement checks, feature discovery
 │   ├── monetizationTelemetry.ts # Telemetry for feature access and trial usage
@@ -423,9 +424,9 @@ public/
 5. `npm run test` to verify logic
 6. `npm run build` to verify production build succeeds
 
-## Companion iOS App & 7MPX Interchange
+## 7MPX Share Links
 
-A native SwiftUI companion app lives at `~/Claudeprojekte/7mountainpoker-ios-app` (iOS 18, @Observable, SwiftData; Live Activities, widgets, App Intents, Multipeer remote). The two apps share a versioned JSON exchange format, **7MPX**, specified identically in both repos at `docs/7mpx-v1.md`. It covers `template` / `result` / `league` payloads for sharing via file, clipboard or QR (`#7mpx=`). Web docking points for a future `interchange.ts`: `exportConfigJSON`/`importConfigJSON`, `decodeResultFromQR`, `encodeLeagueStandingsForQR`. Keep both spec copies in sync when changing the schema.
+**7MPX** is the app's versioned JSON format for sharing `template` / `result` / `league` payloads as links (`#7mpx=`, optionally raw-DEFLATE-compressed with a `z.` marker via `fflate`), file or clipboard. Spec: `docs/7mpx-v1.md`. Implementation: `src/domain/interchange.ts` (encode/decode/validate, prototype-pollution guard, size limit), receiving in `useSharedPayloads` (template → setup, result → `SharedResultView`, league → `SharedLeagueView`), "7MPX link" buttons in `TemplateManager`, `TournamentFinished`, `LeagueStandingsTable`. Fixtures in `test-fixtures/7mpx/`. Additive optional fields keep `v: 1`; breaking changes bump `v`. (A native iOS companion app was discontinued in v7.3.1 — the format is web-only now.)
 
 ## Documentation Sync
 
@@ -434,7 +435,7 @@ When making changes to the project, **always update all three documentation file
 - **README.md** — Public-facing GitHub project page (features, badges, structure)
 - **CHANGELOG.md** — Human-readable changelog with all version history
 
-Version numbers, test counts, feature lists, and project structure must stay in sync. When a change affects cross-app behaviour or the 7MPX format, update `docs/7mpx-v1.md` in **both** repos.
+Version numbers, test counts, feature lists, and project structure must stay in sync. When a change affects the 7MPX format, update `docs/7mpx-v1.md`.
 
 ## Gotchas
 
@@ -450,6 +451,10 @@ Version numbers, test counts, feature lists, and project structure must stay in 
 - Branch protection on `main` requires the status check `quality` (job name in `deploy.yml`) and an up-to-date branch — renaming that job breaks PR merges
 
 ## Changelog
+
+### v7.3.1 — iOS-Anbindung entfernt
+
+- Native iOS-App eingestellt: alle iOS-Bezüge aus Web-Projekt entfernt (Spec `docs/7mpx-v1.md` web-only, Hilfe-Center/FAQ, UI-Texte, Code-Kommentare, README, CLAUDE.md-Abschnitt). 7MPX bleibt als Web-Teilen-per-Link-Funktion erhalten; Schema unverändert, bestehende Links funktionieren weiter.
 
 ### v7.3.0 — Liga-Tabelle live
 

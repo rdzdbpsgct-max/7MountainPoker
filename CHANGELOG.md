@@ -5,6 +5,16 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.3.1] – 2026-12-12
+
+### iOS-Anbindung entfernt
+
+- Die native iOS-App wird nicht weiterverfolgt. Alle iOS-Bezüge wurden aus der Web-App entfernt: 7MPX-Spezifikation (`docs/7mpx-v1.md`) auf Web-only reduziert (kein `sevenmtn://`-Schema, kein Web↔iOS-Mapping), Hilfe-Center- und FAQ-Einträge, UI-Texte des 7MPX-Links, Code-Kommentare, README und Entwickler-Doku.
+- **7MPX-Links bleiben** als Web-Funktion erhalten (Vorlage, Ergebnis und Liga-Tabelle per Link teilen). Das Schema ist unverändert — bereits geteilte Links funktionieren weiter.
+- Die Installation der Web-App auf dem iPhone (PWA über Safari) ist davon nicht betroffen.
+
+---
+
 ## [7.3.0] – 2026-12-12
 
 ### Liga-Tabelle live

@@ -1,16 +1,10 @@
 # 7MPX — 7Mountain Poker Interchange Format, v1
 
-Ein versioniertes, plattform-neutrales JSON-Format, mit dem die **Web-App**
-(React/TypeScript) und die **iOS-App** (SwiftUI) Turnier-Vorlagen, -Ergebnisse
-und Liga-Stände untereinander austauschen — per Datei, Clipboard oder QR-Code.
+Ein versioniertes JSON-Format, mit dem die Web-App Turnier-Vorlagen,
+-Ergebnisse und Liga-Stände zwischen Geräten teilt — per Link (`#7mpx=`),
+Datei oder Clipboard.
 
-> Dieses Dokument ist die **Single Source of Truth** und liegt identisch in
-> beiden Repos:
-> - Web: `7mountainpoker-claude/docs/7mpx-v1.md`
-> - iOS: `7mountainpoker-ios-app/docs/7mpx-v1.md`
->
-> Änderungen am Schema müssen in **beiden** Kopien synchron erfolgen und die
-> Versionsnummer (`v`) anheben.
+> Breaking Changes am Schema heben die Versionsnummer (`v`) an (siehe §7).
 
 ---
 
@@ -38,7 +32,7 @@ Jeder 7MPX-Payload ist ein JSON-Objekt mit einheitlichem Umschlag:
   "v": 1,                 // Schema-Version (Integer)
   "kind": "template",     // "template" | "result" | "league"
   "app": {                // Herkunft (rein informativ, optional)
-    "src": "web",         // "web" | "ios"
+    "src": "web",         // erzeugende App
     "ver": "7.0.1"        // App-Versionsstring
   },
   "createdAt": "2026-06-13T18:30:00Z", // ISO-8601, optional
@@ -59,7 +53,7 @@ Ein Parser MUSS ablehnen, wenn `fmt !== "7mpx"`, `kind` unbekannt ist, oder
 |---|---|
 | Datei (`.7mpx.json`) | UTF-8 JSON, optional pretty-printed |
 | Clipboard | UTF-8 JSON, kompakt (keine Whitespaces) |
-| QR / Deep-Link | `#7mpx=<[z.]base64url(payload)>` an die App-URL bzw. Custom-Scheme `sevenmtn://7mpx=<...>` |
+| Link / QR | `#7mpx=<[z.]base64url(payload)>` an die App-URL |
 
 ### Kompression (für QR-taugliche Linklänge)
 
@@ -71,11 +65,9 @@ bleiben **rückwärtskompatibel** (ältere Links dekodieren unverändert).
 Decoder-Regel: Beginnt der Teil nach `7mpx=` mit `z.`, dann base64url-dekodieren
 → raw-inflate → UTF-8-JSON; sonst base64url-dekodieren → UTF-8-JSON.
 
-Codec-Kompatibilität: **Web** nutzt `fflate` `deflateSync`/`inflateSync`
-(raw DEFLATE), **iOS** `Compression`-Framework `COMPRESSION_ZLIB`
-(ebenfalls raw DEFLATE) — byte-kompatibel (durch geteiltes Test-Fixture
-verifiziert). Ein volles 25-Level-Template schrumpft so von ~3,6 kB auf
-~0,5 kB Link und passt damit in einen QR-Code.
+Codec: `fflate` `deflateSync`/`inflateSync` (raw DEFLATE). Ein volles
+25-Level-Template schrumpft so von ~3,6 kB auf ~0,5 kB Link und passt damit in
+einen QR-Code.
 
 QR-Limit beachten: Ein `result`-Payload mit vollem Event-Log kann auch
 komprimiert groß werden. Für QR gilt zusätzlich: **Event-Log (`events`)
@@ -92,7 +84,7 @@ Geldbeträge sind Zahlen in der jeweiligen Währung (kein Cent-Integer).
 
 ### 4.1 `kind: "template"` — Turnier-Vorlage
 
-Entspricht der Web-`TournamentConfig` bzw. iOS-`TournamentTemplate`.
+Entspricht der `TournamentConfig`.
 
 ```jsonc
 {
@@ -127,7 +119,7 @@ Entspricht der Web-`TournamentConfig` bzw. iOS-`TournamentTemplate`.
 
 ### 4.2 `kind: "result"` — Turnier-Ergebnis
 
-Entspricht der Web-`TournamentResult`.
+Entspricht dem `TournamentResult`.
 
 ```jsonc
 {
@@ -162,7 +154,7 @@ Empfänger ohne Neuberechnung anzeigen können; sie DÜRFEN es aber neu berechne
 
 ### 4.3 `kind: "league"` — Liga-Stand (read-only Snapshot)
 
-Entspricht der Web-`encodeLeagueStandingsForQR`-Nutzlast.
+Entspricht der `encodeLeagueStandingsForQR`-Nutzlast.
 
 ```jsonc
 {
@@ -176,31 +168,13 @@ Entspricht der Web-`encodeLeagueStandingsForQR`-Nutzlast.
 ```
 
 Dieser Payload ist ein **Anzeige-Snapshot**, kein vollständiger Liga-Export
-(keine GameDays, keine Korrekturen). Für vollständige Liga-Migration zwischen
-Geräten ist weiterhin der jeweilige native JSON-Export (LeagueExport v2) gedacht;
-7MPX deckt das Teilen der *Tabelle* ab.
+(keine GameDays, keine Korrekturen). Für eine vollständige Liga-Migration
+zwischen Geräten ist der JSON-Export (LeagueExport v2) gedacht; 7MPX deckt das
+Teilen der *Tabelle* ab.
 
 ---
 
-## 5. Feld-Mapping Web ↔ iOS
-
-| Konzept | Web (`types.ts`) | iOS (Swift) |
-|---|---|---|
-| Vorlage | `TournamentConfig` | `TournamentTemplate` |
-| Level | `Level { type, smallBlind, bigBlind, ante, durationSeconds, label }` | `BlindLevel` |
-| Ante-Modus | `anteMode: 'standard' \| 'bigBlindAnte'` | `Tournament.anteMode` |
-| Ergebnis | `TournamentResult` | `TournamentRecord` (SwiftData) |
-| Spielerergebnis | `PlayerResult` | `PlayerRecord` |
-| Punktesystem | `PointSystem { entries[] }` | `League.pointSystem` |
-| Währung | `Currency` (ISO-4217) | `String` (ISO-4217) |
-
-Beide Seiten implementieren je einen **Adapter** `toInterchange()` /
-`fromInterchange()`, der zwischen internem Modell und 7MPX übersetzt. Das
-interne Modell bleibt frei änderbar, solange der Adapter stabil bleibt.
-
----
-
-## 6. Validierungsregeln (beim Import)
+## 5. Validierungsregeln (beim Import)
 
 Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 
@@ -211,41 +185,32 @@ Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 4. `result`: `players.length === playerCount` (Warnung bei Abweichung),
    `place`-Werte eindeutig oder bei Deal geteilt.
 5. Prototype-Pollution-Schutz: `__proto__`/`constructor`/`prototype` als Keys
-   ignorieren (beide Apps haben dafür bereits Guards).
+   ignorieren.
 
 ---
 
-## 7. Implementierungs-Hinweise
+## 6. Implementierung
 
-### Web
-- Andockpunkte: `exportConfigJSON` / `importConfigJSON`
-  (`src/domain/configPersistence.ts`), `decodeResultFromQR`
-  (`src/domain/tournament.ts`), `encodeLeagueStandingsForQR`
-  (`src/domain/league.ts`).
-- Neues Modul `src/domain/interchange.ts` mit
-  `encode7mpx(kind, data): string` und `decode7mpx(json): { kind, payload }`.
-- Hash-Routing: zusätzlich zu `#r=`/`#ls=` ein `#7mpx=`-Handler in `App.tsx`.
-
-### iOS
-- Andockpunkt: `Services/JSONPortability.swift`.
-- `Codable`-Structs `InterchangeEnvelope`, `InterchangeTemplate`,
-  `InterchangeResult`, `InterchangeLeague`.
-- Deep-Link über `onOpenURL` (Custom-Scheme `sevenmtn://`) und
-  Dokumenten-Import (`.7mpx.json` UTType).
-
-### Gemeinsame Test-Vektoren
-Beide Repos legen unter `test-fixtures/7mpx/` identische Beispiel-Payloads
-(`template.json`, `result.json`, `league.json`) ab und testen Round-Trip
-`decode(encode(x)) == x` gegen dieselben Dateien — so bleibt die Interop
-nachweisbar synchron.
+- Modul `src/domain/interchange.ts`: `encodeTemplate7mpx` / `encodeResult7mpx` /
+  `encodeLeague7mpx`, `decode7mpx` (Envelope-Validierung), `decodeTemplate7mpx` /
+  `decodeResult7mpx` / `decodeLeague7mpx`, Hash-Helfer `to7mpxHash` /
+  `json7mpxFromHash` / `parse7mpxHash`. Der Template-Import erzeugt frische IDs.
+- Empfang: `src/hooks/useSharedPayloads.ts` erkennt `#7mpx=` beim Start
+  (template → Setup, result → `SharedResultView`, league → `SharedLeagueView`),
+  zusätzlich zu den älteren `#r=`/`#ls=`-Links.
+- Senden: „7MPX-Link“-Buttons in `TemplateManager`, `TournamentFinished` und
+  `LeagueStandingsTable`.
+- Test-Vektoren: `test-fixtures/7mpx/` (`template.json`, `result.json`,
+  `league.json`), Round-Trip-Tests in `tests/interchange.test.ts`.
 
 ---
 
-## 8. Versionierung & Changelog
+## 7. Versionierung & Changelog
 
 | v | Datum | Änderung |
 |---|---|---|
 | 1 | 2026-06-13 | Erstdefinition: Envelope + `template`/`result`/`league` |
+| 1 | 2026-12-12 | Spec auf Web-only reduziert (iOS-App eingestellt), Schema unverändert |
 
 Künftige Brüche (z. B. Pflichtfeld-Umbenennung) erhöhen `v` und ergänzen hier
 eine Migrations-Notiz. Additive optionale Felder bleiben bei `v: 1`.
