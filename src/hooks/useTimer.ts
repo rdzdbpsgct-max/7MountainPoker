@@ -124,7 +124,6 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
   useEffect(() => {
     if (levels !== prevLevelsRef.current) {
       prevLevelsRef.current = levels;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- legitimate prop→state sync
       setTimerState(restartTournament(levels));
       // clearTick will happen via the status-based useEffect above
       // since restartTournament returns status='stopped'

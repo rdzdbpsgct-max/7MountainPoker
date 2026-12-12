@@ -5,6 +5,19 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.2.1] – 2026-12-12
+
+### Wartung — Abhängigkeiten, Sicherheit & CI
+
+- **Sicherheit**: `dompurify` (indirekt über `jspdf`) auf 3.5.1 gehoben — schließt eine High-Severity-Lücke. `npm audit --omit=dev`: 0 Funde. `zod` für `eslint-plugin-react-hooks` per Override auf ≥4.6.6.
+- **Abhängigkeiten**: `npm update` innerhalb der semver-Bereiche (u. a. React 19.3, Tailwind 4.3, Vite 7.3.8, Playwright 1.66, Sentry 10.78, vite-plugin-pwa 1.3).
+- **PWA-Fix**: `minimatch`-Override von `>=10.2.1` auf `^10.2.4` begrenzt — minimatch 11 brach die Brace-Patterns von Workbox (Service Worker hätte nur 4 statt 670 Dateien vorgecacht).
+- **Lint**: `NumberStepper` synchronisiert den Eingabewert jetzt per Render-Phase-Adjustment statt `setState` im Effect (neue Regel in react-hooks 7.1); überflüssige `eslint-disable`-Direktiven entfernt.
+- **CI**: GitHub Actions auf aktuelle Major-Versionen (checkout 6, setup-node 6, configure-pages 6, upload-pages-artifact 4, deploy-pages 5, SHA-gepinnt), Node 20 → 22. Der wegen Inaktivität deaktivierte Deploy-Workflow ist wieder aktiv.
+- 1423 Unit- + 21 E2E-Tests grün.
+
+---
+
 ## [7.2.0] – 2026-06-14
 
 ### 7MPX-Kompression + QR-Codes (iOS) — QR-taugliche Links
