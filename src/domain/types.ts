@@ -398,6 +398,14 @@ export interface ExtendedLeagueStanding extends LeagueStanding {
   weightedPoints?: number | undefined;
   /** Whether player meets minimum participation threshold */
   meetsMinParticipation?: boolean | undefined;
+  /** Live: status in the currently running league tournament (undefined = not playing today) */
+  liveStatus?: 'active' | 'eliminated' | undefined;
+  /** Live: final place in today's tournament (only set when eliminated) */
+  livePlace?: number | undefined;
+  /** Live: points from today's tournament — final when eliminated, guaranteed minimum while active */
+  livePoints?: number | undefined;
+  /** Live: rank movement vs. standings before today's tournament (positive = moved up, undefined = new in table) */
+  rankChange?: number | undefined;
 }
 
 export interface GameDayParticipant {

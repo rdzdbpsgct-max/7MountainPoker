@@ -40,6 +40,8 @@ interface Props {
   onShowTour?: () => void;
   onShowWizard?: () => void;
   onShowSettings?: (() => void) | undefined;
+  /** Opens the live league table (only set when the running tournament belongs to a league) */
+  onShowLeagueLive?: (() => void) | undefined;
   displayCount?: number;
 }
 
@@ -78,6 +80,7 @@ export const AppHeader = memo(function AppHeader({
   onShowTour,
   onShowWizard,
   onShowSettings,
+  onShowLeagueLive,
   displayCount,
 }: Props) {
   const { t } = useTranslation();
@@ -163,6 +166,18 @@ export const AppHeader = memo(function AppHeader({
               </button>
             )}
           </>
+        )}
+
+        {mode === 'game' && onShowLeagueLive && (
+          <button
+            onClick={onShowLeagueLive}
+            className="px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
+            title={t('leagueLive.open')}
+            aria-label={t('leagueLive.open')}
+            data-testid="league-live-button"
+          >
+            🏆
+          </button>
         )}
 
         {mode !== 'game' && (

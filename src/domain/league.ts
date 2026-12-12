@@ -9,8 +9,9 @@ import type {
   HeadToHeadEntry,
   HeadToHeadMatrix,
   PointSystem,
+  TournamentConfig,
 } from './types';
-import { csvSafe } from './tournament';
+import { csvSafe, buildTournamentResult, computePayouts } from './tournament';
 import { getCached, setCachedItem, deleteCachedItem } from './storage';
 
 // ---------------------------------------------------------------------------
@@ -134,38 +135,7 @@ export function createGameDayFromResult(
   registeredPlayers?: { id: string; name: string }[],
   gameDayLabel?: string,
 ): GameDay {
-  const entries = league.pointSystem?.entries ?? [];
-  const pointMap = new Map(entries.map((e) => [e.place, e.points]));
-
-  // Build a name→id lookup for registered players (case-insensitive)
-  const playerIdMap = new Map<string, string>();
-  if (registeredPlayers) {
-    for (const rp of registeredPlayers) {
-      playerIdMap.set(normalizePlayerName(rp.name), rp.id);
-    }
-  }
-
-  const participants: GameDayParticipant[] = result.players.map((p) => {
-    const perRebuyCost = result.rebuyCost ?? result.buyIn; // backward-compat fallback
-    const perAddOnCost = result.addOnCost ?? result.buyIn; // backward-compat fallback
-    const rebuyCost = result.rebuyEnabled ? p.rebuys * perRebuyCost : 0;
-    const addOnCost = p.addOn ? perAddOnCost : 0;
-    const totalCost = result.buyIn + rebuyCost + addOnCost;
-    const registeredPlayerId = playerIdMap.get(normalizePlayerName(p.name));
-    return {
-      name: p.name,
-      place: p.place,
-      points: pointMap.get(p.place) ?? 0,
-      buyIn: result.buyIn,
-      rebuys: p.rebuys,
-      addOnCost: addOnCost,
-      payout: p.payout,
-      netBalance: p.payout + p.bountyEarned - totalCost,
-      knockouts: p.knockouts,
-      ...(registeredPlayerId ? { registeredPlayerId } : {}),
-    };
-  });
-
+  const participants = buildGameDayParticipants(result, league, registeredPlayers);
   const rawTotalBuyIns = participants.reduce((sum, p) => sum + p.buyIn + (result.rebuyEnabled ? p.rebuys * (result.rebuyCost ?? result.buyIn) : 0) + p.addOnCost, 0);
   const totalBuyIns = Number.isFinite(rawTotalBuyIns) ? rawTotalBuyIns : 0;
   const totalPrizePool = Number.isFinite(result.prizePool) ? result.prizePool : 0;
@@ -199,6 +169,48 @@ export function createGameDayFromResult(
 
   saveGameDay(gameDay);
   return gameDay;
+}
+
+/**
+ * Map tournament PlayerResults to GameDayParticipants (points from the league's
+ * point system, costs, net balance). Pure — does not persist anything.
+ */
+export function buildGameDayParticipants(
+  result: TournamentResult,
+  league: League,
+  registeredPlayers?: { id: string; name: string }[],
+): GameDayParticipant[] {
+  const entries = league.pointSystem?.entries ?? [];
+  const pointMap = new Map(entries.map((e) => [e.place, e.points]));
+
+  // Build a name→id lookup for registered players (case-insensitive)
+  const playerIdMap = new Map<string, string>();
+  if (registeredPlayers) {
+    for (const rp of registeredPlayers) {
+      playerIdMap.set(normalizePlayerName(rp.name), rp.id);
+    }
+  }
+
+  return result.players.map((p) => {
+    const perRebuyCost = result.rebuyCost ?? result.buyIn; // backward-compat fallback
+    const perAddOnCost = result.addOnCost ?? result.buyIn; // backward-compat fallback
+    const rebuyCost = result.rebuyEnabled ? p.rebuys * perRebuyCost : 0;
+    const addOnCost = p.addOn ? perAddOnCost : 0;
+    const totalCost = result.buyIn + rebuyCost + addOnCost;
+    const registeredPlayerId = playerIdMap.get(normalizePlayerName(p.name));
+    return {
+      name: p.name,
+      place: p.place,
+      points: pointMap.get(p.place) ?? 0,
+      buyIn: result.buyIn,
+      rebuys: p.rebuys,
+      addOnCost: addOnCost,
+      payout: p.payout,
+      netBalance: p.payout + p.bountyEarned - totalCost,
+      knockouts: p.knockouts,
+      ...(registeredPlayerId ? { registeredPlayerId } : {}),
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -846,4 +858,136 @@ export function decodeLeagueStandingsFromQR(hash: string): { leagueName: string;
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Live League Standings (running tournament)
+// ---------------------------------------------------------------------------
+
+/** Pseudo id for the provisional game day of the running tournament */
+export const LIVE_GAME_DAY_ID = 'gd_live';
+
+/**
+ * Game days that make up the league table currently in focus:
+ * the active season's game days when a valid season is active, otherwise all.
+ */
+export function loadLeagueScopeGameDays(league: League): GameDay[] {
+  const season = getActiveSeason(league);
+  return season ? loadGameDaysForSeason(league.id, season.id) : loadGameDaysForLeague(league.id);
+}
+
+/**
+ * Build a provisional game day from the running tournament.
+ *
+ * - Eliminated players get their final place (points + payout are final).
+ * - Players still in the tournament get the worst place they can still reach
+ *   (= number of players still in), i.e. their guaranteed minimum points and payout.
+ *   A fixed self-bounty is only granted once a single player is left.
+ * - Re-entries are aggregated per person (same rules as the final result).
+ *
+ * Returns null when the tournament has fewer than 2 players.
+ */
+export function buildLiveGameDay(config: TournamentConfig, league: League): GameDay | null {
+  if (config.players.length < 2) return null;
+
+  // Re-entry groups: a person is "in" when any of their entries is active
+  const groups = new Map<string, TournamentConfig['players']>();
+  for (const p of config.players) {
+    const key = p.originalPlayerId ?? p.id;
+    const group = groups.get(key) ?? [];
+    group.push(p);
+    groups.set(key, group);
+  }
+  const activeNames = new Set<string>();
+  for (const group of groups.values()) {
+    const active = group.find((p) => p.status === 'active');
+    if (active) activeNames.add(normalizePlayerName(active.name));
+  }
+  const activeCount = activeNames.size;
+
+  const result = buildTournamentResult(config, 0, 0);
+  const payoutMap = new Map(computePayouts(config.payout, result.prizePool).map((p) => [p.place, p.amount]));
+  const selfBounty = config.bounty.enabled && config.bounty.type === 'fixed' ? config.bounty.amount : 0;
+
+  const players = result.players.map((p) => {
+    if (activeCount === 0 || !activeNames.has(normalizePlayerName(p.name))) return p;
+    // Single player left = winner: the regular result (place 1, payout, self-bounty) is final
+    if (activeCount === 1) return p;
+    const guaranteedPlace = activeCount;
+    return {
+      ...p,
+      place: guaranteedPlace,
+      payout: payoutMap.get(guaranteedPlace) ?? 0,
+      bountyEarned: Math.max(0, p.bountyEarned - selfBounty),
+    };
+  });
+
+  const participants = buildGameDayParticipants({ ...result, players }, league);
+  const validSeasonId = getActiveSeason(league)?.id;
+  return {
+    id: LIVE_GAME_DAY_ID,
+    leagueId: league.id,
+    seasonId: validSeasonId,
+    date: result.date,
+    participants,
+    totalPrizePool: result.prizePool,
+    totalBuyIns: 0,
+    cashBalance: 0,
+    ...(config.currency ? { currency: config.currency } : {}),
+  };
+}
+
+export interface LiveLeagueTable {
+  /** Standings including the running tournament (live fields set for today's players) */
+  standings: ExtendedLeagueStanding[];
+  /** True when the running tournament is included provisionally */
+  isLive: boolean;
+}
+
+/**
+ * Compute the league table including the running tournament.
+ * Each standing of a player taking part today carries liveStatus/livePlace/livePoints;
+ * rankChange compares with the table before today's tournament.
+ *
+ * Pass `finishedResultId` once the tournament is over: if its game day has already been
+ * saved, the saved game day is used instead of the provisional one (no double counting).
+ */
+export function computeLiveLeagueStandings(
+  league: League,
+  scopeGameDays: GameDay[],
+  config: TournamentConfig,
+  finishedResultId?: string | null,
+): LiveLeagueTable {
+  const alreadySaved = !!finishedResultId && scopeGameDays.some((gd) => gd.tournamentResultId === finishedResultId);
+  const liveGameDay = alreadySaved ? null : buildLiveGameDay(config, league);
+  if (!liveGameDay) {
+    return { standings: computeExtendedStandings(league, scopeGameDays), isLive: false };
+  }
+
+  const before = computeExtendedStandings(league, scopeGameDays);
+  const beforeRank = new Map(before.map((s) => [normalizePlayerName(s.name), s.rank]));
+  const standings = computeExtendedStandings(league, [...scopeGameDays, liveGameDay]);
+
+  // Live status per person (active = still in the running tournament)
+  const activeNames = new Set(
+    config.players.filter((p) => p.status === 'active').map((p) => normalizePlayerName(p.name)),
+  );
+  const todayByName = new Map(liveGameDay.participants.map((p) => [normalizePlayerName(p.name), p]));
+
+  for (const s of standings) {
+    const key = normalizePlayerName(s.name);
+    const prev = beforeRank.get(key);
+    s.rankChange = prev !== undefined ? prev - s.rank : undefined;
+    const today = todayByName.get(key);
+    if (!today) continue;
+    s.livePoints = today.points;
+    if (activeNames.has(key)) {
+      s.liveStatus = 'active';
+    } else {
+      s.liveStatus = 'eliminated';
+      s.livePlace = today.place;
+    }
+  }
+
+  return { standings, isLive: true };
 }
