@@ -160,6 +160,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
         <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-lg">
           <label className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{t('config.allLevels')}</label>
           <NumberStepper
+            label={t('config.allLevels').replace(/:$/, '')}
             value={globalMinutes}
             onChange={(v) => setGlobalMinutes(Math.max(1, v))}
             min={1}
@@ -177,6 +178,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
         <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg">
           <label className="text-amber-600 dark:text-amber-400/70 text-xs whitespace-nowrap">{t('config.allBreaks')}</label>
           <NumberStepper
+            label={t('config.allBreaks').replace(/:$/, '')}
             value={globalBreakMinutes}
             onChange={(v) => setGlobalBreakMinutes(Math.max(1, v))}
             min={1}
@@ -251,6 +253,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             <div className="flex items-center gap-1">
               <label className="text-gray-500 dark:text-gray-400 text-xs">{t('config.min')}:</label>
               <NumberStepper
+                label={`${t('config.min')} (${i + 1})`}
                 value={Math.round(level.durationSeconds / 60)}
                 onChange={(v) =>
                   updateLevel(i, { durationSeconds: Math.max(60, v * 60) })
@@ -268,6 +271,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                 <div className="flex items-center gap-1">
                   <label className="text-gray-500 dark:text-gray-400 text-xs">SB:</label>
                   <NumberStepper
+                    label={`SB (${i + 1})`}
                     value={level.smallBlind ?? 0}
                     onChange={(v) => updateLevel(i, { smallBlind: v })}
                     min={1}
@@ -278,6 +282,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                 <div className="flex items-center gap-1">
                   <label className="text-gray-500 dark:text-gray-400 text-xs">BB:</label>
                   <NumberStepper
+                    label={`BB (${i + 1})`}
                     value={level.bigBlind ?? 0}
                     onChange={(v) => updateLevel(i, { bigBlind: v })}
                     min={1}
@@ -289,6 +294,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                   <div className="flex items-center gap-1">
                     <label className="text-gray-500 dark:text-gray-400 text-xs">{t('timer.ante')}:</label>
                     <NumberStepper
+                      label={`${t('timer.ante')} (${i + 1})`}
                       value={level.ante ?? 0}
                       onChange={(v) => updateLevel(i, { ante: v })}
                       min={0}

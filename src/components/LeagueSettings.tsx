@@ -183,6 +183,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                     {t('league.place', { n: e.place })}
                   </span>
                   <NumberStepper
+                    label={t('league.place', { n: e.place })}
                     value={e.points}
                     onChange={(v) => handleUpdatePoints(e.place, Math.max(0, v))}
                     min={0}
@@ -232,11 +233,11 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
               <div className="mt-3 space-y-3 bg-gray-50 dark:bg-gray-800/40 rounded-lg p-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-medium text-gray-600 dark:text-gray-300">{t('league.ranking.startRating')}</label>
-                  <NumberStepper value={eloStartRating} onChange={setEloStartRating} min={1000} max={2000} step={100} />
+                  <NumberStepper label={t('league.ranking.startRating')} value={eloStartRating} onChange={setEloStartRating} min={1000} max={2000} step={100} />
                 </div>
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-medium text-gray-600 dark:text-gray-300">{t('league.ranking.kFactor')}</label>
-                  <NumberStepper value={eloKFactor} onChange={setEloKFactor} min={8} max={64} step={4} />
+                  <NumberStepper label={t('league.ranking.kFactor')} value={eloKFactor} onChange={setEloKFactor} min={8} max={64} step={4} />
                 </div>
               </div>
             )}
@@ -246,7 +247,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
               <div className="mt-3 space-y-3 bg-gray-50 dark:bg-gray-800/40 rounded-lg p-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-medium text-gray-600 dark:text-gray-300">{t('league.ranking.decay')}</label>
-                  <NumberStepper value={decayFactor} onChange={setDecayFactor} min={0.5} max={1.0} step={0.05} />
+                  <NumberStepper label={t('league.ranking.decay')} value={decayFactor} onChange={setDecayFactor} min={0.5} max={1.0} step={0.05} />
                 </div>
                 <p className="text-2xs text-gray-500 dark:text-gray-400">{t('league.ranking.decayHint')}</p>
               </div>
@@ -276,7 +277,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.ranking.minParticipation')}</h3>
             <div className="flex items-center justify-between">
               <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 pr-4">{t('league.ranking.minParticipationHint')}</p>
-              <NumberStepper value={minParticipation} onChange={setMinParticipation} min={0} max={20} step={1} />
+              <NumberStepper label={t('league.ranking.minParticipation')} value={minParticipation} onChange={setMinParticipation} min={0} max={20} step={1} />
             </div>
           </div>
 

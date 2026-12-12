@@ -1,10 +1,45 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
+import type { Plugin } from 'vite'
+import { readdirSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { join, relative } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const basePath = process.env.VITE_BASE_PATH || '/'
+
+/**
+ * Emits audio-index.json ({ version, de: [...], en: [...] }) listing all voice MP3s.
+ * MP3s are not precached (that doubled the install size); the app warms the cache
+ * for the active language only (src/domain/voiceCache.ts).
+ */
+function audioIndexPlugin(): Plugin {
+  const listMp3 = (dir: string, root: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const full = join(dir, name)
+      if (statSync(full).isDirectory()) return listMp3(full, root)
+      return name.endsWith('.mp3') ? [relative(root, full).split('\\').join('/')] : []
+    }).sort()
+  return {
+    name: 'audio-index',
+    apply: 'build',
+    generateBundle() {
+      const index: Record<string, unknown> = {}
+      const hash = createHash('sha256')
+      for (const lang of ['de', 'en']) {
+        const root = join(process.cwd(), 'public', 'audio', lang)
+        const files = listMp3(root, root)
+        index[lang] = files
+        // Content version: changes only when voice files are added, removed or re-recorded
+        for (const f of files) hash.update(`${lang}/${f}:${statSync(join(root, f)).size};`)
+      }
+      index.version = hash.digest('hex').slice(0, 12)
+      this.emitFile({ type: 'asset', fileName: 'audio-index.json', source: JSON.stringify(index) })
+    },
+  }
+}
 
 export default defineConfig({
   base: basePath,
@@ -25,11 +60,7 @@ export default defineConfig({
             return 'vendor-react';
           }
 
-          if (id.includes('/node_modules/@sentry/browser/') || id.includes('/node_modules/@sentry/react/')) return 'vendor-sentry-browser';
-          if (id.includes('/node_modules/@sentry/core/')) return 'vendor-sentry-core';
-          if (id.includes('/node_modules/@sentry/utils/')) return 'vendor-sentry-utils';
-          if (id.includes('/node_modules/@sentry-internal/')) return 'vendor-sentry-internal';
-          if (id.includes('/node_modules/@sentry/')) return 'vendor-sentry';
+          // Sentry is only imported dynamically (initSentry, ErrorBoundary) — Rollup keeps it in async chunks.
 
           if (id.includes('/node_modules/@vercel/analytics/')
             || id.includes('/node_modules/@vercel/speed-insights/')) {
@@ -57,6 +88,7 @@ export default defineConfig({
       },
     }),
     tailwindcss(),
+    audioIndexPlugin(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg'],
@@ -99,7 +131,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,mp3}'],
+        // Voice MP3s are cached per language at runtime (see voiceCache.ts), not precached.
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
         runtimeCaching: [
           {
             urlPattern: /\.mp3$/,
@@ -108,7 +141,7 @@ export default defineConfig({
               cacheName: 'audio-cache',
               expiration: {
                 maxEntries: 800,
-                maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+                maxAgeSeconds: 365 * 24 * 60 * 60, // voice files rarely change
               },
             },
           },

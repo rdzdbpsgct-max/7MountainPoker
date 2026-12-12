@@ -137,6 +137,7 @@ export function BlindGenerator({ startingChips, anteEnabled, anteMode, playerCou
                   {t('blindGenerator.targetDuration')}
                 </label>
                 <NumberStepper
+                  label={t('blindGenerator.targetDuration')}
                   value={targetMinutes}
                   onChange={setTargetMinutes}
                   min={60}

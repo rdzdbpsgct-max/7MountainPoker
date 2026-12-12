@@ -95,4 +95,29 @@ test.describe('PWA Basics', () => {
     // We just verify the API is accessible and doesn't throw.
     expect(['registered', 'none', 'no-support']).toContain(swRegistered);
   });
+
+  test('Voice files of the active language are cached for offline use, not precached', async ({ page }) => {
+    test.setTimeout(90000);
+    await skipWizard(page);
+    await page.goto('/');
+    const expected = await page.evaluate(async () => {
+      const res = await fetch(`${document.baseURI.replace(/\/$/, '')}/audio-index.json`);
+      return ((await res.json()) as { de: string[] }).de.length;
+    });
+    expect(expected).toBeGreaterThan(200);
+    await expect.poll(
+      async () => page.evaluate(async () => (await (await caches.open('audio-cache')).keys()).length),
+      { timeout: 60000, intervals: [2000] },
+    ).toBe(expected);
+    const info = await page.evaluate(async () => {
+      const urls = (await (await caches.open('audio-cache')).keys()).map((r) => new URL(r.url).pathname);
+      let precachedMp3 = 0;
+      for (const name of await caches.keys()) {
+        if (name === 'audio-cache') continue;
+        precachedMp3 += (await (await caches.open(name)).keys()).filter((r) => r.url.endsWith('.mp3')).length;
+      }
+      return { en: urls.filter((u) => u.includes('/audio/en/')).length, precachedMp3 };
+    });
+    expect(info).toEqual({ en: 0, precachedMp3: 0 });
+  });
 });

@@ -5,6 +5,18 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.8.0] – 2026-12-12
+
+### Leistung, Barrierefreiheit & Wartung
+
+- **Schlankere Installation**: Die Sprachansagen (590 MP3s, ~18 MB) sind nicht mehr im Offline-Paket. Die App lädt nur die Ansagen der eingestellten Sprache einmal im Hintergrund nach (wenn Ansagen aktiv sind, die App ruht und Internet da ist) und erneut nach einem Sprachwechsel. Das Offline-Paket schrumpft von ~20 MB auf ~2,5 MB; geänderte Ansagen werden über eine Inhaltsprüfsumme erkannt.
+- **Barrierefreiheit**: Alle 47 Zahlenfelder und die Liga-Auswahl haben jetzt eine Beschriftung für Screenreader. Sprach-, Level- und „Uhr ansagen“-Buttons nennen ihren sichtbaren Text, Tastenkürzel stehen in `aria-keyshortcuts`. Fortschrittsbalken im Setup benannt, Kontrast der Schnellstart-Links und der Restzeit verbessert.
+- **Automatische Prüfung**: Neuer E2E-Test prüft Setup, Spiel, Einstellungen, Liga und das Handy-Layout (390 px: kein seitliches Scrollen, Bedienelemente ≥ 44 px) mit axe auf WCAG 2.1 AA.
+- **Aufgeräumt**: ungenutzter `TournamentContext` und die Pro-Skizze `proBlueprint.ts` entfernt, leere Sentry-Chunks aus dem Build verschwunden. CLAUDE.md auf unter 100 Zeilen gekürzt; Details in `docs/architecture.md`, alte Pläne und der Entwickler-Changelog in `docs/archive/`.
+- 5 neue Unit-Tests, 5 neue E2E-Tests (inkl. Offline-Vorladen im echten Browser) — **1523 Unit grün**.
+
+---
+
 ## [7.7.0] – 2026-12-12
 
 ### Liga, TV-Branding & Kleinhelfer

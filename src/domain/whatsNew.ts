@@ -10,6 +10,13 @@ export interface WhatsNewRelease {
 
 export const WHATS_NEW: WhatsNewRelease[] = [
   {
+    version: '7.8.0',
+    features: [
+      { key: 'whatsNew.leanInstall', icon: '🪶' },
+      { key: 'whatsNew.a11yLabels', icon: '♿' },
+    ],
+  },
+  {
     version: '7.7.0',
     features: [
       { key: 'whatsNew.leagueDrop', icon: '📉' },

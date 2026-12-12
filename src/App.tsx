@@ -39,6 +39,7 @@ import { useAudioBlocked } from './hooks/useAudioBlocked';
 import { initAudio } from './domain/sounds';
 import { useConfirmDialog } from './hooks/useConfirmDialog';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useVoiceCacheWarmup } from './hooks/useVoiceCacheWarmup';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import { useTranslation } from './i18n';
 import { showToast } from './domain/toast';
@@ -74,7 +75,6 @@ import { SetupModeContainer } from './components/modes/SetupModeContainer';
 const LeagueModeContainer = lazy(() => import('./components/modes/LeagueModeContainer').then(m => ({ default: m.LeagueModeContainer })));
 const TournamentFinishedContainer = lazy(() => import('./components/modes/TournamentFinishedContainer').then(m => ({ default: m.TournamentFinishedContainer })));
 import { GameModeContainer } from './components/modes/GameModeContainer';
-import { TournamentProvider } from './context/TournamentContext';
 import { AppHeader } from './components/AppHeader';
 import { FeatureGateModal } from './components/FeatureGateModal';
 import { useFeatureGate } from './hooks/useFeatureGate';
@@ -346,6 +346,7 @@ function App() {
   const { canPrompt: canInstallPrompt, isInstalled: isPWAInstalled, promptInstall } = useInstallPrompt();
   // Online/Offline detection — show toast on status change
   const isOnline = useOnlineStatus();
+  useVoiceCacheWarmup(language, settings.voiceEnabled);
   const prevOnlineRef = useRef(isOnline);
   useEffect(() => {
     if (prevOnlineRef.current === isOnline) return;
@@ -1067,20 +1068,18 @@ function App() {
           /></Suspense>
         ) : (
           /* Game Mode */
-          <TournamentProvider config={config} settings={settings} currency={config.currency ?? 'EUR'}>
-            <GameModeContainer
-              config={config}
-              settings={settings}
-              timer={timer}
-              undo={gameModeUndo}
-              state={gameModeState}
-              ui={gameModeUi}
-              actions={gameModeActions}
-              canUseSidePot={canUseSidePot}
-              canUseMultiTable={canUseMultiTable}
-              onOpenFeatureGate={openFeatureGate}
-            />
-          </TournamentProvider>
+          <GameModeContainer
+            config={config}
+            settings={settings}
+            timer={timer}
+            undo={gameModeUndo}
+            state={gameModeState}
+            ui={gameModeUi}
+            actions={gameModeActions}
+            canUseSidePot={canUseSidePot}
+            canUseMultiTable={canUseMultiTable}
+            onOpenFeatureGate={openFeatureGate}
+          />
         )}
       </main>
 

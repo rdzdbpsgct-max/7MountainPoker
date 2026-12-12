@@ -330,6 +330,7 @@ function LeagueEntry({
                     <div key={i} className="flex items-center gap-2">
                       <span className="text-sm text-gray-600 dark:text-gray-400 w-16">{t('league.place', { n: entry.place })}</span>
                       <NumberStepper
+                        label={t('league.place', { n: entry.place })}
                         value={entry.points}
                         onChange={(v) => {
                           const entries = [...league.pointSystem.entries];

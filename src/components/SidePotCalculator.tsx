@@ -524,6 +524,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
               {/* Invested amount */}
               <div className="flex-1">
                 <NumberStepper
+                  label={player.name || t('sidePot.namePlaceholder')}
                   value={player.invested}
                   onChange={(v) => handleChangeInvested(player.id, v)}
                   min={0}

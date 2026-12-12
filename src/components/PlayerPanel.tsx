@@ -393,6 +393,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 <div className="flex items-center gap-1 mt-0.5">
                   <span className="text-2xs text-gray-500 dark:text-gray-400">{t('playerPanel.stack')}</span>
                   <NumberStepper
+                    label={`${t('playerPanel.stack')} ${player.name}`}
                     value={player.chips}
                     onChange={(v) => onUpdateStack(player.id, v)}
                     min={0}

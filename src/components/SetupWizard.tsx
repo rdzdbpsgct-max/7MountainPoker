@@ -128,6 +128,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
               <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.players')}</h2>
               <div className="flex justify-center">
                 <NumberStepper
+                  label={t('wizard.players')}
                   value={playerCount}
                   onChange={(v) => setPlayerCount(Math.max(2, Math.min(20, v)))}
                   min={2}
@@ -149,6 +150,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('app.buyIn')}</label>
                   <NumberStepper
+                    label={t('app.buyIn')}
                     value={buyIn}
                     onChange={(v) => setBuyIn(Math.max(1, v))}
                     min={1}
@@ -177,6 +179,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('app.startingChips')}</label>
                   <NumberStepper
+                    label={t('app.startingChips')}
                     value={startingChips}
                     onChange={(raw) => setStartingChips(snapSpinnerValue(raw, startingChips, 1000))}
                     min={1}

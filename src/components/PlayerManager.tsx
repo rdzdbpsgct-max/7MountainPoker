@@ -131,6 +131,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
       <div className="flex flex-wrap items-center gap-3">
         <label className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('playerManager.count')}</label>
         <NumberStepper
+          label={t('playerManager.count')}
           value={players.length}
           onChange={(n) => setPlayerCount(n)}
           min={2}

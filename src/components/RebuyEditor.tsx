@@ -63,6 +63,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('rebuyEditor.cost')}</label>
               <NumberStepper
+                label={t('rebuyEditor.cost')}
                 value={rebuy.rebuyCost}
                 onChange={(v) => onChange({ ...rebuy, rebuyCost: Math.max(1, v) })}
                 min={1}
@@ -73,6 +74,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('rebuyEditor.chips')}</label>
               <NumberStepper
+                label={t('rebuyEditor.chips')}
                 value={rebuy.rebuyChips}
                 onChange={(raw) => {
                   const val = snapSpinnerValue(raw, rebuy.rebuyChips, 1000);
@@ -115,6 +117,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('rebuyEditor.untilLevel')}</label>
               <NumberStepper
+                label={t('rebuyEditor.untilLevel')}
                 value={rebuy.levelLimit}
                 onChange={(v) => setLevelLimit(v)}
                 min={1}
@@ -130,6 +133,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('rebuyEditor.timePeriod')}</label>
               <NumberStepper
+                label={`${t('rebuyEditor.timePeriod')} (${t('rebuyEditor.hours')})`}
                 value={hours}
                 onChange={(v) => setTimeLimitFromHoursMinutes(v, minutes)}
                 min={0}
@@ -139,6 +143,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
               />
               <span className="text-gray-500 dark:text-gray-400 text-xs">{t('rebuyEditor.hours')}</span>
               <NumberStepper
+                label={`${t('rebuyEditor.timePeriod')} (${t('rebuyEditor.minutes')})`}
                 value={minutes}
                 onChange={(v) => setTimeLimitFromHoursMinutes(hours, v)}
                 min={0}
@@ -154,6 +159,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
           <div className="flex items-center gap-2">
             <label className="text-sm text-gray-700 dark:text-gray-300">{t('rebuyEditor.maxPerPlayer')}</label>
             <NumberStepper
+              label={t('rebuyEditor.maxPerPlayer')}
               value={rebuy.maxRebuysPerPlayer ?? 0}
               onChange={(v) => onChange({ ...rebuy, maxRebuysPerPlayer: v <= 0 ? undefined : v })}
               min={0}
@@ -200,6 +206,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
               <div className="flex items-center gap-2">
                 <label className="text-sm text-gray-700 dark:text-gray-300">{t('rebuyEditor.maxReEntries')}</label>
                 <NumberStepper
+                  label={t('rebuyEditor.maxReEntries')}
                   value={rebuy.maxReEntries ?? 0}
                   onChange={(v) => onChange({ ...rebuy, maxReEntries: v <= 0 ? undefined : v })}
                   min={0}

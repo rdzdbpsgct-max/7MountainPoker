@@ -171,6 +171,7 @@ export function SetupTabPlayers({
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-700 dark:text-gray-300">{t('multiTable.tables')}</label>
                   <NumberStepper
+                    label={t('multiTable.tables')}
                     value={config.tables.length}
                     onChange={handleSetTableCount}
                     min={2}
@@ -185,6 +186,7 @@ export function SetupTabPlayers({
                       <span className="text-sm text-gray-600 dark:text-gray-400 min-w-[80px]">{tbl.name}</span>
                       <label className="text-xs text-gray-500 dark:text-gray-400">{t('multiTable.seatsAtTable', { table: tbl.name })}</label>
                       <NumberStepper
+                        label={t('multiTable.seatsAtTable', { table: tbl.name })}
                         value={tbl.maxSeats}
                         onChange={(v) => handleSetTableSeats(tbl.id, v)}
                         min={2}
@@ -201,6 +203,7 @@ export function SetupTabPlayers({
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-700 dark:text-gray-300">{t('multiTable.dissolveThreshold')}</label>
                   <NumberStepper
+                    label={t('multiTable.dissolveThreshold')}
                     value={config.multiTable?.dissolveThreshold ?? 3}
                     onChange={(v) => setConfig((prev) => ({
                       ...prev,

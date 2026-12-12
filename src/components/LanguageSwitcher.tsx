@@ -7,7 +7,8 @@ export function LanguageSwitcher() {
       <button
         onClick={() => setLanguage('de')}
         title="Deutsch"
-        aria-label={t('language.selectDE')}
+        aria-label={`DE – ${t('language.selectDE')}`}
+        aria-pressed={language === 'de'}
         className={`min-h-11 min-w-10 px-2.5 py-1.5 text-sm font-medium transition-colors ${
           language === 'de'
             ? 'text-white'
@@ -20,7 +21,8 @@ export function LanguageSwitcher() {
       <button
         onClick={() => setLanguage('en')}
         title="English"
-        aria-label={t('language.selectEN')}
+        aria-label={`EN – ${t('language.selectEN')}`}
+        aria-pressed={language === 'en'}
         className={`min-h-11 min-w-10 px-2.5 py-1.5 text-sm font-medium transition-colors ${
           language === 'en'
             ? 'text-white'

@@ -102,6 +102,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
             <div className="flex items-center gap-2">
               <label className="text-sm text-gray-700 dark:text-gray-300">{t('bountyEditor.perKnockout')}</label>
               <NumberStepper
+                label={t('bountyEditor.perKnockout')}
                 value={bounty.amount}
                 onChange={(v) => onChange({ ...bounty, amount: Math.max(1, v) })}
                 min={1}
@@ -121,6 +122,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
                 {(bounty.mysteryPool ?? []).map((amount, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <NumberStepper
+                      label={`${t('bountyEditor.pool')} ${i + 1}`}
                       value={amount}
                       onChange={(v) => updatePoolEntry(i, v)}
                       min={1}
