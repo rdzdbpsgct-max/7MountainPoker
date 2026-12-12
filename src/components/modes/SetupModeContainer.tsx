@@ -10,11 +10,12 @@ interface Props {
   onSettingsChange: (s: Settings) => void;
   onShowCustomAudio: () => void;
   pendingCheckpoint: TournamentCheckpoint | null;
-  onRestoreCheckpoint: () => void;
+  onRestoreCheckpoint: (continueClock?: boolean) => void;
   onDismissCheckpoint: () => void;
   onSwitchToGame: () => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
   startErrors: string[];
+  onOpenBackup: () => void;
   canUseMultiTable?: boolean | undefined;
   onOpenFeatureGate?: ((feature: AppFeature) => void) | undefined;
 }
@@ -31,6 +32,7 @@ export function SetupModeContainer({
   onSwitchToGame,
   onConfirm,
   startErrors,
+  onOpenBackup,
   canUseMultiTable,
   onOpenFeatureGate,
 }: Props) {
@@ -47,6 +49,7 @@ export function SetupModeContainer({
       onSwitchToGame={onSwitchToGame}
       onConfirm={onConfirm}
       startErrors={startErrors}
+      onOpenBackup={onOpenBackup}
       canUseMultiTable={canUseMultiTable}
       onOpenFeatureGate={onOpenFeatureGate}
     />

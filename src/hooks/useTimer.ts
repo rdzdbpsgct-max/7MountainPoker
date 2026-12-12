@@ -6,6 +6,7 @@ import {
   previousLevel as prevLevel,
   resetCurrentLevel,
   restartTournament,
+  advanceCarryingOverflow,
 } from '../domain/logic';
 import { initAudio, playBeep } from '../domain/sounds';
 import { initAudioContext } from '../domain/audioPlayer';
@@ -19,6 +20,9 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
   );
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Remaining time of levels left via "next level", so "previous level" can
+  // restore it instead of restarting the level (protects against accidental N).
+  const navHistoryRef = useRef<Array<{ index: number; remaining: number }>>([]);
   const lastCountdownSecRef = useRef<number | null>(null);
   const levelEndAudioPlayedRef = useRef(false);
   // Epoch counter: bumped when we clearTick + setState to 'running' so the
@@ -71,23 +75,10 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
       if (remaining <= 0) {
 
         if (settings.autoAdvance) {
-          const next = advanceLevel(prev, levels);
           lastCountdownSecRef.current = null;
           levelEndAudioPlayedRef.current = false;
-          if (next.status === 'stopped' && next.currentLevelIndex > prev.currentLevelIndex) {
-            // Pause instead of auto-start when reaching add-on level (no break)
-            if (pauseAtLevelIndex !== undefined && next.currentLevelIndex === pauseAtLevelIndex) {
-              return { ...next, status: 'paused' };
-            }
-            // Auto-start the next level
-            return {
-              ...next,
-              status: 'running',
-              startedAt: now,
-              remainingAtStart: next.remainingSeconds,
-            };
-          }
-          return next;
+          navHistoryRef.current = [];
+          return advanceCarryingOverflow(prev, levels, now, pauseAtLevelIndex);
         }
 
         return {
@@ -117,6 +108,21 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
     }
     return clearTick;
   }, [timerState.status, tick, clearTick, tickEpoch]);
+
+  // Background tabs get throttled (Chrome: once per minute after 5 min hidden,
+  // iOS: suspended). Re-sync immediately when the page becomes visible again.
+  useEffect(() => {
+    if (timerState.status !== 'running') return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('pageshow', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('pageshow', onVisible);
+    };
+  }, [timerState.status, tick]);
 
   // Reset timer state when levels change externally (e.g. preset switch)
   // This is a legitimate prop→state sync — setState is needed to reset the timer.
@@ -202,7 +208,16 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
       lastCountdownSecRef.current = null;
       levelEndAudioPlayedRef.current = false;
       const now = Date.now();
+      const currentRemaining = prev.status === 'running' && prev.startedAt !== null && prev.remainingAtStart !== null
+        ? computeRemaining(prev.startedAt, prev.remainingAtStart, now)
+        : prev.remainingSeconds;
       const next = advanceLevel(prev, levels);
+      if (next.currentLevelIndex !== prev.currentLevelIndex && currentRemaining > 0) {
+        navHistoryRef.current = [
+          ...navHistoryRef.current.slice(-19),
+          { index: prev.currentLevelIndex, remaining: currentRemaining },
+        ];
+      }
       if (next.remainingSeconds > 0) {
         return { ...next, status: 'running', startedAt: now, remainingAtStart: next.remainingSeconds };
       }
@@ -220,7 +235,15 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
       lastCountdownSecRef.current = null;
       levelEndAudioPlayedRef.current = false;
       const now = Date.now();
-      const next = prevLevel(prev, levels);
+      let next = prevLevel(prev, levels);
+      const last = navHistoryRef.current[navHistoryRef.current.length - 1];
+      if (last && last.index === next.currentLevelIndex) {
+        // Came here via "next level" — restore the time that was left.
+        navHistoryRef.current = navHistoryRef.current.slice(0, -1);
+        next = { ...next, remainingSeconds: last.remaining };
+      } else {
+        navHistoryRef.current = [];
+      }
       if (next.remainingSeconds > 0) {
         return { ...next, status: 'running', startedAt: now, remainingAtStart: next.remainingSeconds };
       }
@@ -232,6 +255,7 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
 
   const resetLevel = useCallback(() => {
     clearTick();
+    navHistoryRef.current = [];
     lastCountdownSecRef.current = null;
     levelEndAudioPlayedRef.current = false;
     setTimerState((prev) => resetCurrentLevel(prev, levels));
@@ -239,6 +263,7 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
 
   const restart = useCallback(() => {
     clearTick();
+    navHistoryRef.current = [];
     lastCountdownSecRef.current = null;
     levelEndAudioPlayedRef.current = false;
     setTimerState(restartTournament(levels));
@@ -278,6 +303,7 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
 
   const restoreLevel = useCallback((levelIndex: number, remaining: number) => {
     clearTick();
+    navHistoryRef.current = [];
     lastCountdownSecRef.current = null;
     levelEndAudioPlayedRef.current = false;
     const clamped = Math.max(0, Math.min(levelIndex, levels.length - 1));

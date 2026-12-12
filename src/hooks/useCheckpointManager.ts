@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { TournamentConfig, Settings, TournamentEvent } from '../domain/types';
+import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint } from '../domain/types';
 import { saveCheckpoint } from '../domain/logic';
 
 type Mode = 'setup' | 'game' | 'league';
@@ -19,6 +19,8 @@ interface UseCheckpointManagerParams {
  *
  * - Debounces saves by 500ms on config/settings changes to avoid blocking during rapid interactions.
  * - Periodic saves every 5s while timer is running (instead of every tick).
+ * - Flushes immediately when the page is hidden or closed (tab switch, app switch,
+ *   browser close) so a crash or eviction loses at most a few seconds.
  * - `remainingSeconds` is intentionally excluded from the dependency array; the periodic
  *   interval handles timer-progress saves.
  */
@@ -34,38 +36,34 @@ export function useCheckpointManager({
   const checkpointIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const checkpointDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Keep refs for values that change frequently so the periodic interval always reads fresh data
-  const remainingSecondsRef = useRef(remainingSeconds);
-  useEffect(() => { remainingSecondsRef.current = remainingSeconds; });
+  // Keep refs for values that change frequently so saves always read fresh data
+  const latestRef = useRef({ config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents });
+  useEffect(() => {
+    latestRef.current = { config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents };
+  });
 
-  const configRef = useRef(config);
-  useEffect(() => { configRef.current = config; });
+  const buildSnapshotRef = useRef((): TournamentCheckpoint => {
+    const l = latestRef.current;
+    return {
+      version: 1,
+      config: l.config,
+      settings: l.settings,
+      timer: {
+        currentLevelIndex: l.currentLevelIndex,
+        remainingSeconds: l.remainingSeconds,
+        wasRunning: l.timerStatus === 'running',
+      },
+      savedAt: new Date().toISOString(),
+      events: l.tournamentEvents,
+    };
+  });
 
-  const settingsRef = useRef(settings);
-  useEffect(() => { settingsRef.current = settings; });
-
-  const currentLevelIndexRef = useRef(currentLevelIndex);
-  useEffect(() => { currentLevelIndexRef.current = currentLevelIndex; });
-
-  const tournamentEventsRef = useRef(tournamentEvents);
-  useEffect(() => { tournamentEventsRef.current = tournamentEvents; });
-
-  // Debounced save on state changes (config, settings, level, events)
+  // Debounced save on state changes (config, settings, level, events, status)
   useEffect(() => {
     if (mode !== 'game') return;
     if (checkpointDebounceRef.current) clearTimeout(checkpointDebounceRef.current);
     checkpointDebounceRef.current = setTimeout(() => {
-      saveCheckpoint({
-        version: 1,
-        config,
-        settings,
-        timer: {
-          currentLevelIndex,
-          remainingSeconds: remainingSecondsRef.current,
-        },
-        savedAt: new Date().toISOString(),
-        events: tournamentEvents,
-      });
+      saveCheckpoint(buildSnapshotRef.current());
     }, 500);
     return () => {
       if (checkpointDebounceRef.current) {
@@ -74,23 +72,13 @@ export function useCheckpointManager({
       }
     };
   // remainingSeconds intentionally excluded — read via ref to avoid debounce reset on every tick
-  }, [mode, config, settings, currentLevelIndex, tournamentEvents]);
+  }, [mode, config, settings, currentLevelIndex, tournamentEvents, timerStatus]);
 
-  // Periodic save every 5s while timer is running — reads from refs to avoid stale closures
+  // Periodic save every 5s while timer is running
   useEffect(() => {
     if (mode !== 'game' || timerStatus !== 'running') return;
     checkpointIntervalRef.current = setInterval(() => {
-      saveCheckpoint({
-        version: 1,
-        config: configRef.current,
-        settings: settingsRef.current,
-        timer: {
-          currentLevelIndex: currentLevelIndexRef.current,
-          remainingSeconds: remainingSecondsRef.current,
-        },
-        savedAt: new Date().toISOString(),
-        events: tournamentEventsRef.current,
-      });
+      saveCheckpoint(buildSnapshotRef.current());
     }, 5000);
     return () => {
       if (checkpointIntervalRef.current) {
@@ -99,4 +87,19 @@ export function useCheckpointManager({
       }
     };
   }, [mode, timerStatus]);
+
+  // Flush when the page goes away (mobile app switch, tab close, crash-prone moments)
+  useEffect(() => {
+    if (mode !== 'game') return;
+    const flush = () => saveCheckpoint(buildSnapshotRef.current());
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [mode]);
 }

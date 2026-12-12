@@ -4,7 +4,7 @@
 
 Poker tournament timer — a fully client-side React/TypeScript SPA for managing home poker tournaments. Handles blind levels, timers, player tracking, rebuys, bounties, chip management, and payouts. No server required, all data persisted in IndexedDB (with localStorage fallback).
 
-**Version**: 7.3.1
+**Version**: 7.4.0
 **Live**: Deployed to [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/) and [Vercel](https://7mountainpoker.vercel.app/)
 
 ## Tech Stack
@@ -23,7 +23,7 @@ Poker tournament timer — a fully client-side React/TypeScript SPA for managing
 npm run dev          # Start dev server (http://localhost:5173/)
 npm run build        # TypeScript compile + Vite bundle → dist/
 npm run lint         # ESLint check
-npm run test         # Vitest run (1446 tests, single run)
+npm run test         # Vitest run (1471 tests, single run)
 npm run test:watch   # Vitest in watch mode
 npm run preview      # Preview production build locally
 ```
@@ -87,6 +87,7 @@ src/
 │   ├── HeadToHeadMatrix.tsx      # NxN heatmap table for league player win-loss records
 │   ├── SeriesManager.tsx         # Tournament series CRUD modal with standings and export
 │   ├── CustomAudioEditor.tsx     # Drag & drop audio upload + announcement mapping editor
+│   ├── DataBackupModal.tsx       # Data safety dialog: backup export, confirmed restore (with pre-backup), persistent storage status
 │   ├── IcmCalculator.tsx        # ICM Calculator modal (Malmuth-Harville equity, lazy-loaded)
 │   ├── LevelPreview.tsx         # Next-level sidebar
 │   ├── NumberStepper.tsx        # Custom +/- stepper with long-press support
@@ -158,6 +159,7 @@ src/
 │   ├── icm.ts                   # ICM Calculator — Malmuth-Harville equity (exact ≤10, Monte Carlo >10)
 │   ├── interchange.ts           # 7MPX share-link format — encode/decode template/result/league, #7mpx= hash (fflate)
 │   ├── cloudExport.ts           # Cloud Export — JSON/CSV/text, Web Share API, File System Access API
+│   ├── dataSafety.ts            # Backup bookkeeping + reminder logic, navigator.storage.persist()/estimate()
 │   ├── entitlements.ts          # Feature gate / freemium entitlement checks, feature discovery
 │   ├── monetizationTelemetry.ts # Telemetry for feature access and trial usage
 │   ├── proBlueprint.ts          # Pro tier feature definitions
@@ -203,6 +205,7 @@ src/
     └── useTranslation.ts        # Hook: t(key, params) + language state
 
 tests/
+├── hardening.test.tsx          # 25 reliability/data-safety tests (timer overrun, resume clock, backup reminder, history compaction, checkpoint flush, header start)
 ├── league-live.test.ts          # 17 live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
 ├── league-live-ui.test.tsx      # 6 LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
 ├── logic.test.ts                # 711 unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
@@ -406,7 +409,7 @@ public/
 
 ## Testing
 
-- **1446 tests** across 24 test files + 1 setup file (+ 22 Playwright E2E specs in `e2e/`)
+- **1471 tests** across 25 test files + 1 setup file (+ 23 Playwright E2E specs in `e2e/`)
 - Core files: `logic.test.ts` (711), `components.test.tsx` (129), `edge-cases.test.ts` (101), `events.test.ts` (52), `integration.test.ts` (51), `tournamentActions.test.tsx` (41), `sound-speech.test.ts` (41), `league-advanced.test.ts` (31), `controls.test.tsx` (26), `hooks.test.tsx` (25), `persistence.test.ts` (25), `i18n.test.ts` (24), `display-channel.test.ts` (19), `hooks-phase1.test.tsx` (19), `alertEngine.test.ts` (18), `entitlements.test.ts` (12), `startValidation.test.ts` (11), `a11y.test.tsx` (6), `toast.test.ts` (6), `monetizationTelemetry.test.ts` (3), `recovery.test.ts` (3)
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures
@@ -451,6 +454,18 @@ Version numbers, test counts, feature lists, and project structure must stay in 
 - Branch protection on `main` requires the status check `quality` (job name in `deploy.yml`) and an up-to-date branch — renaming that job breaks PR merges
 
 ## Changelog
+
+### v7.4.0 — Zuverlässigkeit & Datensicherheit
+
+- **Datensicherung**: `DataBackupModal` (💾 im Header, aus Vorlagen + Erinnerung erreichbar) — Export, Wiederherstellen nur nach Bestätigung mit Inhaltsübersicht + automatischem Vorab-Backup, Status „dauerhafter Speicher" (`navigator.storage.persist()`, beim Turnierende + als installierte PWA angefordert). Erinnerung ehrlich: „Später" ≠ Backup (`dataSafety.ts`).
+- **Historie wird nie mehr gelöscht**: ab 100 Turnieren werden nur noch die Ereignis-Logs alter Turniere kompaktiert.
+- **Header-Start** läuft über die validierte Startroutine (vorher Sprung ins Spiel ohne Prüfung/Reset). E2E-Helfer nutzen jetzt den Schnellstart.
+- **Timer**: Überzeit beim Auto-Level-Wechsel wird übertragen (`advanceCarryingOverflow`), Resync bei Tab-Rückkehr; „Vorheriges Level" stellt versehentlich übersprungene Restzeit wieder her.
+- **Checkpoint**: Sofort-Speichern bei `pagehide`/Hintergrund, `wasRunning`-Flag + „Mit weitergelaufener Uhr fortsetzen" (`computeResumedPosition`).
+- **Wake Lock** im ganzen Spielmodus (auch Pausen) sowie auf TV-Fenster und Zweitgerät; Display/Fernbedienung verbinden sich unbegrenzt neu (Backoff bis 30 s, sofort bei `online`).
+- **Audio**: iOS-`audioSession` = `playback`, `interrupted`-Zustand, Resume bei Interaktion/Rückkehr; CSP erlaubt `blob:` für eigene Ansagen, Blob-URLs werden wiederverwendet.
+- Update-Banner erscheint nicht während eines laufenden Turniers; Header-Uhr springt minutengenau. What's New mit numerischem Versionsvergleich.
+- 25 neue Unit-Tests + 1 E2E — **1471 Unit + 23 E2E grün**.
 
 ### v7.3.1 — iOS-Anbindung entfernt
 

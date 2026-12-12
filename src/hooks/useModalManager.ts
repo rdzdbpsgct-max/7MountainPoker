@@ -18,7 +18,8 @@ type ModalKey =
   | 'installGuide'
   | 'shareHub'
   | 'stats'
-  | 'leagueLive';
+  | 'leagueLive'
+  | 'dataBackup';
 
 /** Setter type compatible with React's Dispatch<SetStateAction<boolean>> */
 type ModalSetter = (value: boolean | ((prev: boolean) => boolean)) => void;
@@ -117,6 +118,7 @@ export function useModalManager() {
   const showShareHub = activeModal === 'shareHub';
   const showStats = activeModal === 'stats';
   const showLeagueLive = activeModal === 'leagueLive';
+  const showDataBackup = activeModal === 'dataBackup';
 
   // Setter references
   const setShowTemplates = makeModalSetter('templates');
@@ -135,6 +137,7 @@ export function useModalManager() {
   const setShowShareHub = makeModalSetter('shareHub');
   const setShowStats = makeModalSetter('stats');
   const setShowLeagueLive = makeModalSetter('leagueLive');
+  const setShowDataBackup = makeModalSetter('dataBackup');
 
   return {
     // Panel visibility
@@ -176,6 +179,8 @@ export function useModalManager() {
     setShowStats,
     showLeagueLive,
     setShowLeagueLive,
+    showDataBackup,
+    setShowDataBackup,
 
     // Clean view
     cleanView,

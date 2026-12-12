@@ -212,6 +212,8 @@ export interface TournamentCheckpoint {
   timer: {
     currentLevelIndex: number;
     remainingSeconds: number;
+    /** True when the clock was running at save time (enables "continue with elapsed time"). */
+    wasRunning?: boolean | undefined;
   };
   savedAt: string; // ISO timestamp
   /** Tournament event log (optional, populated from v6.5.0+) */

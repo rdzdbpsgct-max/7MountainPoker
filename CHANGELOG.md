@@ -5,6 +5,25 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.4.0] – 2026-12-12
+
+### Zuverlässigkeit & Datensicherheit
+
+- **Neuer Dialog „Datensicherung" (💾 im Kopfbereich)**: Backup als Datei speichern, Backup wiederherstellen — jetzt erst nach einer Rückfrage mit Übersicht (Turniere, Ligen, Spieltage, Vorlagen, Spieler) und auf Wunsch mit automatischer Sicherung des aktuellen Stands vorher. Zeigt, wann zuletzt gesichert wurde und wie viel Speicher belegt ist.
+- **Dauerhafter Speicher**: Die App bittet den Browser, ihre Daten nicht automatisch zu löschen (beim Turnierende und als installierte App).
+- **Backup-Erinnerung ehrlich**: „Später" verschiebt die Erinnerung nur um 7 Tage und zählt nicht mehr als Sicherung.
+- **Keine stille Löschung mehr**: Die Turnier-Historie wird ab 100 Turnieren nicht mehr gekürzt — nur die Detail-Protokolle sehr alter Turniere werden eingespart.
+- **„▶ Spiel starten" im Kopfbereich** prüft jetzt die Einstellungen wie der normale Start-Button (vorher konnte man ohne Spieler ins Spiel springen).
+- **Timer**: Läuft die App im Hintergrund (Tab gewechselt, Gerät gesperrt), stimmt die Uhr beim Zurückkehren — auch über mehrere Level hinweg. Ein versehentliches „Nächstes Level" lässt sich mit „Vorheriges Level" samt Restzeit rückgängig machen.
+- **Nach Absturz fortsetzen**: Der Turnierstand wird beim Schließen sofort gesichert. Lief die Uhr, kann das Turnier „mit weitergelaufener Uhr" fortgesetzt werden.
+- **Bildschirm bleibt an** während des ganzen Turniers (auch in Pausen) und auf TV-Fenster und Zweitgerät.
+- **TV-Anzeige und Fernbedienung** verbinden sich nach Abbrüchen dauerhaft selbst neu — kein Tippen auf „Erneut versuchen" mehr nötig.
+- **Ton auf dem iPhone**: Ansagen spielen auch bei aktivem Stummschalter (Safari ab iOS 17), Ton wird nach Anrufen/App-Wechsel wieder aktiviert. Eigene Ansagen werden in der Live-Version nicht mehr von der Sicherheitsrichtlinie blockiert.
+- Der Hinweis „Neue Version verfügbar" erscheint nicht mehr mitten im Turnier. Die Uhrzeit im Kopfbereich springt minutengenau um. „Was ist neu?" zeigt neue Versionen zuverlässig an.
+- 25 neue Unit-Tests + 1 E2E-Test — 1471 Unit- + 23 E2E-Tests grün.
+
+---
+
 ## [7.3.1] – 2026-12-12
 
 ### iOS-Anbindung entfernt

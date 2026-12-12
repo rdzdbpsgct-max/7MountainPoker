@@ -29,6 +29,7 @@ interface Props {
   onShowTemplates: () => void;
   onToggleLeagueMode: () => void;
   onShowHistory: () => void;
+  onShowBackup?: (() => void) | undefined;
   onShowInstallGuide: () => void;
   onShowHelp: () => void;
   onShowLog?: () => void;
@@ -69,6 +70,7 @@ export const AppHeader = memo(function AppHeader({
   onShowTemplates,
   onToggleLeagueMode,
   onShowHistory,
+  onShowBackup,
   onShowInstallGuide,
   onShowHelp,
   onShowLog,
@@ -263,6 +265,18 @@ export const AppHeader = memo(function AppHeader({
             >
               {t('app.history')}
             </button>
+
+            {onShowBackup && (
+              <button
+                onClick={onShowBackup}
+                className="p-1.5 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
+                aria-label={t('backup.title')}
+                title={t('backup.title')}
+                data-testid="header-backup"
+              >
+                <span aria-hidden="true" className="block w-4 h-4 leading-4 text-sm">💾</span>
+              </button>
+            )}
 
             {onShowStats && (
               <button

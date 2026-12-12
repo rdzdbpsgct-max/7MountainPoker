@@ -76,7 +76,12 @@ const DB_NAME = 'poker-timer-db';
 export const DB_VERSION = 4;
 const MIGRATED_KEY = 'poker-timer-migrated';
 
-/** Maximum number of tournament history entries to retain. */
+/**
+ * Number of newest tournament history entries that keep their full event log.
+ * Older entries are compacted (event log dropped) but never deleted — results
+ * feed league, series and lifetime statistics, so deleting them would silently
+ * change standings.
+ */
 export const MAX_HISTORY_ENTRIES = 100;
 
 /** Maximum number of tournament event log entries to retain. */
@@ -531,19 +536,28 @@ export function clearEvents(): void {
  * Called once during initStorage() after cache is populated.
  */
 function enforceRetentionPolicies(): void {
-  // History: keep newest MAX_HISTORY_ENTRIES by date
+  // History: compact (drop event logs of) everything beyond the newest
+  // MAX_HISTORY_ENTRIES. Results themselves are kept forever.
   if (cache.history.length > MAX_HISTORY_ENTRIES) {
-    cache.history.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    const removed = cache.history.splice(MAX_HISTORY_ENTRIES);
-    // Fire-and-forget: delete excess from IndexedDB
-    if (db && !useLocalStorageFallback) {
-      for (const item of removed) {
-        db.delete('history', item.id).catch(() => {});
+    const byDateDesc = [...cache.history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const compactIds = new Set(
+      byDateDesc.slice(MAX_HISTORY_ENTRIES).filter((r) => r.events && r.events.length > 0).map((r) => r.id),
+    );
+    if (compactIds.size > 0) {
+      cache.history = cache.history.map((r) => {
+        if (!compactIds.has(r.id)) return r;
+        const rest = { ...r };
+        delete rest.events;
+        return rest;
+      });
+      if (db && !useLocalStorageFallback) {
+        for (const item of cache.history) {
+          if (compactIds.has(item.id)) db.put('history', item).catch(() => {});
+        }
       }
-    }
-    // Also persist trimmed array to localStorage fallback if needed
-    if (useLocalStorageFallback) {
-      persistToLocalStorage('history');
+      if (useLocalStorageFallback) {
+        persistToLocalStorage('history');
+      }
     }
   }
 
