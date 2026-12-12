@@ -1,6 +1,6 @@
 // 7MPX — 7Mountain Poker Interchange Format v1
-// Shared JSON exchange format between the web app and the native iOS app.
-// Spec: docs/7mpx-v1.md (kept identical in both repos).
+// Versioned JSON format for sharing templates, results and league tables as links.
+// Spec: docs/7mpx-v1.md.
 //
 // Three payload kinds: 'template' (TournamentConfig), 'result' (TournamentResult),
 // 'league' (standings snapshot). Transported as JSON file, clipboard text, or a
@@ -125,7 +125,7 @@ export function encodeLeague7mpx(payload: SevenMpxLeaguePayload, pretty = false)
 
 /**
  * Wrap a 7MPX JSON string into a `#7mpx=` hash for QR / links.
- * Compresses with raw DEFLATE (fflate, compatible with Apple Compression on iOS)
+ * Compresses with raw DEFLATE (fflate)
  * when that yields a shorter payload — keeps links short enough for QR codes.
  * Compressed payloads carry a `z.` marker; plain payloads stay backward compatible.
  */
