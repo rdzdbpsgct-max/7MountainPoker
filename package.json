@@ -1,7 +1,7 @@
 {
   "name": "7mountain-poker",
   "private": true,
-  "version": "7.8.2",
+  "version": "7.8.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -59,7 +59,7 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.57.0",
     "vite": "^8.4.2",
-    "vite-plugin-pwa": "^1.2.0",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0"
   },

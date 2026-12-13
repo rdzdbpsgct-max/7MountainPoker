@@ -5,6 +5,16 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.8.3] – 2026-12-13
+
+### Wartung: Nachzug
+
+- **vite-plugin-pwa 2.0**: Offline-Paket unverändert (92 Einträge, Sprachansagen weiter nicht vorab geladen).
+- **GitHub Actions**: upload-pages-artifact 5.0.0.
+- **Babel 8 bewusst nicht übernommen**: Der Build läuft, aber der React Compiler lässt damit still Komponenten aus (`BottomSheet`, `ChevronIcon`). Dependabot schlägt Babel-Hauptversionen nicht mehr vor.
+
+---
+
 ## [7.8.2] – 2026-12-13
 
 ### Wartung: Abhängigkeiten
