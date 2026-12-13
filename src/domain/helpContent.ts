@@ -360,8 +360,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Verbindung herstellen', en: 'Connect' },
         body: {
-          de: 'Tippe im Spielmodus auf das 📱-Symbol im Header oder öffne den Share Hub (📡). Ein QR-Code erscheint. Scanne ihn mit deinem Smartphone — die App öffnet sich und verbindet automatisch.',
-          en: 'In game mode, tap the 📱 icon in the header or open the Share Hub (📡). A QR code appears. Scan it with your smartphone — the app opens and connects automatically.',
+          de: 'Wähle unter Teilen die Rolle, scanne den einmaligen QR-Code und vergleiche den Kurzcode auf beiden Geräten. Erst nach Freigabe am Hauptgerät erscheinen Daten. Der Link gilt höchstens zehn Minuten.',
+          en: 'Select the role under Share, scan the one-time QR code and compare the short code on both devices. Data appears after host approval. The link lasts up to ten minutes.',
         },
       },
       {
@@ -388,15 +388,15 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Mehrere Controller gleichzeitig', en: 'Multiple Controllers' },
         body: {
-          de: 'Du kannst mehrere Smartphones gleichzeitig als Fernbedienung verbinden. Alle Controller teilen denselben QR-Code / dieselbe Raum-ID. Die Anzahl verbundener Geräte wird im Share Hub angezeigt.',
-          en: 'You can connect multiple smartphones as remote controls simultaneously. All controllers share the same QR code / room ID. The number of connected devices is shown in the Share Hub.',
+          de: 'Jedes Gerät braucht einen eigenen Code. Nur die Kasse verwaltet Zahlungen. Steuerung, Zuschauer und TV erhalten keine Zahlungsliste. Geräte lassen sich einzeln widerrufen.',
+          en: 'Each device needs a separate code. Only the cashier handles payments. Controllers, viewers and TVs get no payment list. Access can be revoked per device.',
         },
       },
       {
         title: { de: 'Verbindungsstatus', en: 'Connection Status' },
         body: {
-          de: 'Ein farbiger Punkt am 📱-Symbol zeigt den Status: Grün = verbunden. Bei Verbindungsverlust versucht die App automatisch bis zu 3 Mal, sich erneut zu verbinden (exponentieller Backoff).',
-          en: 'A colored dot on the 📱 icon shows status: green = connected. On connection loss, the app automatically retries up to 3 times (exponential backoff).',
+          de: 'Nach einem WLAN-Abbruch versucht das Gerät die Verbindung erneut. Nach einem Neustart oder Neuladen des Hauptgeräts musst du einen neuen Code scannen.',
+          en: 'The device retries after a connection loss. Scan a new code after a tournament restart or host reload.',
         },
       },
     ],
@@ -460,8 +460,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Sprachansagen', en: 'Voice Announcements' },
         body: {
-          de: 'Aktiviere Voice über den Mikrofon-Toggle im Header. Rund 300 professionelle MP3-Ansagen pro Sprache für Level-Wechsel, Pausen, Bubble, ITM, Eliminierungen, Turniersieger, Tischwechsel und mehr. Die App lädt die Ansagen der eingestellten Sprache beim ersten Start im Hintergrund – danach funktionieren sie auch offline.',
-          en: 'Enable voice via the microphone toggle in the header. Around 300 professional MP3 announcements per language for level changes, breaks, bubble, ITM, eliminations, tournament winner, table moves and more. The app downloads the announcements of the selected language in the background on first start – after that they work offline too.',
+          de: 'Aktiviere Ansagen über das Mikrofon. Unter Datensicherung kannst du die aktuelle Sprache für den Offline-Betrieb herunterladen. Wiederhole den Download, um fehlende Dateien zu ergänzen.',
+          en: 'Enable voice with the microphone button. Open Data backup to download the current language for offline use. Repeat the download to repair missing files.',
         },
       },
       {
@@ -661,6 +661,20 @@ export const helpSections: HelpSection[] = [
 ];
 
 export const faqEntries: FaqEntry[] = [
+  {
+    question: { de: 'Was ist in der Datensicherung enthalten?', en: 'What does a backup contain?' },
+    answer: {
+      de: 'Die JSON-Datei sichert Turniere, Spielstand, Zahlungen, Vorlagen, Liga, Serien und Einstellungen. Eigene Audioaufnahmen bleiben auf dem Gerät. Beim Wiederherstellen siehst du die Anzahl der Einträge und fehlende Aufnahmen. Speichere die Datei vertraulich.',
+      en: 'The JSON file saves tournaments, game progress, payments, templates, leagues, series and settings. Custom recordings stay on this device. The restore preview shows record counts and missing recordings. Keep the file private.',
+    },
+  },
+  {
+    question: { de: 'Wie zählt die Kasse bei einer Korrektur?', en: 'How does settlement handle a correction?' },
+    answer: {
+      de: 'Jede Zahlung zählt für den jeweiligen Einstieg. Bei einer Korrektur bleibt die Turnier-ID gleich, der Spieltag wird aktualisiert. Ein ausdrücklich neu gestartetes Turnier beginnt ohne Zahlungen.',
+      en: 'Payments belong to individual entries. A correction updates the same result and game day. Starting a new tournament clears payments.',
+    },
+  },
   {
     question: { de: 'Können bei der Jahresliga schwache Ergebnisse gestrichen werden?', en: 'Can weak results be dropped in a season-long league?' },
     answer: {

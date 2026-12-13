@@ -232,6 +232,7 @@ export interface Settings {
 }
 
 export interface TournamentCheckpoint {
+  tournamentId?: string | undefined;
   version: 1;
   /** Schema version for checkpoint compatibility checks. Bumped when checkpoint shape changes. */
   schemaVersion?: number | undefined;
@@ -255,6 +256,17 @@ export interface RegisteredPlayer {
   lastPlayedAt: string; // ISO timestamp
 }
 
+/** Local cash ledger for one entry. All amounts are integer cents. */
+export interface EntryPaymentCents {
+  buyIn: number;
+  rebuys: number;
+  addOn: number;
+  bounty: number;
+  due: number;
+  paid: number;
+  open: number;
+}
+
 export interface PlayerResult {
   name: string;
   place: number;
@@ -264,6 +276,16 @@ export interface PlayerResult {
   knockouts: number;
   bountyEarned: number;
   netBalance: number;
+  /** Costs across all entries, including bounty fees. Missing on legacy results. */
+  totalCost?: number | undefined;
+  /** Recorded cash payments. Missing means unknown, including shared results. */
+  paidAmount?: number | undefined;
+  /** Local payments per entry. Never included in shared links. */
+  entryPayments?: EntryPaymentCents[] | undefined;
+  /** First entry plus any re-entries. */
+  entryCount?: number | undefined;
+  /** Number of add-ons across all entries. */
+  addOnCount?: number | undefined;
   /** Name of the player who eliminated this one (last elimination) */
   eliminatedBy?: string | undefined;
 }
@@ -462,7 +484,9 @@ export interface GameDayParticipant {
   rebuys: number;
   addOnCost: number;
   payout: number;
-  /** payout - buyIn - rebuyCost - addOnCost */
+  /** Recorded separately from prize money so knockouts do not count as cashes. */
+  bountyEarned?: number | undefined;
+  /** Prize money plus bounties minus costs across all entries. */
   netBalance: number;
   /** Number of players eliminated by this player */
   knockouts?: number | undefined;
@@ -706,7 +730,7 @@ export interface TournamentEvent {
 
 export type SeriesRankingMode = 'points' | 'netBalance' | 'avgPlace';
 
-export type RemoteRole = 'admin' | 'viewer';
+export type RemoteRole = 'admin' | 'viewer' | 'cashier';
 
 export interface TournamentSeries {
   id: string;

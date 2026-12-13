@@ -103,7 +103,7 @@
   background: linear-gradient(to bottom, var(--accent-700), var(--accent-800));
   box-shadow: 0 4px 6px -1px var(--accent-900);
   &:hover {
-    background: linear-gradient(to bottom, var(--accent-600), var(--accent-700));
+    background: linear-gradient(to bottom, var(--accent-800), var(--accent-700));
   }
 }
 
@@ -136,8 +136,8 @@
   --accent-ring: rgba(16,185,129,0.25);
   --accent-glow: rgba(16,185,129,0.4);
   --accent-glow-strong: rgba(16,185,129,0.5);
-  /* Accessible accent text color — uses -700 on light bg for ≥4.5:1 contrast */
-  --accent-text: var(--accent-700);
+  /* Allow for tinted backgrounds as well as solid white. */
+  --accent-text: var(--accent-800);
   /* Semantic status colors — intentionally fixed, not affected by accent theme */
   --color-danger: 239, 68, 68;
   --color-success: 16, 185, 129;
@@ -149,8 +149,7 @@
 .dark {
   --timer-glow-color: rgba(255, 255, 255, 0.15);
   --timer-glow-color-strong: rgba(255, 255, 255, 0.3);
-  /* In dark mode accent-500 has excellent contrast on dark backgrounds */
-  --accent-text: var(--accent-500);
+  --accent-text: var(--accent-400);
 }
 
 /* === Global Styles === */
@@ -181,6 +180,28 @@ body {
   body {
     background-attachment: scroll !important;
   }
+}
+
+/* Keep the skip link in the tab order without inline event handlers. */
+.skip-link {
+  position: fixed;
+  inset: max(1rem, env(safe-area-inset-top)) auto auto 1rem;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--accent-800);
+  color: white;
+  font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
 }
 
 /* Custom scrollbar */

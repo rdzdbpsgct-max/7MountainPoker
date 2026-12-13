@@ -1,4 +1,4 @@
-import { useCallback, useRef, useEffect, startTransition } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
 import type { TournamentConfig, TableMove, TournamentEvent } from '../domain/types';
 import {
   computeNextPlacement,
@@ -99,14 +99,15 @@ export function useTournamentActions({
 
   // --- Rebuy update handler ---
   const updatePlayerRebuys = useCallback((playerId: string, newCount: number) => {
+    const player = config.players.find(p => p.id === playerId);
+    if (!player || player.rebuys === newCount || !Number.isSafeInteger(newCount) || newCount < 0) return;
     pushUndo('undo.actions.rebuy');
+    const diff = newCount - player.rebuys;
+    const timestamp = Date.now();
+    for (let i = 0; i < diff; i++) {
+      onAppendEventRef.current(createEvent('rebuy_taken', currentLevelIndexRef.current, { playerId }));
+    }
     setConfig((prev) => {
-      const player = prev.players.find((p) => p.id === playerId);
-      const diff = player ? newCount - player.rebuys : 0;
-      // Log one event per rebuy added (inside updater to avoid stale closure)
-      for (let i = 0; i < diff; i++) {
-        onAppendEventRef.current(createEvent('rebuy_taken', currentLevelIndexRef.current, { playerId }));
-      }
       return {
         ...prev,
         players: prev.players.map((p) => {
@@ -115,7 +116,7 @@ export function useTournamentActions({
           // Track rebuy timestamps
           if (diff > 0) {
             const timestamps = [...(p.rebuyTimestamps ?? [])];
-            for (let i = 0; i < diff; i++) timestamps.push(Date.now());
+            for (let i = 0; i < diff; i++) timestamps.push(timestamp);
             updated.rebuyTimestamps = timestamps;
           }
           if (p.chips !== undefined && diff !== 0) {
@@ -125,10 +126,11 @@ export function useTournamentActions({
         }),
       };
     });
-  }, [setConfig, pushUndo]);
+  }, [config.players, setConfig, pushUndo]);
 
   // --- Add-on update handler ---
   const updatePlayerAddOn = useCallback((playerId: string, hasAddOn: boolean) => {
+    if (config.players.find(p => p.id === playerId)?.addOn === hasAddOn) return;
     pushUndo('undo.actions.addOn');
     setConfig((prev) => ({
       ...prev,
@@ -146,7 +148,7 @@ export function useTournamentActions({
     if (hasAddOn) {
       onAppendEvent(createEvent('addon_taken', currentLevelIndex, { playerId }));
     }
-  }, [setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
+  }, [config.players, setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
 
   // --- Payment tracking: mark the open amount as paid / reset ---
   const togglePlayerPaid = useCallback((playerId: string) => {
@@ -265,97 +267,88 @@ export function useTournamentActions({
   const lastMysteryDrawRef = useRef<number | null>(null);
   const pendingTableMovesRef = useRef<TableMove[]>([]);
   const pendingDissolutionRef = useRef<string | null>(null);
-  const lastPlacementRef = useRef<number | null>(null);
-
   const eliminatePlayer = useCallback((playerId: string, eliminatedBy: string | null) => {
-    // pushUndo is called BEFORE startTransition intentionally: it captures the
-    // pre-mutation state via pushUndoRef (synced every render), which always
-    // points to the latest App.tsx pushUndoSnapshot callback. This is correct
-    // for undo — we snapshot state BEFORE the change, not inside the transition.
+    if (!config.players.some(p => p.id === playerId && p.status === 'active')) return;
+    if (eliminatedBy && !config.players.some(p => p.id === eliminatedBy && p.id !== playerId && p.status === 'active')) return;
     pushUndo('undo.actions.eliminate');
     pendingTableMovesRef.current = [];
     pendingDissolutionRef.current = null;
-    // Mark as non-urgent transition — complex multi-table mutations don't need to block INP
-    startTransition(() => {
-    setConfig((prev) => {
-      // Compute placement from fresh prev.players inside updater to avoid stale closures under concurrent mode
-      const actualPlacement = computeNextPlacement(prev.players);
-      lastPlacementRef.current = actualPlacement;
-      onAppendEventRef.current(createEvent('player_eliminated', currentLevelIndexRef.current, {
-        playerId,
-        eliminatorId: eliminatedBy,
-        placement: actualPlacement,
-      }));
+    // Resolve the action once. React may replay a state updater in StrictMode.
+    const prev = config;
+    const actualPlacement = computeNextPlacement(prev.players);
+    onAppendEventRef.current(createEvent('player_eliminated', currentLevelIndexRef.current, {
+      playerId,
+      eliminatorId: eliminatedBy,
+      placement: actualPlacement,
+    }));
 
-      // Mystery bounty: draw from pool if applicable
-      let updatedBounty = prev.bounty;
-      if (prev.bounty.enabled && prev.bounty.type === 'mystery' && prev.bounty.mysteryPool && prev.bounty.mysteryPool.length > 0 && eliminatedBy) {
-        const draw = drawMysteryBounty(prev.bounty.mysteryPool);
-        lastMysteryDrawRef.current = draw.amount;
-        updatedBounty = { ...prev.bounty, amount: draw.amount, mysteryPool: draw.remainingPool };
+    // Mystery bounty: draw from pool if applicable
+    let updatedBounty = prev.bounty;
+    if (prev.bounty.enabled && prev.bounty.type === 'mystery' && prev.bounty.mysteryPool && prev.bounty.mysteryPool.length > 0 && eliminatedBy) {
+      const draw = drawMysteryBounty(prev.bounty.mysteryPool);
+      lastMysteryDrawRef.current = draw.amount;
+      updatedBounty = { ...prev.bounty, amount: draw.amount, mysteryPool: draw.remainingPool };
+    }
+
+    const updatedPlayers = prev.players.map((p) => {
+      if (p.id === playerId) {
+        return { ...p, status: 'eliminated' as const, placement: actualPlacement, eliminatedBy, eliminatedAt: Date.now(), chips: p.chips !== undefined ? 0 : undefined };
       }
-
-      const updatedPlayers = prev.players.map((p) => {
-        if (p.id === playerId) {
-          return { ...p, status: 'eliminated' as const, placement: actualPlacement, eliminatedBy, eliminatedAt: Date.now(), chips: p.chips !== undefined ? 0 : undefined };
-        }
-        if (eliminatedBy && p.id === eliminatedBy) {
-          const bountyInc = updatedBounty.enabled ? (updatedBounty.amount ?? 0) : 0;
-          return { ...p, knockouts: p.knockouts + 1, bountyEarned: (p.bountyEarned ?? 0) + bountyInc };
-        }
-        return p;
-      });
-
-      // Multi-table: remove eliminated player from their table + dissolution + balance
-      let updatedTables = prev.tables;
-      const allMoves: TableMove[] = [];
-
-      if (updatedTables && updatedTables.length > 0) {
-        updatedTables = removePlayerFromTable(updatedTables, playerId);
-
-        const threshold = prev.multiTable?.dissolveThreshold ?? 3;
-
-        // Check dissolution: dissolve tables below threshold
-        let tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
-        while (tableToDissolve) {
-          pendingDissolutionRef.current = tableToDissolve.name;
-          const dissResult = dissolveTable(updatedTables, updatedPlayers, tableToDissolve.id);
-          updatedTables = dissResult.tables;
-          allMoves.push(...dissResult.moves);
-          tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
-        }
-
-        // Check for final table merge
-        const activeTables = updatedTables.filter(t => t.status === 'active');
-        if (activeTables.length > 1 && shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
-          const mergeResult = mergeToFinalTable(updatedTables, updatedPlayers, {
-            redraw: prev.multiTable?.finalTableRedraw !== false,
-          });
-          updatedTables = mergeResult.tables;
-          allMoves.push(...mergeResult.moves);
-        }
-
-        // Auto-balance if enabled
-        if (prev.multiTable?.autoBalanceOnElimination !== false) {
-          const balResult = balanceTables(updatedTables, updatedPlayers);
-          updatedTables = balResult.tables;
-          allMoves.push(...balResult.moves);
-        }
-
-        if (allMoves.length > 0) {
-          pendingTableMovesRef.current = allMoves;
-        }
+      if (eliminatedBy && p.id === eliminatedBy) {
+        const bountyInc = updatedBounty.enabled ? (updatedBounty.amount ?? 0) : 0;
+        return { ...p, knockouts: p.knockouts + 1, bountyEarned: (p.bountyEarned ?? 0) + bountyInc };
       }
-
-      return {
-        ...prev,
-        bounty: updatedBounty,
-        players: updatedPlayers,
-        tables: updatedTables,
-      };
+      return p;
     });
-    }); // end startTransition
-  }, [setConfig, pushUndo]);
+
+    // Multi-table: remove eliminated player from their table + dissolution + balance
+    let updatedTables = prev.tables;
+    const allMoves: TableMove[] = [];
+
+    if (updatedTables && updatedTables.length > 0) {
+      updatedTables = removePlayerFromTable(updatedTables, playerId);
+
+      const threshold = prev.multiTable?.dissolveThreshold ?? 3;
+
+      // Check dissolution: dissolve tables below threshold
+      let tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
+      while (tableToDissolve) {
+        pendingDissolutionRef.current = tableToDissolve.name;
+        const dissResult = dissolveTable(updatedTables, updatedPlayers, tableToDissolve.id);
+        updatedTables = dissResult.tables;
+        allMoves.push(...dissResult.moves);
+        tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
+      }
+
+      // Check for final table merge
+      const activeTables = updatedTables.filter(t => t.status === 'active');
+      if (activeTables.length > 1 && shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
+        const mergeResult = mergeToFinalTable(updatedTables, updatedPlayers, {
+          redraw: prev.multiTable?.finalTableRedraw !== false,
+        });
+        updatedTables = mergeResult.tables;
+        allMoves.push(...mergeResult.moves);
+      }
+
+      // Auto-balance if enabled
+      if (prev.multiTable?.autoBalanceOnElimination !== false) {
+        const balResult = balanceTables(updatedTables, updatedPlayers);
+        updatedTables = balResult.tables;
+        allMoves.push(...balResult.moves);
+      }
+
+      if (allMoves.length > 0) {
+        pendingTableMovesRef.current = allMoves;
+      }
+    }
+
+    setConfig(current => ({
+      ...current,
+      bounty: updatedBounty,
+      players: updatedPlayers,
+      tables: updatedTables,
+    }));
+  }, [config, setConfig, pushUndo]);
 
   // Voice: Mystery bounty draw
   useEffect(() => {
@@ -386,7 +379,7 @@ export function useTournamentActions({
   /** Accept a deal: eliminate all active players with agreed payouts. */
   const acceptDeal = useCallback((payoutMap: Map<string, number>, method: string) => {
     pushUndo('deal.accepted');
-    startTransition(() => {
+    const timestamp = Date.now();
     setConfig((prev) => {
       const activePlayers = prev.players.filter((p) => p.status === 'active');
       // Assign placements: deal players share top places (1, 2, 3, ...),
@@ -414,7 +407,7 @@ export function useTournamentActions({
           ...p,
           status: 'eliminated' as const,
           placement: placementMap.get(p.id) ?? null,
-          eliminatedAt: Date.now(),
+          eliminatedAt: timestamp,
           chips: p.chips !== undefined ? 0 : undefined,
           dealPayout: payoutMap.get(p.id),
         };
@@ -422,7 +415,6 @@ export function useTournamentActions({
 
       return { ...prev, players: updatedPlayers };
     });
-    }); // end startTransition
     onAppendEvent(createEvent('deal_accepted', currentLevelIndex, { method }));
   }, [setConfig, pushUndo, onAppendEvent, currentLevelIndex]);
 

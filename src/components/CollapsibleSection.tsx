@@ -22,11 +22,11 @@ export function CollapsibleSection({ title, summary, defaultOpen = true, childre
         className="group w-full flex items-center justify-between px-4 py-3 hover:bg-gray-300/60 dark:hover:bg-gray-700/30 hover:shadow-lg hover:shadow-gray-400/40 dark:hover:shadow-black/25 transition-all duration-200 text-left"
       >
         <div>
-          <h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+          <h2 className="text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
             {title}
           </h2>
           {isOpen && summary && (
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-normal normal-case tracking-normal">
+            <span className="text-xs text-gray-600 dark:text-gray-400 font-normal normal-case tracking-normal">
               {summary}
             </span>
           )}
@@ -37,7 +37,7 @@ export function CollapsibleSection({ title, summary, defaultOpen = true, childre
               {summary}
             </span>
           )}
-          <ChevronIcon open={isOpen} className="text-gray-500 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-200" />
+          <ChevronIcon open={isOpen} className="text-gray-600 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-200" />
         </div>
       </button>
       {isOpen && (

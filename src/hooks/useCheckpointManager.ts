@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint } from '../domain/types';
-import { saveCheckpoint } from '../domain/logic';
+import { saveCheckpoint, isTournamentFinished } from '../domain/logic';
 
 type Mode = 'setup' | 'game' | 'league';
 
 interface UseCheckpointManagerParams {
+  tournamentId?: string | undefined;
   mode: Mode;
   config: TournamentConfig;
   settings: Settings;
@@ -26,6 +27,7 @@ interface UseCheckpointManagerParams {
  */
 export function useCheckpointManager({
   mode,
+  tournamentId,
   config,
   settings,
   currentLevelIndex,
@@ -33,19 +35,21 @@ export function useCheckpointManager({
   timerStatus,
   tournamentEvents,
 }: UseCheckpointManagerParams): void {
+  const enabled = mode === 'game' && !isTournamentFinished(config.players);
   const checkpointIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const checkpointDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Keep refs for values that change frequently so saves always read fresh data
-  const latestRef = useRef({ config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents });
+  const latestRef = useRef({ tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents });
   useEffect(() => {
-    latestRef.current = { config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents };
+    latestRef.current = { tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents };
   });
 
   const buildSnapshotRef = useRef((): TournamentCheckpoint => {
     const l = latestRef.current;
     return {
       version: 1,
+      tournamentId: l.tournamentId,
       config: l.config,
       settings: l.settings,
       timer: {
@@ -60,7 +64,7 @@ export function useCheckpointManager({
 
   // Debounced save on state changes (config, settings, level, events, status)
   useEffect(() => {
-    if (mode !== 'game') return;
+    if (!enabled) return;
     if (checkpointDebounceRef.current) clearTimeout(checkpointDebounceRef.current);
     checkpointDebounceRef.current = setTimeout(() => {
       saveCheckpoint(buildSnapshotRef.current());
@@ -72,11 +76,11 @@ export function useCheckpointManager({
       }
     };
   // remainingSeconds intentionally excluded — read via ref to avoid debounce reset on every tick
-  }, [mode, config, settings, currentLevelIndex, tournamentEvents, timerStatus]);
+  }, [enabled, tournamentId, config, settings, currentLevelIndex, tournamentEvents, timerStatus]);
 
   // Periodic save every 5s while timer is running
   useEffect(() => {
-    if (mode !== 'game' || timerStatus !== 'running') return;
+    if (!enabled || timerStatus !== 'running') return;
     checkpointIntervalRef.current = setInterval(() => {
       saveCheckpoint(buildSnapshotRef.current());
     }, 5000);
@@ -86,11 +90,11 @@ export function useCheckpointManager({
         checkpointIntervalRef.current = null;
       }
     };
-  }, [mode, timerStatus]);
+  }, [enabled, timerStatus]);
 
   // Flush when the page goes away (mobile app switch, tab close, crash-prone moments)
   useEffect(() => {
-    if (mode !== 'game') return;
+    if (!enabled) return;
     const flush = () => saveCheckpoint(buildSnapshotRef.current());
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flush();
@@ -101,5 +105,5 @@ export function useCheckpointManager({
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [mode]);
+  }, [enabled]);
 }

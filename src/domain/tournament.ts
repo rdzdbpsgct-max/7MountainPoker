@@ -18,6 +18,7 @@ import type {
 } from './types';
 import { CURRENCY_SYMBOLS } from './types';
 import { generatePlayerId } from './helpers';
+import { cents, computeEntryPaymentCents, fromCents } from './settlement';
 import { t as moduleT } from '../i18n/translations';
 
 // ---------------------------------------------------------------------------
@@ -60,8 +61,6 @@ function nonNegative(value: number | undefined, max = Number.MAX_SAFE_INTEGER): 
   return Math.min(value, max);
 }
 
-const roundCents = (n: number) => Math.round(n * 100) / 100;
-
 /** Prize pool with house fee, added money and guarantee broken down. */
 export function computePrizePoolBreakdown(
   players: Player[], buyIn: number,
@@ -71,19 +70,20 @@ export function computePrizePoolBreakdown(
 ): PrizePoolBreakdown {
   const totalRebuys = computeTotalRebuys(players);
   const totalAddOns = computeTotalAddOns(players);
-  const costPerRebuy = rebuyCost ?? buyIn;
-  const costPerAddOn = addOnCost ?? buyIn;
-  const rebuyTotal = separateRebuyPot ? 0 : (totalRebuys * costPerRebuy);
-  const gross = (players.length * buyIn) + rebuyTotal + (totalAddOns * costPerAddOn);
+  const rebuyTotal = separateRebuyPot ? 0 : totalRebuys * cents(rebuyCost ?? buyIn);
+  const gross = players.length * cents(buyIn) + rebuyTotal + totalAddOns * cents(addOnCost ?? buyIn);
 
   const entries = players.length + (separateRebuyPot ? 0 : totalRebuys);
-  const rakeRaw = gross * nonNegative(adjust?.rakePercent, 50) / 100 + entries * nonNegative(adjust?.rakePerEntry);
-  const rake = roundCents(Math.min(gross, rakeRaw));
-  const addedMoney = roundCents(nonNegative(adjust?.addedMoney));
-  const beforeGuarantee = roundCents(gross - rake + addedMoney);
-  const guarantee = nonNegative(adjust?.guarantee);
-  const guaranteeTopUp = players.length > 0 && guarantee > beforeGuarantee ? roundCents(guarantee - beforeGuarantee) : 0;
-  return { gross, rake, addedMoney, guaranteeTopUp, net: roundCents(beforeGuarantee + guaranteeTopUp) };
+  const rakePercent = nonNegative(adjust?.rakePercent, 50);
+  const rake = Math.min(gross, Math.round(gross * rakePercent / 100) + entries * cents(nonNegative(adjust?.rakePerEntry)));
+  const addedMoney = cents(nonNegative(adjust?.addedMoney));
+  const beforeGuarantee = gross - rake + addedMoney;
+  const guarantee = cents(nonNegative(adjust?.guarantee));
+  const guaranteeTopUp = players.length > 0 ? Math.max(0, guarantee - beforeGuarantee) : 0;
+  return {
+    gross: fromCents(gross), rake: fromCents(rake), addedMoney: fromCents(addedMoney),
+    guaranteeTopUp: fromCents(guaranteeTopUp), net: fromCents(beforeGuarantee + guaranteeTopUp),
+  };
 }
 
 /** Prize pool paid out to players (after house fee, plus added money / guarantee). */
@@ -98,7 +98,7 @@ export function computePrizePool(
 
 /** Calculate the separate rebuy pot total (rebuys x cost per rebuy). */
 export function computeRebuyPot(players: Player[], rebuyCost: number): number {
-  return computeTotalRebuys(players) * rebuyCost;
+  return fromCents(computeTotalRebuys(players) * cents(rebuyCost));
 }
 
 /**
@@ -341,38 +341,26 @@ export function computePayouts(
   payout: PayoutConfig,
   prizePool: number,
 ): { place: number; amount: number }[] {
-  const safePrizePool = Math.max(0, prizePool);
-
-  if (payout.mode === 'percent') {
-    const result = payout.entries.map((entry) => ({
-      place: entry.place,
-      amount: Math.round((entry.value / 100) * safePrizePool * 100) / 100,
-    }));
-    // Normalize: only if percentages sum close to 100%, redistribute rounding remainder to 1st place
-    const percentSum = payout.entries.reduce((s, e) => s + e.value, 0);
-    if (Math.abs(percentSum - 100) < 1 && result.length > 0) {
-      const sum = result.reduce((s, r) => s + r.amount, 0);
-      const diff = Math.round((safePrizePool - sum) * 100) / 100;
-      if (diff !== 0) {
-        result[0]!.amount = Math.round((result[0]!.amount + diff) * 100) / 100;
-      }
-    }
-    return result;
-  }
-
-  // Fixed (euro) mode: clamp total to prizePool
-  const result = payout.entries.map((entry) => ({
-    place: entry.place,
-    amount: entry.value,
-  }));
-  const sum = result.reduce((s, r) => s + r.amount, 0);
-  if (sum > safePrizePool && safePrizePool > 0) {
-    const scale = safePrizePool / sum;
-    for (const r of result) {
-      r.amount = Math.round(r.amount * scale * 100) / 100;
+  const pool = Math.max(0, cents(prizePool));
+  const percent = payout.mode === 'percent';
+  const values = payout.entries.map((entry) => percent ? entry.value : cents(entry.value));
+  const sum = values.reduce((total, value) => total + value, 0);
+  const scale = percent ? 100 : sum;
+  const normalize = percent ? Math.abs(sum - 100) < 1 : sum > pool;
+  const amounts = values.map((value) =>
+    percent || normalize ? Math.round(value * pool / scale) : value,
+  );
+  if (normalize && amounts.length > 0) {
+    // Put the rounding remainder on first place. A tiny pool can require
+    // removing excess cents from more than one place to avoid negative prizes.
+    let remainder = pool - amounts.reduce((total, amount) => total + amount, 0);
+    for (let i = 0; i < amounts.length && remainder !== 0; i++) {
+      const adjustment = Math.max(-amounts[i]!, remainder);
+      amounts[i]! += adjustment;
+      remainder -= adjustment;
     }
   }
-  return result;
+  return payout.entries.map(({ place }, i) => ({ place, amount: fromCents(amounts[i]!) }));
 }
 
 // ---------------------------------------------------------------------------
@@ -437,21 +425,11 @@ export function defaultPayoutForPlayerCount(playerCount: number): PayoutConfig {
 // Build Tournament Result
 // ---------------------------------------------------------------------------
 
-/** Build a complete TournamentResult from the current config, aggregating re-entries and computing payouts. */
-export function buildTournamentResult(
-  config: TournamentConfig,
-  elapsedSeconds: number,
-  levelsPlayed: number,
-  events?: TournamentEvent[],
-): TournamentResult {
-  const breakdown = computePrizePoolBreakdown(
-    config.players, config.buyIn,
-    config.rebuy.enabled ? config.rebuy.rebuyCost : undefined,
-    config.addOn.enabled ? config.addOn.cost : undefined,
-    config.rebuy.separatePot,
-    config.payout,
-  );
-  const prizePool = breakdown.net;
+/** One economic result per person, including all of their paid and unpaid entries. */
+export function computePlayerResults(
+  config: Pick<TournamentConfig, 'players' | 'buyIn' | 'rebuy' | 'addOn' | 'bounty' | 'payout'>,
+  prizePool: number,
+): PlayerResult[] {
   const payouts = computePayouts(config.payout, prizePool);
   const payoutMap = new Map(payouts.map((p) => [p.place, p.amount]));
 
@@ -466,8 +444,7 @@ export function buildTournamentResult(
 
   // Aggregate re-entry groups into single player results
   const nameById = new Map(config.players.map((pl) => [pl.id, pl.name]));
-  const aggregated: { name: string; bestPlace: number; bestChips: number | undefined; isActive: boolean; totalRebuys: number; hasAddOn: boolean; totalKnockouts: number; totalBuyIns: number; totalBountyEarned: number; dealPayout: number | undefined; eliminatedBy: string | undefined }[] = [];
-  for (const group of reEntryGroups.values()) {
+  const aggregated = [...reEntryGroups.values()].map((group) => {
     const bestInstance = group.reduce((best, p) => {
       if (p.status === 'active') return p;
       if (best.status === 'active') return best;
@@ -477,22 +454,26 @@ export function buildTournamentResult(
     const isActive = group.some((p) => p.status === 'active');
     // Active players get sequential places later in the sorted map — use 0 as sentinel
     const bestPlace = isActive ? 0 : (bestInstance.placement ?? 999);
-    aggregated.push({
+    const entryPayments = group.map((entry) => computeEntryPaymentCents(entry, config));
+    return {
       name: bestInstance.name,
       bestPlace,
       bestChips: bestInstance.chips,
       isActive,
       totalRebuys: group.reduce((sum, p) => sum + p.rebuys, 0),
-      hasAddOn: group.some((p) => p.addOn),
+      eliminatedAt: bestInstance.eliminatedAt,
+      addOnCount: computeTotalAddOns(group),
       totalKnockouts: group.reduce((sum, p) => sum + p.knockouts, 0),
-      totalBuyIns: group.length, // Each entry costs one buy-in
-      totalBountyEarned: group.reduce((sum, p) => sum + (p.bountyEarned ?? 0), 0),
+      entryPayments,
+      totalCost: entryPayments.reduce((sum, entry) => sum + entry.due, 0),
+      paid: entryPayments.reduce((sum, entry) => sum + entry.paid, 0),
+      totalBountyEarned: group.reduce((sum, p) => sum + cents(p.bountyEarned ?? 0), 0),
       dealPayout: group.find((p) => p.dealPayout !== undefined)?.dealPayout,
       eliminatedBy: !isActive && bestInstance.eliminatedBy ? nameById.get(bestInstance.eliminatedBy) : undefined,
-    });
-  }
+    };
+  });
 
-  const sorted = [...aggregated].sort((a, b) => {
+  const sorted = aggregated.sort((a, b) => {
     if (a.isActive && !b.isActive) return -1;
     if (b.isActive && !a.isActive) return 1;
     if (a.isActive && b.isActive) {
@@ -500,37 +481,54 @@ export function buildTournamentResult(
       const chipDiff = (b.bestChips ?? 0) - (a.bestChips ?? 0);
       return chipDiff !== 0 ? chipDiff : a.name.localeCompare(b.name);
     }
-    return a.bestPlace - b.bestPlace;
+    return a.bestPlace - b.bestPlace || (b.eliminatedAt ?? 0) - (a.eliminatedAt ?? 0);
   });
 
-  const players: PlayerResult[] = sorted.map((p, i) => {
-    // Active players get sequential places (1, 2, 3...) based on sorted position
-    const place = p.isActive ? (i + 1) : (p.bestPlace !== 999 ? p.bestPlace : i + 1);
-    // Deal payouts override computed payouts from payout schedule
-    const payout = p.dealPayout !== undefined ? p.dealPayout : (payoutMap.get(place) ?? 0);
-    // Bounties are paid on top of the buy-in (one bounty per entry)
-    const bountyFee = config.bounty.enabled ? p.totalBuyIns * config.bounty.amount : 0;
-    const totalCost = p.totalBuyIns * config.buyIn
-      + p.totalRebuys * (config.rebuy.enabled ? config.rebuy.rebuyCost : config.buyIn)
-      + (p.hasAddOn ? (config.addOn.enabled ? config.addOn.cost : config.buyIn) : 0)
-      + bountyFee;
-    // Winner collects their own bounty chip (last player standing keeps their bounty)
-    const selfBounty = p.isActive && config.bounty.enabled && config.bounty.type === 'fixed' ? config.bounty.amount : 0;
+  return sorted.map((p, i) => {
+    // Re-entry can repeat an elimination place. Only an agreed deal may share a place.
+    const place = p.bestPlace === 999 || p.isActive ? i + 1
+      : p.dealPayout !== undefined ? p.bestPlace : Math.max(i + 1, p.bestPlace);
+    const payout = cents(p.dealPayout ?? payoutMap.get(place) ?? 0);
+    // Each survivor keeps their own fixed bounty chip, also after a deal.
+    const ownChip = p.isActive || p.dealPayout !== undefined ? 1 : 0;
     const bountyEarned = config.bounty.enabled
-      ? (config.bounty.type === 'mystery' ? p.totalBountyEarned : p.totalKnockouts * config.bounty.amount + selfBounty)
+      ? (config.bounty.type === 'mystery' ? p.totalBountyEarned : (p.totalKnockouts + ownChip) * cents(config.bounty.amount))
       : 0;
     return {
       name: p.name,
       place,
-      payout,
+      payout: fromCents(payout),
       rebuys: p.totalRebuys,
-      addOn: p.hasAddOn,
+      addOn: p.addOnCount > 0,
+      addOnCount: p.addOnCount,
+      entryCount: p.entryPayments.length,
+      entryPayments: p.entryPayments,
+      totalCost: fromCents(p.totalCost),
+      paidAmount: fromCents(p.paid),
       knockouts: p.totalKnockouts,
-      bountyEarned,
-      netBalance: payout + bountyEarned - totalCost,
+      bountyEarned: fromCents(bountyEarned),
+      netBalance: fromCents(payout + bountyEarned - p.totalCost),
       ...(p.eliminatedBy && p.eliminatedBy !== p.name ? { eliminatedBy: p.eliminatedBy } : {}),
     };
   });
+}
+
+/** Build a complete TournamentResult from the current config. */
+export function buildTournamentResult(
+  config: TournamentConfig,
+  elapsedSeconds: number,
+  levelsPlayed: number,
+  events?: TournamentEvent[],
+): TournamentResult {
+  const breakdown = computePrizePoolBreakdown(
+    config.players, config.buyIn,
+    config.rebuy.enabled ? config.rebuy.rebuyCost : undefined,
+    config.addOn.enabled ? config.addOn.cost : undefined,
+    config.rebuy.separatePot,
+    config.payout,
+  );
+  const prizePool = breakdown.net;
+  const players = computePlayerResults(config, prizePool);
 
   return {
     id: crypto.randomUUID(),
@@ -556,7 +554,7 @@ export function buildTournamentResult(
       ? computeRebuyPot(config.players, config.rebuy.enabled ? config.rebuy.rebuyCost : config.buyIn)
       : undefined,
     events: events ?? [],
-    dealApplied: events?.some((e) => e.type === 'deal_accepted') ?? false ? true : undefined,
+    dealApplied: config.players.some((p) => p.dealPayout !== undefined) || events?.some((e) => e.type === 'deal_accepted') || undefined,
     ...(breakdown.rake > 0 ? { rake: breakdown.rake } : {}),
     ...(breakdown.addedMoney > 0 ? { addedMoney: breakdown.addedMoney } : {}),
     ...(breakdown.guaranteeTopUp > 0 ? { guaranteeTopUp: breakdown.guaranteeTopUp } : {}),
@@ -627,7 +625,7 @@ export function csvSafe(value: string): string {
   // Wrap in quotes and escape existing quotes
   const escaped = value.replace(/"/g, '""');
   // Prefix with single-quote if field starts with a formula-triggering character
-  if (/^[=+\-@\t\r]/.test(escaped)) {
+  if (/^\s*[=+\-@\t\r\n]/.test(escaped)) {
     return `"'${escaped}"`;
   }
   return `"${escaped}"`;
@@ -923,11 +921,11 @@ export function formatSidePotsAsText(
 export function formatResultAsHendonMobCSV(result: TournamentResult): string {
   const BOM = '\uFEFF';
   const date = new Date(result.date).toISOString().split('T')[0];
-  const eventName = (result.name || 'Tournament').replace(/"/g, '""');
+  const eventName = csvSafe(result.name || 'Tournament');
   const header = 'Event,Date,Place,Prize,Entries,Buy-In';
   const rows = result.players.map(p =>
     [
-      `"${eventName}"`,
+      eventName,
       date,
       p.place,
       p.payout || 0,

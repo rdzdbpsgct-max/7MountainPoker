@@ -64,7 +64,10 @@ function HeaderMenu({ label, items }: { label: string; items: MenuItem[] }) {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        rootRef.current?.querySelector('button')?.focus();
+      }
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -102,7 +105,11 @@ function HeaderMenu({ label, items }: { label: string; items: MenuItem[] }) {
               type="button"
               role="menuitem"
               data-testid={`header-menu-${item.key}`}
-              onClick={() => { setOpen(false); item.onClick(); }}
+              onClick={() => {
+                rootRef.current?.querySelector('button')?.focus();
+                setOpen(false);
+                item.onClick();
+              }}
               className="w-full min-h-11 px-4 py-2 flex items-center gap-3 text-left text-sm text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
             >
               <span aria-hidden="true" className="w-5 text-center">{item.icon}</span>
@@ -157,6 +164,9 @@ export const AppHeader = memo(function AppHeader({
   const { t } = useTranslation();
 
   return (<>
+    <a href="#main-content" className="skip-link">
+      {t('accessibility.skipToMain')}
+    </a>
     <header className="relative z-40 flex items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3 border-b border-gray-300 dark:border-gray-700/30 bg-white/95 dark:bg-gray-900/50 backdrop-blur-sm">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
         <h1 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight truncate">
@@ -175,7 +185,7 @@ export const AppHeader = memo(function AppHeader({
         {mode === 'game' && !tournamentFinished && onShowShareHub && (
           <button
             onClick={onShowShareHub}
-            className="relative min-h-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border border-gray-300 dark:border-gray-700/60 hover:border-gray-400 dark:hover:border-gray-600 bg-white/80 dark:bg-gray-800/60"
+            className="relative min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border border-gray-300 dark:border-gray-700/60 hover:border-gray-400 dark:hover:border-gray-600 bg-white/80 dark:bg-gray-800/60"
             title={t('shareHub.title')}
             aria-label={t('shareHub.title')}
           >
@@ -193,7 +203,7 @@ export const AppHeader = memo(function AppHeader({
           <>
             <button
               onClick={() => { markFeatureDiscovered('remoteControl'); if (canUseRemoteControl) { onStartRemoteHost(); } else { onOpenFeatureGate('remoteControl'); } }}
-              className={`relative min-h-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
+              className={`relative min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
                 canUseRemoteControl
                   ? 'bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-600/30'
                   : 'bg-amber-50 dark:bg-amber-900/25 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/60'
@@ -212,7 +222,7 @@ export const AppHeader = memo(function AppHeader({
 
             <button
               onClick={() => { markFeatureDiscovered('tvDisplay'); if (canUseTVDisplay) { onToggleTVWindow(); } else { onOpenFeatureGate('tvDisplay'); } }}
-              className={`min-h-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
+              className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
                 canUseTVDisplay
                   ? (tvWindowActive
                     ? 'text-white shadow-sm'
@@ -229,7 +239,7 @@ export const AppHeader = memo(function AppHeader({
             {showLogButton && onShowLog && (
               <button
                 onClick={onShowLog}
-                className="min-h-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
                 title={t('log.title' as Parameters<typeof t>[0])}
                 aria-label={t('log.title' as Parameters<typeof t>[0])}
               >
@@ -242,7 +252,7 @@ export const AppHeader = memo(function AppHeader({
         {mode === 'game' && onShowLeagueLive && (
           <button
             onClick={onShowLeagueLive}
-            className="min-h-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
             title={t('leagueLive.open')}
             aria-label={t('leagueLive.open')}
             data-testid="league-live-button"
@@ -254,7 +264,7 @@ export const AppHeader = memo(function AppHeader({
         {mode !== 'game' && (
           <button
             onClick={onToggleSetupGame}
-            className={`min-h-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
               mode === 'league'
                 ? 'bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30'
                 : 'text-white shadow-md'
@@ -280,7 +290,7 @@ export const AppHeader = memo(function AppHeader({
             )}
             <button
               onClick={onExitToSetup}
-              className="min-h-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
               title={t('app.setup')}
             >
               {t('app.setup')}
@@ -293,7 +303,7 @@ export const AppHeader = memo(function AppHeader({
             {mode === 'setup' && (
               <button
                 onClick={onShowTemplates}
-                className="min-h-11 inline-flex items-center justify-center px-2.5 sm:px-3 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs sm:text-sm transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center px-2.5 sm:px-3 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs sm:text-sm transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
                 title={t('app.templates')}
                 data-tour="templates"
               >
@@ -303,7 +313,7 @@ export const AppHeader = memo(function AppHeader({
 
             <button
               onClick={() => { markFeatureDiscovered('league'); if (canUseLeagueMode) { onToggleLeagueMode(); } else { onOpenFeatureGate('league'); } }}
-              className={`min-h-11 inline-flex items-center justify-center px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm transition-all duration-200 border ${
+              className={`min-h-11 min-w-11 inline-flex items-center justify-center px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm transition-all duration-200 border ${
                 canUseLeagueMode
                   ? (mode === 'league'
                     ? 'text-white shadow-sm'

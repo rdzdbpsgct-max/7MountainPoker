@@ -12,6 +12,7 @@ import type {
   TournamentConfig,
 } from './types';
 import { csvSafe, buildTournamentResult, computePayouts } from './tournament';
+import { cents, fromCents } from './settlement';
 import { getCached, setCachedItem, deleteCachedItem } from './storage';
 
 // ---------------------------------------------------------------------------
@@ -65,9 +66,9 @@ export function normalizePlayerName(name: string): string {
  * use per-result rebuy/add-on costs differing from buy-in.
  */
 function computeParticipantTotalCost(p: GameDayParticipant): number {
-  const derived = p.payout - p.netBalance;
+  const derived = p.payout + (p.bountyEarned ?? 0) - p.netBalance;
   if (Number.isFinite(derived) && derived >= 0) {
-    return derived;
+    return fromCents(cents(derived));
   }
   // Backward-compatible fallback for malformed legacy records.
   return p.buyIn + (p.rebuys * p.buyIn) + p.addOnCost;
@@ -136,12 +137,11 @@ export function createGameDayFromResult(
   gameDayLabel?: string,
 ): GameDay {
   const participants = buildGameDayParticipants(result, league, registeredPlayers);
-  const rawTotalBuyIns = participants.reduce((sum, p) => sum + p.buyIn + (result.rebuyEnabled ? p.rebuys * (result.rebuyCost ?? result.buyIn) : 0) + p.addOnCost, 0);
-  const totalBuyIns = Number.isFinite(rawTotalBuyIns) ? rawTotalBuyIns : 0;
-  const totalPrizePool = Number.isFinite(result.prizePool) ? result.prizePool : 0;
+  const { totalBuyIns, totalPrizePool, cashBalance } = gameDayFinances(participants);
 
   // Determine next game day number for this league (max existing + 1 to avoid gaps after deletions)
   const existingGameDays = loadGameDaysForLeague(league.id);
+  const existing = existingGameDays.find((day) => day.tournamentResultId === result.id);
   const maxNumber = existingGameDays.reduce((max, gd) => {
     const m = gd.label?.match(/\d+/);
     return m ? Math.max(max, parseInt(m[0], 10)) : max;
@@ -154,21 +154,33 @@ export function createGameDayFromResult(
     : undefined;
 
   const gameDay: GameDay = {
-    id: `gd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    ...existing,
+    id: existing?.id ?? `gd_${league.id}_${result.id}`,
     leagueId: league.id,
-    seasonId: validSeasonId,
-    date: result.date,
-    label: gameDayLabel ?? `Spieltag ${nextNumber}`,
+    seasonId: existing ? existing.seasonId : validSeasonId,
+    date: existing?.date ?? result.date,
+    label: existing?.label ?? gameDayLabel ?? `Spieltag ${nextNumber}`,
     tournamentResultId: result.id,
     participants,
     totalPrizePool,
     totalBuyIns,
-    cashBalance: totalBuyIns - totalPrizePool,
+    cashBalance,
     ...(result.currency ? { currency: result.currency } : {}),
   };
 
   saveGameDay(gameDay);
   return gameDay;
+}
+
+/** Economic totals exclude payments already made and include all bounty chips. */
+function gameDayFinances(participants: GameDayParticipant[]) {
+  let costs = 0;
+  let prizes = 0;
+  for (const p of participants) {
+    costs += cents(computeParticipantTotalCost(p));
+    prizes += cents(p.payout) + cents(p.bountyEarned ?? 0);
+  }
+  return { totalBuyIns: fromCents(costs), totalPrizePool: fromCents(prizes), cashBalance: fromCents(costs - prizes) };
 }
 
 /**
@@ -192,23 +204,26 @@ export function buildGameDayParticipants(
   }
 
   return result.players.map((p) => {
-    const perRebuyCost = result.rebuyCost ?? result.buyIn; // backward-compat fallback
-    const perAddOnCost = result.addOnCost ?? result.buyIn; // backward-compat fallback
-    const rebuyCost = result.rebuyEnabled ? p.rebuys * perRebuyCost : 0;
-    const addOnCost = p.addOn ? perAddOnCost : 0;
-    // Bounties are paid on top of the buy-in
-    const bountyFee = result.bountyEnabled ? result.bountyAmount : 0;
-    const totalCost = result.buyIn + rebuyCost + addOnCost + bountyFee;
+    const entryCount = p.entryCount ?? 1;
+    const buyIn = cents(result.buyIn) * entryCount;
+    const addOnCost = cents(result.addOnCost ?? result.buyIn) * (p.addOnCount ?? Number(p.addOn));
+    const bountyEarned = cents(p.bountyEarned ?? 0);
+    // Only older results need reconstruction from individual price settings.
+    const cost = p.totalCost !== undefined ? cents(p.totalCost)
+      : buyIn + addOnCost
+        + (result.rebuyEnabled ? p.rebuys * cents(result.rebuyCost ?? result.buyIn) : 0)
+        + (result.bountyEnabled ? entryCount * cents(result.bountyAmount) : 0);
     const registeredPlayerId = playerIdMap.get(normalizePlayerName(p.name));
     return {
       name: p.name,
       place: p.place,
       points: pointMap.get(p.place) ?? 0,
-      buyIn: result.buyIn,
+      buyIn: fromCents(buyIn),
       rebuys: p.rebuys,
-      addOnCost: addOnCost,
+      addOnCost: fromCents(addOnCost),
       payout: p.payout,
-      netBalance: p.payout + p.bountyEarned - totalCost,
+      ...(bountyEarned ? { bountyEarned: fromCents(bountyEarned) } : {}),
+      netBalance: fromCents(cents(p.payout) + bountyEarned - cost),
       knockouts: p.knockouts,
       ...(p.eliminatedBy ? { eliminatedBy: p.eliminatedBy } : {}),
       ...(registeredPlayerId ? { registeredPlayerId } : {}),
@@ -453,7 +468,7 @@ export function computeExtendedStandings(
       standing.knockouts += p.knockouts ?? 0;
       const cost = computeParticipantTotalCost(p);
       standing.totalCost += cost;
-      standing.totalPayout += p.payout;
+      standing.totalPayout += p.payout + (p.bountyEarned ?? 0);
       standing.netBalance += p.netBalance;
     }
   }
@@ -670,22 +685,22 @@ export function computeLeagueFinances(gameDays: GameDay[]): LeagueFinanceSummary
   const sorted = [...gameDays].sort((a, b) => a.date.localeCompare(b.date));
 
   const perGameDay = sorted.map((gd) => {
-    totalBuyIns += gd.totalBuyIns;
-    totalPayouts += gd.totalPrizePool;
-    cumulative += gd.cashBalance;
+    totalBuyIns += cents(gd.totalBuyIns);
+    totalPayouts += cents(gd.totalPrizePool);
+    cumulative += cents(gd.cashBalance);
     return {
       id: gd.id,
       date: gd.date,
       label: gd.label ?? gd.date,
       cashBalance: gd.cashBalance,
-      cumulative,
+      cumulative: fromCents(cumulative),
     };
   });
 
   return {
-    totalBuyIns: Math.round(totalBuyIns * 100) / 100,
-    totalPayouts: Math.round(totalPayouts * 100) / 100,
-    totalCashBalance: Math.round(cumulative * 100) / 100,
+    totalBuyIns: fromCents(totalBuyIns),
+    totalPayouts: fromCents(totalPayouts),
+    totalCashBalance: fromCents(cumulative),
     perGameDay,
   };
 }
@@ -961,9 +976,7 @@ export function buildLiveGameDay(config: TournamentConfig, league: League): Game
     seasonId: validSeasonId,
     date: result.date,
     participants,
-    totalPrizePool: result.prizePool,
-    totalBuyIns: 0,
-    cashBalance: 0,
+    ...gameDayFinances(participants),
     ...(config.currency ? { currency: config.currency } : {}),
   };
 }

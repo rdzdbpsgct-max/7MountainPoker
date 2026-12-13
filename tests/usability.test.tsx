@@ -152,8 +152,11 @@ describe('SetupTabs', () => {
     );
     const tabs = screen.getAllByRole('tab');
     expect(tabs).toHaveLength(4);
-    for (const tab of tabs) expect(tab.getAttribute('aria-label')).toMatch(/–/);
-    expect(tabs[0]!.getAttribute('aria-label')).toMatch(/vollständig|complete/);
+    for (const tab of tabs) {
+      expect(tab).toHaveAccessibleName();
+      expect(tab).toHaveAccessibleDescription();
+    }
+    expect(tabs[0]!).toHaveAccessibleDescription(/vollständig|complete/);
   });
 });
 

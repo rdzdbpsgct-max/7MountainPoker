@@ -104,6 +104,7 @@ export function trackMonetizationEvent(
   payload: MonetizationEventPayload = {},
 ): void {
   bumpLocalCounters(name, payload);
+  if (!import.meta.env.PROD || !import.meta.env.VITE_VERCEL_HOST) return;
   // Optional remote tracking (best-effort only)
   const trackPayload: Record<string, string | number | boolean | null | undefined> = { ...payload };
   import('@vercel/analytics')

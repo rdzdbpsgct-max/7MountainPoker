@@ -1,5 +1,5 @@
 // Voice MP3 offline cache: instead of precaching both languages (~18 MB) on install,
-// the app downloads the files of the active language in the background once and
+// the app downloads the selected language on request and
 // keeps them in the service worker's runtime cache ('audio-cache').
 
 import type { Language } from '../i18n/translations';
@@ -65,6 +65,7 @@ export function canWarmVoiceCache(): boolean {
 export async function warmVoiceCache(
   language: Language,
   baseUrl: string = import.meta.env.BASE_URL,
+  onProgress?: (cached: number, total: number) => void,
 ): Promise<{ cached: number; total: number } | null> {
   if (!canWarmVoiceCache() || !navigator.onLine) return null;
   let index: VoiceCacheIndex | null;
@@ -80,7 +81,7 @@ export async function warmVoiceCache(
   const state = loadVoiceCacheState();
   const cache = await caches.open(CACHE_NAME);
   const stale = state[language] !== undefined && state[language] !== index.version;
-  if (state[language] === index.version) return null;
+  let missing = false;
 
   const urls = index.files.map((f) => `${baseUrl}audio/${language}/${f}`);
   let cached = 0;
@@ -92,6 +93,7 @@ export async function warmVoiceCache(
       try {
         if (stale) await cache.delete(url);
         else if (await cache.match(url)) { cached++; continue; }
+        missing = true;
         // With an active service worker its CacheFirst rule may already store the response
         const res = await fetch(url);
         if (res.ok) {
@@ -102,10 +104,11 @@ export async function warmVoiceCache(
         }
       } catch {
         failed++;
-      }
+      } finally { onProgress?.(cached, urls.length); }
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
   if (failed === 0) saveVoiceCacheState({ ...state, [language]: index.version });
+  if (!missing && state[language] === index.version && !onProgress) return null;
   return { cached, total: urls.length };
 }

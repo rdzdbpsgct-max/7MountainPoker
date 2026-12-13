@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import type { DisplayStatePayload } from '../../domain/displayChannel';
-import { isDisplayMessage, deserializeColorUpMap } from '../../domain/displayChannel';
+import { RemoteController, type ControllerStatus } from '../../domain/remote';
+import { deserializeColorUpMap } from '../../domain/displayChannel';
 import { sanitizeBranding } from '../../domain/branding';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
@@ -8,10 +9,9 @@ import { useWakeLock } from '../../hooks/useWakeLock';
 
 const CallTheClock = lazy(() => import('../CallTheClock').then((m) => ({ default: m.CallTheClock })));
 
-type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'error';
-
 interface Props {
   hostPeerId: string;
+  secret: string;
 }
 
 /**
@@ -21,10 +21,11 @@ interface Props {
  * and renders the full DisplayMode with timer interpolation for smooth
  * countdown display. Auto-reconnect with exponential backoff.
  */
-export function CrossDeviceDisplay({ hostPeerId }: Props) {
+export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
   const { t } = useTranslation();
 
-  const [status, setStatus] = useState<ConnectionStatus>('connecting');
+  const [code, setCode] = useState('');
+  const [status, setStatus] = useState<ControllerStatus>('connecting');
   const [state, setState] = useState<DisplayStatePayload | null>(null);
 
   // Call the Clock overlay
@@ -42,144 +43,47 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
   const levelIndexRef = useRef<number>(-1);
   const forceUpdateRef = useRef(false);
 
-  // Reconnect state
-  const peerRef = useRef<import('peerjs').default | null>(null);
-  const connRef = useRef<import('peerjs').DataConnection | null>(null);
-  const reconnectAttemptRef = useRef(0);
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const destroyedRef = useRef(false);
-
-  /** After this many attempts the error banner (with manual retry) shows — retries continue. */
-  const MAX_RECONNECT = 3;
-  const BACKOFF_BASE = 2000;
-  const BACKOFF_MAX = 30_000;
-
-  // Breaks the connect <-> attemptReconnect callback cycle so both can declare
-  // complete dependency arrays (keeps React Compiler optimization enabled).
-  const attemptReconnectRef = useRef<() => void>(() => {});
-
-  const connect = useCallback(async () => {
-    if (destroyedRef.current) return;
-
-    try {
-      const { default: Peer } = await import('peerjs');
-
-      // Clean up existing connection + peer before reconnecting
-      if (connRef.current) {
-        try { connRef.current.close(); } catch { /* ignore */ }
-        connRef.current = null;
-      }
-      if (peerRef.current) {
-        try { peerRef.current.destroy(); } catch { /* ignore */ }
-        peerRef.current = null;
-      }
-
-      const peer = new Peer();
-      peerRef.current = peer;
-
-      peer.on('open', () => {
-        if (destroyedRef.current) return;
-        const conn = peer.connect(hostPeerId, { reliable: true });
-        connRef.current = conn;
-
-        conn.on('open', () => {
-          if (destroyedRef.current) return;
-          setStatus('connected');
-          reconnectAttemptRef.current = 0;
-
-          // Send hello handshake
-          void conn.send({ type: 'hello', role: 'display', version: 2 });
-        });
-
-        conn.on('data', (raw: unknown) => {
-          if (destroyedRef.current) return;
-          // PeerJS delivers JSON strings (binary serialization preserves type) — parse before checking
-          const msg = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return raw; } })() : raw;
-          if (!isDisplayMessage(msg)) return;
-
-          switch (msg.type) {
-            case 'full-state':
-              setState(msg.payload);
-              // Reset tick on full-state, update interpolation refs
-              remainingRef.current = msg.payload.timerState.remainingSeconds;
-              timerStatusRef.current = msg.payload.timerState.status;
-              lastStateTimeRef.current = Date.now();
-              if (msg.payload.timerState.currentLevelIndex !== levelIndexRef.current) {
-                forceUpdateRef.current = true;
-              }
-              levelIndexRef.current = msg.payload.timerState.currentLevelIndex;
-              break;
-            case 'timer-tick':
-              // Detect level or status change
-              if (msg.payload.currentLevelIndex !== levelIndexRef.current || msg.payload.status !== timerStatusRef.current) {
-                forceUpdateRef.current = true;
-              }
-              remainingRef.current = msg.payload.remainingSeconds;
-              timerStatusRef.current = msg.payload.status;
-              lastStateTimeRef.current = Date.now();
-              levelIndexRef.current = msg.payload.currentLevelIndex;
-              break;
-            case 'call-the-clock':
-              setCtcPayload(msg.payload);
-              break;
-            case 'call-the-clock-dismiss':
-              setCtcPayload(null);
-              break;
-            case 'close':
-              window.close();
-              break;
-          }
-        });
-
-        conn.on('close', () => {
-          if (destroyedRef.current) return;
-          attemptReconnectRef.current();
-        });
-
-        conn.on('error', () => {
-          if (destroyedRef.current) return;
-          attemptReconnectRef.current();
-        });
-      });
-
-      peer.on('error', () => {
-        if (destroyedRef.current) return;
-        attemptReconnectRef.current();
-      });
-
-      peer.on('disconnected', () => {
-        if (destroyedRef.current) return;
-        attemptReconnectRef.current();
-      });
-    } catch {
-      if (!destroyedRef.current) {
-        attemptReconnectRef.current();
-      }
-    }
-  }, [hostPeerId]);
-
-  const attemptReconnect = useCallback(() => {
-    if (destroyedRef.current) return;
-    const attempt = reconnectAttemptRef.current;
-    // A display usually hangs on a wall — never give up. Show the error banner
-    // after a few attempts, but keep retrying with a capped backoff.
-    setStatus(attempt >= MAX_RECONNECT ? 'error' : 'reconnecting');
-    reconnectAttemptRef.current = attempt + 1;
-    const delay = Math.min(BACKOFF_MAX, BACKOFF_BASE * Math.pow(2, attempt)); // 2s, 4s, 8s, 16s, 30s…
-    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-    reconnectTimerRef.current = setTimeout(() => {
-      if (!destroyedRef.current) {
-        void connect();
-      }
-    }, delay);
-  }, [connect]);
-
-  useEffect(() => { attemptReconnectRef.current = attemptReconnect; });
-
-  // Connect on mount (and when the host changes), clean up on unmount
+  const controller = useRef<RemoteController | null>(null);
   useEffect(() => {
-    destroyedRef.current = false;
-    void connect();
+    const client = new RemoteController(hostPeerId, {
+      onStatusChange: setStatus,
+      onCode: setCode,
+      onDisplay: (msg) => {
+        switch (msg.type) {
+          case 'full-state':
+            setState(msg.payload);
+            // Reset tick on full-state, update interpolation refs
+            remainingRef.current = msg.payload.timerState.remainingSeconds;
+            timerStatusRef.current = msg.payload.timerState.status;
+            lastStateTimeRef.current = Date.now();
+            if (msg.payload.timerState.currentLevelIndex !== levelIndexRef.current) {
+              forceUpdateRef.current = true;
+            }
+            levelIndexRef.current = msg.payload.timerState.currentLevelIndex;
+            break;
+          case 'timer-tick':
+            // Detect level or status change
+            if (msg.payload.currentLevelIndex !== levelIndexRef.current || msg.payload.status !== timerStatusRef.current) {
+              forceUpdateRef.current = true;
+            }
+            remainingRef.current = msg.payload.remainingSeconds;
+            timerStatusRef.current = msg.payload.status;
+            lastStateTimeRef.current = Date.now();
+            levelIndexRef.current = msg.payload.currentLevelIndex;
+            break;
+          case 'call-the-clock':
+            setCtcPayload(msg.payload);
+            break;
+          case 'call-the-clock-dismiss':
+            setCtcPayload(null);
+            break;
+          case 'close':
+            window.close();
+            break;
+        }
+      },
+    }, secret, 'display');
+    controller.current = client;
 
     // Timer interpolation — permanent 100ms interval, sole writer of displaySeconds
     const tickId = setInterval(() => {
@@ -205,17 +109,11 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
     }, 100);
 
     return () => {
-      destroyedRef.current = true;
       clearInterval(tickId);
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      if (connRef.current) {
-        try { connRef.current.close(); } catch { /* ignore */ }
-      }
-      if (peerRef.current) {
-        try { peerRef.current.destroy(); } catch { /* ignore */ }
-      }
+      client.destroy();
+      controller.current = null;
     };
-  }, [connect]);
+  }, [hostPeerId, secret]);
 
   // Force dark mode
   useEffect(() => {
@@ -239,12 +137,7 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
     }
   }, []);
 
-  const handleRetry = useCallback(() => {
-    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-    reconnectAttemptRef.current = 0;
-    setStatus('connecting');
-    void connect();
-  }, [connect]);
+  const handleRetry = useCallback(() => controller.current?.retry(), []);
 
   // Network back / screen woke up → retry right away instead of waiting for the backoff.
   useEffect(() => {
@@ -266,6 +159,11 @@ export function CrossDeviceDisplay({ hostPeerId }: Props) {
 
   // --- Render ---
 
+  if (status === 'confirming' || status === 'denied') {
+    return <p role="status" className="p-8 text-2xl text-white">
+      {status === 'denied' ? t('remote.newInvite') : t('remote.compareCode')} {status === 'confirming' && <code>{code}</code>}
+    </p>;
+  }
   // Connecting state
   if (status === 'connecting' && !state) {
     return (

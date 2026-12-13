@@ -1,3 +1,5 @@
+import { buildDisplayUrl } from './remoteProtocol';
+
 /**
  * Presentation API — progressive enhancement for second-screen display.
  *
@@ -22,19 +24,16 @@ export function isPresentationApiAvailable(): boolean {
   }
 }
 
-export function buildPresentationUrl(peerId: string): string {
-  const base = window.location.origin + window.location.pathname;
-  return `${base}#display=${peerId}`;
-}
+export const buildPresentationUrl = buildDisplayUrl;
 
 /**
  * Start a Presentation API session — opens the display URL on an external screen.
  * Returns the PresentationConnection or null if cancelled/failed.
  */
-export async function startPresentation(peerId: string): Promise<unknown> {
+export async function startPresentation(peerId: string, secret: string): Promise<unknown> {
   if (!isPresentationApiAvailable()) return null;
 
-  const url = buildPresentationUrl(peerId);
+  const url = buildPresentationUrl(peerId, secret);
   try {
     const request = new PresentationRequest([url]);
     const connection = await request.start();
@@ -44,7 +43,7 @@ export async function startPresentation(peerId: string): Promise<unknown> {
     if (err instanceof DOMException && err.name === 'NotAllowedError') {
       return null;
     }
-    console.warn('[PresentationAPI] Failed to start:', err);
+    console.warn('[PresentationAPI] Failed to start');
     return null;
   }
 }

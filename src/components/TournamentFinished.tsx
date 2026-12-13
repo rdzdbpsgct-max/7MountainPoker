@@ -1,8 +1,9 @@
 import { useState, useRef, useCallback, useMemo } from 'react';
 import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, TournamentResult, TournamentEvent, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { computeTotalRebuys, computeTotalAddOns, computePrizePool, computePayouts, computeRebuyPot, formatResultAsText, formatResultAsCSV, formatResultAsHendonMobCSV, formatEventAsText, formatTime, encodeResult7mpx, to7mpxHash } from '../domain/logic';
+import { computeTotalRebuys, computeTotalAddOns, computePrizePool, computePlayerResults, computeRebuyPot, formatResultAsText, formatResultAsCSV, formatResultAsHendonMobCSV, formatEventAsText, formatTime, encodeResult7mpx, to7mpxHash } from '../domain/logic';
 import { useTranslation } from '../i18n';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useTheme } from '../theme';
 import { ChevronIcon } from './ChevronIcon';
 import { SettlementPanel } from './SettlementPanel';
@@ -44,6 +45,7 @@ export function TournamentFinished({
   const [activeTab, setActiveTab] = useState<'standings' | 'log' | 'settle'>('standings');
   const [capturing, setCapturing] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const dialogRef = useDialogA11y(onBackToSetup, { isolate: true });
   const resultsRef = useRef<HTMLDivElement>(null);
 
   // Deal detection
@@ -148,10 +150,9 @@ export function TournamentFinished({
   }, [capturing, t, theme]);
   const totalRebuys = computeTotalRebuys(players);
   const totalAddOns = computeTotalAddOns(players);
-  const prizePool = computePrizePool(players, buyIn, rebuy.rebuyCost, addOn.enabled ? addOn.cost : 0, rebuy.separatePot, payout);
-  const payoutAmounts = computePayouts(payout, prizePool);
-  const payoutMap = new Map(payoutAmounts.map((p) => [p.place, p.amount]));
-  const maxPaidPlace = payoutAmounts.length > 0 ? Math.max(...payoutAmounts.map((p) => p.place)) : 0;
+  const prizePool = tournamentResult?.prizePool ?? computePrizePool(
+    players, buyIn, rebuy.enabled ? rebuy.rebuyCost : undefined, addOn.enabled ? addOn.cost : undefined, rebuy.separatePot, payout,
+  );
 
   // Player name map for event formatting
   const playerNameMap = useMemo(() => {
@@ -160,54 +161,40 @@ export function TournamentFinished({
     return map;
   }, [players]);
 
-  // Build standings: deal = all eliminated sorted by placement, normal = winner 1st + eliminated
-  const standings: (Player & { finalPlace: number })[] = isDeal
-    ? players
-        .filter((p) => p.placement != null)
-        .sort((a, b) => (a.placement ?? 0) - (b.placement ?? 0))
-        .map((p) => ({ ...p, finalPlace: p.placement ?? 0 }))
-    : [
-        ...(winner ? [{ ...winner, finalPlace: 1 }] : []),
-        ...players
-          .filter((p) => p.status === 'eliminated')
-          .sort((a, b) => (a.placement ?? 0) - (b.placement ?? 0))
-          .map((p) => ({ ...p, finalPlace: p.placement ?? 0 })),
-      ];
-
-  // Bounty results (only players with knockouts, sorted desc)
+  // Use the same person-level results as history and the league, even while the snapshot is pending.
+  const results = tournamentResult?.players ?? computePlayerResults({ players, buyIn, rebuy, addOn, bounty, payout }, prizePool);
+  const standings = results.map((p, index) => ({ ...p, id: String(index) }));
+  const maxPaidPlace = standings.reduce((max, p) => p.payout > 0 ? Math.max(max, p.place) : max, 0);
   const bountyResults = bounty.enabled
-    ? players
-        .filter((p) => p.knockouts > 0)
-        .sort((a, b) => b.knockouts - a.knockouts)
-        .map((p) => ({ ...p, bountyEarned: p.knockouts * bounty.amount }))
+    ? standings.filter((p) => p.bountyEarned > 0).sort((a, b) => b.bountyEarned - a.bountyEarned)
     : [];
 
   const qrFg = theme === 'dark' ? '#e5e7eb' : '#111827';
   const qrBg = theme === 'dark' ? '#111827' : '#f9fafb';
 
   const placeColor = (place: number) => {
-    if (place === 1) return 'text-amber-400';
+    if (place === 1) return 'text-amber-800 dark:text-amber-300';
     if (place === 2) return 'text-gray-700 dark:text-gray-300';
-    if (place === 3) return 'text-amber-700';
-    return 'text-gray-500 dark:text-gray-400';
+    if (place === 3) return 'text-amber-800 dark:text-amber-300';
+    return 'text-gray-600 dark:text-gray-400';
   };
 
   const placeLabel = (place: number) => `${place}.`;
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="finished-title" className="flex-1 flex items-start justify-center p-6 overflow-y-auto">
-      <div ref={resultsRef} className="w-full max-w-lg space-y-6 py-8">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="finished-title" className="flex-1 min-w-0 flex items-start justify-center p-3 sm:p-6 overflow-y-auto">
+      <div ref={resultsRef} className="w-full min-w-0 max-w-lg space-y-6 py-8">
         {/* Header: Deal banner or Winner celebration */}
         {isDeal ? (
           <div className="text-center space-y-3 py-6 px-4 rounded-2xl border-2 border-blue-500/30 bg-gradient-to-b from-blue-900/20 to-transparent shadow-xl shadow-blue-900/10">
             <div className="text-7xl">
               🤝
             </div>
-            <p id="finished-title" className="text-4xl font-bold text-gray-900 dark:text-white">
+            <h2 id="finished-title" data-dialog-focus tabIndex={-1} className="text-4xl font-bold text-gray-900 dark:text-white wrap-anywhere">
               {t('finished.dealMade')}
-            </p>
+            </h2>
             {dealMethod && (
-              <p className="text-blue-400/70 text-sm uppercase tracking-widest">
+              <p className="text-blue-800 dark:text-blue-300 text-sm uppercase tracking-widest">
                 {t('finished.dealMethod', { method: dealMethod === 'icm' ? 'ICM Chop' : dealMethod === 'chip' ? 'Chip Chop' : dealMethod === 'even' ? 'Even Chop' : dealMethod })}
               </p>
             )}
@@ -228,13 +215,13 @@ export function TournamentFinished({
             <div className="text-7xl animate-bounce">
               &#127942;
             </div>
-            <p className="text-lg font-medium tracking-wide" style={{ color: 'var(--accent-400)' }}>
+            <p className="text-lg font-medium tracking-wide" style={{ color: 'var(--accent-text)' }}>
               {t('finished.congratulations')}
             </p>
-            <p id="finished-title" className="text-4xl font-bold text-gray-900 dark:text-white">
+            <h2 id="finished-title" data-dialog-focus tabIndex={-1} className="text-4xl font-bold text-gray-900 dark:text-white wrap-anywhere">
               {winner.name}
-            </p>
-            <p className="text-amber-400/70 text-sm uppercase tracking-widest">
+            </h2>
+            <p className="text-amber-800 dark:text-amber-300 text-sm uppercase tracking-widest">
               {t('finished.tournamentWinner')}
             </p>
           </div>
@@ -309,7 +296,7 @@ export function TournamentFinished({
                           <p className="text-sm text-gray-900 dark:text-gray-100">
                             {formatEventAsText(event, playerNameMap, t as never)}
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                          <p className="text-xs text-gray-600 dark:text-gray-400">
                             {formatTime(elapsed)}
                           </p>
                         </div>
@@ -318,7 +305,7 @@ export function TournamentFinished({
                   })}
                 </div>
               </div>
-              <p className="mt-3 text-xs text-gray-500 dark:text-gray-400 text-center">
+              <p className="mt-3 text-xs text-gray-600 dark:text-gray-400 text-center">
                 {t('timeline.eventCount', { n: sortedEvents.length })}
               </p>
             </div>
@@ -328,7 +315,7 @@ export function TournamentFinished({
         {/* Standings / Ergebnis */}
         {activeTab === 'standings' && (<><div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <h3 className="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wider">
               {t('finished.results')}
             </h3>
             <button
@@ -339,7 +326,7 @@ export function TournamentFinished({
                   setExpandedIds(new Set(standings.map(p => p.id)));
                 }
               }}
-              className="text-xs px-3 py-1 rounded-lg transition-colors text-amber-400 border border-amber-500/40 hover:bg-amber-500/10"
+              className="min-h-11 text-xs px-3 py-1 rounded-lg transition-colors text-amber-800 dark:text-amber-300 border border-amber-500/40 hover:bg-amber-500/10"
             >
               <span className="flex items-center gap-1">
                 <ChevronIcon open={allExpanded} className="w-3 h-3" />
@@ -349,18 +336,12 @@ export function TournamentFinished({
           </div>
           <div className="bg-gray-50/90 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700/40 rounded-xl overflow-hidden shadow-lg shadow-gray-300/30 dark:shadow-black/20">
             {standings.map((player, idx) => {
-              const dealAmount = isDeal ? player.dealPayout : undefined;
-              const isPaid = dealAmount !== undefined || payoutMap.has(player.finalPlace);
-              const amount = dealAmount !== undefined ? dealAmount : payoutMap.get(player.finalPlace);
-              const showDivider = idx > 0 && !isPaid && payoutMap.has(standings[idx - 1]!.finalPlace);
-              const rebuyCost = rebuy.enabled ? rebuy.rebuyCost : 0;
-              const addOnCost = addOn.enabled && player.addOn ? addOn.cost : 0;
-              const totalPaid = buyIn + player.rebuys * rebuyCost + addOnCost;
-              const bountyEarnings = bounty.enabled ? player.knockouts * bounty.amount : 0;
-              const bountyEntryFee = bounty.enabled ? bounty.amount : 0;
-              const totalCost = totalPaid + bountyEntryFee;
-              const totalIncome = (amount ?? 0) + bountyEarnings;
-              const netBalance = totalIncome - totalCost;
+              const { payout: amount, netBalance, bountyEarned: bountyEarnings } = player;
+              const isPaid = amount > 0;
+              const showDivider = idx > 0 && !isPaid && standings[idx - 1]!.payout > 0;
+              const rebuyCost = tournamentResult?.rebuyCost ?? (rebuy.enabled ? rebuy.rebuyCost : buyIn);
+              const entryCount = player.entryCount ?? 1;
+              const addOnCount = player.addOnCount ?? Number(player.addOn);
 
               return (
                 <div key={player.id}>
@@ -369,8 +350,8 @@ export function TournamentFinished({
                   )}
                   <div
                     className={`px-4 py-2.5 border-b border-gray-200 dark:border-gray-800/30 hover:bg-gray-200/60 dark:hover:bg-gray-800/40 transition-colors cursor-pointer ${
-                      player.finalPlace === 1
-                        ? 'bg-amber-900/25 border-l-2 border-l-amber-400'
+                      player.place === 1
+                        ? 'bg-amber-100 dark:bg-amber-900/25 border-l-2 border-l-amber-400'
                         : idx % 2 === 0
                         ? 'bg-gray-100/50 dark:bg-gray-800/30'
                         : ''
@@ -386,21 +367,21 @@ export function TournamentFinished({
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <span
                           className={`text-sm font-bold w-6 text-right shrink-0 ${placeColor(
-                            player.finalPlace,
+                            player.place,
                           )}`}
                         >
-                          {placeLabel(player.finalPlace)}
+                          {placeLabel(player.place)}
                         </span>
                         <span
                           className={`text-sm truncate ${
-                            isPaid ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-500 dark:text-gray-400'
+                            isPaid ? 'text-gray-900 dark:text-white font-medium' : 'text-gray-600 dark:text-gray-400'
                           }`}
                         >
                           {player.name}
                         </span>
                       </div>
-                      {isPaid && amount != null && (
-                        <span className="text-sm font-bold shrink-0 ml-3" style={{ color: 'var(--accent-400)' }}>
+                      {isPaid && (
+                        <span className="text-sm font-bold shrink-0 ml-3" style={{ color: 'var(--accent-text)' }}>
                           {amount.toFixed(2)} {sym}
                         </span>
                       )}
@@ -410,44 +391,44 @@ export function TournamentFinished({
                       <div className="ml-9 mt-1 space-y-0.5">
                         {/* Buy-In */}
                         <div className="flex justify-between text-xs">
-                          <span className="text-gray-500 dark:text-gray-400">{t('finished.buyIn')}</span>
-                          <span className="text-gray-500 dark:text-gray-400">{buyIn.toFixed(2)} {sym}</span>
+                          <span className="text-gray-600 dark:text-gray-400">{t('finished.buyIn')}{entryCount > 1 && ` (${entryCount}×)`}</span>
+                          <span className="text-gray-600 dark:text-gray-400">{(entryCount * buyIn).toFixed(2)} {sym}</span>
                         </div>
                         {/* Rebuys */}
                         {player.rebuys > 0 && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-gray-500 dark:text-gray-400">{t('finished.rebuys')} ({player.rebuys}×)</span>
-                            <span className="text-gray-500 dark:text-gray-400">{(player.rebuys * rebuyCost).toFixed(2)} {sym}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{t('finished.rebuys')} ({player.rebuys}×)</span>
+                            <span className="text-gray-600 dark:text-gray-400">{(player.rebuys * rebuyCost).toFixed(2)} {sym}</span>
                           </div>
                         )}
                         {/* Add-On */}
                         {addOn.enabled && player.addOn && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-gray-500 dark:text-gray-400">{t('finished.addOn')}</span>
-                            <span className="text-gray-500 dark:text-gray-400">{addOn.cost.toFixed(2)} {sym}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{t('finished.addOn')}{addOnCount > 1 && ` (${addOnCount}×)`}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{(addOnCount * addOn.cost).toFixed(2)} {sym}</span>
                           </div>
                         )}
                         {/* Bounty paid */}
                         {bounty.enabled && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-gray-500 dark:text-gray-400">{t('finished.bountyPaid')}</span>
-                            <span className="text-gray-500 dark:text-gray-400">{bounty.amount.toFixed(2)} {sym}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{t('finished.bountyPaid')}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{(entryCount * bounty.amount).toFixed(2)} {sym}</span>
                           </div>
                         )}
                         {/* Bounty earned */}
                         {bounty.enabled && bountyEarnings > 0 && (
                           <div className="flex justify-between text-xs">
-                            <span className="text-amber-500/70">{t('finished.bountyEarned')} ({player.knockouts} KO)</span>
-                            <span className="text-amber-500/70">+{bountyEarnings.toFixed(2)} {sym}</span>
+                            <span className="text-amber-800 dark:text-amber-300">{t('finished.bountyEarned')} ({player.knockouts} KO)</span>
+                            <span className="text-amber-800 dark:text-amber-300">+{bountyEarnings.toFixed(2)} {sym}</span>
                           </div>
                         )}
                         {/* Divider + Balance */}
                         <div className="border-t border-gray-300 dark:border-gray-700/50 pt-0.5 mt-0.5">
                           <div className="flex justify-between text-xs font-semibold">
-                            <span className={netBalance < 0 ? 'text-red-400' : netBalance === 0 ? 'text-gray-500 dark:text-gray-400' : ''} style={netBalance > 0 ? { color: 'var(--accent-400)' } : undefined}>
+                            <span className={netBalance < 0 ? 'text-red-700 dark:text-red-300' : netBalance === 0 ? 'text-gray-600 dark:text-gray-400' : ''} style={netBalance > 0 ? { color: 'var(--accent-text)' } : undefined}>
                               {t('finished.balance')}
                             </span>
-                            <span className={netBalance < 0 ? 'text-red-400' : netBalance === 0 ? 'text-gray-500 dark:text-gray-400' : ''} style={netBalance > 0 ? { color: 'var(--accent-400)' } : undefined}>
+                            <span className={netBalance < 0 ? 'text-red-700 dark:text-red-300' : netBalance === 0 ? 'text-gray-600 dark:text-gray-400' : ''} style={netBalance > 0 ? { color: 'var(--accent-text)' } : undefined}>
                               {netBalance >= 0 ? '+' : ''}{netBalance.toFixed(2)} {sym}
                             </span>
                           </div>
@@ -464,7 +445,7 @@ export function TournamentFinished({
         {/* Bounty results */}
         {bounty.enabled && bountyResults.length > 0 && (
           <div>
-            <h3 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+            <h3 className="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">
               {t('finished.bounty')}
             </h3>
             <div className="bg-gray-50/90 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700/40 rounded-xl overflow-hidden shadow-lg shadow-gray-300/30 dark:shadow-black/20">
@@ -479,18 +460,18 @@ export function TournamentFinished({
                     <span className="text-sm text-gray-800 dark:text-gray-200 truncate">
                       {player.name}
                     </span>
-                    <span className="text-xs text-amber-500/70 shrink-0">
+                    <span className="text-xs text-amber-800 dark:text-amber-300 shrink-0">
                       {player.knockouts} KO
                     </span>
                   </div>
-                  <span className="text-amber-400 text-sm font-bold shrink-0 ml-3">
+                  <span className="text-amber-800 dark:text-amber-300 text-sm font-bold shrink-0 ml-3">
                     {player.bountyEarned.toFixed(2)} {sym}
                   </span>
                 </div>
               ))}
               <div className="border-t border-gray-200 dark:border-gray-700/40 px-4 py-2 flex justify-between">
-                <span className="text-xs text-gray-500 dark:text-gray-400">{t('finished.bountyPoolTotal')}</span>
-                <span className="text-xs text-amber-400/70 font-medium">
+                <span className="text-xs text-gray-600 dark:text-gray-400">{t('finished.bountyPoolTotal')}</span>
+                <span className="text-xs text-amber-800 dark:text-amber-300 font-medium">
                   {(players.length * bounty.amount).toFixed(2)} {sym}
                 </span>
               </div>
@@ -501,29 +482,32 @@ export function TournamentFinished({
 
         {/* Tournament info summary */}
         <div>
-          <h3 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+          <h3 className="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-2">
             {t('finished.tournamentInfo')}
           </h3>
           <div className="bg-gray-50/90 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700/40 rounded-xl px-4 py-3 space-y-1 shadow-lg shadow-gray-300/30 dark:shadow-black/20">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-500 dark:text-gray-400">{t('finished.prizePool')}</span>
+              <span className="text-gray-600 dark:text-gray-400">{t('finished.prizePool')}</span>
               <span className="text-gray-900 dark:text-white font-medium">{prizePool.toFixed(2)} {sym}</span>
             </div>
             {rebuy.separatePot && totalRebuys > 0 && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">{t('rebuy.separatePotLabel')}</span>
-                <span className="text-amber-600 dark:text-amber-400 font-medium">
+                <span className="text-gray-600 dark:text-gray-400">{t('rebuy.separatePotLabel')}</span>
+                <span className="text-amber-800 dark:text-amber-400 font-medium">
                   {computeRebuyPot(players, rebuy.rebuyCost).toFixed(2)} {sym}
                 </span>
               </div>
             )}
             <div className="flex justify-between text-sm">
-              <span className="text-gray-500 dark:text-gray-400">{t('finished.players')}</span>
-              <span className="text-gray-900 dark:text-white">{players.length}</span>
+              <span className="text-gray-600 dark:text-gray-400">{t('finished.players')}</span>
+              <span className="text-gray-900 dark:text-white">
+                {standings.length}
+                {players.length > standings.length && ` (${t('settle.entries', { n: players.length })})`}
+              </span>
             </div>
             {totalRebuys > 0 && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">{t('finished.rebuys')}</span>
+                <span className="text-gray-600 dark:text-gray-400">{t('finished.rebuys')}</span>
                 <span className="text-gray-900 dark:text-white">
                   {totalRebuys} &times; {rebuy.rebuyCost} {sym}
                 </span>
@@ -531,25 +515,25 @@ export function TournamentFinished({
             )}
             {totalAddOns > 0 && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">{t('finished.addOns')}</span>
+                <span className="text-gray-600 dark:text-gray-400">{t('finished.addOns')}</span>
                 <span className="text-gray-900 dark:text-white">
                   {totalAddOns} &times; {addOn.cost} {sym}
                 </span>
               </div>
             )}
             <div className="flex justify-between text-sm">
-              <span className="text-gray-500 dark:text-gray-400">{t('finished.buyIn')}</span>
+              <span className="text-gray-600 dark:text-gray-400">{t('finished.buyIn')}</span>
               <span className="text-gray-900 dark:text-white">{buyIn} {sym}</span>
             </div>
             {bounty.enabled && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">{t('finished.bountyLabel')}</span>
+                <span className="text-gray-600 dark:text-gray-400">{t('finished.bountyLabel')}</span>
                 <span className="text-gray-900 dark:text-white">{bounty.amount} {sym} / KO</span>
               </div>
             )}
             {maxPaidPlace > 0 && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">{t('finished.paidPlaces')}</span>
+                <span className="text-gray-600 dark:text-gray-400">{t('finished.paidPlaces')}</span>
                 <span className="text-gray-900 dark:text-white">{t('finished.topN' as Parameters<typeof t>[0], { n: maxPaidPlace })}</span>
               </div>
             )}
@@ -559,13 +543,14 @@ export function TournamentFinished({
         {/* QR Code — App link */}
         <div className="bg-gray-50/90 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700/40 rounded-xl p-4 flex flex-col items-center gap-2 shadow-lg shadow-gray-300/30 dark:shadow-black/20">
           <QRCodeSVG
+            aria-label={t('finished.qrApp')}
             value={`${window.location.origin}${import.meta.env.BASE_URL || '/'}`}
             size={120}
             level="L"
             bgColor={qrBg}
             fgColor={qrFg}
           />
-          <span className="text-xs text-gray-500 dark:text-gray-400 text-center">
+          <span className="text-xs text-gray-600 dark:text-gray-400 text-center">
             {t('finished.qrApp')}
           </span>
         </div>
@@ -580,50 +565,50 @@ export function TournamentFinished({
           >
             {capturing ? t('finished.capturing') : t('finished.shareResults')}
           </button>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={handleCopyText}
-              className="flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
+              className="min-h-11 flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
               title={t('finished.copyText')}
             >
               {t('finished.copyText')}
             </button>
             <button
               onClick={handleDownloadCSV}
-              className="flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
+              className="min-h-11 flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
               title={t('finished.downloadCSV')}
             >
               {t('finished.downloadCSV')}
             </button>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={handleDownloadPDF}
               disabled={generatingPdf}
-              className="flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97] disabled:opacity-50"
+              className="min-h-11 flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97] disabled:opacity-50"
               title={t('finished.downloadPDF')}
             >
               {generatingPdf ? (<><svg className="animate-spin h-4 w-4 inline mr-1" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>{t('finished.downloadPDF')}</>) : t('finished.downloadPDF')}
             </button>
             <button
               onClick={() => window.print()}
-              className="flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
+              className="min-h-11 flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
               title={t('finished.print')}
             >
               {t('finished.print')}
             </button>
             <button
               onClick={handleCopy7mpxLink}
-              className="flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
+              className="min-h-11 flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
               title={t('interchange.linkHint')}
             >
               {t('interchange.copyLink')}
             </button>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={handleDownloadHendonMob}
-              className="flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
+              className="min-h-11 flex-1 px-4 py-2.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40 active:scale-[0.97]"
               title={t('finished.downloadHendonMob')}
             >
               {t('finished.downloadHendonMob')}

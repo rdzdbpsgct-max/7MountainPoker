@@ -172,7 +172,7 @@ describe('Controls', () => {
 
   it('renders active H4H button when handForHandActive', () => {
     renderControls({ handForHandActive: true, onHandForHand: noop });
-    expect(screen.getByLabelText('Hand for Hand')).toBeDefined();
+    expect(screen.getByLabelText(/H4H.*Hand for Hand/)).toBeDefined();
   });
 
   it('shows Next Hand button when handForHandActive and timer not running', () => {

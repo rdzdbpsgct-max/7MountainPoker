@@ -68,8 +68,8 @@ export function useTournamentEventLog({
       if (!pendingCheckpoint) {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- reset on tournament start
         setTournamentEvents([]);
+        handleAppendEvent(createEvent('tournament_started', 0, {}));
       }
-      handleAppendEvent(createEvent('tournament_started', 0, {}));
     }
     if (mode === 'setup' && prev === 'game') {
       setTournamentEvents([]);

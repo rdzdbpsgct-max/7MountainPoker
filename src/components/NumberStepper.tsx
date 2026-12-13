@@ -71,15 +71,17 @@ export function NumberStepper({
 
   const handleBlur = () => {
     const n = Number(localValue);
-    if (!isNaN(n)) {
-      onChange(clamp(n));
+    if (Number.isFinite(n)) {
+      const next = clamp(n);
+      setLocalValue(String(next));
+      onChange(next);
     } else {
       setLocalValue(String(value));
     }
   };
 
   const btnBase =
-    'w-10 h-10 flex items-center justify-center rounded-lg text-sm font-bold transition-all duration-150 select-none shrink-0 touch-manipulation ' +
+    'w-11 h-11 flex items-center justify-center rounded-lg text-sm font-bold transition-all duration-150 select-none shrink-0 touch-manipulation ' +
     'bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border border-gray-300 dark:border-gray-600/50 ' +
     'active:scale-[0.93] disabled:opacity-30 disabled:pointer-events-none';
 
@@ -90,6 +92,7 @@ export function NumberStepper({
         className={btnBase}
         disabled={value <= min}
         onPointerDown={() => startHold(decrement)}
+        onClick={(event) => { if (event.detail === 0) decrement(); }}
         onPointerUp={stopHold}
         onPointerLeave={stopHold}
         onPointerCancel={stopHold}
@@ -112,13 +115,14 @@ export function NumberStepper({
         min={min}
         max={max === Infinity ? undefined : max}
         step={step}
-        className={`${inputClassName} px-2 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm text-center focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200`}
+        className={`${inputClassName} min-h-11 px-2 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm text-center focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200`}
       />
       <button
         type="button"
         className={btnBase}
         disabled={value >= max}
         onPointerDown={() => startHold(increment)}
+        onClick={(event) => { if (event.detail === 0) increment(); }}
         onPointerUp={stopHold}
         onPointerLeave={stopHold}
         onPointerCancel={stopHold}

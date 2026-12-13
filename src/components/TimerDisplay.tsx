@@ -24,15 +24,15 @@ function NextLevelInfo({ levels, currentLevelIndex, largeDisplay }: { levels: Le
   const nextLabel = getLevelLabel(nextLvl, nextIdx, levels);
   return (
     <div className="text-center">
-      <p className={`text-gray-500 dark:text-gray-400 ${largeDisplay ? 'text-sm' : 'text-xs'} uppercase tracking-wider`}>
+      <p className={`text-gray-600 dark:text-gray-400 ${largeDisplay ? 'text-sm' : 'text-xs'} uppercase tracking-wider`}>
         {t('timer.next')} {nextLabel}
       </p>
       {nextLvl.type === 'break' ? (
-        <p className={`text-amber-500/70 font-medium mt-0.5 ${largeDisplay ? 'text-lg' : 'text-sm'}`}>
+        <p className={`text-amber-800 dark:text-amber-300 font-medium mt-0.5 ${largeDisplay ? 'text-lg' : 'text-sm'}`}>
           {formatTime(nextLvl.durationSeconds)}
         </p>
       ) : (
-        <p className={`text-gray-500 dark:text-gray-400 font-medium mt-0.5 ${largeDisplay ? 'text-lg' : 'text-sm'}`}>
+        <p className={`text-gray-600 dark:text-gray-400 font-medium mt-0.5 ${largeDisplay ? 'text-lg' : 'text-sm'}`}>
           {getBlindsText(nextLvl)} ({formatTime(nextLvl.durationSeconds)})
         </p>
       )}
@@ -98,7 +98,7 @@ function ScrubSlider({
 
   return (
     <div className="w-full flex items-center gap-3">
-      <span className="text-xs text-gray-500 dark:text-gray-400 w-12 text-right">0:00</span>
+      <span className="text-xs text-gray-600 dark:text-gray-400 w-12 text-right">0:00</span>
       <div
         ref={trackRef}
         className="flex-1 relative cursor-pointer touch-none py-2"
@@ -144,7 +144,7 @@ function ScrubSlider({
           />
         </div>
       </div>
-      <span className="text-xs text-gray-500 dark:text-gray-400 w-12">
+      <span className="text-xs text-gray-600 dark:text-gray-400 w-12">
         {formatTime(duration)}
       </span>
     </div>
@@ -176,7 +176,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
   const progress = 1 - remaining / currentLevel.durationSeconds;
 
   return (
-    <div className="flex flex-col items-center justify-center gap-2 sm:gap-4 select-none w-full">
+    <div className="flex flex-col items-center justify-center gap-2 sm:gap-4 select-none w-full @container">
       {/* Progress bar */}
       <div
         className="w-full max-w-xl h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"
@@ -201,25 +201,25 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
       </div>
 
       {/* Level info */}
-      <div className="text-center">
+      <div className="text-center max-w-full wrap-anywhere">
         <p
           data-testid="level-label"
           className={`font-bold uppercase tracking-wider ${
-            isBreak ? 'text-amber-400' : ''
+            isBreak ? 'text-amber-800 dark:text-amber-300' : ''
           } ${largeDisplay ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}
-          style={isBreak ? undefined : { color: 'var(--accent-400)' }}
+          style={isBreak ? undefined : { color: 'var(--accent-text)' }}
         >
           {label}
         </p>
         {currentLevel.type === 'level' && (
           <div className={`mt-2 ${largeDisplay ? 'space-y-1' : 'space-y-0.5'}`}>
             <p className={`text-gray-900 dark:text-white font-bold tabular-nums tracking-wide drop-shadow-[0_0_12px_rgba(255,255,255,0.1)] ${
-              largeDisplay ? 'text-[3rem] sm:text-[5.5rem] lg:text-[8rem]' : 'text-4xl sm:text-6xl'
+              largeDisplay ? 'text-[clamp(2rem,14cqw,8rem)] leading-tight' : 'text-[clamp(2rem,10cqw,3.75rem)] leading-tight'
             }`}>
               {currentLevel.smallBlind ?? 0} / {currentLevel.bigBlind ?? 0}
             </p>
             {currentLevel.ante != null && currentLevel.ante > 0 && (
-              <p className={`text-gray-500 dark:text-gray-400 font-semibold ${
+              <p className={`text-gray-600 dark:text-gray-400 font-semibold ${
                 largeDisplay ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg'
               }`}>
                 {anteMode === 'bigBlindAnte' ? t('timer.bba') : t('timer.ante')} {currentLevel.ante}
@@ -228,7 +228,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
           </div>
         )}
         {isBreak && (
-          <p className={`text-amber-300 font-semibold mt-2 ${
+          <p className={`text-amber-800 dark:text-amber-300 font-semibold mt-2 ${
             largeDisplay ? 'text-3xl sm:text-5xl' : 'text-xl sm:text-2xl'
           }`}>
             {t('timer.break')}
@@ -270,14 +270,14 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
       {/* Timer */}
       <div
         className={`font-mono font-bold tabular-nums ${
-          largeDisplay ? 'text-[4rem] sm:text-[7rem] lg:text-[10rem] leading-none' : 'text-5xl sm:text-8xl'
+          largeDisplay ? 'text-[clamp(3rem,20cqw,10rem)] leading-none' : 'text-[clamp(2.5rem,15cqw,6rem)] leading-none'
         } ${
           isCountdown
-            ? 'text-red-500 animate-countdown-pulse'
+            ? 'text-red-700 dark:text-red-400 animate-countdown-pulse'
             : timerState.status === 'paused'
-            ? 'text-yellow-400 opacity-80'
+            ? 'text-amber-800 dark:text-yellow-400'
             : remaining <= 0
-            ? 'text-gray-500 dark:text-gray-400'
+            ? 'text-gray-600 dark:text-gray-400'
             : 'text-gray-900 dark:text-white animate-timer-glow'
         }`}
         aria-label={formatTime(remaining)}
@@ -293,10 +293,10 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
         <div className="flex flex-col items-center gap-2 w-full max-w-xl">
           <button
             onClick={() => setScrubbing((v) => !v)}
-            className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+            className={`min-h-11 px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
               scrubbing
                 ? 'bg-amber-700 hover:bg-amber-700 text-white'
-                : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'
+                : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
             }`}
           >
             {scrubbing ? t('timer.closeSlider') : t('timer.adjustTime')}
@@ -318,7 +318,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
 
       {/* Status (hidden in clean view) */}
       {!cleanView && (
-        <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+        <p className="text-sm text-gray-600 dark:text-gray-400 uppercase tracking-widest">
           {timerState.status === 'running'
             ? t('timer.running')
             : timerState.status === 'paused'

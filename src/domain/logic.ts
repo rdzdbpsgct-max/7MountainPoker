@@ -13,6 +13,7 @@ export * from './settlement';
 export * from './branding';
 export * from './achievements';
 export * from './persistence';
+export * from './finalizeTournament';
 export * from './tables';
 export * from './league';
 export * from './storage';

@@ -1,8 +1,10 @@
 import { memo } from 'react';
 import type { TimerState } from '../domain/types';
+import { GAME_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useTranslation } from '../i18n';
 
 interface Props {
+  shortcutsEnabled?: boolean | undefined;
   timerState: TimerState;
   onToggleStartPause: () => void;
   onNext: () => void;
@@ -32,6 +34,7 @@ interface Props {
 
 export const Controls = memo(function Controls({
   timerState,
+  shortcutsEnabled = true,
   onToggleStartPause,
   onNext,
   onPrevious,
@@ -59,40 +62,42 @@ export const Controls = memo(function Controls({
   const { t } = useTranslation();
   const isRunning = timerState.status === 'running';
   const isStopped = timerState.status === 'stopped';
+  const playLabel = isRunning ? t('controls.pause') : isStopped && timerState.remainingSeconds <= 0 ? t('controls.end') : t('controls.start');
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-3 sm:gap-4 max-w-full">
       {/* Row 1: Main transport controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-center gap-1 sm:gap-3 max-w-full">
         <button
           onClick={onPrevious}
-          className="min-h-11 px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
-          title={t('controls.previousTooltip')}
-          aria-keyshortcuts="p"
+          className="min-h-11 px-2 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
+          title={shortcutsEnabled ? t('controls.previousTooltip', { key: GAME_SHORTCUTS.previous }) : undefined}
+          aria-keyshortcuts={shortcutsEnabled ? GAME_SHORTCUTS.previous : undefined}
         >
           {t('controls.previous')}
         </button>
 
         <button
           onClick={onToggleStartPause}
-          className="px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
+          className="px-4 sm:px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
           style={isRunning
-            ? { background: 'linear-gradient(to bottom, #eab308, #a16207)', boxShadow: '0 10px 15px -3px rgba(113,63,18,0.3)' }
-            : { background: `linear-gradient(to bottom, var(--accent-500), var(--accent-700))`, boxShadow: `0 10px 15px -3px var(--accent-900)` }
+            ? { background: 'linear-gradient(to bottom, #a16207, #854d0e)', boxShadow: '0 10px 15px -3px rgba(113,63,18,0.3)' }
+            : { background: `linear-gradient(to bottom, var(--accent-700), var(--accent-800))`, boxShadow: `0 10px 15px -3px var(--accent-900)` }
           }
-          title={t('controls.startPauseTooltip')}
-          aria-label={isRunning ? t('controls.pause') : t('controls.start')}
+          title={shortcutsEnabled ? t('controls.startPauseTooltip') : undefined}
+          aria-keyshortcuts={shortcutsEnabled ? GAME_SHORTCUTS.startPause : undefined}
+          aria-label={playLabel}
           aria-pressed={isRunning}
           data-testid="play-pause"
         >
-          {isRunning ? t('controls.pause') : isStopped && timerState.remainingSeconds <= 0 ? t('controls.end') : t('controls.start')}
+          {playLabel}
         </button>
 
         <button
           onClick={onNext}
-          className="min-h-11 px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
-          title={t('controls.nextTooltip')}
-          aria-keyshortcuts="n"
+          className="min-h-11 px-2 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
+          title={shortcutsEnabled ? t('controls.nextTooltip', { key: GAME_SHORTCUTS.next }) : undefined}
+          aria-keyshortcuts={shortcutsEnabled ? GAME_SHORTCUTS.next : undefined}
         >
           {t('controls.next')}
         </button>
@@ -100,7 +105,7 @@ export const Controls = memo(function Controls({
 
       {/* Row 2: Contextual — break controls or H4H next hand */}
       {isBreak && (onSkipBreak || onExtendBreak) && (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap justify-center items-center gap-2">
           {onSkipBreak && (
             <button
               onClick={onSkipBreak}
@@ -133,8 +138,8 @@ export const Controls = memo(function Controls({
       {handForHandActive && onNextHand && timerState.status !== 'running' && (
         <button
           onClick={onNextHand}
-          className="px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
-          style={{ background: `linear-gradient(to bottom, var(--accent-500), var(--accent-700))`, boxShadow: `0 10px 15px -3px var(--accent-900)` }}
+          className="px-4 sm:px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
+          style={{ background: `linear-gradient(to bottom, var(--accent-700), var(--accent-800))`, boxShadow: `0 10px 15px -3px var(--accent-900)` }}
           title={t('controls.nextHandTooltip')}
         >
           {t('controls.nextHand')}
@@ -151,7 +156,7 @@ export const Controls = memo(function Controls({
               data-testid="time-minus"
               className="min-w-11 h-11 px-3 rounded-lg text-sm font-semibold tabular-nums transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40"
               title={t('controls.minusMinute')}
-              aria-label={t('controls.minusMinute')}
+              aria-label={`−1′ ${t('controls.minusMinute')}`}
             >
               −1′
             </button>
@@ -161,7 +166,7 @@ export const Controls = memo(function Controls({
               data-testid="time-plus"
               className="min-w-11 h-11 px-3 rounded-lg text-sm font-semibold tabular-nums transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40"
               title={t('controls.plusMinute')}
-              aria-label={t('controls.plusMinute')}
+              aria-label={`+1′ ${t('controls.plusMinute')}`}
             >
               +1′
             </button>
@@ -174,7 +179,7 @@ export const Controls = memo(function Controls({
             className={`min-w-11 h-11 px-3 rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation ${
               canUndo
                 ? 'bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40'
-                : 'bg-gray-100 dark:bg-gray-800/40 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700/30 cursor-not-allowed'
+                : 'bg-gray-100 dark:bg-gray-800/40 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/30 cursor-not-allowed'
             }`}
             title={`${t('undo.undo')}${undoLabel ? ` (${undoLabel})` : ''}`}
             aria-label={t('undo.undo')}
@@ -189,7 +194,7 @@ export const Controls = memo(function Controls({
             className={`min-w-11 h-11 px-3 rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation ${
               canRedo
                 ? 'bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40'
-                : 'bg-gray-100 dark:bg-gray-800/40 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700/30 cursor-not-allowed'
+                : 'bg-gray-100 dark:bg-gray-800/40 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/30 cursor-not-allowed'
             }`}
             title={`${t('undo.redo')}${redoLabel ? ` (${redoLabel})` : ''}`}
             aria-label={t('undo.redo')}
@@ -226,7 +231,7 @@ export const Controls = memo(function Controls({
             onClick={onHandForHand}
             className="min-w-11 h-11 px-3 rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-300 dark:border-red-600/40"
             title={t('controls.handForHand')}
-            aria-label={t('controls.handForHand')}
+            aria-label={`H4H – ${t('controls.handForHand')}`}
           >
             H4H {'\u2713'}
           </button>
@@ -249,8 +254,8 @@ export const Controls = memo(function Controls({
           onClick={onToggleDetails}
           className={`min-h-11 px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm ${
             detailsHidden
-              ? 'bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 border-gray-300 dark:border-gray-600/40'
-              : 'bg-gray-100 dark:bg-gray-800/40 hover:bg-gray-200 dark:hover:bg-gray-700/60 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700/30'
+              ? 'bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-600/40'
+              : 'bg-gray-100 dark:bg-gray-800/40 hover:bg-gray-200 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/30'
           }`}
           title={detailsHidden ? t('controls.detailsShow') : t('controls.detailsHide')}
           aria-label={detailsHidden ? t('controls.detailsShow') : t('controls.detailsHide')}
@@ -261,6 +266,8 @@ export const Controls = memo(function Controls({
     </div>
   );
 }, (prev, next) =>
+  prev.shortcutsEnabled === next.shortcutsEnabled &&
+  prev.onAdjustTime === next.onAdjustTime &&
   prev.timerState.status === next.timerState.status &&
   (prev.timerState.remainingSeconds <= 0) === (next.timerState.remainingSeconds <= 0) &&
   prev.onToggleStartPause === next.onToggleStartPause &&

@@ -1,6 +1,6 @@
 import type { TournamentResult } from './types';
 import { loadPlayerDatabase, savePlayerDatabase, syncPlayersToDatabase } from './playerDatabase';
-import { getCached, setCached, deleteCachedItem, MAX_HISTORY_ENTRIES } from './storage';
+import { getCached, setCached, setCachedItem, deleteCachedItem, MAX_HISTORY_ENTRIES } from './storage';
 
 // ---------------------------------------------------------------------------
 // Tournament History (backed by IndexedDB cache layer)
@@ -24,9 +24,13 @@ function compactHistory(history: TournamentResult[]): TournamentResult[] {
 
 /** Save a tournament result to history (prepend). Results are never dropped; old event logs are compacted. */
 export function saveTournamentResult(result: TournamentResult): void {
-  const history = [...getCached('history')];
-  history.unshift(result);
-  setCached('history', compactHistory(history));
+  setCachedItem('history', result);
+  const boundary = getCached('history')[MAX_HISTORY];
+  if (boundary?.events?.length) {
+    const compact = { ...boundary };
+    delete compact.events;
+    setCachedItem('history', compact, false);
+  }
 
   // Auto-save player names to persistent database
   syncPlayersToDatabase(result.players.map((p) => p.name));
@@ -44,13 +48,27 @@ export function loadTournamentHistory(): TournamentResult[] {
   return getCached('history');
 }
 
+function unlinkResults(remove: (id: string) => boolean) {
+  for (const day of getCached('gameDays')) {
+    if (day.tournamentResultId && remove(day.tournamentResultId)) {
+      setCachedItem('gameDays', { ...day, tournamentResultId: undefined });
+    }
+  }
+  for (const series of getCached('series')) {
+    const tournamentIds = series.tournamentIds.filter(id => !remove(id));
+    if (tournamentIds.length !== series.tournamentIds.length) setCachedItem('series', { ...series, tournamentIds });
+  }
+}
+
 /** Delete a single tournament result by id. */
 export function deleteTournamentResult(id: string): void {
+  unlinkResults(resultId => resultId === id);
   deleteCachedItem('history', id);
 }
 
 /** Clear all tournament history. */
 export function clearTournamentHistory(): void {
+  unlinkResults(() => true);
   setCached('history', []);
 }
 

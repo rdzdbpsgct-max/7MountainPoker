@@ -8,18 +8,13 @@ import {
   saveSettings,
   loadSettings,
   loadCheckpoint,
-  clearCheckpoint,
-  saveTournamentResult,
-  deleteTournamentResult,
-  loadLeagues,
-  createGameDayFromResult,
-  deleteGameDay,
-  loadGameDaysForLeague,
-  loadPlayerDatabase,
-  loadAllSeries,
-  addTournamentToSeries,
-  removeTournamentFromSeries,
-  saveSeries,
+  getCached,
+  fallbackUpdatedAt,
+  loadAudioBytes,
+  storageMode,
+  finalizeTournament,
+  isTournamentFinished,
+  saveTemplate,
   createEvent,
   computePrizePool,
 } from './domain/logic';
@@ -93,7 +88,6 @@ const SharedLeagueView = lazy(() => import('./components/SharedLeagueView').then
 const CallTheClock = lazy(() => import('./components/CallTheClock').then(m => ({ default: m.CallTheClock })));
 const SeatingOverlay = lazy(() => import('./components/SeatingOverlay').then(m => ({ default: m.SeatingOverlay })));
 const RemoteHostModal = lazy(() => import('./components/RemoteControl').then(m => ({ default: m.RemoteHostModal })));
-const RemoteControllerView = lazy(() => import('./components/RemoteControl').then(m => ({ default: m.RemoteControllerView })));
 const OnboardingTour = lazy(() => import('./components/OnboardingTour').then(m => ({ default: m.OnboardingTour })));
 const PWAInstallGuide = lazy(() => import('./components/PWAInstallGuide').then(m => ({ default: m.PWAInstallGuide })));
 const HelpCenter = lazy(() => import('./components/HelpCenter').then(m => ({ default: m.HelpCenter })));
@@ -152,18 +146,18 @@ function App() {
   }, [whatsNewReleases.length]);
 
   const {
+    invalidShare,
+    setInvalidShare,
     sharedResult,
     setSharedResult,
     sharedLeague,
     setSharedLeague,
     importedTemplate,
+    setImportedTemplate,
   } = useSharedPayloads();
 
-  // A template shared via a #7mpx= link seeds the initial config (consumed once
-  // here, so no effect / setState-in-effect is needed).
   const [config, setConfig] = useState<TournamentConfig>(
     () => {
-      if (importedTemplate) return importedTemplate;
       const persisted = loadConfig();
       return persisted && persisted.levels.length > 0 ? persisted : defaultConfig();
     },
@@ -188,16 +182,13 @@ function App() {
   } = useGameUiState();
   const { confirmAction, dialogRef: confirmDialogRef, confirm: confirmBeforeAction, dismiss: dismissConfirm, execute: executeConfirm } = useConfirmDialog();
 
-  // Notify the user once when a tournament template arrived via a shared link.
-  const importedTemplateNotifiedRef = useRef(false);
-  useEffect(() => {
-    if (importedTemplate && !importedTemplateNotifiedRef.current) {
-      importedTemplateNotifiedRef.current = true;
-      showToast(t('interchange.templateImported'));
-    }
-  }, [importedTemplate, t]);
+  const [session, setSession] = useState({ id: '', restored: false });
 
-  const [pendingCheckpoint, setPendingCheckpoint] = useState<TournamentCheckpoint | null>(() => loadCheckpoint());
+  const [pendingCheckpoint, setPendingCheckpoint] = useState<TournamentCheckpoint | null>(() => {
+    const checkpoint = loadCheckpoint();
+    return checkpoint && !isTournamentFinished(checkpoint.config.players) ? checkpoint : null;
+  });
+  const [reviewCheckpoint] = useState(() => !!getCached('checkpoint') && !pendingCheckpoint);
 
   // Clock display in game mode — re-render exactly at each minute boundary
   const [clockTime, setClockTime] = useState(() => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -249,8 +240,8 @@ function App() {
     mode,
     currentLevelIndex: timer.timerState.currentLevelIndex,
     timerStatus: timer.timerState.status,
-    tournamentFinished: config.players.length >= 2 && (config.players.filter(p => p.status === 'active').length === 1 || (config.players.filter(p => p.status === 'active').length === 0 && config.players.some(p => p.dealPayout !== undefined))),
-    pendingCheckpoint: pendingCheckpoint !== null,
+    tournamentFinished: isTournamentFinished(config.players),
+    pendingCheckpoint: session.restored,
   });
 
   // --- Undo/Redo stack ---
@@ -284,6 +275,7 @@ function App() {
 
   // Auto-save checkpoint in game mode (debounced + periodic)
   useCheckpointManager({
+    tournamentId: session.id,
     mode,
     config,
     settings,
@@ -347,6 +339,11 @@ function App() {
   // Online/Offline detection — show toast on status change
   const isOnline = useOnlineStatus();
   useVoiceCacheWarmup(language, settings.voiceEnabled);
+  useEffect(() => {
+    if (settings.voiceEnabled && mode === 'game') {
+      void loadAudioBytes().catch(() => showToast(t('storage.warning')));
+    }
+  }, [mode, settings.voiceEnabled, t]);
   const prevOnlineRef = useRef(isOnline);
   useEffect(() => {
     if (prevOnlineRef.current === isOnline) return;
@@ -354,20 +351,18 @@ function App() {
     showToast(isOnline ? t('app.onlineNotice') : t('app.offlineNotice'));
   }, [isOnline, t]);
 
-  // Warn user if both IndexedDB and localStorage fail
+  const [recoveryDate, setRecoveryDate] = useState(fallbackUpdatedAt);
+  const [storage, setStorage] = useState(storageMode);
   useEffect(() => {
-    const handler = () => {
-      showToast(t('storage.persistFailed' as Parameters<typeof t>[0]));
-    };
+    try {
+      if (sessionStorage.getItem('poker-timer-restored')) {
+        sessionStorage.removeItem('poker-timer-restored');
+        showToast(t('toast.backupRestored'));
+      }
+    } catch { /* optional confirmation */ }
+    const handler = () => setStorage(storageMode());
     window.addEventListener('storage-persist-failed', handler);
     return () => window.removeEventListener('storage-persist-failed', handler);
-  }, [t]);
-
-  // Warn user if checkpoint could not be restored due to schema version mismatch
-  useEffect(() => {
-    const handler = () => showToast(t('checkpoint.incompatible' as Parameters<typeof t>[0]));
-    window.addEventListener('checkpoint-schema-mismatch', handler);
-    return () => window.removeEventListener('checkpoint-schema-mismatch', handler);
   }, [t]);
 
   // Toggle last hand announcement
@@ -459,6 +454,7 @@ function App() {
   const displaySeconds = Math.floor(timer.timerState.remainingSeconds);
 
   const computed = useGameComputedState({
+    tournamentId: session.id,
     config,
     timerState: timer.timerState,
     tournamentEvents,
@@ -546,18 +542,14 @@ function App() {
   const {
     remoteHostRef,
     remoteHostPeerId,
-    remoteHostSecret,
+    remoteAccess,
     remoteHostStatus,
     remoteControllerCount,
     showRemoteControl,
     setShowRemoteControl,
-    isControllerMode,
-    controllerPeerId,
-    controllerSecret,
-    controllerRole,
     startRemoteHost,
-    remoteHostResumed,
   } = useRemoteHostBridge({
+    tournamentId: session.id,
     mode,
     config,
     settings,
@@ -590,16 +582,6 @@ function App() {
     t,
   });
 
-  // Show toast when remote session is restored after page refresh
-  const remoteResumedToastShown = useRef(false);
-  useEffect(() => {
-    if (remoteHostResumed && remoteHostStatus === 'ready' && !remoteResumedToastShown.current) {
-      remoteResumedToastShown.current = true;
-      showToast(t('remote.sessionRestored'));
-    }
-  }, [remoteHostResumed, remoteHostStatus, t]);
-
-  // ---------------------------------------------------------------------------
   // BroadcastChannel: send state to TV display window (placed after computed values)
   // ---------------------------------------------------------------------------
 
@@ -617,6 +599,7 @@ function App() {
     showCallTheClock: modals.showCallTheClock,
     remoteHostRef,
     remoteHostStatus,
+    connectedDisplays: remoteAccess?.devices.filter(d => d.role === 'display' && d.status === 'connected').length ?? 0,
   });
 
   const {
@@ -660,65 +643,17 @@ function App() {
     onRedo: handleRedo,
   });
 
-  // Clear checkpoint and save result when tournament finishes.
-  // savedArtifactsRef remembers what this game session already persisted so that
-  // reinstate → re-eliminate replaces the stale result/game day instead of
-  // duplicating it in history, league and series.
-  const resultSavedRef = useRef(false);
-  const savedArtifactsRef = useRef<{ resultId: string; gameDayId?: string | undefined; seriesId?: string | undefined } | null>(null);
+  const savedResult = useRef<typeof finishedResult>(null);
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (mode === 'game' && tournamentFinished && finishedResult) {
-      clearCheckpoint();
-      if (!resultSavedRef.current) {
-        resultSavedRef.current = true;
-        const stale = savedArtifactsRef.current;
-        if (stale) {
-          deleteTournamentResult(stale.resultId);
-          if (stale.gameDayId) deleteGameDay(stale.gameDayId);
-          if (stale.seriesId) {
-            const staleSeries = loadAllSeries().find(s => s.id === stale.seriesId);
-            if (staleSeries) saveSeries(removeTournamentFromSeries(staleSeries, stale.resultId));
-          }
-        }
-        saveTournamentResult(finishedResult);
-        // A finished tournament is worth protecting from browser eviction.
-        void requestPersistentStorage();
-        let gameDayId: string | undefined;
-        // Auto-create GameDay when tournament is linked to a league
-        if (config.leagueId) {
-          const leagues = loadLeagues();
-          const league = leagues.find(l => l.id === config.leagueId);
-          if (league) {
-            const registeredPlayers = loadPlayerDatabase();
-            const existingCount = loadGameDaysForLeague(league.id).length;
-            const label = t('league.editor.gameDayLabel', { n: existingCount + 1 });
-            gameDayId = createGameDayFromResult(finishedResult, league, registeredPlayers, label).id;
-          }
-        }
-        // Auto-link result to series when tournament is linked to a series
-        let linkedSeriesId: string | undefined;
-        if (config.seriesId && finishedResult.id) {
-          const allSeries = loadAllSeries();
-          const series = allSeries.find(s => s.id === config.seriesId);
-          if (series) {
-            const updated = addTournamentToSeries(series, finishedResult.id);
-            saveSeries(updated);
-            linkedSeriesId = series.id;
-          }
-        }
-        savedArtifactsRef.current = { resultId: finishedResult.id, gameDayId, seriesId: linkedSeriesId };
-      }
-    }
-    if (!tournamentFinished) {
-      resultSavedRef.current = false;
-    }
-  }, [mode, tournamentFinished, finishedResult, config.leagueId, config.seriesId, t]);
-
-  // A new tournament (restart or back to setup) starts a fresh save session —
-  // earlier results must no longer be replaced.
-  useEffect(() => {
-    if (mode !== 'game') savedArtifactsRef.current = null;
-  }, [mode]);
+    if (mode !== 'game' || !tournamentFinished || !finishedResult ||
+        finishedResult.id !== session.id || savedResult.current === finishedResult) return;
+    savedResult.current = finishedResult;
+    void finalizeTournament(finishedResult, config, n => t('league.editor.gameDayLabel', { n }))
+      .then(() => { void requestPersistentStorage(); })
+      .catch(() => setFailedId(finishedResult.id));
+  }, [mode, tournamentFinished, finishedResult, session.id, config, t, attempt]);
 
   // Warn before navigating away during active tournament
   useEffect(() => {
@@ -800,6 +735,7 @@ function App() {
     timer,
     t,
     setters: {
+      setSession,
       setConfig,
       setSettings,
       setMode,
@@ -823,12 +759,7 @@ function App() {
     },
   });
 
-  // A restart begins a new save session — a result already saved before the
-  // restart stays in history and must not be replaced by the next finish.
-  const handleRestartTournament = useCallback(() => {
-    savedArtifactsRef.current = null;
-    handleRestart();
-  }, [handleRestart]);
+  const handleRestartTournament = handleRestart;
 
   // Destructure stable modal setters for useMemo dep array (avoids react-hooks/exhaustive-deps warning on `modals` object)
   const {
@@ -922,20 +853,6 @@ function App() {
     { setSettings, handleExitToSetup },
   );
 
-  // Remote Controller Mode — render ONLY the controller view, skip all other UI
-  if (isControllerMode && controllerPeerId) {
-    return (
-      <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-        <RemoteControllerView
-          hostPeerId={controllerPeerId}
-          secret={controllerSecret}
-          role={controllerRole}
-          onClose={() => window.close()}
-        />
-      </Suspense></SectionErrorBoundary>
-    );
-  }
-
   return (
     <>
     {printViewReady && (
@@ -996,8 +913,45 @@ function App() {
         {...headerCallbacks}
       />
 
+      {(storage === 'limited' || storage === 'failed' || recoveryDate || (mode === 'setup' && reviewCheckpoint && !session.id)) && (
+        <aside role="alert" className="p-3 text-center bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+          {t(storage === 'limited' ? 'storage.limited' : storage === 'failed' ? 'storage.warning' : recoveryDate ? 'storage.recovery' : 'checkpoint.review')}
+          <button className="min-h-11 px-3 underline" onClick={() => modals.setShowDataBackup(true)}>{t('backup.title')}</button>
+        </aside>
+      )}
+      {failedId === session.id && mode === 'game' && tournamentFinished && (
+        <aside role="alert" className="p-3 bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-100">
+          {t('storage.finishFailed')}
+          <button className="min-h-11 px-3 underline" onClick={() => {
+            savedResult.current = null;
+            setFailedId(null);
+            setAttempt(n => n + 1);
+          }}>{t('storage.retry')}</button>
+        </aside>
+      )}
+      {invalidShare && <aside role="alert" className="p-3 text-center bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+        {t('shared.invalid')}
+        <button className="min-h-11 px-2 underline" onClick={() => setInvalidShare(false)}>{t('common.close')}</button>
+      </aside>}
+      {importedTemplate && mode === 'setup' && (
+        <aside data-testid="shared-preview" className="mx-auto p-4 bg-sky-50 text-sky-950 dark:bg-sky-950 dark:text-sky-100">
+          <p>{t('shared.preview', { name: importedTemplate.name, levels: importedTemplate.levels.length, players: importedTemplate.players.length })}</p>
+          <div className="flex flex-wrap gap-2">
+            <button className="min-h-11 px-3 underline" onClick={() => setImportedTemplate(null)}>{t('common.cancel')}</button>
+            <button className="min-h-11 px-3 underline" onClick={() => {
+              saveTemplate(importedTemplate.name, importedTemplate);
+              setImportedTemplate(null);
+              showToast(t('interchange.templateImported'));
+            }}>{t('shared.copy')}</button>
+            <button className="min-h-11 px-3 font-bold underline" onClick={() => {
+              setConfig(importedTemplate);
+              setImportedTemplate(null);
+            }}>{t('shared.apply')}</button>
+          </div>
+        </aside>
+      )}
       {/* Main content */}
-      <main id="main-content" className="flex-1 flex">
+      <main tabIndex={-1} id="main-content" className="flex-1 flex">
         {mode === 'league' ? (
           /* League Mode */
           <Suspense fallback={<LoadingFallback />}><LeagueModeContainer
@@ -1046,7 +1000,6 @@ function App() {
             onDismissCheckpoint={dismissCheckpoint}
             onSwitchToGame={switchToGame}
             onConfirm={confirmBeforeAction}
-            startErrors={startErrors}
             onOpenBackup={() => modals.setShowDataBackup(true)}
             canUseMultiTable={canUseMultiTable}
             onOpenFeatureGate={openFeatureGate}
@@ -1095,11 +1048,11 @@ function App() {
       )}
 
       {/* Remote Control Modal */}
-      {showRemoteControl && mode === 'game' && (
+      {showRemoteControl && !modals.showShareHub && mode === 'game' && (
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <RemoteHostModal
             peerId={remoteHostPeerId ?? ''}
-            secret={remoteHostSecret ?? undefined}
+            access={remoteAccess}
             status={remoteHostStatus}
             controllerCount={remoteControllerCount}
             onClose={() => setShowRemoteControl(false)}
@@ -1112,13 +1065,13 @@ function App() {
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <ShareHub
             sessionId={remoteHostPeerId}
-            secret={remoteHostSecret ?? undefined}
+            access={remoteAccess}
             displayCount={displayCount}
             controllerCount={remoteControllerCount}
             localTVActive={tvWindowActive}
             onOpenLocalTV={handleToggleTVWindow}
             onToggleFullscreen={toggleFullscreen}
-            onClose={() => modals.setShowShareHub(false)}
+            onClose={() => { setShowRemoteControl(false); modals.setShowShareHub(false); }}
           />
         </Suspense></SectionErrorBoundary>
       )}
@@ -1293,7 +1246,7 @@ function App() {
       {/* Data backup & restore */}
       {modals.showDataBackup && (
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-          <DataBackupModal onClose={() => modals.setShowDataBackup(false)} />
+          <DataBackupModal onClose={() => { modals.setShowDataBackup(false); setRecoveryDate(fallbackUpdatedAt()); }} />
         </Suspense></SectionErrorBoundary>
       )}
 

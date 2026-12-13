@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { Language } from '../i18n/translations';
-import { warmVoiceCache } from '../domain/voiceCache';
+import { loadVoiceCacheState, warmVoiceCache } from '../domain/voiceCache';
 
 /**
  * Keep the voice files of the active language available offline. Runs once the
@@ -9,13 +9,13 @@ import { warmVoiceCache } from '../domain/voiceCache';
  */
 export function useVoiceCacheWarmup(language: Language, enabled: boolean): void {
   useEffect(() => {
-    if (!enabled || import.meta.env.DEV) return;
+    if (!enabled || import.meta.env.DEV || !loadVoiceCacheState()[language]) return;
     let cancelled = false;
     let running = false;
     const run = () => {
       if (cancelled || running) return;
       running = true;
-      void warmVoiceCache(language).finally(() => { running = false; });
+      void warmVoiceCache(language).catch(() => null).finally(() => { running = false; });
     };
     const timer = window.setTimeout(() => {
       const idle = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;

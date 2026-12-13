@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, memo } from 'react';
-import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Table, ExtendedLeagueStanding, DisplayScreenConfig, DisplayLayout, Currency, DisplayBranding } from '../../domain/types';
+import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Table, DisplayScreenConfig, DisplayLayout, Currency, DisplayBranding } from '../../domain/types';
 import { CURRENCY_SYMBOLS } from '../../domain/types';
 import { getLayoutConfig } from '../../domain/displayLayouts';
 import { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL } from '../../domain/configPersistence';
@@ -41,7 +41,7 @@ interface Props {
   tables?: Table[] | undefined;
   showDealerBadges?: boolean | undefined;
   leagueName?: string | undefined;
-  leagueStandings?: ExtendedLeagueStanding[] | undefined;
+  leagueStandings?: import('../../domain/displayChannel').DisplayStanding[] | undefined;
   sidePotData?: SidePotDisplayData | undefined;
   displayScreens?: DisplayScreenConfig[] | undefined;
   displayRotationInterval?: number | undefined;
@@ -567,7 +567,7 @@ export function DisplayMode({
               <SeatingScreen players={players} dealerIndex={dealerIndex} tables={tables} showDealerBadges={showDealerBadges} />
             )}
             {activeSecondary === 'league' && leagueName && leagueStandings && (
-              <LeagueScreen leagueName={leagueName} standings={leagueStandings} currency={currency} />
+              <LeagueScreen leagueName={leagueName} standings={leagueStandings} />
             )}
             {activeSecondary === 'sponsor' && branding && (
               <div className="h-full flex flex-col items-center justify-center gap-4 px-8 text-center animate-fade-in" data-testid="display-sponsor">

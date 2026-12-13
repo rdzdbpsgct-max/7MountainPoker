@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { Player } from '../domain/types';
-import { generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, parsePlayerNameList, applyPlayerNameList } from '../domain/logic';
+import { MAX_SETUP_PLAYERS, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, parsePlayerNameList, applyPlayerNameList } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 
@@ -33,8 +33,10 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
       .map((p) => p.name);
   }, []);
 
+  // Opening a larger existing tournament must never silently discard seats.
+  const maxPlayers = Math.max(MAX_SETUP_PLAYERS, players.length);
   const setPlayerCount = (count: number) => {
-    const clamped = Math.max(2, Math.min(20, count));
+    const clamped = Math.max(2, Math.min(maxPlayers, Math.round(count)));
     if (clamped > players.length) {
       const newPlayers = [...players];
       for (let i = players.length; i < clamped; i++) {
@@ -128,14 +130,14 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
   return (
     <div className="space-y-3">
       {/* Player count */}
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('playerManager.count')}</label>
+      <div id="setup-player-count" className="flex flex-wrap items-center gap-3">
+        <label className="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wider">{t('playerManager.count')}</label>
         <NumberStepper
           label={t('playerManager.count')}
           value={players.length}
           onChange={(n) => setPlayerCount(n)}
           min={2}
-          max={20}
+          max={maxPlayers}
           step={1}
         />
         <button
@@ -152,7 +154,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
       {/* Paste a name list (WhatsApp, spreadsheet, CSV) */}
       {showPaste && (
         <div className="space-y-2 p-3 rounded-xl border border-gray-200 dark:border-gray-700/40 bg-gray-50 dark:bg-gray-800/40 animate-fade-in">
-          <label className="block text-xs text-gray-600 dark:text-gray-400" htmlFor="player-paste-input">{t('playerManager.pasteHint')}</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-400" htmlFor="player-paste-input">{t('playerManager.pasteHint', { max: MAX_SETUP_PLAYERS })}</label>
           <textarea
             id="player-paste-input"
             value={pasteText}
@@ -164,7 +166,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
             className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
           />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400" aria-live="polite">
+            <span className="text-xs text-gray-600 dark:text-gray-400" aria-live="polite">
               {t('playerManager.pasteCount', { n: pastedNames.length })}
             </span>
             <button
@@ -196,7 +198,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               onDragOver={(e) => handleDragOver(e, i)}
               onDrop={(e) => handleDrop(e, i)}
               onDragEnd={handleDragEnd}
-              className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg transition-all ${
+              className={`flex items-center gap-0.5 sm:gap-1.5 sm:px-2 py-1.5 rounded-lg transition-all ${
                 draggedIndex === i ? 'opacity-40' : ''
               } ${
                 dragOverIndex === i && draggedIndex !== null
@@ -206,17 +208,17 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               style={dragOverIndex === i && draggedIndex !== null ? { borderTopColor: 'var(--accent-500)' } : undefined}
             >
               {/* Drag handle */}
-              <span className="cursor-grab active:cursor-grabbing text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-400 text-sm select-none" title={t('playerManager.dragTooltip')}>
+              <span className="hidden sm:inline cursor-grab active:cursor-grabbing text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-400 text-sm select-none" title={t('playerManager.dragTooltip')}>
                 ⠿
               </span>
 
               {/* Seat number */}
-              <span className="text-gray-500 dark:text-gray-400 text-xs w-5 text-right shrink-0">{i + 1}.</span>
+              <span className="text-gray-600 dark:text-gray-400 text-xs w-5 text-right shrink-0">{i + 1}.</span>
 
               {/* Dealer badge */}
               {i === dealerIndex ? (
                 <span
-                  className="w-5 h-5 rounded-full bg-red-600 text-white text-2xs font-bold flex items-center justify-center shrink-0 shadow-sm shadow-red-500/30"
+                  className="w-11 h-11 rounded-full bg-red-600 text-white text-2xs font-bold flex items-center justify-center shrink-0 shadow-sm shadow-red-500/30"
                   title={t('playerManager.dealer')}
                 >
                   D
@@ -224,8 +226,9 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               ) : (
                 <button
                   onClick={() => handleSetDealer(i)}
-                  className="w-5 h-5 rounded-full border border-gray-200 dark:border-gray-700/40 text-gray-500 dark:text-gray-400 hover:border-red-500 hover:text-red-400 text-2xs font-bold flex items-center justify-center shrink-0 transition-colors"
+                  className="w-11 h-11 rounded-full border border-gray-200 dark:border-gray-700/40 text-gray-600 dark:text-gray-400 hover:border-red-500 hover:text-red-400 text-2xs font-bold flex items-center justify-center shrink-0 transition-colors"
                   title={t('playerManager.setDealer')}
+                  aria-label={`D – ${t('playerManager.setDealer')} ${player.name}`}
                 >
                   D
                 </button>
@@ -240,7 +243,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
                 placeholder={t('playerManager.playerN', { n: i + 1 })}
                 aria-label={t('playerManager.playerN', { n: i + 1 })}
                 maxLength={50}
-                className={`flex-1 min-w-0 px-2 py-1 bg-white dark:bg-gray-800/80 border rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 transition-all duration-200 ${
+                className={`flex-1 min-w-0 min-h-11 px-2 py-1 bg-white dark:bg-gray-800/80 border rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 transition-all duration-200 ${
                   duplicateNames.has(player.name.trim().toLowerCase())
                     ? 'border-amber-500 dark:border-amber-500 focus:border-amber-500 focus:ring-amber-500/25'
                     : 'border-gray-300 dark:border-gray-700/60 focus:border-[var(--accent-500)] focus:ring-[var(--accent-ring)]'
@@ -252,7 +255,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               <button
                 onClick={() => handleMove(i, -1)}
                 disabled={i === 0}
-                className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 transition-colors"
+                className="min-w-11 min-h-11 flex justify-center items-center text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 transition-colors"
                 title={t('playerManager.moveUp')}
                 aria-label={t('playerManager.moveUp')}
               >
@@ -263,7 +266,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               <button
                 onClick={() => handleMove(i, 1)}
                 disabled={i === players.length - 1}
-                className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 transition-colors"
+                className="min-w-11 min-h-11 flex justify-center items-center text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-30 transition-colors"
                 title={t('playerManager.moveDown')}
                 aria-label={t('playerManager.moveDown')}
               >
@@ -287,7 +290,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
       {players.length >= 2 && !showShuffleConfirm && (
         <button
           onClick={() => setShowShuffleConfirm(true)}
-          className="px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200"
+          className="min-h-11 px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200"
           style={{ backgroundColor: 'var(--accent-700)' }}
         >
           🔀 {t('playerManager.shuffle')}
@@ -304,13 +307,13 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
           <div className="flex gap-2">
             <button
               onClick={() => setShowShuffleConfirm(false)}
-              className="flex-1 px-2 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-xs font-medium transition-colors"
+              className="min-h-11 flex-1 px-2 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-xs font-medium transition-colors"
             >
               {t('app.cancel')}
             </button>
             <button
               onClick={() => { handleShuffle(); setShowShuffleConfirm(false); }}
-              className="flex-1 px-2 py-1.5 bg-accent-700 text-white rounded-lg text-xs font-medium transition-colors"
+              className="min-h-11 flex-1 px-2 py-1.5 bg-accent-700 text-white rounded-lg text-xs font-medium transition-colors"
             >
               🔀 {t('playerManager.shuffleConfirmBtn')}
             </button>
@@ -320,7 +323,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
       {multiTableEnabled && onShuffleToTables && players.length >= 2 && (
         <button
           onClick={onShuffleToTables}
-          className="px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200"
+          className="min-h-11 px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200"
           style={{ backgroundColor: 'var(--accent-700)' }}
         >
           🎲 {t('players.shuffleToTables')}

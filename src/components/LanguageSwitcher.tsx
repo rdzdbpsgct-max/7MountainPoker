@@ -9,7 +9,7 @@ export function LanguageSwitcher() {
         title="Deutsch"
         aria-label={`DE – ${t('language.selectDE')}`}
         aria-pressed={language === 'de'}
-        className={`min-h-11 min-w-10 px-2.5 py-1.5 text-sm font-medium transition-colors ${
+        className={`min-h-11 min-w-11 px-2.5 py-1.5 text-sm font-medium transition-colors ${
           language === 'de'
             ? 'text-white'
             : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -23,7 +23,7 @@ export function LanguageSwitcher() {
         title="English"
         aria-label={`EN – ${t('language.selectEN')}`}
         aria-pressed={language === 'en'}
-        className={`min-h-11 min-w-10 px-2.5 py-1.5 text-sm font-medium transition-colors ${
+        className={`min-h-11 min-w-11 px-2.5 py-1.5 text-sm font-medium transition-colors ${
           language === 'en'
             ? 'text-white'
             : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'

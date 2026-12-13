@@ -13,8 +13,8 @@ interface AxeViolation {
   nodes: { target: string[] }[];
 }
 
-/** Run axe-core in the page and return serious/critical WCAG 2.1 A/AA violations. */
-async function seriousViolations(page: Page): Promise<AxeViolation[]> {
+/** Run axe-core in the page and return all WCAG 2.1 A/AA violations. */
+async function accessibilityViolations(page: Page): Promise<AxeViolation[]> {
   // Let finite enter animations settle — half-faded text would fail the contrast rule.
   await page.evaluate(() => Promise.all(
     document.getAnimations()
@@ -31,15 +31,15 @@ async function seriousViolations(page: Page): Promise<AxeViolation[]> {
     });
     return result.violations;
   });
-  return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  return violations;
 }
 
 function describeViolations(v: AxeViolation[]): string {
   return v.map((x) => `${x.id} (${x.impact}): ${x.help} → ${x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`).join('\n');
 }
 
-async function expectNoSeriousViolations(page: Page) {
-  const v = await seriousViolations(page);
+async function expectNoViolations(page: Page) {
+  const v = await accessibilityViolations(page);
   expect(v, describeViolations(v)).toEqual([]);
 }
 
@@ -49,15 +49,15 @@ test.describe('Accessibility (axe, WCAG 2.1 AA)', () => {
 
   test('setup screen', async ({ page }) => {
     await goToSetup(page);
-    await expectNoSeriousViolations(page);
+    await expectNoViolations(page);
   });
 
   test('game screen and settings dialog', async ({ page }) => {
     await startTournamentFast(page);
-    await expectNoSeriousViolations(page);
+    await expectNoViolations(page);
     await page.locator('button[title="Einstellungen"]').first().click();
     await expect(page.getByRole('dialog').first()).toBeVisible();
-    await expectNoSeriousViolations(page);
+    await expectNoViolations(page);
   });
 
   test('league mode with a new league', async ({ page }) => {
@@ -66,10 +66,10 @@ test.describe('Accessibility (axe, WCAG 2.1 AA)', () => {
     await page.locator('button:has-text("Neue Liga")').first().click();
     const modal = page.locator('.fixed.inset-0.z-50');
     await modal.locator('input').first().fill('A11y-Liga');
-    await expectNoSeriousViolations(page);
+    await expectNoViolations(page);
     await modal.locator('button').last().click();
     await expect(page.locator('button:has-text("Schnellstart")').first()).toBeVisible({ timeout: 10000 });
-    await expectNoSeriousViolations(page);
+    await expectNoViolations(page);
   });
 
   test('phone layout (390 px): no horizontal scroll, large controls', async ({ page }) => {
@@ -77,8 +77,42 @@ test.describe('Accessibility (axe, WCAG 2.1 AA)', () => {
     await startTournamentFast(page);
     const box = await page.getByTestId('play-pause').boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId('play-pause')).toBeInViewport({ ratio: 1 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await expectNoSeriousViolations(page);
+    await expectNoViolations(page);
   });
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`Mobile ${colorScheme}`, () => {
+    test.use({ colorScheme, bypassCSP: true, reducedMotion: 'reduce' });
+    test('keyboard focus and landscape wizard', async ({ page }) => {
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.goto('/');
+      const dialog = page.getByRole('dialog').first();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator(':focus')).toHaveCount(1);
+      await page.keyboard.press('Shift+Tab');
+      await expect(dialog.locator(':focus')).toHaveCount(1);
+      await page.getByTestId('wizard-next').click();
+      await expect(dialog.locator('[data-dialog-focus]')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+    });
+    test('tablet, playing and finished', async ({ page }) => {
+      await page.setViewportSize({ width: 820, height: 1180 });
+      await startTournamentFast(page);
+      await expect(page.getByTestId('play-pause')).toBeInViewport({ ratio: 1 });
+      await page.getByTestId('play-pause').click({ trial: true });
+      await expectNoViolations(page);
+      await page.setViewportSize({ width: 1400, height: 950 });
+      const out = page.getByText('Raus', { exact: true });
+      await expect(out).toHaveCount(8);
+      expect((await out.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      for (let i = 0; i < 7; i++) await out.first().click();
+      await expect(page.locator('#finished-title')).toBeFocused();
+      await expectNoViolations(page);
+    });
+  });
+}

@@ -1,6 +1,6 @@
 // Settle-up ("who pays whom") and payment tracking — pure functions, no React.
 
-import type { Player, TournamentConfig, TournamentResult } from './types';
+import type { EntryPaymentCents, Player, TournamentConfig, TournamentResult } from './types';
 
 /** Pseudo participant for the cash box / host (receives rake, pays added money). */
 export const BANK_ID = '__bank__';
@@ -21,18 +21,23 @@ export type SettlementMode =
   /** Nobody paid yet — everything is settled afterwards with as few transfers as possible. */
   | 'direct'
   /** All entries were paid into the cash box at the table — the box pays out winners. */
-  | 'cashBox';
+  | 'cashBox'
+  /** Some or all entries have payments recorded by the host. */
+  | 'recorded';
 
 export interface Settlement {
   mode: SettlementMode;
+  /** Remaining transfers after crediting payments. Economic balances stay in the result. */
   balances: SettlementBalance[];
-  /** Balance of the cash box (house fee minus added money, plus rounding / separate pots). */
+  /** Amount still owed to (positive) or by (negative) the cash box. */
   bank: number;
+  /** Gross amounts before offsetting winnings. Missing on shared and older results. */
+  payments: { paid: number; open: number } | null;
   transfers: SettlementTransfer[];
 }
 
-const cents = (n: number) => Math.round(n * 100);
-const fromCents = (n: number) => n / 100;
+export const cents = (n: number) => Number.isFinite(n) ? Math.round(n * 100) : 0;
+export const fromCents = (n: number) => n / 100;
 
 /**
  * Greedy minimal-transfer matching: the largest debtor pays the largest creditor.
@@ -64,28 +69,34 @@ export function minimizeTransfers(balances: SettlementBalance[]): SettlementTran
   return transfers;
 }
 
-/** Build the settle-up for a finished tournament. */
+/** Credit payments once. Only untracked games need a manual cash-box assumption. */
 export function computeSettlement(result: TournamentResult, mode: SettlementMode = 'direct'): Settlement {
-  const balances: SettlementBalance[] = result.players.map((p) => ({
-    name: p.name,
-    net: fromCents(cents(Number.isFinite(p.netBalance) ? p.netBalance : 0)),
-  }));
-  const playerSumCents = balances.reduce((sum, b) => sum + cents(b.net), 0);
-  // Whatever the players win or lose in total ends up in (or comes from) the cash box.
-  const bank = playerSumCents === 0 ? 0 : fromCents(-playerSumCents);
-
-  if (mode === 'cashBox') {
-    // Entries are already in the box: the box pays each player their winnings (payout + bounties).
-    const transfers = result.players
-      .map((p) => ({ name: p.name, income: cents(p.payout + (p.bountyEarned ?? 0)) }))
-      .filter((p) => p.income > 0)
-      .sort((a, b) => b.income - a.income || a.name.localeCompare(b.name))
-      .map((p) => ({ from: BANK_ID, to: p.name, amount: fromCents(p.income) }));
-    return { mode, balances, bank, transfers };
-  }
-
-  const participants = cents(bank) !== 0 ? [...balances, { name: BANK_ID, net: bank }] : balances;
-  return { mode, balances, bank, transfers: minimizeTransfers(participants) };
+  const hasPayments = result.players.some((p) => cents(p.paidAmount ?? 0) > 0);
+  const known = result.players.every((p) => p.paidAmount !== undefined && Number.isFinite(p.paidAmount) && p.paidAmount >= 0);
+  const useCashBox = !hasPayments && mode === 'cashBox';
+  let paid = 0;
+  let open = 0;
+  let bankCents = 0;
+  const balances = result.players.map((p) => {
+    const income = cents(p.payout) + cents(p.bountyEarned ?? 0);
+    const net = cents(p.netBalance);
+    const cost = p.totalCost === undefined ? income - net : cents(p.totalCost);
+    const credited = Math.max(0, cents(p.paidAmount ?? 0));
+    paid += credited;
+    open += p.entryPayments?.reduce((sum, entry) => sum + entry.open, 0) ?? Math.max(0, cost - credited);
+    const remaining = useCashBox ? income : net + credited;
+    bankCents -= remaining;
+    return { name: p.name, net: fromCents(remaining) };
+  });
+  const bank = fromCents(bankCents);
+  const participants = bankCents !== 0 ? [...balances, { name: BANK_ID, net: bank }] : balances;
+  return {
+    mode: hasPayments ? 'recorded' : useCashBox ? 'cashBox' : 'direct',
+    payments: known ? { paid: fromCents(paid), open: fromCents(open) } : null,
+    balances,
+    bank,
+    transfers: minimizeTransfers(participants),
+  };
 }
 
 /** Plain-text settle-up (WhatsApp friendly). `bankLabel` replaces the cash-box id. */
@@ -112,17 +123,25 @@ export function formatSettlementAsText(
 
 type PaymentConfig = Pick<TournamentConfig, 'buyIn' | 'rebuy' | 'addOn' | 'bounty'>;
 
+/** One entry, in cents. A corrected rebuy can leave a credit to refund. */
+export function computeEntryPaymentCents(player: Player, config: PaymentConfig): EntryPaymentCents {
+  const buyIn = cents(config.buyIn);
+  const rebuys = player.rebuys * (config.rebuy.enabled ? cents(config.rebuy.rebuyCost) : buyIn);
+  const addOn = player.addOn ? (config.addOn.enabled ? cents(config.addOn.cost) : buyIn) : 0;
+  const bounty = config.bounty.enabled ? cents(config.bounty.amount) : 0;
+  const due = buyIn + rebuys + addOn + bounty;
+  const paid = Math.max(0, cents(player.paidAmount ?? 0));
+  return { buyIn, rebuys, addOn, bounty, due, paid, open: Math.max(0, due - paid) };
+}
+
 /** What this player (entry) owes in total right now: buy-in, bounty, rebuys, add-on. */
 export function computePlayerDue(player: Player, config: PaymentConfig): number {
-  const rebuyCost = config.rebuy.enabled ? config.rebuy.rebuyCost : config.buyIn;
-  const addOnCost = config.addOn.enabled ? config.addOn.cost : config.buyIn;
-  const bounty = config.bounty.enabled ? config.bounty.amount : 0;
-  return fromCents(cents(config.buyIn + bounty + player.rebuys * rebuyCost + (player.addOn ? addOnCost : 0)));
+  return fromCents(computeEntryPaymentCents(player, config).due);
 }
 
 /** Amount this player still has to pay (never negative). */
 export function computePlayerOpen(player: Player, config: PaymentConfig): number {
-  return fromCents(Math.max(0, cents(computePlayerDue(player, config)) - cents(player.paidAmount ?? 0)));
+  return fromCents(computeEntryPaymentCents(player, config).open);
 }
 
 export interface PaymentSummary {
@@ -139,12 +158,11 @@ export function computePaymentSummary(players: Player[], config: PaymentConfig):
   let open = 0;
   let openCount = 0;
   for (const p of players) {
-    const d = cents(computePlayerDue(p, config));
-    const o = cents(computePlayerOpen(p, config));
-    due += d;
-    paid += Math.min(d, cents(p.paidAmount ?? 0));
-    open += o;
-    if (o > 0) openCount++;
+    const entry = computeEntryPaymentCents(p, config);
+    due += entry.due;
+    paid += entry.paid;
+    open += entry.open;
+    if (entry.open > 0) openCount++;
   }
   return { due: fromCents(due), paid: fromCents(paid), open: fromCents(open), openCount };
 }

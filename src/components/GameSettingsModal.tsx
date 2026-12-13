@@ -1,4 +1,5 @@
-import { memo, lazy, Suspense, useEffect, useCallback } from 'react';
+import { memo, lazy, Suspense } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Settings } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
@@ -42,21 +43,14 @@ export const GameSettingsModal = memo(function GameSettingsModal({
 }: Props) {
   const { t } = useTranslation();
 
-  const handleEscape = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'Escape') onClose();
-  }, [onClose]);
-
-  useEffect(() => {
-    if (!open) return;
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [open, handleEscape]);
+  const dialogRef = useDialogA11y(onClose, { isolate: true, open });
 
   if (!open) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:p-8"
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={t('settings.modalTitle')}
@@ -76,7 +70,7 @@ export const GameSettingsModal = memo(function GameSettingsModal({
           </h2>
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="min-w-11 min-h-11 p-1.5 text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label={t('shared.close')}
           >
             {String.fromCodePoint(0x2715)}

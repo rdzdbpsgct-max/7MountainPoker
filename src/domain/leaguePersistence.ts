@@ -6,9 +6,12 @@ import type {
   GameDay,
 } from './types';
 import { parseConfigObject } from './configPersistence';
-import { loadTournamentHistory, saveTournamentResult } from './historyPersistence';
+import { validCompetition, parseImportJSON } from './importValidation';
+import { generateId } from './helpers';
+import { syncPlayersToDatabase } from './playerDatabase';
+import { loadTournamentHistory, saveTournamentResults } from './historyPersistence';
 import { loadGameDaysForLeague, saveGameDay, deleteGameDay } from './league';
-import { getCached, setCachedItem, deleteCachedItem } from './storage';
+import { saveAtomically, getCached, setCachedItem, deleteCachedItem } from './storage';
 
 // ---------------------------------------------------------------------------
 // Leagues (backed by IndexedDB cache layer)
@@ -91,10 +94,12 @@ export function exportLeagueToJSON(league: League): string {
 /** Parse a JSON string into a LeagueExport, or null if invalid. */
 export function parseLeagueFile(json: string): LeagueExport | null {
   try {
-    const parsed = JSON.parse(json);
+    const parsed = parseImportJSON(json) as LeagueExport;
     if (!parsed || typeof parsed !== 'object') return null;
     if (!parsed.league || typeof parsed.league.id !== 'string' || typeof parsed.league.name !== 'string') return null;
-    if (!Array.isArray(parsed.results)) return null;
+    if (parsed.version !== 1 && parsed.version !== 2) return null;
+    if (!validCompetition([parsed.league], parsed.results, parsed.gameDays ?? [])) return null;
+    if (parsed.results.some(r => r.leagueId !== undefined && r.leagueId !== parsed.league.id)) return null;
     // Normalize defaultConfig if present (backward compat)
     if (parsed.league.defaultConfig && typeof parsed.league.defaultConfig === 'object') {
       const normalized = parseConfigObject(parsed.league.defaultConfig as Record<string, unknown>);
@@ -113,42 +118,26 @@ export function parseLeagueFile(json: string): LeagueExport | null {
 }
 
 /** Import a league from exported data. Generates new IDs to avoid collisions. */
-export function importLeague(data: LeagueExport): League {
-  // Generate new ID to avoid collisions
-  const newLeagueId = `league_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  const league: League = {
-    ...data.league,
-    id: newLeagueId,
-  };
-  saveLeague(league);
-
-  // Import linked tournament results with updated leagueId and new IDs (cap to prevent DoS)
-  // Validate each result has a valid players array to prevent partial import corruption
-  const cappedResults = data.results.slice(0, 100);
-  for (const result of cappedResults) {
-    if (!result || !Array.isArray(result.players)) continue; // skip malformed results
-    saveTournamentResult({
-      ...result,
-      id: `result_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-      leagueId: newLeagueId,
-    });
-  }
-
-  // v2: Import game days with updated leagueId and cleared orphaned registeredPlayerId (cap to 200)
-  if (data.gameDays && data.gameDays.length > 0) {
-    for (const gd of data.gameDays.slice(0, 200)) {
-      if (!gd || !Array.isArray(gd.participants)) continue; // skip malformed game days
+export async function importLeague(data: LeagueExport): Promise<League> {
+  const validated = parseLeagueFile(JSON.stringify(data));
+  if (!validated) throw new Error('Invalid league');
+  const league = { ...validated.league, id: generateId() };
+  const idMap = new Map(validated.results.map(r => [r.id, generateId()]));
+  const results = validated.results.map(r => ({
+    ...r, id: idMap.get(r.id)!, leagueId: league.id,
+    configSnapshot: r.configSnapshot ? { ...r.configSnapshot, leagueId: league.id, seriesId: undefined } : undefined,
+  }));
+  await saveAtomically(() => {
+    saveLeague(league);
+    saveTournamentResults(results);
+    syncPlayersToDatabase(results.flatMap(r => r.players.map(p => p.name)));
+    for (const day of validated.gameDays ?? []) {
       saveGameDay({
-        ...gd,
-        id: `gd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        leagueId: newLeagueId,
-        participants: gd.participants?.map(p => ({
-          ...p,
-          registeredPlayerId: undefined,
-        })),
+        ...day, id: generateId(), leagueId: league.id,
+        tournamentResultId: day.tournamentResultId ? idMap.get(day.tournamentResultId) : undefined,
+        participants: day.participants.map(p => ({ ...p, registeredPlayerId: undefined })),
       });
     }
-  }
-
+  });
   return league;
 }

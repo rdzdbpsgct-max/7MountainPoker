@@ -3,6 +3,7 @@ import type { TournamentConfig, TournamentCheckpoint, Settings } from '../domain
 import type { AppFeature } from '../domain/entitlements';
 import { useTranslation } from '../i18n';
 import { ChevronIcon } from './ChevronIcon';
+import { collectStartIssues, type StartField } from '../domain/startValidation';
 import { SetupTabs } from './SetupTabs';
 import { SetupTabBasis } from './SetupTabBasis';
 import { SetupTabPlayers } from './SetupTabPlayers';
@@ -20,7 +21,6 @@ interface Props {
   onDismissCheckpoint: () => void;
   onSwitchToGame: () => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
-  startErrors: string[];
   onOpenBackup: () => void;
   canUseMultiTable?: boolean | undefined;
   onOpenFeatureGate?: ((feature: AppFeature) => void) | undefined;
@@ -37,12 +37,13 @@ export function SetupPage({
   onDismissCheckpoint,
   onSwitchToGame,
   onConfirm,
-  startErrors,
   onOpenBackup,
   canUseMultiTable,
   onOpenFeatureGate,
 }: Props) {
   const { t } = useTranslation();
+  const issues = useMemo(() => collectStartIssues(config, t), [config, t]);
+  const startErrors = issues.map(issue => issue.message);
 
   // --- Tab state (persisted in sessionStorage) ---
   const [activeTab, setActiveTab] = useState<number>(() => {
@@ -67,6 +68,21 @@ export function SetupPage({
     setSlideDirection(clamped > activeTabRef.current ? 'right' : 'left');
     setActiveTab(clamped);
   }, []);
+
+  const focusIssue = (field: StartField) => {
+    const target = field === 'players' ? 1 : field === 'league' ? 0 : 2;
+    goToTab(target);
+    requestAnimationFrame(() => {
+      const area = document.getElementById(field === 'players' ? 'setup-player-count' : 'setup-' + field) ?? document.getElementById('setup-content');
+      const toggle = area?.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
+      if (toggle && area?.id !== 'setup-content' && field !== 'players') toggle.click();
+      requestAnimationFrame(() => {
+        const input = area?.querySelector<HTMLElement>('input:not([type="hidden"]):not(:disabled), select, button:not(:disabled)');
+        input?.scrollIntoView({ block: 'center' });
+        input?.focus({ preventScroll: true });
+      });
+    });
+  };
 
   // --- Tab status computation ---
   const tabStatus = useMemo(() => ({
@@ -129,6 +145,7 @@ export function SetupPage({
         onPointerUp={onPointerUp}
       >
         <div
+          id="setup-content"
           key={activeTab}
           className={`max-w-2xl mx-auto p-3 sm:p-6 ${
             slideDirection === 'right' ? 'animate-slide-in-right' : 'animate-slide-in-left'
@@ -144,6 +161,8 @@ export function SetupPage({
               onSwitchToGame={onSwitchToGame}
               onConfirm={onConfirm}
               startErrors={startErrors}
+              onFix={focusIssue}
+              issues={issues}
               onOpenBackup={onOpenBackup}
             />
           )}
@@ -178,7 +197,7 @@ export function SetupPage({
         </div>
 
         {/* Inline validation errors (shown on tabs 0-2, not on Review which has its own display) */}
-        {activeTab < 3 && startErrors.length > 0 && (
+        {activeTab > 0 && activeTab < 3 && startErrors.length > 0 && (
           <div className="max-w-2xl mx-auto px-3 sm:px-6 pb-2">
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-500/30 rounded-xl text-sm overflow-hidden">
               <button

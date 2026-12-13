@@ -2,6 +2,7 @@ import { memo } from 'react';
 import type { Settings, AccentColor, BackgroundImage } from '../domain/types';
 import { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL } from '../domain/configPersistence';
 import { DISPLAY_LAYOUTS } from '../domain/logic';
+import { GAME_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 import { useTheme } from '../theme';
@@ -27,7 +28,7 @@ function CheckBox({ checked, onChange }: { checked: boolean; onChange: () => voi
       role="switch"
       aria-checked={checked}
       onClick={onChange}
-      className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] focus-visible:outline-none ${
+      className={`w-11 h-11 rounded-md flex items-center justify-center shrink-0 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] focus-visible:outline-none ${
         checked
           ? 'shadow-sm'
           : 'bg-gray-200 dark:bg-gray-700/80 border border-gray-300 dark:border-gray-600/60'
@@ -74,7 +75,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
 
   return (
     <div className="space-y-3">
-      <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">{t('settings.title')}</h3>
+      <h3 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">{t('settings.title')}</h3>
 
       {/* Section 1: Audio Quick-Access (Sound + Volume) */}
       <CollapsibleSubSection title={t('settings.sectionAudio' as Parameters<typeof t>[0])} defaultOpen={true}>
@@ -86,7 +87,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
           {settings.soundEnabled && (
             <>
               <div className="flex items-center gap-3 pl-1">
-                <span className="text-xs text-gray-500 dark:text-gray-400 w-20 shrink-0">{t('settings.volume')}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-400 w-20 shrink-0">{t('settings.volume')}</span>
                 <input
                   type="range"
                   min={0}
@@ -98,7 +99,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                   style={{ accentColor: 'var(--accent-500)' }}
                   aria-label={t('settings.volume')}
                 />
-                <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums w-8 text-right">{settings.volume}%</span>
+                <span className="text-xs text-gray-600 dark:text-gray-400 tabular-nums w-8 text-right">{settings.volume}%</span>
               </div>
               <SoundTestButton soundEnabled={settings.soundEnabled} voiceEnabled={settings.voiceEnabled} className="pt-1" />
               <div className="space-y-2 pt-2">
@@ -146,7 +147,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                 inputClassName="w-16"
                 label={t('settings.callTheClock')}
               />
-              <span className="text-xs text-gray-500 dark:text-gray-400">s</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400">s</span>
             </div>
           </div>
           <button
@@ -263,7 +264,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                   }`}
                 >
                   <div className="font-medium text-gray-900 dark:text-gray-100">{layoutLocked ? '\u{1F512} ' : ''}{t(l.labelKey as Parameters<typeof t>[0])}</div>
-                  <div className="text-gray-500 dark:text-gray-400 mt-0.5">{t(l.descKey as Parameters<typeof t>[0])}</div>
+                  <div className="text-gray-600 dark:text-gray-400 mt-0.5">{t(l.descKey as Parameters<typeof t>[0])}</div>
                 </button>
                 );
               })}
@@ -314,7 +315,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                 inputClassName="w-16"
                 label={t('display.rotationInterval' as Parameters<typeof t>[0])}
               />
-              <span className="text-xs text-gray-500 dark:text-gray-400">s</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400">s</span>
             </div>
           </div>
 
@@ -330,7 +331,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
 
       {/* Keyboard shortcuts reference */}
       <div className="pt-2 border-t border-gray-200/60 dark:border-gray-700/30">
-        <h4 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">{t('settings.shortcuts')}</h4>
+        <h4 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest mb-1.5">{t('settings.shortcuts')}</h4>
         <label className="flex items-center justify-between cursor-pointer mb-2">
           <span className="text-sm text-gray-700 dark:text-gray-300">{t('settings.keyboardShortcutsEnabled')}</span>
           <CheckBox
@@ -338,12 +339,19 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
             onChange={() => onChange({ ...settings, keyboardShortcutsEnabled: settings.keyboardShortcutsEnabled === false })}
           />
         </label>
-        <div className={`grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400 ${settings.keyboardShortcutsEnabled === false ? 'opacity-50' : ''}`}>
-          <span className="flex items-center gap-1.5"><kbd className="inline-flex items-center justify-center min-w-[1.75rem] px-1.5 py-0.5 bg-white dark:bg-gray-800/60 rounded border border-gray-200/80 dark:border-gray-700/40 text-gray-500 dark:text-gray-400 text-2xs font-mono">Space</kbd> {t('settings.shortcutStartPause')}</span>
-          <span className="flex items-center gap-1.5"><kbd className="inline-flex items-center justify-center min-w-[1.75rem] px-1.5 py-0.5 bg-white dark:bg-gray-800/60 rounded border border-gray-200/80 dark:border-gray-700/40 text-gray-500 dark:text-gray-400 text-2xs font-mono">N</kbd> {t('settings.shortcutNext')}</span>
-          <span className="flex items-center gap-1.5"><kbd className="inline-flex items-center justify-center min-w-[1.75rem] px-1.5 py-0.5 bg-white dark:bg-gray-800/60 rounded border border-gray-200/80 dark:border-gray-700/40 text-gray-500 dark:text-gray-400 text-2xs font-mono">V</kbd> {t('settings.shortcutPrevious')}</span>
-          <span className="flex items-center gap-1.5"><kbd className="inline-flex items-center justify-center min-w-[1.75rem] px-1.5 py-0.5 bg-white dark:bg-gray-800/60 rounded border border-gray-200/80 dark:border-gray-700/40 text-gray-500 dark:text-gray-400 text-2xs font-mono">R</kbd> {t('settings.shortcutReset')}</span>
-          <span className="flex items-center gap-1.5"><kbd className="inline-flex items-center justify-center min-w-[1.75rem] px-1.5 py-0.5 bg-white dark:bg-gray-800/60 rounded border border-gray-200/80 dark:border-gray-700/40 text-gray-500 dark:text-gray-400 text-2xs font-mono">C</kbd> {t('settings.shortcutClock')}</span>
+        <div className={`grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-400 ${settings.keyboardShortcutsEnabled === false ? 'opacity-50' : ''}`}>
+          {([
+            [GAME_SHORTCUTS.startPause, t('settings.shortcutStartPause')],
+            [GAME_SHORTCUTS.next, t('settings.shortcutNext')],
+            [GAME_SHORTCUTS.previous, t('settings.shortcutPrevious')],
+            [GAME_SHORTCUTS.reset, t('settings.shortcutReset')],
+            [GAME_SHORTCUTS.clock, t('settings.shortcutClock')],
+          ] as const).map(([key, label]) => (
+            <span key={key} className="flex items-center gap-1.5">
+              <kbd className="inline-flex items-center justify-center min-w-[1.75rem] px-1.5 py-0.5 bg-white dark:bg-gray-800/60 rounded border border-gray-200/80 dark:border-gray-700/40 text-gray-600 dark:text-gray-400 text-2xs font-mono">{key}</kbd>
+              {label}
+            </span>
+          ))}
         </div>
       </div>
     </div>

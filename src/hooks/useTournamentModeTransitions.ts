@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { SetStateAction } from 'react';
 import type { Settings, TableMove, TournamentCheckpoint, TournamentConfig, TournamentEvent } from '../domain/types';
-import { clearCheckpoint, computeResumedPosition, distributePlayersToTables, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
+import { generateId, clearCheckpoint, computeResumedPosition, distributePlayersToTables, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
 import { announceTournamentStart, cancelSpeech, initSpeech } from '../domain/speech';
 import { showToast } from '../domain/toast';
 import type { TranslationKey } from '../i18n';
@@ -11,7 +11,7 @@ type AppMode = 'setup' | 'game' | 'league';
 export interface TimerModeTransitions {
   restart: () => void;
   resetLevel: () => void;
-  restoreLevel: (levelIndex: number, remainingSeconds: number) => void;
+  restoreLevel: (levelIndex: number, remainingSeconds: number, levels: TournamentConfig['levels']) => void;
   start?: (() => void) | undefined;
 }
 
@@ -33,6 +33,7 @@ export interface TransitionState {
 
 /** All setState dispatchers used during mode transitions. */
 export interface TransitionSetters {
+  setSession: (session: { id: string; restored: boolean }) => void;
   setConfig: (value: SetStateAction<TournamentConfig>) => void;
   setSettings: (value: SetStateAction<Settings>) => void;
   setMode: (value: SetStateAction<AppMode>) => void;
@@ -67,7 +68,8 @@ interface UseTournamentModeTransitionsParams {
 
 function resetPlayerForNewTournament(player: TournamentConfig['players'][number]) {
   return {
-    ...player,
+    id: player.id,
+    name: player.name,
     rebuys: 0,
     addOn: false,
     status: 'active' as const,
@@ -75,6 +77,23 @@ function resetPlayerForNewTournament(player: TournamentConfig['players'][number]
     eliminatedBy: null,
     knockouts: 0,
   };
+}
+
+export function freshTournament(prev: TournamentConfig): TournamentConfig {
+  const resetPlayers = prev.players.filter(p => !p.originalPlayerId).map(resetPlayerForNewTournament);
+
+  let updatedTables = prev.tables;
+  if (updatedTables && updatedTables.length > 0) {
+    const playerIds = resetPlayers.map((player) => player.id);
+    updatedTables = distributePlayersToTables(playerIds, updatedTables);
+    updatedTables = updatedTables.map((table) => {
+      if (table.status !== 'active') return table;
+      const firstOccupiedSeat = table.seats.find((seat) => seat.playerId !== null);
+      return { ...table, dealerSeat: firstOccupiedSeat?.seatNumber ?? null };
+    });
+  }
+
+  return { ...prev, players: resetPlayers, tables: updatedTables };
 }
 
 export function useTournamentModeTransitions({
@@ -86,6 +105,7 @@ export function useTournamentModeTransitions({
 }: UseTournamentModeTransitionsParams) {
   const { config, settings, pendingCheckpoint } = state;
   const {
+    setSession,
     setConfig,
     setSettings,
     setMode,
@@ -105,26 +125,12 @@ export function useTournamentModeTransitions({
   const [showSeatingOverlay, setShowSeatingOverlay] = useState(false);
 
   const switchToGame = useCallback(() => {
+    setSession({ id: generateId(), restored: false });
     // Starting a fresh tournament supersedes any stale recoverable checkpoint.
     clearCheckpoint();
     setPendingCheckpoint(null);
 
-    setConfig((prev) => {
-      const resetPlayers = prev.players.map(resetPlayerForNewTournament);
-
-      let updatedTables = prev.tables;
-      if (updatedTables && updatedTables.length > 0) {
-        const playerIds = resetPlayers.map((player) => player.id);
-        updatedTables = distributePlayersToTables(playerIds, updatedTables);
-        updatedTables = updatedTables.map((table) => {
-          if (table.status !== 'active') return table;
-          const firstOccupiedSeat = table.seats.find((seat) => seat.playerId !== null);
-          return { ...table, dealerSeat: firstOccupiedSeat?.seatNumber ?? null };
-        });
-      }
-
-      return { ...prev, players: resetPlayers, tables: updatedTables };
-    });
+    setConfig(freshTournament);
 
     setAddOnEndLevelIndex(null);
     setRecentTableMoves([]);
@@ -146,6 +152,7 @@ export function useTournamentModeTransitions({
     }
   }, [
     config.tables,
+    setSession,
     setConfig,
     setPendingCheckpoint,
     setAddOnEndLevelIndex,
@@ -210,6 +217,7 @@ export function useTournamentModeTransitions({
       showToast(t('checkpoint.seriesMissing'));
     }
 
+    setSession({ id: pendingCheckpoint.tournamentId ?? generateId(), restored: true });
     setConfig(sanitizedConfig);
     setSettings(pendingCheckpoint.settings);
     const resumeRunning = continueClock && pendingCheckpoint.timer.wasRunning === true;
@@ -222,12 +230,13 @@ export function useTournamentModeTransitions({
         pendingCheckpoint.timer.remainingSeconds,
         Number.isFinite(elapsed) ? elapsed : 0,
       );
-      timer.restoreLevel(pos.levelIndex, pos.remainingSeconds);
+      timer.restoreLevel(pos.levelIndex, pos.remainingSeconds, sanitizedConfig.levels);
       if (pos.remainingSeconds > 0) timer.start?.();
     } else {
       timer.restoreLevel(
         pendingCheckpoint.timer.currentLevelIndex,
         pendingCheckpoint.timer.remainingSeconds,
+        sanitizedConfig.levels,
       );
     }
     // Restore tournament events from checkpoint (if available)
@@ -243,6 +252,7 @@ export function useTournamentModeTransitions({
     setMode('game');
   }, [
     pendingCheckpoint,
+    setSession,
     setConfig,
     setSettings,
     timer,
@@ -275,16 +285,12 @@ export function useTournamentModeTransitions({
       t('confirm.restartTournament.message'),
       t('confirm.restartTournament.confirm'),
       () => {
+        setSession({ id: generateId(), restored: false });
+        setTournamentEvents([]);
         clearCheckpoint();
         setPendingCheckpoint(null);
         timer.restart();
-        setConfig((prev) => ({
-          ...prev,
-          players: prev.players.map((player) => ({
-            ...resetPlayerForNewTournament(player),
-            chips: undefined,
-          })),
-        }));
+        setConfig(freshTournament);
         setAddOnEndLevelIndex(null);
         setHandForHandActive(false);
         setShowSeatingOverlay(false);
@@ -295,6 +301,8 @@ export function useTournamentModeTransitions({
     confirmBeforeAction,
     t,
     timer,
+    setSession,
+    setTournamentEvents,
     setConfig,
     setPendingCheckpoint,
     setAddOnEndLevelIndex,

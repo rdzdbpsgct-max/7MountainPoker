@@ -149,7 +149,7 @@ export const PlayerPanel = memo(function PlayerPanel({
           <p className="text-amber-700 dark:text-amber-300 text-sm font-medium">
             {t('playerPanel.addOnAvailable')}
           </p>
-          <p className="text-amber-600 dark:text-amber-500/70 text-xs mt-0.5">
+          <p className="text-amber-800 dark:text-amber-300 text-xs mt-0.5">
             {addOnConfig.cost} {sym} → +{addOnConfig.chips.toLocaleString()} {t('unit.chips')}
           </p>
         </div>
@@ -158,21 +158,21 @@ export const PlayerPanel = memo(function PlayerPanel({
       {/* Stack Tracking */}
       {onInitStacks && onClearStacks && (
         <div className="flex items-center justify-between">
-          <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+          <h3 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
             {t('playerPanel.stackTracking')}
           </h3>
           <div className="flex gap-1">
             {!hasAnyStacks ? (
               <button
                 onClick={onInitStacks}
-                className="px-2.5 py-1 rounded-md text-2xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
+                className="min-h-11 min-w-11 px-2.5 py-1 rounded-md text-2xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
               >
                 {t('playerPanel.initStacks')}
               </button>
             ) : (
               <button
                 onClick={onClearStacks}
-                className="px-2.5 py-1 rounded-md text-2xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
+                className="min-h-11 min-w-11 px-2.5 py-1 rounded-md text-2xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
               >
                 {t('playerPanel.clearStacks')}
               </button>
@@ -188,7 +188,8 @@ export const PlayerPanel = memo(function PlayerPanel({
           value={playerFilter}
           onChange={(e) => setPlayerFilter(e.target.value)}
           placeholder={t('playerPanel.searchPlayers')}
-          className="w-full px-2 py-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] mb-2"
+          aria-label={t('playerPanel.searchPlayers')}
+          className="w-full min-h-11 px-2 py-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] mb-2"
         />
       )}
 
@@ -206,13 +207,19 @@ export const PlayerPanel = memo(function PlayerPanel({
             </span>
           </div>
           <ul className="space-y-1" role="list">
-            {players.map((player) => {
+            {players.map((player, index) => {
+              const originalId = player.originalPlayerId ?? player.id;
+              const entryNumber = player.originalPlayerId
+                ? 1 + players.slice(0, index).filter((p) => (p.originalPlayerId ?? p.id) === originalId).length
+                : 1;
+              const name = player.originalPlayerId || player.reEntryCount
+                ? t('settle.entry', { name: player.name, n: entryNumber }) : player.name;
               const open = computePlayerOpen(player, paymentConfig);
               const due = computePlayerDue(player, paymentConfig);
               return (
                 <li key={player.id} className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-gray-100/60 dark:bg-gray-800/30">
                   <span className={`text-sm truncate ${player.status === 'eliminated' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
-                    {player.name}
+                    {name}
                   </span>
                   <button
                     type="button"
@@ -220,9 +227,9 @@ export const PlayerPanel = memo(function PlayerPanel({
                     data-testid={`pay-toggle-${player.id}`}
                     aria-pressed={open === 0}
                     aria-label={open > 0
-                      ? t('payments.markPaid', { name: player.name, amount: `${open.toFixed(2)} ${sym}` })
-                      : t('payments.markOpen', { name: player.name })}
-                    className={`min-h-9 shrink-0 px-2.5 rounded-md text-xs font-semibold tabular-nums border ${
+                      ? t('payments.markPaid', { name, amount: `${open.toFixed(2)} ${sym}` })
+                      : t('payments.markOpen', { name })}
+                    className={`min-h-11 shrink-0 px-2.5 rounded-md text-xs font-semibold tabular-nums border ${
                       open > 0
                         ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700/50'
                         : 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/50'
@@ -242,14 +249,14 @@ export const PlayerPanel = memo(function PlayerPanel({
       {/* Active Players */}
       <div>
         <div className="space-y-1">
-          <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+          <h3 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
             {t('playerPanel.activePlayers')} ({allActivePlayers.length}{filterLower ? ` / ${activePlayers.length}` : ''})
           </h3>
           <div className="flex flex-wrap items-center gap-1">
             {lateRegOpen && onAddLatePlayer && (
               <button
                 onClick={onAddLatePlayer}
-                className="px-2 py-1 rounded-md text-2xs font-medium transition-colors"
+                className="min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium transition-colors"
                 style={{ backgroundColor: 'color-mix(in srgb, var(--accent-500) 15%, transparent)', color: 'var(--accent-text)', border: '1px solid color-mix(in srgb, var(--accent-500) 30%, transparent)' }}
                 title={t('lateReg.addPlayer')}
               >
@@ -261,7 +268,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 onClick={() => setShowPayments((v) => !v)}
                 aria-pressed={showPayments}
                 data-testid="payments-toggle"
-                className={`px-2 py-1 rounded-md text-2xs font-medium transition-colors border ${
+                className={`min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium transition-colors border ${
                   showPayments
                     ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700/40'
                     : 'bg-gray-100 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/40'
@@ -274,12 +281,14 @@ export const PlayerPanel = memo(function PlayerPanel({
             {onToggleDealerBadges && (
               <button
                 onClick={onToggleDealerBadges}
-                className={`px-2 py-1 rounded-md text-2xs font-medium transition-colors border ${
+                className={`min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium transition-colors border ${
                   showDealerBadges
-                    ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 border-red-300 dark:border-red-700/40'
-                    : 'bg-gray-100 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700/40'
+                    ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 border-red-300 dark:border-red-700/40'
+                    : 'bg-gray-100 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/40'
                 }`}
                 title={t('playerPanel.dealer')}
+                aria-label={`D – ${t('playerPanel.dealer')}`}
+                aria-pressed={showDealerBadges}
               >
                 D
               </button>
@@ -287,8 +296,9 @@ export const PlayerPanel = memo(function PlayerPanel({
             {showDealerBadges && activePlayers.length > 1 && (
               <button
                 onClick={onAdvanceDealer}
-                className="px-2 py-1 rounded-md text-2xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
+                className="min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
                 title={t('playerPanel.advanceDealer')}
+                aria-label={`D → ${t('playerPanel.advanceDealer')}`}
               >
                 D {String.fromCodePoint(0x2192)}
               </button>
@@ -297,13 +307,15 @@ export const PlayerPanel = memo(function PlayerPanel({
             <div className="relative">
               <button
                 onClick={() => setShowMoreActions(prev => !prev)}
-                className="px-2 py-1 rounded-md text-2xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
+                className="min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
                 title={t('controls.moreActions')}
+                aria-label={t('controls.moreActions')}
+                aria-expanded={showMoreActions}
               >
                 {String.fromCodePoint(0x22EF)}
               </button>
               {showMoreActions && (
-                <div className="absolute left-0 top-full mt-1 z-30 min-w-[140px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/40 rounded-lg shadow-lg shadow-gray-300/30 dark:shadow-black/30 py-1 animate-fade-in">
+                <div className="absolute right-0 top-full mt-1 z-30 min-w-[140px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/40 rounded-lg shadow-lg shadow-gray-300/30 dark:shadow-black/30 py-1 animate-fade-in">
                   <button
                     onClick={() => {
                       markFeatureDiscovered('sidePot');
@@ -350,7 +362,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             >
               {/* Name row — full width */}
               <div className="flex items-center gap-1">
-                <span className="text-gray-500 dark:text-gray-400 text-xs shrink-0">#{seatIndex + 1}</span>
+                <span className="text-gray-600 dark:text-gray-400 text-xs shrink-0">#{seatIndex + 1}</span>
                 {showDealerBadges !== false && isDealer && (
                   <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white text-2xs font-bold shrink-0 ring-2 ring-red-500/30">D</span>
                 )}
@@ -358,12 +370,12 @@ export const PlayerPanel = memo(function PlayerPanel({
                   {player.name}
                 </span>
                 {player.reEntryCount != null && player.reEntryCount > 0 && (
-                  <span className="text-2xs text-purple-500 dark:text-purple-400 shrink-0">(RE×{player.reEntryCount})</span>
+                  <span className="text-2xs text-purple-800 dark:text-purple-300 shrink-0">(RE×{player.reEntryCount})</span>
                 )}
                 {multiTableActive && (() => {
                   const info = findPlayerSeat(tables!, player.id);
                   return info ? (
-                    <span className="text-2xs text-gray-500 dark:text-gray-400 font-mono shrink-0">
+                    <span className="text-2xs text-gray-600 dark:text-gray-400 font-mono shrink-0">
                       {t('multiTable.seatShort', { n: info.seat.seatNumber })}
                     </span>
                   ) : null;
@@ -372,7 +384,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-400 text-gray-900 text-2xs font-bold shrink-0 ring-2 ring-amber-400/30" title={t('playerPanel.chipLeader')}>C</span>
                 )}
                 {bountyConfig.enabled && player.knockouts > 0 && (
-                  <span className="text-xs text-amber-600 dark:text-amber-400 shrink-0 ml-auto">
+                  <span className="text-xs text-amber-800 dark:text-amber-400 shrink-0 ml-auto">
                     {player.knockouts} KO
                   </span>
                 )}
@@ -382,7 +394,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   </span>
                 )}
                 {player.chips !== undefined && (
-                  <span className="text-xs text-gray-500 dark:text-gray-400 font-mono shrink-0 ml-auto">
+                  <span className="text-xs text-gray-600 dark:text-gray-400 font-mono shrink-0 ml-auto">
                     {player.chips.toLocaleString()}
                   </span>
                 )}
@@ -391,7 +403,7 @@ export const PlayerPanel = memo(function PlayerPanel({
               {/* Stack edit row */}
               {player.chips !== undefined && onUpdateStack && (
                 <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-2xs text-gray-500 dark:text-gray-400">{t('playerPanel.stack')}</span>
+                  <span className="text-2xs text-gray-600 dark:text-gray-400">{t('playerPanel.stack')}</span>
                   <NumberStepper
                     label={`${t('playerPanel.stack')} ${player.name}`}
                     value={player.chips}
@@ -404,17 +416,17 @@ export const PlayerPanel = memo(function PlayerPanel({
               )}
 
               {/* Controls row — below name */}
-              <div className="flex items-center gap-1.5 mt-1">
+              <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 {/* Rebuy controls (only during active rebuy phase) */}
                 {rebuyActive && (
                   <div className="flex items-center gap-1" title={t('app.rebuy')}>
-                    <span className="text-2xs text-gray-500 dark:text-gray-400">RB</span>
+                    <span className="text-2xs text-gray-600 dark:text-gray-400">RB</span>
                     <button
                       onClick={() =>
                         onUpdateRebuys(player.id, Math.max(0, player.rebuys - 1))
                       }
                       disabled={player.rebuys <= 0}
-                      className="w-8 h-8 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      className="w-11 h-11 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       aria-label={t('accessibility.decrease')}
                     >
                       -
@@ -427,7 +439,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                         onUpdateRebuys(player.id, player.rebuys + 1)
                       }
                       disabled={!canPlayerRebuy(player, rebuyConfig)}
-                      className="w-8 h-8 rounded-lg text-white text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      className="w-11 h-11 rounded-lg text-white text-xs font-bold disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       style={{ backgroundColor: 'var(--accent-700)' }}
                       aria-label={t('accessibility.increase')}
                     >
@@ -440,10 +452,10 @@ export const PlayerPanel = memo(function PlayerPanel({
                 {addOnWindowOpen && (
                   <button
                     onClick={() => onUpdateAddOn(player.id, !player.addOn)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    className={`min-h-11 min-w-11 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       player.addOn
                         ? ''
-                        : 'bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-500 dark:text-gray-400'
+                        : 'bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-400'
                     }`}
                     style={player.addOn ? { backgroundColor: 'color-mix(in srgb, var(--accent-500) 20%, transparent)', color: 'var(--accent-text)' } : undefined}
                     title={t('app.addOn')}
@@ -458,7 +470,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 {activePlayers.length > 1 && (
                   <button
                     onClick={() => handleEliminate(player.id)}
-                    className="px-3 py-1.5 rounded-lg bg-red-100 dark:bg-red-900/40 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 text-xs font-medium transition-all duration-200 border border-red-300 dark:border-red-800/30 hover:border-red-400 dark:hover:border-red-700/50"
+                    className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-red-100 dark:bg-red-900/40 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 text-xs font-medium transition-all duration-200 border border-red-300 dark:border-red-800/30 hover:border-red-400 dark:hover:border-red-700/50"
                     title={t('playerPanel.eliminateTooltip')}
                   >
                     {t('playerPanel.eliminate')}
@@ -484,7 +496,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 <button
                   key={p.id}
                   onClick={() => { onEliminatePlayer(eliminatingId!, p.id); setEliminatingId(null); }}
-                  className="px-3 py-2 rounded-lg bg-white dark:bg-gray-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-sm font-medium text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700/40 hover:border-amber-400 dark:hover:border-amber-600/50 transition-all duration-150 active:scale-[0.95]"
+                  className="min-h-11 min-w-11 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-sm font-medium text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700/40 hover:border-amber-400 dark:hover:border-amber-600/50 transition-all duration-150 active:scale-[0.95]"
                 >
                   {p.name}
                 </button>
@@ -492,7 +504,7 @@ export const PlayerPanel = memo(function PlayerPanel({
           </div>
           <button
             onClick={cancelElimination}
-            className="w-full px-2 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-xs font-medium transition-colors"
+            className="min-h-11 w-full px-2 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-xs font-medium transition-colors"
           >
             {t('app.cancel')}
           </button>
@@ -502,28 +514,28 @@ export const PlayerPanel = memo(function PlayerPanel({
       {/* Eliminated Players */}
       {eliminatedPlayers.length > 0 && (
         <div>
-          <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+          <h3 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
             {t('playerPanel.eliminated')}
           </h3>
           <ul className="mt-1 space-y-1" role="list">
             {eliminatedPlayers.map((player) => (
                 <li
                   key={player.id}
-                  className="px-3 py-1.5 bg-gray-100/50 dark:bg-gray-800/20 rounded-lg opacity-40 space-y-0.5"
+                  className="px-3 py-1.5 bg-gray-100/50 dark:bg-gray-800/20 rounded-lg space-y-0.5"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs text-gray-500 dark:text-gray-400 font-bold w-6 text-right shrink-0">
+                    <span className="text-xs text-gray-600 dark:text-gray-400 font-bold w-6 text-right shrink-0">
                       {player.placement}.
                     </span>
-                    <span className={`${nameSizeClass} text-gray-500 dark:text-gray-400 line-through truncate`}>
+                    <span className={`${nameSizeClass} text-gray-600 dark:text-gray-400 line-through truncate`}>
                       {player.name}
                     </span>
                   </div>
                   <div className="flex items-center flex-wrap gap-1.5">
                     {bountyConfig.enabled && (
-                      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                      <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
                         {player.knockouts > 0 && (
-                          <span className="text-amber-500/70">
+                          <span className="text-amber-800 dark:text-amber-300">
                             {player.knockouts} KO
                           </span>
                         )}
@@ -537,8 +549,8 @@ export const PlayerPanel = memo(function PlayerPanel({
                     {onReEntryPlayer && lateRegOpen && canReEntry(player, rebuyConfig) && (
                       <button
                         onClick={() => onReEntryPlayer(player.id)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200"
-                        style={{ backgroundColor: 'color-mix(in srgb, var(--accent-600) 30%, transparent)', color: 'var(--accent-400)', border: '1px solid color-mix(in srgb, var(--accent-600) 20%, transparent)' }}
+                        className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200"
+                        style={{ backgroundColor: 'color-mix(in srgb, var(--accent-600) 30%, transparent)', color: 'var(--accent-text)', border: '1px solid color-mix(in srgb, var(--accent-600) 20%, transparent)' }}
                         title={t('playerPanel.reEntryTooltip')}
                       >
                         {t('playerPanel.reEntry')}
@@ -546,7 +558,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                     )}
                     <button
                       onClick={() => onReinstatePlayer(player.id)}
-                      className="px-3 py-1.5 rounded-lg bg-blue-900/40 hover:bg-blue-800 text-blue-300 text-xs font-medium transition-all duration-200 border border-blue-800/30"
+                      className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900/40 dark:hover:bg-blue-800 dark:text-blue-200 text-xs font-medium transition-all duration-200 border border-blue-800/30"
                       title={t('playerPanel.reinstateTooltip')}
                     >
                       {t('playerPanel.reinstate')}

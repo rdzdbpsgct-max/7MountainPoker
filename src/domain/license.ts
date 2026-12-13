@@ -1,20 +1,6 @@
-/**
- * License key system for 7Mountain Poker.
- *
- * Format: 7MP-{tier}-{expiry}-{signature}
- * - tier: 'premium' | 'pro'
- * - expiry: YYYYMMDD or '0' (never expires)
- * - signature: first 12 hex chars of HMAC-SHA256(secret, "7MP-{tier}-{expiry}")
- *
- * Keys are self-signed and verified offline via Web Crypto API.
- */
-
+// Optional offline P-256 licenses. Only the public key belongs in a browser build.
 import type { AppTier } from './entitlements';
 import { saveEntitlements } from './entitlements';
-
-// HMAC secret for license verification (base64url-encoded)
-// This is intentionally embedded — the goal is a barrier, not cryptographic security.
-const LICENSE_SECRET = 'N3dtcF9wb2tlcl90aW1lcl9saWNlbnNl';
 
 const LS_KEY = 'poker-timer-license';
 const VALID_TIERS: AppTier[] = ['premium', 'pro'];
@@ -44,11 +30,11 @@ export function parseLicenseKey(key: string): LicenseInfo | null {
     const month = parseInt(expiryStr.slice(4, 6), 10) - 1;
     const day = parseInt(expiryStr.slice(6, 8), 10);
     expiresAt = new Date(year, month, day, 23, 59, 59);
-    if (isNaN(expiresAt.getTime())) return null;
+    if (expiresAt.getFullYear() !== year || expiresAt.getMonth() !== month || expiresAt.getDate() !== day) return null;
   }
 
   const sig = parts[3]!;
-  if (!/^[A-F0-9]{12}$/i.test(sig)) return null;
+  if (!/^(?:[A-F0-9]{12}|[A-F0-9]{128})$/i.test(sig)) return null;
 
   return { tier, expiresAt, key: trimmed };
 }
@@ -59,31 +45,22 @@ export function isLicenseExpired(info: LicenseInfo): boolean {
   return new Date() > info.expiresAt;
 }
 
-/** Verify the HMAC signature of a license key. */
+// Legacy strings can be parsed for migration, but no legacy secret is trusted.
 export async function verifyLicenseKey(key: string): Promise<boolean> {
-  const trimmed = key.trim().toUpperCase();
-  const parts = trimmed.split('-');
-  if (parts.length !== 4) return false;
-
-  const payload = `${parts[0]}-${parts[1]}-${parts[2]}`;
-  const providedSig = parts[3]!.toLowerCase();
-
+  const info = parseLicenseKey(key);
+  const spki = import.meta.env.VITE_LICENSE_PUBLIC_KEY;
+  if (!info || !spki) return false;
+  const [prefix, tier, expiry, signature] = info.key.split('-');
+  if (signature?.length !== 128) return false;
   try {
-    const secretBytes = Uint8Array.from(atob(LICENSE_SECRET), c => c.charCodeAt(0));
-    const cryptoKey = await crypto.subtle.importKey(
-      'raw', secretBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
-    );
-    const payloadBytes = new TextEncoder().encode(payload);
-    const sigBuffer = await crypto.subtle.sign('HMAC', cryptoKey, payloadBytes);
-    const fullHex = Array.from(new Uint8Array(sigBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-    const expectedSig = fullHex.slice(0, 12);
-    return expectedSig === providedSig;
-  } catch {
-    return false;
-  }
+    const publicKey = await crypto.subtle.importKey('spki',
+      Uint8Array.from(atob(spki), c => c.charCodeAt(0)), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const bytes = Uint8Array.from(signature.match(/../g)!, hex => parseInt(hex, 16));
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publicKey, bytes,
+      new TextEncoder().encode([prefix, tier, expiry].join('-')));
+  } catch { return false; }
 }
 
-/** Activate a license key: parse, verify HMAC, check expiry, persist. */
 export async function activateLicense(key: string): Promise<{ success: boolean; tier?: AppTier; error?: string }> {
   const info = parseLicenseKey(key);
   if (!info) return { success: false, error: 'invalid' };

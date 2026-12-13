@@ -3,6 +3,7 @@ import type { TournamentConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { BlindSpeed } from '../domain/logic';
 import {
+  MAX_SETUP_PLAYERS,
   defaultConfig,
   defaultPlayers,
   defaultPayoutForPlayerCount,
@@ -12,6 +13,7 @@ import {
   snapSpinnerValue,
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NumberStepper } from './NumberStepper';
 
@@ -83,6 +85,8 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
     onSkip();
   }, [onSkip]);
 
+  const dialogRef = useDialogA11y(handleSkip, { isolate: true, step });
+
   const speeds: { key: BlindSpeed; label: string; desc: string }[] = [
     { key: 'fast', label: t('blindGenerator.fast'), desc: t('blindGenerator.fastDesc') },
     { key: 'normal', label: t('blindGenerator.normal'), desc: t('blindGenerator.normalDesc') },
@@ -91,7 +95,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="wizard-step-title" className="bg-white/95 dark:bg-gray-900/95 border border-gray-200 dark:border-gray-700/50 rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="wizard-step-title" className="max-h-full overflow-y-auto overscroll-contain bg-white/95 dark:bg-gray-900/95 border border-gray-200 dark:border-gray-700/50 rounded-2xl p-4 sm:p-8 max-w-lg w-full shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in">
         {/* Step indicator dots */}
         <p className="sr-only" aria-live="polite">{t('wizard.stepOf', { n: stepIndex + 1, total: STEPS.length })}</p>
         <div className="flex justify-center gap-2 mb-6" aria-hidden="true">
@@ -115,8 +119,8 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
         <div className="min-h-[260px] flex flex-col items-center justify-center animate-fade-in" key={step}>
           {step === 'welcome' && (
             <div className="text-center space-y-4">
-              <h2 id="wizard-step-title" className="text-3xl font-bold text-gray-900 dark:text-white">{t('wizard.welcome')}</h2>
-              <p className="text-gray-500 dark:text-gray-400 text-lg">{t('wizard.welcomeDesc')}</p>
+              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-3xl font-bold text-gray-900 dark:text-white">{t('wizard.welcome')}</h2>
+              <p className="text-gray-600 dark:text-gray-300 text-lg">{t('wizard.welcomeDesc')}</p>
               <div className="flex justify-center pt-4">
                 <LanguageSwitcher />
               </div>
@@ -125,19 +129,19 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
           {step === 'players' && (
             <div className="text-center space-y-6">
-              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.players')}</h2>
+              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.players')}</h2>
               <div className="flex justify-center">
                 <NumberStepper
                   label={t('wizard.players')}
                   value={playerCount}
-                  onChange={(v) => setPlayerCount(Math.max(2, Math.min(20, v)))}
+                  onChange={(v) => setPlayerCount(Math.max(2, Math.min(MAX_SETUP_PLAYERS, Math.round(v))))}
                   min={2}
-                  max={20}
+                  max={MAX_SETUP_PLAYERS}
                   step={1}
                   inputClassName="w-20 text-center text-2xl"
                 />
               </div>
-              <p className="text-gray-500 dark:text-gray-400 text-sm">
+              <p className="text-gray-600 dark:text-gray-300 text-sm">
                 {t('section.playerCount', { n: playerCount })}
               </p>
             </div>
@@ -145,10 +149,10 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
           {step === 'buyIn' && (
             <div className="text-center space-y-6">
-              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.buyInStep')}</h2>
+              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.buyInStep')}</h2>
               <div className="flex flex-col items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <label className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('app.buyIn')}</label>
+                <div className="flex flex-wrap justify-center items-center gap-2">
+                  <label className="text-sm text-gray-600 dark:text-gray-300 w-full sm:w-24 sm:text-right">{t('app.buyIn')}</label>
                   <NumberStepper
                     label={t('app.buyIn')}
                     value={buyIn}
@@ -157,11 +161,11 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     step={1}
                     inputClassName="w-20 text-center"
                   />
-                  <span className="text-gray-500 dark:text-gray-400 text-sm">{CURRENCY_SYMBOLS[currency]}</span>
+                  <span className="text-gray-600 dark:text-gray-300 text-sm">{CURRENCY_SYMBOLS[currency]}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('wizard.currency')}</span>
-                  <div role="radiogroup" aria-label={t('wizard.currency')} className="flex rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600/60">
+                <div className="flex flex-wrap justify-center items-center gap-2">
+                  <span className="text-sm text-gray-600 dark:text-gray-300 w-full sm:w-24 sm:text-right">{t('wizard.currency')}</span>
+                  <div role="radiogroup" aria-label={t('wizard.currency')} className="flex flex-wrap justify-center rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600/60">
                     {CURRENCIES.map((c) => (
                       <button
                         key={c}
@@ -176,8 +180,8 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     ))}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <label className="text-sm text-gray-500 dark:text-gray-400 w-24 text-right">{t('app.startingChips')}</label>
+                <div className="flex flex-wrap justify-center items-center gap-2">
+                  <label className="text-sm text-gray-600 dark:text-gray-300 w-full sm:w-24 sm:text-right">{t('app.startingChips')}</label>
                   <NumberStepper
                     label={t('app.startingChips')}
                     value={startingChips}
@@ -186,7 +190,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     step={1000}
                     inputClassName="w-24 text-center"
                   />
-                  <span className="text-gray-500 dark:text-gray-400 text-sm">{t('unit.chips')}</span>
+                  <span className="text-gray-600 dark:text-gray-300 text-sm">{t('unit.chips')}</span>
                 </div>
               </div>
             </div>
@@ -194,7 +198,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
           {step === 'blindSpeed' && (
             <div className="text-center space-y-6 w-full">
-              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.blindSpeed')}</h2>
+              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.blindSpeed')}</h2>
               <div className="flex flex-col gap-3">
                 {speeds.map((s) => {
                   const estimate = estimates.find((e) => e.speed === s.key);
@@ -203,6 +207,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     <button
                       key={s.key}
                       onClick={() => setSpeed(s.key)}
+                      aria-pressed={isSelected}
                       className={`flex items-center justify-between px-5 py-4 rounded-xl text-left transition-all duration-200 ${
                         isSelected
                           ? 'border-2 text-gray-900 dark:text-white shadow-lg'
@@ -212,10 +217,10 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     >
                       <div>
                         <span className="text-lg font-semibold">{s.label}</span>
-                        <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">{s.desc}</span>
+                        <span className="text-sm text-gray-700 dark:text-gray-200 ml-2">{s.desc}</span>
                       </div>
                       {estimate && (
-                        <span className={`text-sm font-medium ${isSelected ? '' : 'text-gray-500 dark:text-gray-400'}`} style={isSelected ? { color: 'var(--accent-400)' } : undefined}>
+                        <span className={`text-sm font-medium ${isSelected ? '' : 'text-gray-600 dark:text-gray-300'}`} style={isSelected ? { color: 'var(--accent-text)' } : undefined}>
                           {formatDuration(estimate.totalSeconds)}
                         </span>
                       )}
@@ -228,22 +233,22 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
 
           {step === 'review' && (
             <div className="text-center space-y-4 w-full">
-              <h2 id="wizard-step-title" className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.review')}</h2>
+              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.review')}</h2>
               <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-4 space-y-2 text-left">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">{t('app.players')}</span>
+                  <span className="text-gray-600 dark:text-gray-300">{t('app.players')}</span>
                   <span className="text-gray-900 dark:text-white font-medium">{playerCount}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">{t('app.buyIn')}</span>
+                  <span className="text-gray-600 dark:text-gray-300">{t('app.buyIn')}</span>
                   <span className="text-gray-900 dark:text-white font-medium">{buyIn} {CURRENCY_SYMBOLS[currency]}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">{t('app.startingChips')}</span>
+                  <span className="text-gray-600 dark:text-gray-300">{t('app.startingChips')}</span>
                   <span className="text-gray-900 dark:text-white font-medium">{startingChips.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 dark:text-gray-400">{t('wizard.blindSpeed')}</span>
+                  <span className="text-gray-600 dark:text-gray-300">{t('wizard.blindSpeed')}</span>
                   <span className="text-gray-900 dark:text-white font-medium">
                     {speeds.find((s) => s.key === speed)?.label}
                   </span>
@@ -252,7 +257,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                   const estimate = estimates.find((e) => e.speed === speed);
                   return estimate ? (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500 dark:text-gray-400">{t('blindGenerator.estimated')}</span>
+                      <span className="text-gray-600 dark:text-gray-300">{t('blindGenerator.estimated')}</span>
                       <span className="text-gray-900 dark:text-white font-medium">{formatDuration(estimate.totalSeconds)}</span>
                     </div>
                   ) : null;
@@ -263,14 +268,14 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
         </div>
 
         {/* Navigation buttons */}
-        <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200 dark:border-gray-700/40">
+        <div className="flex flex-wrap gap-2 items-center justify-between mt-6 pt-4 border-t border-gray-200 dark:border-gray-700/40">
           <button
             onClick={handleSkip}
-            className="min-h-11 px-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+            className="min-h-11 px-2 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
           >
             {t('wizard.skip')}
           </button>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-2">
             {!isFirst && (
               <button
                 onClick={goBack}

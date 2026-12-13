@@ -26,6 +26,8 @@ const result: TournamentResult = {
 describe('SettlementPanel', () => {
   it('lists the minimal transfers and switches to cash-box payouts', () => {
     wrap(<SettlementPanel result={result} />);
+    expect(screen.queryByTestId('settle-transfer')).toBeNull();
+    fireEvent.click(screen.getByTestId('settle-mode-direct'));
     expect(screen.getAllByTestId('settle-transfer')).toHaveLength(2);
     expect(screen.getAllByTestId('settle-transfer')[0]!.textContent).toMatch(/Ben.*Anna.*20\.00/);
     fireEvent.click(screen.getByTestId('settle-mode-cashBox'));
