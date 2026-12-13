@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.8.3-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.9.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1523%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1542%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -78,16 +78,16 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Sound | Countdown-Beeps, Level-Ende, Bubble-Spannung, ITM-Fanfare, Sieges-Melodie (Web Audio API) |
 | Sprachansagen | Professionelle ElevenLabs-MP3-Stimmen (Deutsch + Englisch) für Level-Wechsel, Pausen (1–30 Min), 5-Min-Warnung, Letzte Hand, Bubble, dynamische Spieleranzahl (basierend auf Auszahlungsplätzen), Heads-Up, ITM, Eliminierungen, Rebuys, Sieger, Turnierstart, Color-Up, Tischwechsel, Timer-Status. Dreistufiger Fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 Audio-Dateien (295 pro Sprache). Offline: Die App lädt die Ansagen der eingestellten Sprache einmal im Hintergrund (statt beide Sprachen bei der Installation). |
 | TV-Modus | Split-Layout: Timer permanent oben, 8 rotierende Screens unten (Spieler, Stats, Auszahlung, Blindstruktur, Chips, Sitzplan, Liga, Side-Pots) — optimiert für TV/Beamer. 4 Display-Layouts (Standard, Kompakt, Timer-Only, Ultra Large). Sofortige Anzeige beim Öffnen (auch bei pausiertem Timer) |
-| Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — Display-Link teilen, QR-Code scannen, fertig |
+| Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — TV-Code scannen und am Hauptgerät bestätigen |
 | Share Hub | Zentrales „Teilen/Anzeigen"-Modal — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
 | PWA | Installierbar auf Mobile/Desktop, offline nutzbar; schlanke Installation (~2,5 MB statt ~20 MB) |
 | Barrierefreiheit | Automatische WCAG-2.1-AA-Prüfung (axe) für Setup, Spiel, Einstellungen, Liga und Handy-Layout; alle Eingabefelder beschriftet |
 | Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
 | Liga-Extras & TV-Branding | Streichergebnisse (beste N zählen), Qualifikationsplätze „Q“, Abzeichen & Angstgegner, Club-Logo/Slogan/Sponsorenfolie im TV, Einbrennschutz, Spielerliste einfügen, Startstack-Aufteilung, Neuverlosung am Finaltisch |
-| Abrechnung & Kasse | „Wer zahlt wem“ mit minimalen Überweisungen (WhatsApp-Text), Kasse bezahlt/offen pro Spieler (auch per Fernbedienung), Hausgebühr in %/pro Einstieg, Added Money, garantierter Preispool |
+| Abrechnung & Kasse | Zahlungen, Kosten und Bountys je Einstieg. Kasse und Ligaspieltag verwenden dasselbe Ergebnis. |
 | Bedienung & Barrierefreiheit | Assistent mit „Jetzt starten“, Ton-Test + Hinweis bei blockiertem Ton, ±1 Minute ohne Pause, ⋯-Menü, 44-px-Tippflächen, abschaltbare Tastenkürzel, TV-Wechsel anhalten (P), WCAG-AA-Kontraste |
-| Datensicherung | Backup-Dialog (💾): Export, Wiederherstellen mit Rückfrage + Vorab-Sicherung, dauerhafter Browser-Speicher, Erinnerung; Turnier nach Absturz mit weitergelaufener Uhr fortsetzen |
+| Datensicherung | Geprüfter JSON-Import bis 32 MiB in einer IndexedDB-Transaktion, Vorab-Export, getrennte Ersatzdaten und optionaler Offline-Sprachdownload. Eigene Audiodateien bleiben lokal. |
 | Turnier-Checkpoint | Automatische Spielstandsicherung, Wiederherstellung nach Browser-Crash |
 | Barrierefreiheit | ARIA-Labels, Dialog-Rollen, Auto-Fokus, Escape-zum-Schließen |
 | Kompatibilität | Safe Area Insets, dynamische Viewport-Höhe, optimierte Touch-Targets, numerische Tastatur, Tablet-Layout |
@@ -105,7 +105,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
 | Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
 | Hilfe-Center | Durchsuchbares bilinguales Hilfesystem mit Anleitung (10 Sektionen), FAQ (23 Einträge), Tastenkürzel (13 Einträge) — erreichbar über ?-Button im Header (Setup, Spielmodus & Liga) |
-| Fernsteuerung | Turnier vom Smartphone steuern via PeerJS (Play/Pause/Next/Dealer/Sound/Call the Clock + Spieler-Management: Elimination, Rebuy, Add-On + Turnier-Infos: Prizepool, Avg Stack, Spielzeit) — Ein-QR-Verbindung |
+| Fernsteuerung | Einmalige Einladung für Steuerung, Kasse oder Zuschauer. Kurzcode am Hauptgerät bestätigen und Geräte einzeln trennen. |
 | Turnier-Serien | Serien-Management mit 3 Ranking-Modi (Punkte, Best-N, Durchschnitt), Standings, JSON Import/Export |
 | Erweitertes Liga-System | 3 Ranking-Algorithmen (Punkte, ELO, Gewichtete Punkte), Head-to-Head-Matrix, Minimum-Teilnahme |
 | Eigene Ansagen | Eigene Audio-Dateien (MP3/WAV/OGG, max 5 MB) hochladen und beliebigen der 36 Sprachansagen zuordnen — ersetzt die Standard-Stimme für einzelne Events |
@@ -203,7 +203,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Dealer rotation | One-click dealer button advance, skips eliminated players |
 | Error boundary | Catches React crashes with user-friendly reload page |
 | TV Display Mode | Dedicated fullscreen overlay for projectors/TVs — eight rotating screens (players, stats, payout, blind schedule, chip values, seating, league, side pots), auto-rotation, arrow key navigation (T). 4 display layouts (Standard, Compact, Timer-Only, Ultra Large). Instant display on open (even with paused timer) |
-| Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — share display link, scan QR code, done |
+| Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — scan the TV code and approve it on the host |
 | Share Hub | Central "Share/Display" modal — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
 | Fullscreen | Large timer mode for TV or projector display |
 | PWA | Installable on mobile/desktop, works offline; lean install (~2.5 MB instead of ~20 MB) |
@@ -211,9 +211,9 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Wake Lock | Screen stays on during active timer (no sleep mode) |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
 | League extras & TV branding | Drop results (best N count), qualification spots "Q", badges & nemesis, club logo/tagline/sponsor slide on TV, burn-in protection, paste player list, starting-stack split, final-table redraw |
-| Settle-up & cash box | "Who pays whom" with minimal transfers (WhatsApp text), cash box paid/open per player (also via remote), house fee in %/per entry, added money, guaranteed prize pool |
+| Settle-up & cash box | Payments, costs and bounties per entry. The cash box and league use the same result. Transfers account for amounts already paid. |
 | Usability & accessibility | Wizard with "Start now", sound test + notice when audio is blocked, ±1 minute without pausing, ⋯ menu, 44 px touch targets, optional keyboard shortcuts, pause TV rotation (P), WCAG AA contrast |
-| Data safety | Backup dialog (💾): export, restore with confirmation + pre-backup, persistent browser storage, reminder; resume a tournament after a crash with the clock still running |
+| Data safety | Validated JSON restore up to 32 MiB in one IndexedDB transaction, optional pre-export, separate fallback data and offline voice download. Custom recordings stay local. |
 | Tournament checkpoint | Auto-save game state, recovery after browser crash |
 | Tournament history | Persistent results across sessions (max 50), expandable standings, player statistics, WhatsApp text copy, CSV download |
 | Accessibility | ARIA labels, dialog roles, auto-focus, escape-to-close |
@@ -232,7 +232,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
 | Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
 | Help Center | Searchable bilingual help system with guide (10 sections), FAQ (23 entries), keyboard shortcuts (13 entries) — accessible via ? button in header (setup, game mode & league) |
-| Remote Control | Control tournament from smartphone via PeerJS (Play/Pause/Next/Dealer/Sound/Call the Clock + player management: elimination, rebuy, add-on + tournament info: prize pool, avg stack, elapsed time) — single QR scan |
+| Remote Control | Single-use invitations for controller, cashier or viewer. Compare the short code on the host and revoke each device individually. |
 | Tournament Series | Series management with 3 ranking modes (points, best-N, average), standings, JSON import/export |
 | Extended League System | 3 ranking algorithms (points, ELO, weighted points), head-to-head matrix, minimum participation |
 | Custom Announcements | Upload custom audio files (MP3/WAV/OGG, max 5 MB) and assign them to any of the 36 voice announcements — replaces the default voice for individual events |
@@ -275,13 +275,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1523_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1542_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling (keine CSS-Dateien / no CSS files)
-- **Vitest 5** — 1523 Tests / Unit tests
+- **Vitest 5** — 1542 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -292,7 +292,7 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 
 ### Voraussetzungen / Prerequisites
 
-- Node.js 22.22+ (oder 24+ / or 24+)
+- Node.js 22.22.2+ (22.x), 24.15+ (24.x) oder / or 26+
 - npm
 
 ### Installation
@@ -315,7 +315,7 @@ App: `http://localhost:5173/`
 
 ```bash
 npm run lint        # ESLint
-npm run test        # 1523 Tests
+npm run test        # 1542 Tests
 npm run build       # Production-Build → ./dist
 ```
 
@@ -399,10 +399,21 @@ tests/
   logic.test.ts         # Domain-Logik / domain logic
   league-live.test.ts   # Liga live / live league table
   voice-cache.test.ts   # Offline-Sprachdateien / voice offline cache
-                        # gesamt / total: 1523 Tests (31 Testdateien / test files)
+  audit-storage.test.ts # Import, Abbruch, Speicherersatz / restore, rollback and fallback
+  audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
+  audit-devices.test.ts # Gerätefreigabe / device pairing
+                        # gesamt / total: 1542 Tests (34 Testdateien / test files)
 e2e/
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.9 / Changes in 7.9
+
+Ein neuer QR-Code gilt für ein Gerät und höchstens zehn Minuten. Alte Freigaben müssen neu erstellt werden. Nur die Kasse erhält offene Beträge. Beim Kopieren einer geteilten Vorlage bleibt der Entwurf erhalten. Bei einem Speicherfehler bleibt die Vorschau zum erneuten Versuch geöffnet. Beim Fortsetzen bleiben Zahlungen, Zeitstand und Turnier-ID erhalten. Offline-Ansagen sind unter **Datensicherung** verfügbar.
+
+Each new QR code works for one device for up to ten minutes. Create fresh invitations for older links. Only cashiers receive outstanding amounts. Saving a shared template as a copy preserves your draft. If saving fails, the preview stays open so you can retry. Resuming preserves payments, time and tournament ID. Offline voice downloads are available under **Data backup**.
+
+[Prüfstand, Betriebsgrenzen und Rückfall / Verification and operational notes](docs/audit-7.9.md)
 
 ## Architektur / Architecture
 

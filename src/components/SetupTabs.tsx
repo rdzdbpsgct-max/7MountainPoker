@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from '../i18n';
 
 type TabStatus = 'complete' | 'incomplete' | 'warning';
@@ -17,6 +18,7 @@ const TAB_ICONS = ['\u{1F3AF}', '\u{1F465}', '\u{1F4CA}', '\u{1F680}'];
 
 export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
   const { t } = useTranslation();
+  const id = useId();
   const tabKeys = ['basis', 'players', 'structure', 'review'] as const;
   const tabLabels = [
     t('app.tournamentBasics'),
@@ -50,7 +52,21 @@ export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
                 role="tab"
                 data-testid={`setup-tab-${i}`}
                 aria-selected={isActive}
-                aria-label={`${tabLabels[i]} – ${statusText(status)}`}
+                aria-describedby={`${id}-status-${i}`}
+                tabIndex={isActive ? 0 : -1}
+                onKeyDown={(event) => {
+                  const indices: Record<string, number> = {
+                    ArrowLeft: (i + tabKeys.length - 1) % tabKeys.length,
+                    ArrowRight: (i + 1) % tabKeys.length,
+                    Home: 0,
+                    End: tabKeys.length - 1,
+                  };
+                  const next = indices[event.key];
+                  if (next === undefined) return;
+                  event.preventDefault();
+                  event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+                  onTabChange(next);
+                }}
                 onClick={() => onTabChange(i)}
                 className={`flex-1 min-h-12 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-3 text-sm font-medium transition-colors relative
                   ${isActive
@@ -61,11 +77,12 @@ export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
                 <span aria-hidden="true" className="text-lg sm:text-sm leading-none">{TAB_ICONS[i]}</span>
                 <span className="hidden sm:inline">{tabLabels[i]}</span>
                 <span className="sm:hidden text-2xs leading-tight">{shortLabels[i]}</span>
+                <span id={`${id}-status-${i}`} hidden>{statusText(status)}</span>
                 {status === 'complete' && (
-                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-[var(--accent-500)] text-xs">{'\u2713'}</span>
+                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-[var(--accent-text)] text-xs">{'\u2713'}</span>
                 )}
                 {status === 'warning' && (
-                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-amber-500 text-xs">{'\u26A0'}</span>
+                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-amber-800 dark:text-amber-300 text-xs">{'\u26A0'}</span>
                 )}
               </button>
             );

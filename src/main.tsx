@@ -2,14 +2,14 @@ import { StrictMode, lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { ThemeProvider } from './theme'
-import { LanguageProvider } from './i18n'
+import { LanguageProvider, useTranslation, t } from './i18n'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import App from './App.tsx'
 import { initStorage } from './domain/storage'
 import { requestPersistentStorage } from './domain/dataSafety'
 import { installAudioResumeListeners } from './domain/audioContext'
 import { trackSessionStarted } from './domain/monetizationTelemetry'
-import { parseDisplayHash } from './domain/remote'
+import { clearHostSession, parseDisplayHash, parseRemoteHash } from './domain/remote'
 // @ts-expect-error — virtual module provided by vite-plugin-pwa at build time
 import { registerSW } from 'virtual:pwa-register';
 
@@ -28,16 +28,18 @@ const updateSW = registerSW({
 const hash = window.location.hash;
 const isLocalDisplayWindow = hash === '#display';
 const displayHashResult = parseDisplayHash(hash);
-const isRemoteDisplayWindow = displayHashResult !== null;
-const remoteDisplayPeerId = displayHashResult ? displayHashResult.peerId : null;
+const controller = parseRemoteHash(hash);
+const isPairingWindow = hash.startsWith('#display=') || hash.startsWith('#remote=');
+if (isPairingWindow) history.replaceState(null, '', window.location.pathname + window.location.search);
+clearHostSession();
 
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
-if (sentryDsn && import.meta.env.PROD && !isLocalDisplayWindow && !isRemoteDisplayWindow) {
+if (sentryDsn && import.meta.env.PROD && !isLocalDisplayWindow && !isPairingWindow) {
   const initSentryOnIdle = () => {
     import('./monitoring/initSentry')
       .then(({ initSentry }) => initSentry({
         dsn: sentryDsn,
-        environment: import.meta.env.MODE,
+        environment: import.meta.env.VITE_DEPLOY_ENV,
       }))
       .catch(() => {
         // Sentry init failed silently
@@ -64,6 +66,15 @@ function renderApp() {
   const CrossDeviceDisplay = lazy(() =>
     import('./components/display').then(m => ({ default: m.CrossDeviceDisplay }))
   );
+  const RemoteControllerView = lazy(() =>
+    import('./components/RemoteControl').then(m => ({ default: m.RemoteControllerView }))
+  );
+
+  function InvalidInvite() {
+    const { t } = useTranslation();
+    return <p role="alert" className="p-6 text-center dark:text-white">{t('remote.newInvite')}</p>;
+  }
+
   const Analytics = lazy(() => import('@vercel/analytics/react').then((m) => ({ default: m.Analytics })));
   const SpeedInsights = lazy(() => import('@vercel/speed-insights/react').then((m) => ({ default: m.SpeedInsights })));
 
@@ -71,7 +82,7 @@ function renderApp() {
     const [enabled, setEnabled] = useState(false);
 
     useEffect(() => {
-      if (!import.meta.env.PROD || isLocalDisplayWindow || isRemoteDisplayWindow) return;
+      if (!import.meta.env.PROD || !import.meta.env.VITE_VERCEL_HOST || isLocalDisplayWindow || isPairingWindow) return;
       // Delay monitoring bundle loading to protect initial render performance.
       const id = window.setTimeout(() => setEnabled(true), 2000);
       return () => window.clearTimeout(id);
@@ -94,8 +105,17 @@ function renderApp() {
             <Suspense fallback={<div style={{ background: '#0a0a0f', width: '100vw', height: '100vh' }} />}>
               {isLocalDisplayWindow ? (
                 <TVDisplayWindow />
-              ) : isRemoteDisplayWindow && remoteDisplayPeerId ? (
-                <CrossDeviceDisplay hostPeerId={remoteDisplayPeerId} />
+              ) : displayHashResult ? (
+                <CrossDeviceDisplay hostPeerId={displayHashResult.peerId} secret={displayHashResult.secret} />
+              ) : controller ? (
+                <RemoteControllerView
+                  hostPeerId={controller.peerId}
+                  secret={controller.secret}
+                  role={controller.role}
+                  onClose={() => window.location.replace(window.location.pathname)}
+                />
+              ) : isPairingWindow ? (
+                <InvalidInvite />
               ) : (
                 <>
                   <App />
@@ -112,7 +132,18 @@ function renderApp() {
 
 // Initialize IndexedDB storage before mounting React.
 // Typically completes in <50ms. Falls back to localStorage if unavailable.
-// Safety timeout: if storage init hangs, render app after 5 seconds anyway.
+// Display a retry option without mounting autosave against an empty cache.
+function showBootMessage(failed: boolean) {
+  const root = document.getElementById('root')!;
+  const message = document.createElement('p');
+  message.setAttribute('role', failed ? 'alert' : 'status');
+  message.textContent = t(failed ? 'storage.bootFailed' : 'storage.wait');
+  const retry = document.createElement('button');
+  retry.className = 'min-h-11 px-4 underline';
+  retry.textContent = t('storage.retry');
+  retry.onclick = () => window.location.reload();
+  root.replaceChildren(message, retry);
+}
 const STORAGE_INIT_TIMEOUT_MS = 5000;
 let appRendered = false;
 
@@ -120,13 +151,12 @@ function renderAppOnce() {
   if (appRendered) return;
   appRendered = true;
   installAudioResumeListeners();
-  trackSessionStarted();
+  if (!isPairingWindow && !isLocalDisplayWindow) trackSessionStarted();
   renderApp();
 }
 
 const timeoutId = window.setTimeout(() => {
-  console.warn('[storage] init timed out after 5s — rendering with fallback');
-  renderAppOnce();
+  showBootMessage(false);
 }, STORAGE_INIT_TIMEOUT_MS);
 
 initStorage()
@@ -143,5 +173,5 @@ initStorage()
   .catch((err) => {
     window.clearTimeout(timeoutId);
     console.warn('[storage] init failed:', err);
-    renderAppOnce();
+    showBootMessage(true);
   });

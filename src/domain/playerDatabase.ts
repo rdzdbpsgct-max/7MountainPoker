@@ -48,7 +48,7 @@ export function deleteRegisteredPlayer(id: string): void {
  * Updates lastPlayedAt for existing players, adds new ones.
  */
 export function syncPlayersToDatabase(playerNames: string[]): void {
-  const db = loadPlayerDatabase();
+  const db = loadPlayerDatabase().map(player => ({ ...player }));
   const nameMap = new Map(db.map((p) => [p.name.toLowerCase(), p]));
   const now = new Date().toISOString();
   let changed = false;

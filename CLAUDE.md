@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.8.3 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.9.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
@@ -20,8 +20,8 @@ React 19 · TypeScript ~5.9 strict (inkl. `exactOptionalPropertyTypes`) · Vite 
 npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run lint         # ESLint
-npm run test         # Vitest (1523 Tests, 31 Dateien)
-npx playwright test  # 31 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1542 Tests, 34 Dateien)
+npx playwright test  # 44 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -33,7 +33,7 @@ CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, d
 - Wichtige Domain-Module: `tournament.ts` (Ergebnis, Preispool inkl. Hausgebühr), `settlement.ts` (Abrechnung, Kasse), `league.ts` (Standings, Live-Tabelle, Streichergebnisse), `achievements.ts`, `branding.ts`, `tables.ts`, `remote.ts`, `interchange.ts` (7MPX), `storage.ts` (Cache-First IndexedDB), `voiceCache.ts`.
 - Hooks in `src/hooks/` (Timer drift-frei über Wall-Clock, Aktionen in `useTournamentActions`, Undo über Snapshots).
 - Große Komponenten bekommen gruppierte Props (`state`, `ui`, `actions`), z. B. `GameModeContainer`.
-- TV-Daten laufen über `DisplayStatePayload` (BroadcastChannel + PeerJS); Fernbedienung über `RemoteState`/`RemoteCommand` mit Whitelist-Validierung in `remote.ts`.
+- TV-Daten laufen über `DisplayStatePayload` (BroadcastChannel + PeerJS); Fernbedienung über `RemoteState`/`RemoteCommand` mit Rollenprüfung in `remoteProtocol.ts`.
 
 ## Konventionen
 
@@ -59,15 +59,16 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 
 - Base-Pfad nur über `VITE_BASE_PATH`, nie in `index.html` hart kodieren.
 - Playwright nutzt `npm run preview` (= `dist/`) und einen laufenden Server weiter — vor E2E immer `npm run build`.
-- Node ≥ 22.22 nötig (jsdom 31, Vitest 5, `@rolldown/plugin-babel`).
+- Node 22.22.2+ (22.x), 24.15+ (24.x) oder 26+ nötig (jsdom 31, Vitest 5, `@rolldown/plugin-babel`).
 - Dependabot bündelt Vite-/Test- und ESLint-Pakete (`vite-stack`, `eslint-stack`); TypeScript- und Babel-Hauptversionen kommen nicht automatisch — TypeScript erst, wenn `typescript-eslint` sie unterstützt (`npm view typescript-eslint peerDependencies`); Babel 8 lässt im React Compiler still Komponenten aus (Prüfung: `grep -l memo_cache_sentinel dist/assets/*.js | wc -l` darf nicht sinken).
 - `minimatch`-Override auf `^10` lassen — minimatch 11 bricht die Workbox-Globs.
-- Sprach-MP3s sind **nicht** im Precache: `audio-index.json` (Vite-Plugin `audioIndexPlugin`) + `useVoiceCacheWarmup` laden nur die aktive Sprache in `audio-cache`. Neue MP3s unter `public/audio/<lang>/` werden automatisch erfasst.
+- Backup und Abschluss über `replaceStores` bzw. `finalizeTournament`. Vorlagenkopien erst nach Abschluss von `saveAtomically` bestätigen. Keine zeitgesteuerten Reloads. Finale Spielstände nie als laufendes Turnier anbieten.
+- Sprach-MP3s sind **nicht** im Precache: `audio-index.json` (Vite-Plugin `audioIndexPlugin`) + `useVoiceCacheWarmup` laden nach dem ersten manuellen Download nur die aktive Sprache in `audio-cache`. Neue MP3s unter `public/audio/<lang>/` werden automatisch erfasst.
 - Branch-Schutz auf `main` verlangt den Check `quality` (Jobname in `deploy.yml`) und einen aktuellen Branch.
 - Ebenen: Kopfzeile `relative z-40` (ihr `backdrop-blur` bildet eine eigene Ebene, sonst überdecken Sticky-Leisten das ⋯-Menü); Sticky-Inhalte < z-40, Dialoge ab z-50.
 - Single-Key-Shortcuts nur über `useKeyboardShortcuts` (Guards für Dialoge, Fokus, Key-Repeat); TV-Modus ist `role="region"`, kein Modal.
-- Remote-Protokoll: neue Befehle in Typ, `VALID_COMMAND_ACTIONS` **und** Payload-Validierung in `remote.ts` eintragen.
+- Remote-Protokoll: neue Befehle in Typ, `VALID_COMMAND_ACTIONS` **und** Payload- und Rollenprüfung in `remoteProtocol.ts` eintragen. Kopplung v3 erfordert Hostbestätigung.
 - Daten von Zweitgeräten/Links immer bereinigen (`sanitizeBranding`, `decode*7mpx`, Prototype-Pollution-Schutz).
 - `buildTournamentResult`-Bilanzen enthalten Bounty-Einsatz und Hausgebühr; Summe aller Bilanzen + Kasse = 0.
-- Lizenzschlüssel nutzen HMAC mit eingebettetem Schlüssel — nur ein Hindernis, keine Sicherheit; Standard-Tier ist `premium` (`VITE_APP_TIER=free` aktiviert Gating).
+- Lizenzen sind optional. Standard ist `premium`. Bei `VITE_APP_TIER=free` nutzt die App P-256-Signaturen mit `VITE_LICENSE_PUBLIC_KEY`. Private Schlüssel bleiben außerhalb des Projekts.
 - Die native iOS-App ist eingestellt (v7.3.1) — keine iOS-Parität vorschlagen.

@@ -1,17 +1,14 @@
-import type { ExtendedLeagueStanding, Currency } from '../../domain/types';
-import { CURRENCY_SYMBOLS } from '../../domain/types';
+import type { DisplayStanding } from '../../domain/displayChannel';
 import { useTranslation } from '../../i18n';
 import { RankChangeBadge } from '../RankChangeBadge';
 
 interface Props {
   leagueName: string;
-  standings: ExtendedLeagueStanding[];
-  currency?: Currency | undefined;
+  standings: DisplayStanding[];
 }
 
-export function LeagueScreen({ leagueName, standings, currency }: Props) {
+export function LeagueScreen({ leagueName, standings }: Props) {
   const { t } = useTranslation();
-  const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
   const top10 = standings.slice(0, 10);
   // Live while today's tournament is counted provisionally (live fields present)
   const isLive = standings.some((s) => s.liveStatus !== undefined);
@@ -45,7 +42,6 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
               <th className="py-2 text-right">{t('display.leaguePoints')}</th>
               <th className="py-2 text-right">{t('display.leagueWins')}</th>
               <th className="py-2 text-right">{t('display.leagueGames')}</th>
-              <th className="py-2 text-right">{t('display.leagueBalance')}</th>
             </tr>
           </thead>
           <tbody>
@@ -85,9 +81,6 @@ export function LeagueScreen({ leagueName, standings, currency }: Props) {
                 </td>
                 <td className="py-2 text-right text-gray-400">{s.wins}</td>
                 <td className="py-2 text-right text-gray-400">{s.tournaments}</td>
-                <td className={`py-2 text-right font-medium ${s.netBalance >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                  {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toFixed(0)} {sym}
-                </td>
               </tr>
             ))}
           </tbody>

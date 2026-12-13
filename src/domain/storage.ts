@@ -40,7 +40,7 @@ type CollectionStore = 'templates' | 'history' | 'players' | 'leagues' | 'gameDa
 export type StoreKey = SingletonStore | CollectionStore;
 
 /** Map from store name to its value type. */
-interface StoreTypeMap {
+export interface StoreTypeMap {
   config: TournamentConfig | null;
   settings: Settings | null;
   checkpoint: TournamentCheckpoint | null;
@@ -74,6 +74,7 @@ interface CollectionItemMap {
 
 const DB_NAME = 'poker-timer-db';
 export const DB_VERSION = 4;
+const RECOVERY_KEY = 'poker-timer-fallback-updated';
 const MIGRATED_KEY = 'poker-timer-migrated';
 
 /**
@@ -97,6 +98,9 @@ const MIGRATION_MAP: Record<string, StoreKey> = {
   'poker-timer-players': 'players',
   'poker-timer-leagues': 'leagues',
   'poker-timer-gamedays': 'gameDays',
+  'poker-timer-events': 'events',
+  'poker-timer-series': 'series',
+  'poker-timer-audio-mappings': 'audioMappings',
 };
 
 /** Singleton stores use a fixed key. */
@@ -126,12 +130,50 @@ const cache: StoreTypeMap = {
   audioMappings: [],
 };
 
+const audioKeys = new Set<string>();
+export function hasAudioFile(id: string) {
+  return audioKeys.has(id) || cache.customAudio.some(file => file.id === id);
+}
+
+/** Keep audio bytes off the startup path. Mapped files are loaded before play. */
+export async function loadAudioBytes(all = false) {
+  const database = db;
+  if (!database) return;
+  const ids = all ? audioKeys : new Set(cache.audioMappings.map(mapping => mapping.audioFileId));
+  const loaded = new Set(cache.customAudio.map(file => file.id));
+  const files = await Promise.all([...ids].filter(id => !loaded.has(id)).map(id => database.get('customAudio', id)));
+  if (db !== database) return;
+  for (const file of files) {
+    if (file && audioKeys.has(file.id) && !cache.customAudio.some(item => item.id === file.id)) {
+      cache.customAudio = [...cache.customAudio, file];
+    }
+  }
+}
+
 let ready = false;
 let db: IDBPDatabase | null = null;
 let useLocalStorageFallback = false;
 
-/** Per-store write queue to serialize IndexedDB persistence and prevent race conditions. */
-const persistQueue = new Map<string, Promise<void>>();
+// A shared queue orders multi-store commits relative to single-store autosaves.
+let pending = Promise.resolve();
+let collecting = false;
+let replacing = false;
+let failed = false;
+
+export function storageMode() {
+  return failed ? 'failed' : !ready ? 'loading' : useLocalStorageFallback ? 'limited' : 'ready';
+}
+
+function reportFailure() {
+  failed = true;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('storage-persist-failed'));
+}
+
+function enqueue(operation: () => Promise<void>): Promise<void> {
+  const task = pending.then(operation);
+  pending = task.catch(reportFailure);
+  return task;
+}
 
 // ---------------------------------------------------------------------------
 // Schema Migrations
@@ -200,23 +242,20 @@ export async function initStorage(): Promise<void> {
       },
     });
 
-    // Migrate from localStorage if not done yet
-    await migrateFromLocalStorage();
-
-    // Load all data into cache
-    await loadAllIntoCache();
-
-    // Enforce retention policies on collections
-    enforceRetentionPolicies();
-
-    ready = true;
   } catch {
-    // IndexedDB unavailable — fall back to localStorage
-    console.warn('[storage] IndexedDB unavailable, using localStorage fallback');
+    // Opening the database failed. Never merge fallback writes into a previously
+    // migrated database automatically, as that could replace newer records.
     useLocalStorageFallback = true;
     loadAllFromLocalStorage();
     ready = true;
+    return;
   }
+  // Once opened, read errors must stop boot instead of starting from defaults.
+  await migrateFromLocalStorage();
+  await loadAllIntoCache();
+  cache.history.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  enforceRetentionPolicies();
+  ready = true;
 }
 
 /**
@@ -224,6 +263,10 @@ export async function initStorage(): Promise<void> {
  * Closes the IndexedDB connection so the database can be deleted cleanly.
  */
 export async function resetStorage(): Promise<void> {
+  await pending;
+  pending = Promise.resolve();
+  failed = replacing = collecting = false;
+  audioKeys.clear();
   if (db) {
     db.close();
   }
@@ -274,6 +317,7 @@ function setCacheValue(store: string, value: any): void {
 
 /** Set the entire value for a store. Updates cache synchronously, persists async. */
 export function setCached<K extends StoreKey>(store: K, value: StoreTypeMap[K]): void {
+  if (replacing) return;
   setCacheValue(store, value);
   persistStore(store);
 }
@@ -283,14 +327,19 @@ export function setCached<K extends StoreKey>(store: K, value: StoreTypeMap[K]):
  * If an item with the same `id` exists, it is replaced; otherwise the item is appended.
  * Uses single-item IndexedDB put (not clear+rewrite) for much better performance.
  */
-export function setCachedItem<K extends CollectionStore>(store: K, item: CollectionItemMap[K]): void {
+export function setCachedItem<K extends CollectionStore>(store: K, item: CollectionItemMap[K], prepend = store === 'history'): void {
+  if (replacing) return;
   const arr = cache[store] as Array<{ id: string }>;
+  if (store === 'customAudio') audioKeys.add(item.id);
   const idx = arr.findIndex((existing) => existing.id === (item as { id: string }).id);
   // Replace the array with a new reference (immutable update) so React consumers
   // that do setState(getCached(store)) after a mutation actually re-render —
   // an in-place mutation would keep the same reference and be skipped.
   const next = arr.slice();
-  if (idx >= 0) {
+  if (prepend) {
+    if (idx >= 0) next.splice(idx, 1);
+    next.unshift(item);
+  } else if (idx >= 0) {
     next[idx] = item as { id: string };
   } else {
     next.push(item as { id: string });
@@ -303,12 +352,17 @@ export function setCachedItem<K extends CollectionStore>(store: K, item: Collect
  * Delete an item from a collection store by id. Updates cache synchronously, persists async.
  */
 export function deleteCachedItem<K extends CollectionStore>(store: K, id: string): void {
+  if (replacing) return;
   const arr = cache[store] as Array<{ id: string }>;
+  if (store === 'customAudio') audioKeys.delete(id);
   const idx = arr.findIndex((item) => item.id === id);
   if (idx >= 0) {
     // New array reference (immutable update) — see setCachedItem for why.
     cache[store] = arr.filter((item) => item.id !== id) as typeof cache[K];
-    persistStore(store);
+    if (db && !collecting) {
+      const database = db;
+      void enqueue(() => database.delete(store, id));
+    } else persistStore(store);
   }
 }
 
@@ -316,85 +370,131 @@ export function deleteCachedItem<K extends CollectionStore>(store: K, id: string
 // Async Persistence (fire-and-forget)
 // ---------------------------------------------------------------------------
 
-function persistStore(store: StoreKey): void {
-  if (useLocalStorageFallback) {
-    persistToLocalStorage(store);
-    return;
-  }
-  if (!db) return;
-  const prev = persistQueue.get(store) ?? Promise.resolve();
-  const next = prev
-    .then(() => persistToIndexedDB(store))
-    .catch((err) => {
-      console.warn(`[storage] Failed to persist "${store}" to IndexedDB:`, err);
-      // Fallback: also write to localStorage as safety net
-      persistToLocalStorage(store);
-      // Surface warning to user if localStorage also fails
-      try {
-        const test = `__storage_test_${Date.now()}`;
-        localStorage.setItem(test, '1');
-        localStorage.removeItem(test);
-      } catch {
-        console.error('[storage] CRITICAL: Both IndexedDB and localStorage writes failed. Data is in-memory only.');
-        if (typeof window !== 'undefined' && window.dispatchEvent) {
-          window.dispatchEvent(new CustomEvent('storage-persist-failed', { detail: { store } }));
+// Replacements use clear + put, while regular batches write only changed IDs.
+// Every request, including the count checks, runs inside the same transaction.
+async function commit(values: Partial<StoreTypeMap>, before?: StoreTypeMap) {
+  const names = Object.keys(values) as StoreKey[];
+  if (!names.length) return;
+  if (!db) throw new Error('IndexedDB unavailable');
+  const tx = db.transaction(names, 'readwrite');
+  const requests: Promise<unknown>[] = [];
+  try {
+    for (const name of names) {
+      const store = tx.objectStore(name);
+      const value = values[name];
+      if (Array.isArray(value)) {
+        const previous = before?.[name] as { id: string }[] | undefined;
+        const old = new Map(previous?.map(item => [item.id, item]));
+        if (!previous) requests.push(store.clear());
+        for (const item of value) {
+          if (old.get(item.id) !== item) requests.push(store.put(item));
+          old.delete(item.id);
         }
+        for (const id of old.keys()) requests.push(store.delete(id));
+      } else {
+        requests.push(value == null ? store.delete(SINGLETON_KEY) : store.put(value, SINGLETON_KEY));
       }
-    });
-  persistQueue.set(store, next);
-}
-
-/** Persist a single item to IndexedDB via put (upsert). Much faster than clear+rewrite for frequent operations. */
-function persistSingleItem(store: CollectionStore, item: { id: string }): void {
-  if (useLocalStorageFallback) {
-    persistToLocalStorage(store);
-    return;
-  }
-  if (!db) return;
-  const prev = persistQueue.get(store) ?? Promise.resolve();
-  const next = prev
-    .then(async () => { if (db) await db.put(store, item); })
-    .catch((err) => {
-      console.warn(`[storage] Failed to persist item in "${store}":`, err);
-      persistToLocalStorage(store);
-    });
-  persistQueue.set(store, next);
-}
-
-async function persistToIndexedDB(store: StoreKey): Promise<void> {
-  if (!db) return;
-
-  if (COLLECTION_STORES.has(store)) {
-    // For collections: clear store and put all items
-    const tx = db.transaction(store, 'readwrite');
-    await tx.store.clear();
-    const items = cache[store] as Array<{ id: string }>;
-    for (const item of items) {
-      await tx.store.put(item);
+      if (!before) {
+        const expected = Array.isArray(value) ? value.length : Number(value != null);
+        requests.push(store.count().then(count => {
+          if (count !== expected) throw new Error('Unexpected record count');
+        }));
+      }
     }
+    await Promise.all(requests);
     await tx.done;
-  } else {
-    // For singletons: put the value at the fixed key
-    const value = cache[store as SingletonStore];
-    if (value === null) {
-      await db.delete(store, SINGLETON_KEY);
-    } else {
-      await db.put(store, value, SINGLETON_KEY);
-    }
+  } catch (error) {
+    try { tx.abort(); } catch { /* transaction already aborted */ }
+    await Promise.allSettled([...requests, tx.done]);
+    throw error;
   }
+}
+
+/** Fence old autosaves (including pagehide) until the UI reloads the restored state. */
+export async function replaceStores(values: Partial<StoreTypeMap>) {
+  if (replacing || !db || !ready) throw new Error('Restore unavailable');
+  replacing = true;
+  try {
+    await pending;
+    await commit(values);
+    Object.assign(cache, values);
+  } catch (error) {
+    replacing = false;
+    throw error;
+  }
+}
+
+/** Collect synchronous immutable updates and persist their deltas as one unit. */
+export async function saveAtomically(update: () => void): Promise<void> {
+  if (replacing || collecting) throw new Error('Storage busy');
+  const before = { ...cache };
+  collecting = true;
+  try {
+    update();
+  } catch (error) {
+    Object.assign(cache, before);
+    throw error;
+  } finally { collecting = false; }
+  const names = (Object.keys(cache) as StoreKey[]).filter(key => cache[key] !== before[key]);
+  const values = Object.fromEntries(names.map(key => [key, cache[key]]));
+  try {
+    if (useLocalStorageFallback) {
+      // Only remove the recovery point after all other writes succeeded.
+      for (const key of names) if (key !== 'checkpoint') persistToLocalStorage(key);
+      if (names.includes('checkpoint')) persistToLocalStorage('checkpoint');
+    } else {
+      await enqueue(() => commit(values, before));
+    }
+  } catch (error) {
+    for (const key of names) if (cache[key] === values[key]) setCacheValue(key, before[key]);
+    if (useLocalStorageFallback) reportFailure();
+    throw error;
+  }
+}
+
+function persistStore(store: StoreKey): void {
+  if (collecting) return;
+  if (useLocalStorageFallback) {
+    try { persistToLocalStorage(store); } catch { reportFailure(); }
+  } else if (db) {
+    const value = cache[store];
+    void enqueue(() => commit({ [store]: value }));
+  }
+}
+
+function persistSingleItem(store: CollectionStore, item: { id: string }): void {
+  if (collecting) return;
+  const database = db;
+  if (database) void enqueue(async () => { await database.put(store, item); });
+  else persistStore(store);
 }
 
 function persistToLocalStorage(store: StoreKey): void {
-  const lsKey = localStorageKeyForStore(store);
-  if (!lsKey) return;
+  const key = localStorageKeyForStore(store);
+  if (!key) throw new Error('Unsupported fallback store');
+  if (cache[store] === null) localStorage.removeItem(key);
+  else localStorage.setItem(key, JSON.stringify(cache[store]));
+  localStorage.setItem(RECOVERY_KEY, String(Date.now()));
+}
+
+// A previous limited session must never overwrite a recovered IndexedDB.
+export function fallbackUpdatedAt(): number | null {
   try {
-    const value = cache[store];
-    if (value === null) {
-      localStorage.removeItem(lsKey);
-    } else {
-      localStorage.setItem(lsKey, JSON.stringify(value));
-    }
-  } catch { /* quota exceeded or private browsing */ }
+    return !useLocalStorageFallback ? Number(localStorage.getItem(RECOVERY_KEY)) || null : null;
+  } catch { return null; }
+}
+
+export function fallbackStores() {
+  const values: Record<string, unknown> = {};
+  for (const [key, store] of Object.entries(MIGRATION_MAP)) {
+    const raw = localStorage.getItem(key);
+    values[store] = raw ? JSON.parse(raw) : COLLECTION_STORES.has(store) ? [] : null;
+  }
+  return values;
+}
+
+export function markFallbackExported() {
+  try { localStorage.removeItem(RECOVERY_KEY); } catch { /* keep the reminder */ }
 }
 
 function localStorageKeyForStore(store: StoreKey): string | null {
@@ -417,73 +517,56 @@ async function migrateFromLocalStorage(): Promise<void> {
     return; // localStorage not available
   }
 
-  try {
-    for (const [lsKey, store] of Object.entries(MIGRATION_MAP)) {
-      const raw = localStorage.getItem(lsKey);
-      if (!raw) continue;
-
-      try {
-        const parsed = JSON.parse(raw);
-
-        if (COLLECTION_STORES.has(store)) {
-          // Collection: write each item
-          if (Array.isArray(parsed)) {
-            const tx = db.transaction(store, 'readwrite');
-            for (const item of parsed) {
-              if (item && typeof item === 'object' && typeof item.id === 'string') {
-                await tx.store.put(item);
-              }
-            }
-            await tx.done;
-          }
-        } else {
-          // Singleton: write at fixed key
-          if (parsed !== null && typeof parsed === 'object') {
-            await db.put(store, parsed, SINGLETON_KEY);
-          }
+  const values: Partial<StoreTypeMap> = {};
+  const migrated: string[] = [];
+  let incomplete = false;
+  for (const [key, store] of Object.entries(MIGRATION_MAP)) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      let value = JSON.parse(raw);
+      if (COLLECTION_STORES.has(store) && Array.isArray(value)) {
+        const accepted = value.filter(item => typeof item?.id === 'string' && item.id);
+        if (accepted.length !== value.length) {
+          // Keep the original for manual recovery while migrating readable rows.
+          localStorage.setItem(key + '-recovery', raw);
+          reportFailure();
         }
-
-        // Remove migrated key from localStorage
-        localStorage.removeItem(lsKey);
-      } catch {
-        console.warn(`[storage] Failed to migrate "${lsKey}", skipping`);
+        value = accepted;
       }
-    }
-
-    // Set migration flag AFTER all writes complete — if we crash mid-migration,
-    // the data is still in localStorage and will be re-tried on next load.
-    localStorage.setItem(MIGRATED_KEY, 'true');
-  } catch {
-    console.warn('[storage] Migration from localStorage failed');
+      const valid = COLLECTION_STORES.has(store)
+        ? Array.isArray(value) && value.every(item => typeof item?.id === 'string')
+        : value && typeof value === 'object' && !Array.isArray(value);
+      if (!valid || await db.count(store)) { incomplete = true; continue; }
+      values[store] = value;
+      migrated.push(key);
+    } catch { incomplete = true; }
   }
+  await commit(values);
+  try {
+    for (const key of migrated) localStorage.removeItem(key);
+    if (!incomplete) {
+      localStorage.setItem(MIGRATED_KEY, 'true');
+      localStorage.removeItem(RECOVERY_KEY);
+    }
+    else reportFailure();
+  } catch { reportFailure(); }
 }
-
-// ---------------------------------------------------------------------------
-// Load from IndexedDB into Cache
-// ---------------------------------------------------------------------------
 
 async function loadAllIntoCache(): Promise<void> {
   if (!db) return;
 
-  // Singleton stores
-  for (const store of ['config', 'settings', 'checkpoint'] as const) {
-    try {
-      const value = await db.get(store, SINGLETON_KEY);
-      setCacheValue(store, value ?? null);
-    } catch {
-      setCacheValue(store, null);
+  const database = db;
+  await Promise.all((Object.keys(cache) as StoreKey[]).map(async store => {
+    if (store === 'customAudio') {
+      for (const key of await database.getAllKeys(store)) audioKeys.add(String(key));
+      return;
     }
-  }
-
-  // Collection stores
-  for (const store of ['templates', 'history', 'players', 'leagues', 'gameDays', 'events', 'series', 'customAudio', 'audioMappings'] as const) {
-    try {
-      const items = await db.getAll(store);
-      setCacheValue(store, items ?? []);
-    } catch {
-      setCacheValue(store, []);
-    }
-  }
+    const value = COLLECTION_STORES.has(store)
+      ? await database.getAll(store)
+      : await database.get(store, SINGLETON_KEY);
+    setCacheValue(store, value ?? null);
+  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -507,14 +590,12 @@ function loadAllFromLocalStorage(): void {
         }
       }
     } catch {
-      // Skip corrupt data
+      reportFailure();
     }
   }
 
   // Stores without legacy localStorage keys — initialize as empty in fallback mode
-  cache.series = [];
   cache.customAudio = [];
-  cache.audioMappings = [];
 }
 
 // ---------------------------------------------------------------------------
@@ -552,7 +633,7 @@ function enforceRetentionPolicies(): void {
       });
       if (db && !useLocalStorageFallback) {
         for (const item of cache.history) {
-          if (compactIds.has(item.id)) db.put('history', item).catch(() => {});
+          if (compactIds.has(item.id)) persistSingleItem('history', item);
         }
       }
       if (useLocalStorageFallback) {
@@ -567,7 +648,7 @@ function enforceRetentionPolicies(): void {
     const removed = cache.events.splice(MAX_EVENT_ENTRIES);
     if (db && !useLocalStorageFallback) {
       for (const item of removed) {
-        db.delete('events', item.id).catch(() => {});
+        db.delete('events', item.id).catch(reportFailure);
       }
     }
   }

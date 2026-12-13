@@ -14,7 +14,6 @@ interface Props {
   onDismissCheckpoint: () => void;
   onSwitchToGame: () => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
-  startErrors: string[];
   onOpenBackup: () => void;
   canUseMultiTable?: boolean | undefined;
   onOpenFeatureGate?: ((feature: AppFeature) => void) | undefined;
@@ -31,7 +30,6 @@ export function SetupModeContainer({
   onDismissCheckpoint,
   onSwitchToGame,
   onConfirm,
-  startErrors,
   onOpenBackup,
   canUseMultiTable,
   onOpenFeatureGate,
@@ -48,7 +46,6 @@ export function SetupModeContainer({
       onDismissCheckpoint={onDismissCheckpoint}
       onSwitchToGame={onSwitchToGame}
       onConfirm={onConfirm}
-      startErrors={startErrors}
       onOpenBackup={onOpenBackup}
       canUseMultiTable={canUseMultiTable}
       onOpenFeatureGate={onOpenFeatureGate}

@@ -30,12 +30,12 @@ type ModalSetter = (value: boolean | ((prev: boolean) => boolean)) => void;
  */
 function computeInitialModal(): ModalKey | null {
   if (!isWizardCompleted()) return 'wizard';
-  const hash = window.location.hash;
-  if (hash === '#install') {
+  const fragment = window.location.hash;
+  if (fragment === '#install') {
     history.replaceState(null, '', window.location.pathname + window.location.search);
     return 'installGuide';
   }
-  if (hash === '#share') {
+  if (fragment === '#share') {
     history.replaceState(null, '', window.location.pathname + window.location.search);
     return 'shareHub';
   }

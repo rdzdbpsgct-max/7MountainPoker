@@ -1,7 +1,10 @@
+import { showToast } from '../domain/toast';
+import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useCallback, useMemo, useState } from 'react';
 import type { TournamentConfig, TournamentCheckpoint, League, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
+  MAX_SETUP_PLAYERS,
   snapSpinnerValue,
   defaultPayoutForPlayerCount,
   loadLeagues,
@@ -26,6 +29,8 @@ interface Props {
   onSwitchToGame: () => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
   startErrors: string[];
+  issues: ReturnType<typeof import('../domain/startValidation').collectStartIssues>;
+  onFix: (field: import('../domain/startValidation').StartField) => void;
   onOpenBackup: () => void;
 }
 
@@ -38,6 +43,8 @@ export function SetupTabBasis({
   onSwitchToGame,
   onConfirm,
   startErrors,
+  issues,
+  onFix,
   onOpenBackup,
 }: Props) {
   const { t } = useTranslation();
@@ -59,20 +66,20 @@ export function SetupTabBasis({
   const setupGuideSteps = useMemo(() => ([
     {
       key: 'players',
-      done: config.players.length >= 2,
+      done: !issues.some(issue => issue.field === 'players'),
       label: t('setupGuide.stepPlayers'),
     },
     {
       key: 'levels',
-      done: config.levels.length > 0,
+      done: !issues.some(issue => issue.field === 'blinds'),
       label: t('setupGuide.stepLevels'),
     },
     {
       key: 'payout',
-      done: config.payout.entries.length > 0,
+      done: config.players.length >= 2 && !issues.some(issue => issue.field === 'payout'),
       label: t('setupGuide.stepPayout'),
     },
-  ]), [config.players.length, config.levels.length, config.payout.entries.length, t]);
+  ]), [config.players.length, issues, t]);
 
   const completedGuideSteps = setupGuideSteps.filter((step) => step.done).length;
   const setupGuideProgress = Math.round((completedGuideSteps / setupGuideSteps.length) * 100);
@@ -89,12 +96,13 @@ export function SetupTabBasis({
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      if (file.size > 5 * 1024 * 1024) return;
+      if (file.size > MAX_IMPORT_BYTES) { showToast(t('backup.tooLarge')); return; }
       try {
         const text = await file.text();
         const data = parseLeagueFile(text);
-        if (!data) return;
-        const imported = importLeague(data);
+        if (!data) { showToast(t('league.invalidFile')); return; }
+        if (!window.confirm(t('import.confirm', { name: data.league.name, results: data.results.length, days: data.gameDays?.length ?? 0 }))) return;
+        const imported = await importLeague(data);
         setLeagues(loadLeagues());
         setConfig((prev) => {
           if (imported.defaultConfig) {
@@ -109,10 +117,10 @@ export function SetupTabBasis({
           }
           return { ...prev, leagueId: imported.id };
         });
-      } catch { /* ignore */ }
+      } catch { showToast(t('league.invalidFile')); }
     };
     input.click();
-  }, [setConfig]);
+  }, [setConfig, t]);
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -120,7 +128,7 @@ export function SetupTabBasis({
       {pendingCheckpoint && (
         <div className="bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-600/50 rounded-xl p-4 space-y-2 shadow-lg shadow-amber-200/30 dark:shadow-amber-900/20 backdrop-blur-sm animate-fade-in">
           <p className="text-amber-700 dark:text-amber-300 text-sm font-medium">{t('checkpoint.found')}</p>
-          <p className="text-gray-500 dark:text-gray-400 text-xs">
+          <p className="text-gray-600 dark:text-gray-400 text-xs">
             {t('checkpoint.details', {
               name: pendingCheckpoint.config.name || 'Tournament',
               date: new Date(pendingCheckpoint.savedAt).toLocaleString(),
@@ -157,7 +165,7 @@ export function SetupTabBasis({
       {showBackupReminder && (
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-600/40 rounded-xl p-4 space-y-2 shadow-md animate-fade-in">
           <p className="text-blue-700 dark:text-blue-300 text-sm font-medium">{t('backup.reminderTitle')}</p>
-          <p className="text-gray-500 dark:text-gray-400 text-xs">{t('backup.reminderDetail')}</p>
+          <p className="text-gray-600 dark:text-gray-400 text-xs">{t('backup.reminderDetail')}</p>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => { setShowBackupReminder(false); onOpenBackup(); }}
@@ -192,7 +200,7 @@ export function SetupTabBasis({
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('setupGuide.progress')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">{t('setupGuide.progress')}</p>
               <p className="text-lg font-bold text-teal-700 dark:text-teal-300">{setupGuideProgress}%</p>
             </div>
           </div>
@@ -225,10 +233,11 @@ export function SetupTabBasis({
 
           {startErrors.length > 0 && (
             <ul className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50/80 dark:bg-rose-900/20 border border-rose-300/70 dark:border-rose-700/50 rounded-lg px-3 py-2 space-y-1">
-              {startErrors.map((err, i) => (
-                <li key={i} className="flex items-start gap-1.5">
-                  <span className="font-semibold shrink-0">{i === 0 ? `${t('setupGuide.blockerLabel')}:` : '•'}</span>
-                  <span>{err}</span>
+              {issues.slice(0, 1).map(issue => (
+                <li key={issue.field}>
+                  <button type="button" className="min-h-11 text-left underline" onClick={() => onFix(issue.field)}>
+                    {issue.message}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -238,7 +247,7 @@ export function SetupTabBasis({
 
       {/* Quick Start Presets */}
       <div className="space-y-2" data-tour="presets">
-        <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('preset.title')}</p>
+        <p className="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">{t('preset.title')}</p>
         <div className="flex gap-2 flex-wrap">
           {getBuiltInPresets().map((preset) => (
             <div
@@ -266,12 +275,12 @@ export function SetupTabBasis({
                 className="w-full px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 group"
               >
                 <span className="block text-sm font-medium text-gray-800 dark:text-gray-100 group-hover:text-[var(--accent-600)]">{t(preset.nameKey as Parameters<typeof t>[0])}</span>
-                <span className="block text-xs text-gray-500 dark:text-gray-400">{t(preset.descKey as Parameters<typeof t>[0])}</span>
+                <span className="block text-xs text-gray-600 dark:text-gray-400">{t(preset.descKey as Parameters<typeof t>[0])}</span>
               </button>
               <div className="border-t border-gray-200 dark:border-gray-700/40">
                 <button
                   onClick={() => setExpandedPresetId(expandedPresetId === preset.id ? null : preset.id)}
-                  className="w-full px-3 py-1.5 text-xs font-medium text-[var(--accent-700)] dark:text-[var(--accent-400)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
+                  className="w-full min-h-11 px-3 py-1.5 text-xs font-medium text-[var(--accent-700)] dark:text-[var(--accent-400)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
                   data-testid={`quick-start-toggle-${preset.id}`}
                 >
                   {t('setup.quickStart')}
@@ -280,8 +289,8 @@ export function SetupTabBasis({
                 {expandedPresetId === preset.id && (
                   <div className="px-3 pb-2 pt-1 space-y-2 animate-fade-in">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">{t('setup.quickStartPlayers')}</span>
-                      <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={30} step={1} inputClassName="w-14" />
+                      <span className="text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">{t('setup.quickStartPlayers')}</span>
+                      <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={MAX_SETUP_PLAYERS} step={1} inputClassName="w-14" />
                     </div>
                     <button
                       onClick={() => {
@@ -296,7 +305,7 @@ export function SetupTabBasis({
                         }));
                         onSwitchToGame();
                       }}
-                      className="w-full py-1.5 btn-accent-gradient text-white text-sm font-medium rounded-lg shadow-md active:scale-[0.97] transition-all"
+                      className="w-full min-h-11 py-1.5 btn-accent-gradient text-white text-sm font-medium rounded-lg shadow-md active:scale-[0.97] transition-all"
                       data-testid={`quick-start-go-${preset.id}`}
                     >
                       {t('setup.quickStartGo')}
@@ -325,7 +334,7 @@ export function SetupTabBasis({
           />
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2">
-              <label className="text-xs text-gray-500 dark:text-gray-400">{t('app.buyIn')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-400">{t('app.buyIn')}</label>
               <NumberStepper
                 value={config.buyIn}
                 onChange={(newBuyIn) => {
@@ -358,7 +367,7 @@ export function SetupTabBasis({
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-xs text-gray-500 dark:text-gray-400">{t('app.startingChips')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-400">{t('app.startingChips')}</label>
               <NumberStepper
                 value={config.startingChips}
                 onChange={(raw) => {
@@ -383,12 +392,12 @@ export function SetupTabBasis({
                 inputClassName="w-24"
                 label={t('app.startingChips')}
               />
-              <span className="text-gray-500 dark:text-gray-400 text-sm">{t('unit.chips')}</span>
+              <span className="text-gray-600 dark:text-gray-400 text-sm">{t('unit.chips')}</span>
             </div>
           </div>
           {/* League dropdown + import */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <label className="text-xs text-gray-500 dark:text-gray-400">{t('league.assignLeague')}</label>
+          <div id="setup-league" className="flex items-center gap-2 flex-wrap">
+            <label className="text-xs text-gray-600 dark:text-gray-400">{t('league.assignLeague')}</label>
             <select
               aria-label={t('league.assignLeague')}
               value={config.leagueId ?? ''}

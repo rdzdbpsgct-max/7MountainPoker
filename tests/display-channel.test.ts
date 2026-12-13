@@ -181,7 +181,9 @@ describe('display message for cross-device', () => {
       type: 'full-state',
       payload: {
         timerState: { currentLevelIndex: 0, remainingSeconds: 600, status: 'running', startedAt: null, remainingAtStart: null },
-        levels: [],
+        levels: [{ type: 'level', durationSeconds: 600 }], tournamentName: 'Test', players: [],
+        activePlayerCount: 0, totalPlayerCount: 0, averageStack: 0, buyIn: 0, tournamentElapsed: 0, dealerIndex: 0,
+        payout: { entries: [] }, rebuy: {}, addOn: {}, bounty: {},
       } as unknown as DisplayStatePayload,
     });
     expect(isDisplayMessage(msg)).toBe(true);

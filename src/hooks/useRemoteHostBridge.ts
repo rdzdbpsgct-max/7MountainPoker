@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useLayoutEffect } from 'react';
 import type { SetStateAction } from 'react';
 import type { RemoteCommand, RemotePlayerInfo } from '../domain/remote';
 import type { Level, Player, Settings, TimerState, TournamentConfig, TournamentEvent } from '../domain/types';
 import type { TranslationKey } from '../i18n';
-import { computePrizePool, computeAverageStackInBB, createEvent, computePlayerOpen } from '../domain/logic';
+import { canPlayerRebuy, computePrizePool, computeAverageStackInBB, createEvent, computePlayerOpen } from '../domain/logic';
 import { useRemoteControl } from './useRemoteControl';
 
 type AppMode = 'setup' | 'game' | 'league';
@@ -22,6 +22,7 @@ interface TimerControls {
 
 interface UseRemoteHostBridgeParams {
   mode: AppMode;
+  tournamentId?: string | undefined;
   config: TournamentConfig;
   settings: Settings;
   timerState: TimerState;
@@ -45,7 +46,7 @@ interface UseRemoteHostBridgeParams {
   t: Translate;
 }
 
-/** Build compact player list for remote state (short field names for message size) */
+
 function buildNextLevelLabel(levels: Level[], currentIndex: number, t: (key: string, params?: Record<string, string | number>) => string): string | undefined {
   const next = levels[currentIndex + 1];
   if (!next) return undefined;
@@ -58,12 +59,8 @@ function buildNextLevelLabel(levels: Level[], currentIndex: number, t: (key: str
 }
 
 function buildRemotePlayerList(players: Player[], config: Pick<TournamentConfig, 'buyIn' | 'rebuy' | 'addOn' | 'bounty'>): RemotePlayerInfo[] {
-  // For message-size budget: only include active players when list is large
-  const list = players.length > 18
-    ? players.filter((p) => p.status === 'active')
-    : players;
-
-  return list.map((p) => ({
+  return players.map((p) => ({
+    canRebuy: canPlayerRebuy(p, config.rebuy),
     id: p.id,
     n: p.name.slice(0, 15),
     s: p.status === 'eliminated' ? 'e' as const : 'a' as const,
@@ -74,6 +71,7 @@ function buildRemotePlayerList(players: Player[], config: Pick<TournamentConfig,
 }
 
 export function useRemoteHostBridge({
+  tournamentId,
   mode,
   config,
   settings,
@@ -97,238 +95,156 @@ export function useRemoteHostBridge({
   onAppendEvent,
   t,
 }: UseRemoteHostBridgeParams) {
-  // Keep stable refs for player callbacks (avoid re-creating handleRemoteCommand on every player change)
-  const playersRef = useRef(config.players);
-  useEffect(() => { playersRef.current = config.players; });
-  const eliminateRef = useRef(onEliminatePlayer);
-  useEffect(() => { eliminateRef.current = onEliminatePlayer; });
-  const rebuyRef = useRef(onUpdatePlayerRebuys);
-  useEffect(() => { rebuyRef.current = onUpdatePlayerRebuys; });
-  const addOnRef = useRef(onUpdatePlayerAddOn);
-  useEffect(() => { addOnRef.current = onUpdatePlayerAddOn; });
-  const paidRef = useRef(onTogglePlayerPaid);
-  useEffect(() => { paidRef.current = onTogglePlayerPaid; });
-  const appendEventRef = useRef(onAppendEvent);
-  useEffect(() => { appendEventRef.current = onAppendEvent; });
-
-  const currentLevelIndexRef = useRef(timerState.currentLevelIndex);
-  useEffect(() => { currentLevelIndexRef.current = timerState.currentLevelIndex; });
-
-  // Refs for values that change every tick — excluded from useEffect deps to avoid
-  // interval teardown, but the interval must read the CURRENT value (not stale closure).
-  const remainingSecondsRef = useRef(timerState.remainingSeconds);
-  useEffect(() => { remainingSecondsRef.current = timerState.remainingSeconds; });
-  const tournamentElapsedRef = useRef(tournamentElapsed);
-  useEffect(() => { tournamentElapsedRef.current = tournamentElapsed; });
-  const averageStackRef = useRef(averageStack);
-  useEffect(() => { averageStackRef.current = averageStack; });
-
-  const handleRemoteCommand = useCallback((cmd: RemoteCommand) => {
+  function handleRemoteCommand(cmd: RemoteCommand) {
+    const index = timerState.currentLevelIndex;
+    const level = config.levels[index];
+    const player = config.players.find(p => p.id === cmd.payload?.playerId);
+    if (mode !== 'game' || !level || activePlayerCount < 2) return;
+    if (cmd.action === 'togglePaid') {
+      if (player) onTogglePlayerPaid?.(player.id);
+      return;
+    }
     switch (cmd.action) {
       case 'toggle':
         timerControls.toggleStartPause();
         break;
       case 'play':
-        timerControls.start();
+        if (timerState.status !== 'running') timerControls.start();
         break;
       case 'pause':
-        timerControls.pause();
+        if (timerState.status === 'running') timerControls.pause();
         break;
       case 'next':
-        timerControls.nextLevel();
+        if (index + 1 < config.levels.length) timerControls.nextLevel();
         break;
       case 'prev':
-        timerControls.previousLevel();
+        if (index > 0) timerControls.previousLevel();
         break;
       case 'reset':
         timerControls.resetLevel();
         break;
       case 'call-the-clock':
-        setShowCallTheClock((value) => !value);
+        setShowCallTheClock(value => !value);
         break;
       case 'advanceDealer':
         onAdvanceDealer();
         break;
       case 'toggleSound':
-        setSettings((prev) => ({
-          ...prev,
-          soundEnabled: !prev.soundEnabled,
-          voiceEnabled: !prev.voiceEnabled,
-        }));
+        setSettings(prev => ({ ...prev, soundEnabled: !prev.soundEnabled, voiceEnabled: !prev.voiceEnabled }));
         break;
       case 'eliminatePlayer': {
-        const playerId = cmd.payload?.playerId as string | undefined;
-        const eliminatedBy = (cmd.payload?.eliminatedBy as string | undefined) ?? null;
-        if (playerId) {
-          const player = playersRef.current.find((p) => p.id === playerId);
-          if (player && player.status === 'active') {
-            eliminateRef.current(playerId, eliminatedBy);
-          }
-        }
+        if (player?.status !== 'active') return;
+        const by = cmd.payload?.eliminatedBy;
+        if (!bountyEnabled && by === null) onEliminatePlayer(player.id, null);
+        if (bountyEnabled && typeof by === 'string' && by !== player.id
+          && config.players.some(p => p.id === by && p.status === 'active')) onEliminatePlayer(player.id, by);
         break;
       }
-      case 'rebuyPlayer': {
-        const playerId = cmd.payload?.playerId as string | undefined;
-        if (playerId) {
-          const player = playersRef.current.find((p) => p.id === playerId);
-          if (player && player.status === 'active') {
-            rebuyRef.current(playerId, player.rebuys + 1);
-          }
+      case 'rebuyPlayer':
+        if (player?.status === 'active' && rebuyActive && config.rebuy.enabled && canPlayerRebuy(player, config.rebuy)) {
+          onUpdatePlayerRebuys(player.id, player.rebuys + 1);
         }
         break;
-      }
-      case 'addOnPlayer': {
-        const playerId = cmd.payload?.playerId as string | undefined;
-        const hasAddOn = cmd.payload?.hasAddOn as boolean | undefined;
-        if (playerId && hasAddOn !== undefined) {
-          addOnRef.current(playerId, hasAddOn);
+      case 'addOnPlayer':
+        if (player?.status === 'active' && !player.addOn && addOnWindowOpen && config.addOn.enabled && cmd.payload?.hasAddOn === true) {
+          onUpdatePlayerAddOn(player.id, true);
         }
         break;
-      }
-      case 'togglePaid': {
-        const playerId = cmd.payload?.playerId as string | undefined;
-        if (playerId && playersRef.current.some((p) => p.id === playerId)) {
-          paidRef.current?.(playerId);
-        }
-        break;
-      }
       case 'skipBreak':
+        if (level.type !== 'break' || index + 1 >= config.levels.length) return;
         timerControls.nextLevel();
-        appendEventRef.current(createEvent('break_skipped', currentLevelIndexRef.current, {}));
+        onAppendEvent(createEvent('break_skipped', index, {}));
         break;
       case 'extendBreak': {
-        const rawSeconds = cmd.payload?.seconds as number | undefined;
-        const seconds = typeof rawSeconds === 'number' ? Math.min(rawSeconds, 600) : undefined;
-        if (seconds && seconds > 0) {
-          timerControls.extendLevel(seconds);
-          appendEventRef.current(createEvent('break_extended', currentLevelIndexRef.current, { seconds }));
-        }
+        const seconds = cmd.payload?.seconds;
+        if (level.type !== 'break' || typeof seconds !== 'number' || !Number.isInteger(seconds) || seconds < 1 || seconds > 600) return;
+        timerControls.extendLevel(seconds);
+        onAppendEvent(createEvent('break_extended', index, { seconds }));
         break;
       }
     }
-  }, [timerControls, onAdvanceDealer, setShowCallTheClock, setSettings]);
+  }
 
   const {
     hostRef: remoteHostRef,
     hostPeerId: remoteHostPeerId,
-    hostSecret: remoteHostSecret,
+    access: remoteAccess,
     hostStatus: remoteHostStatus,
     controllerCount: remoteControllerCount,
     showRemoteModal: showRemoteControl,
     setShowRemoteModal: setShowRemoteControl,
-    isControllerMode,
-    controllerPeerId,
-    controllerSecret,
-    controllerRole,
     startHost: startRemoteHost,
-    hostResumed: remoteHostResumed,
   } = useRemoteControl({
     onCommand: handleRemoteCommand,
-    enabled: mode === 'game',
+    enabled: mode === 'game' && activePlayerCount >= 2,
+    tournamentId,
   });
 
-  const remoteStateIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => {
+  // Keep a fresh snapshot even without peers. Approval and reconnect synchronously
+  // send that snapshot, including when a paused timer never triggers another tick.
+  const remainingSeconds = Math.floor(timerState.remainingSeconds);
+  useLayoutEffect(() => {
     const host = remoteHostRef.current;
-    if (!host || !host.connected || mode !== 'game') return;
+    if (!host || mode !== 'game') return;
+    const currentLevel = config.levels[timerState.currentLevelIndex];
+    const levelLabel = currentLevel?.type === 'break'
+      ? (currentLevel.label || t('config.break'))
+      : `Level ${config.levels.slice(0, timerState.currentLevelIndex + 1).filter((level) => level.type === 'level').length}`;
 
-    const sendRemoteState = () => {
-      const currentLevel = config.levels[timerState.currentLevelIndex];
-      const levelLabel = currentLevel?.type === 'break'
-        ? (currentLevel.label || t('config.break'))
-        : `Level ${config.levels.slice(0, timerState.currentLevelIndex + 1).filter((level) => level.type === 'level').length}`;
+    const smallBlind = currentLevel?.type === 'level' ? currentLevel.smallBlind : 0;
+    const bigBlind = currentLevel?.type === 'level' ? currentLevel.bigBlind : 0;
+    const ante = currentLevel?.type === 'level' ? currentLevel.ante : undefined;
 
-      const smallBlind = currentLevel?.type === 'level' ? currentLevel.smallBlind : 0;
-      const bigBlind = currentLevel?.type === 'level' ? currentLevel.bigBlind : 0;
-      const ante = currentLevel?.type === 'level' ? currentLevel.ante : undefined;
+    const isBreak = currentLevel?.type === 'break';
+    const prizePool = computePrizePool(
+      config.players, config.buyIn,
+      config.rebuy.enabled ? config.rebuy.rebuyCost : undefined,
+      config.addOn.enabled ? config.addOn.cost : undefined,
+      config.rebuy.separatePot,
+      config.payout,
+    );
+    const avgStackBB = bigBlind && bigBlind > 0
+      ? computeAverageStackInBB(averageStack, bigBlind)
+      : 0;
 
-      const isBreak = currentLevel?.type === 'break';
-      const prizePool = computePrizePool(
-        config.players, config.buyIn,
-        config.rebuy.enabled ? config.rebuy.rebuyCost : undefined,
-        config.addOn.enabled ? config.addOn.cost : undefined,
-        config.rebuy.separatePot,
-        config.payout,
-      );
-      const avgStackBB = bigBlind && bigBlind > 0
-        ? computeAverageStackInBB(averageStackRef.current, bigBlind)
-        : 0;
-
-      host.sendState({
-        timerStatus: timerState.status === 'running' ? 'running' : 'paused',
-        remainingSeconds: remainingSecondsRef.current,
-        currentLevelIndex: timerState.currentLevelIndex,
-        levelLabel,
-        smallBlind: smallBlind ?? 0,
-        bigBlind: bigBlind ?? 0,
-        ante,
-        activePlayerCount,
-        totalPlayerCount: config.players.length,
-        isBubble: bubbleActive,
-        tournamentName: config.name,
-        soundEnabled: settings.soundEnabled,
-        players: buildRemotePlayerList(config.players, { buyIn: config.buyIn, rebuy: config.rebuy, addOn: config.addOn, bounty: config.bounty }),
-        bountyEnabled,
-        rebuyActive,
-        addOnWindowOpen,
-        prizePool,
-        avgStackBB,
-        elapsedSeconds: tournamentElapsedRef.current,
-        nextLevelLabel: buildNextLevelLabel(config.levels, timerState.currentLevelIndex, t as (key: string) => string),
-        isBreak,
-        isItm,
-      });
-    };
-
-    sendRemoteState();
-
-    if (remoteStateIntervalRef.current) clearInterval(remoteStateIntervalRef.current);
-    if (timerState.status === 'running') {
-      remoteStateIntervalRef.current = setInterval(sendRemoteState, 1000);
-    }
-
-    return () => {
-      if (remoteStateIntervalRef.current) {
-        clearInterval(remoteStateIntervalRef.current);
-        remoteStateIntervalRef.current = null;
-      }
-    };
+    host.sendState({
+      timerStatus: timerState.status === 'running' ? 'running' : 'paused',
+      remainingSeconds,
+      currentLevelIndex: timerState.currentLevelIndex,
+      levelLabel,
+      smallBlind: smallBlind ?? 0,
+      bigBlind: bigBlind ?? 0,
+      ante,
+      activePlayerCount,
+      totalPlayerCount: config.players.length,
+      isBubble: bubbleActive,
+      tournamentName: config.name,
+      soundEnabled: settings.soundEnabled,
+      players: buildRemotePlayerList(config.players, { buyIn: config.buyIn, rebuy: config.rebuy, addOn: config.addOn, bounty: config.bounty }),
+      bountyEnabled,
+      rebuyActive,
+      addOnWindowOpen,
+      prizePool,
+      avgStackBB,
+      elapsedSeconds: tournamentElapsed,
+      nextLevelLabel: buildNextLevelLabel(config.levels, timerState.currentLevelIndex, t as (key: string) => string),
+      isBreak,
+      isItm,
+    });
   }, [
-    mode,
-    timerState.status,
-    timerState.currentLevelIndex,
-    config.levels,
-    config.players,
-    config.name,
-    activePlayerCount,
-    bubbleActive,
-    rebuyActive,
-    addOnWindowOpen,
-    bountyEnabled,
-    isItm,
-    settings.soundEnabled,
-    config.buyIn,
-    config.rebuy,
-    config.addOn,
-    config.bounty,
-    config.payout,
-    t,
-    remoteHostRef,
+    mode, remoteHostRef, remoteHostPeerId, remoteHostStatus, remainingSeconds, averageStack, tournamentElapsed,
+    timerState.status, timerState.currentLevelIndex, config, activePlayerCount, bubbleActive, rebuyActive,
+    addOnWindowOpen, bountyEnabled, isItm, settings.soundEnabled, t,
   ]);
 
   return {
     remoteHostRef,
     remoteHostPeerId,
-    remoteHostSecret,
+    remoteAccess,
     remoteHostStatus,
     remoteControllerCount,
     showRemoteControl,
     setShowRemoteControl,
-    isControllerMode,
-    controllerPeerId,
-    controllerSecret,
-    controllerRole,
     startRemoteHost,
-    remoteHostResumed,
   };
 }

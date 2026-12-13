@@ -1,8 +1,9 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import {
-  loadEntitlements,
+  defaultEntitlements,
   isFeatureAvailable,
 } from '../domain/entitlements';
+import { loadValidLicense } from '../domain/license';
 import type { AppFeature, EntitlementState } from '../domain/entitlements';
 
 export interface EntitlementFlags {
@@ -37,7 +38,7 @@ export interface UseEntitlementsResult extends EntitlementFlags {
  * Supports pendingFeature for auto-opening features after upgrade.
  */
 export function useEntitlements(): UseEntitlementsResult {
-  const [entitlements, setEntitlements] = useState(() => loadEntitlements());
+  const [entitlements, setEntitlements] = useState(defaultEntitlements);
   const [showLicenseActivation, setShowLicenseActivation] = useState(false);
   const pendingFeatureRef = useRef<AppFeature | null>(null);
 
@@ -54,8 +55,11 @@ export function useEntitlements(): UseEntitlementsResult {
   const canUseIcm = isFeatureAvailable('icmCalculator', entitlements);
 
   const refreshEntitlements = useCallback(() => {
-    setEntitlements(loadEntitlements());
+    void loadValidLicense().then(info => setEntitlements(info ? { tier: info.tier } : defaultEntitlements()));
   }, []);
+  useEffect(() => {
+    refreshEntitlements();
+  }, [refreshEntitlements]);
 
   const setPendingFeature = useCallback((feature: AppFeature) => {
     pendingFeatureRef.current = feature;

@@ -22,6 +22,9 @@ import type {
 // Display-State payload — everything the TV window needs to render DisplayMode
 // ---------------------------------------------------------------------------
 
+export type DisplayStanding = Pick<ExtendedLeagueStanding, 'rank' | 'name' | 'points' | 'corrections' | 'qualified' |
+  'wins' | 'tournaments' | 'liveStatus' | 'livePlace' | 'livePoints' | 'rankChange'>;
+
 export interface DisplayStatePayload {
   timerState: TimerState;
   levels: Level[];
@@ -46,7 +49,7 @@ export interface DisplayStatePayload {
   tables?: Table[] | undefined;
   showDealerBadges?: boolean | undefined;
   leagueName?: string | undefined;
-  leagueStandings?: ExtendedLeagueStanding[] | undefined;
+  leagueStandings?: DisplayStanding[] | undefined;
   /** Side pot calculator data for TV display (only present when calculator is active) */
   sidePotData?: { pots: PotResult[]; total: number; payouts?: PlayerPayout[] | undefined } | undefined;
   /** Which secondary screens to show (user-configured). undefined = all enabled. */
@@ -92,6 +95,27 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+const nonnegative = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+const clock = (v: unknown) => isRecord(v) && nonnegative(v.remainingSeconds)
+  && Number.isSafeInteger(v.currentLevelIndex) && nonnegative(v.currentLevelIndex)
+  && (v.status === 'running' || v.status === 'paused' || v.status === 'stopped');
+
+function validFullState(v: unknown) {
+  return isRecord(v) && clock(v.timerState) && typeof v.tournamentName === 'string'
+    && Array.isArray(v.levels) && v.levels.length > 0 && isRecord(v.timerState)
+    && Number(v.timerState.currentLevelIndex) < v.levels.length
+    && v.levels.every(l => isRecord(l) && nonnegative(l.durationSeconds) && (l.type === 'level' || l.type === 'break'))
+    && Array.isArray(v.players) && v.players.every(p => isRecord(p) && typeof p.id === 'string'
+      && typeof p.name === 'string' && (p.status === 'active' || p.status === 'eliminated')
+      && p.paidAmount === undefined && p.dealPayout === undefined)
+    && [v.activePlayerCount, v.totalPlayerCount, v.averageStack, v.buyIn, v.tournamentElapsed, v.dealerIndex].every(nonnegative)
+    && isRecord(v.payout) && Array.isArray(v.payout.entries) && isRecord(v.rebuy) && isRecord(v.addOn) && isRecord(v.bounty)
+    && (v.tables === undefined || (Array.isArray(v.tables) && v.tables.every(t => isRecord(t) && Array.isArray(t.seats))))
+    && (v.leagueStandings === undefined || (Array.isArray(v.leagueStandings) && v.leagueStandings.every(s =>
+      isRecord(s) && typeof s.name === 'string' && Number.isFinite(s.points) && s.netBalance === undefined)))
+    && (v.colorUpSchedule === undefined || (Array.isArray(v.colorUpSchedule) && v.colorUpSchedule.every(e => isRecord(e) && Array.isArray(e.denoms))));
+}
+
 export function isDisplayMessage(value: unknown): value is DisplayMessage {
   if (!isRecord(value)) return false;
   if (value.contract !== DISPLAY_CONTRACT_NAME) return false;
@@ -100,15 +124,12 @@ export function isDisplayMessage(value: unknown): value is DisplayMessage {
 
   switch (value.type) {
     case 'full-state':
-      return isRecord(value.payload);
+      return validFullState(value.payload);
     case 'timer-tick':
-      return isRecord(value.payload)
-        && typeof value.payload.remainingSeconds === 'number'
-        && typeof value.payload.status === 'string'
-        && typeof value.payload.currentLevelIndex === 'number';
+      return clock(value.payload);
     case 'call-the-clock':
       return isRecord(value.payload)
-        && typeof value.payload.durationSeconds === 'number'
+        && nonnegative(value.payload.durationSeconds)
         && typeof value.payload.soundEnabled === 'boolean'
         && typeof value.payload.voiceEnabled === 'boolean';
     case 'call-the-clock-dismiss':

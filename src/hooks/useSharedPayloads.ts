@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   decodeLeagueStandingsFromQR,
   decodeResultFromQR,
@@ -38,17 +38,24 @@ function read7mpx(): {
 }
 
 export function useSharedPayloads() {
-  const initial7mpx = read7mpx();
+  const [initial7mpx] = useState(read7mpx);
+  const [invalidShare, setInvalidShare] = useState(() => window.location.hash.startsWith(SEVENMPX_HASH_PREFIX) &&
+    !initial7mpx.result && !initial7mpx.league && !initial7mpx.template);
+  useEffect(() => {
+    if (window.location.hash.startsWith(SEVENMPX_HASH_PREFIX)) clearHash();
+  }, []);
 
   const [sharedResult, setSharedResult] = useState<SharedResult | null>(() => {
     const hash = window.location.hash;
     if (hash.startsWith('#r=')) {
-      const encoded = decodeURIComponent(hash.slice(3));
+      if (hash.length > 262144) return null;
+      let encoded: string;
+      try { encoded = decodeURIComponent(hash.slice(3)); } catch { return null; }
       const result = decodeResultFromQR(encoded);
       if (result) clearHash();
       return result;
     }
-    if (initial7mpx.result) { clearHash(); return initial7mpx.result; }
+    if (initial7mpx.result) return initial7mpx.result;
     return null;
   });
 
@@ -59,17 +66,19 @@ export function useSharedPayloads() {
       if (result) clearHash();
       return result;
     }
-    if (initial7mpx.league) { clearHash(); return initial7mpx.league; }
+    if (initial7mpx.league) return initial7mpx.league;
     return null;
   });
 
   // A template shared via #7mpx= is consumed by App.tsx (load into setup), then cleared.
   const [importedTemplate, setImportedTemplate] = useState<TournamentConfig | null>(() => {
-    if (initial7mpx.template) { clearHash(); return initial7mpx.template; }
+    if (initial7mpx.template) return initial7mpx.template;
     return null;
   });
 
   return {
+    invalidShare,
+    setInvalidShare,
     sharedResult,
     setSharedResult,
     sharedLeague,

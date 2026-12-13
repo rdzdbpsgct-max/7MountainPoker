@@ -54,8 +54,11 @@ describe('warmVoiceCache', () => {
     expect(fetched).not.toContain('/audio/de/a.mp3');
     expect(fetched.some((u: string) => u.includes('/audio/en/'))).toBe(false);
     expect(loadVoiceCacheState()).toEqual({ de: 'v1' });
-    // Second run is a no-op
+    // A version marker alone is not proof that the cache survived eviction.
     expect(await warmVoiceCache('de', '/')).toBeNull();
+    store.delete('/audio/de/a.mp3');
+    expect(await warmVoiceCache('de', '/')).toEqual({ cached: 2, total: 2 });
+    expect(store.has('/audio/de/a.mp3')).toBe(true);
   });
 
   it('refreshes cached files when the voice files changed', async () => {

@@ -6,6 +6,12 @@ import { t as moduleT } from '../i18n/translations';
 // Players
 // ---------------------------------------------------------------------------
 
+export function isTournamentFinished(players: Player[]): boolean {
+  if (players.length < 2) return false;
+  const active = players.filter(player => player.status === 'active').length;
+  return active === 1 || (active === 0 && players.some(player => player.dealPayout !== undefined));
+}
+
 /** Creates an array of new players with default names based on the current locale. */
 export function defaultPlayers(count: number, t = moduleT): Player[] {
   return Array.from({ length: count }, (_, i) => ({

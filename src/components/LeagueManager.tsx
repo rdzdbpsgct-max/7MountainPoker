@@ -1,3 +1,4 @@
+import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useState, useCallback } from 'react';
 import type { League, LeagueStanding, TournamentConfig } from '../domain/types';
 import {
@@ -141,12 +142,13 @@ export function LeagueManager({ onClose, currentConfig }: Props) {
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      if (file.size > 5 * 1024 * 1024) return;
+      if (file.size > MAX_IMPORT_BYTES) { showToast(t('backup.tooLarge')); return; }
       try {
         const text = await file.text();
         const data = parseLeagueFile(text);
         if (data) {
-          importLeague(data);
+          if (!window.confirm(t('import.confirm', { name: data.league.name, results: data.results.length, days: data.gameDays?.length ?? 0 }))) return;
+          await importLeague(data);
           setLeagues(loadLeagues());
           setImportSuccess(true);
           setTimeout(() => setImportSuccess(false), 3000);
@@ -160,7 +162,7 @@ export function LeagueManager({ onClose, currentConfig }: Props) {
       }
     };
     input.click();
-  }, []);
+  }, [t]);
 
   return (
     <BottomSheet onClose={onClose} ariaLabelledBy="league-title">

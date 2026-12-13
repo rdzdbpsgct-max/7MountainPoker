@@ -1,7 +1,10 @@
 import type { TournamentSeries, SeriesStanding, TournamentResult, PointSystem } from './types';
 import { generateId } from './helpers';
-import { getCached, setCachedItem, deleteCachedItem } from './storage';
+import { parseImportJSON, validCompetition } from './importValidation';
+import { saveTournamentResults } from './historyPersistence';
+import { saveAtomically, getCached, setCachedItem, deleteCachedItem } from './storage';
 import { csvSafe } from './tournament';
+import { cents, fromCents } from './settlement';
 
 // ---------------------------------------------------------------------------
 // Default Point System (same as leagues)
@@ -131,10 +134,11 @@ export function computeSeriesStandings(
       // Financial
       const rebuyCost = result.rebuyCost ?? result.buyIn;
       const addOnCost = result.addOnCost ?? result.buyIn;
-      const cost = result.buyIn + (player.rebuys * rebuyCost) + (player.addOn ? addOnCost : 0);
-      entry.totalCost += cost;
-      entry.totalPayout += player.payout;
-      entry.netBalance += player.netBalance;
+      const cost = player.totalCost ?? (result.buyIn + player.rebuys * rebuyCost
+        + (player.addOn ? addOnCost : 0) + (result.bountyEnabled ? result.bountyAmount : 0));
+      entry.totalCost += cents(cost);
+      entry.totalPayout += cents(player.payout) + cents(player.bountyEarned ?? 0);
+      entry.netBalance += cents(player.netBalance);
       entry.knockouts += player.knockouts;
     }
   }
@@ -161,9 +165,9 @@ export function computeSeriesStandings(
       cashes: entry.cashes,
       avgPlace: Math.round(avgPlace * 100) / 100,
       bestPlace,
-      totalCost: entry.totalCost,
-      totalPayout: entry.totalPayout,
-      netBalance: entry.netBalance,
+      totalCost: fromCents(entry.totalCost),
+      totalPayout: fromCents(entry.totalPayout),
+      netBalance: fromCents(entry.netBalance),
       knockouts: entry.knockouts,
       rank: 0, // assigned below
       qualified,
@@ -261,9 +265,10 @@ export interface SeriesExport {
 export function exportSeriesToJSON(series: TournamentSeries, allResults: TournamentResult[]): string {
   const seriesResultIds = new Set(series.tournamentIds);
   const results = allResults.filter(r => seriesResultIds.has(r.id));
+  const included = new Set(results.map(r => r.id));
   const data: SeriesExport = {
     version: 1,
-    series,
+    series: { ...series, tournamentIds: series.tournamentIds.filter(id => included.has(id)) },
     results,
     exportedAt: new Date().toISOString(),
   };
@@ -272,7 +277,7 @@ export function exportSeriesToJSON(series: TournamentSeries, allResults: Tournam
 
 export function parseSeriesFile(json: string): SeriesExport | null {
   try {
-    const data = JSON.parse(json);
+    const data = parseImportJSON(json) as SeriesExport;
     if (!data || typeof data !== 'object') return null;
     if (data.version !== 1) return null;
     if (!data.series || !data.series.id || !data.series.name) return null;
@@ -284,8 +289,24 @@ export function parseSeriesFile(json: string): SeriesExport | null {
         !e || typeof e !== 'object' || typeof (e as Record<string, unknown>).place !== 'number' || typeof (e as Record<string, unknown>).points !== 'number',
       )) return null;
     }
-    return data as SeriesExport;
+    if (!validCompetition([], data.results, [])) return null;
+    const ids = new Set(data.results.map(r => r.id));
+    if (ids.size !== data.series.tournamentIds.length || new Set(data.series.tournamentIds).size !== ids.size ||
+      data.series.tournamentIds.some(id => !ids.has(id))) return null;
+    return data;
   } catch {
     return null;
   }
+}
+
+export async function importSeries(data: SeriesExport) {
+  const id = generateId();
+  const ids = new Map(data.results.map(result => [result.id, generateId()]));
+  await saveAtomically(() => {
+    saveSeries({ ...data.series, id, tournamentIds: data.series.tournamentIds.map(key => ids.get(key)!) });
+    saveTournamentResults(data.results.map(result => ({
+      ...result, id: ids.get(result.id)!, leagueId: undefined,
+      configSnapshot: result.configSnapshot ? { ...result.configSnapshot, seriesId: id, leagueId: undefined } : undefined,
+    })));
+  });
 }

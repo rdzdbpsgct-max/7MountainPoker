@@ -263,6 +263,8 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
           bountyEarned: typeof p.bountyEarned === 'number' ? p.bountyEarned : 0,
           rebuyTimestamps: Array.isArray(p.rebuyTimestamps) ? p.rebuyTimestamps : undefined,
           originalPlayerId: typeof p.originalPlayerId === 'string' ? p.originalPlayerId : undefined,
+          paidAmount: typeof p.paidAmount === 'number' && Number.isFinite(p.paidAmount) && p.paidAmount >= 0 ? p.paidAmount : undefined,
+          dealPayout: typeof p.dealPayout === 'number' && Number.isFinite(p.dealPayout) && p.dealPayout >= 0 ? p.dealPayout : undefined,
           reEntryCount: typeof p.reEntryCount === 'number' ? p.reEntryCount : undefined,
         })) as Player[])
       : ([] as Player[]),
@@ -304,6 +306,7 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
     lateRegistration: parsed.lateRegistration
       ? { ...defaultLateRegistrationConfig(), ...sanitize(parsed.lateRegistration as Partial<LateRegistrationConfig> & Record<string, unknown>) }
       : undefined,
+    seriesId: typeof parsed.seriesId === 'string' ? parsed.seriesId : undefined,
     leagueId: typeof parsed.leagueId === 'string' ? parsed.leagueId : undefined,
     multiTable: parsed.multiTable
       ? { ...defaultMultiTableConfig(), ...sanitize(parsed.multiTable as Partial<MultiTableConfig> & Record<string, unknown>) }
@@ -402,10 +405,7 @@ export function loadCheckpoint(): TournamentCheckpoint | null {
     if (raw.version !== 1) return null;
     // Reject checkpoints from incompatible schema versions
     if (raw.schemaVersion !== undefined && raw.schemaVersion !== CHECKPOINT_SCHEMA_VERSION) {
-      clearCheckpoint();
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('checkpoint-schema-mismatch'));
-      }
+      // Preserve incompatible data for review/export until the user starts a new game.
       return null;
     }
     const config = raw.config ? parseConfigObject(raw.config as Record<string, unknown>) : null;
@@ -421,6 +421,7 @@ export function loadCheckpoint(): TournamentCheckpoint | null {
     timer.remainingSeconds = Math.max(0, timer.remainingSeconds as number);
     return {
       version: 1,
+      tournamentId: typeof raw.tournamentId === 'string' && raw.tournamentId.trim() ? raw.tournamentId : undefined,
       schemaVersion: CHECKPOINT_SCHEMA_VERSION,
       config,
       settings: { ...defaultSettings(), ...(raw.settings && typeof raw.settings === 'object' ? sanitize(raw.settings as Record<string, unknown>) : {}) },

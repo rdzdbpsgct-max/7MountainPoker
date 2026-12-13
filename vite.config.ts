@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
-import { readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, relative } from 'node:path'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
@@ -34,7 +34,7 @@ function audioIndexPlugin(): Plugin {
         const files = listMp3(root, root)
         index[lang] = files
         // Content version: changes only when voice files are added, removed or re-recorded
-        for (const f of files) hash.update(`${lang}/${f}:${statSync(join(root, f)).size};`)
+        for (const f of files) hash.update(`${lang}/${f}:`).update(readFileSync(join(root, f)))
       }
       index.version = hash.digest('hex').slice(0, 12)
       this.emitFile({ type: 'asset', fileName: 'audio-index.json', source: JSON.stringify(index) })
@@ -45,6 +45,9 @@ function audioIndexPlugin(): Plugin {
 export default defineConfig({
   base: basePath,
   define: {
+    'import.meta.env.VITE_DEPLOY_ENV': JSON.stringify(process.env.VITE_DEPLOY_ENV ?? process.env.VERCEL_ENV ?? 'local'),
+    'import.meta.env.VITE_VERCEL_HOST': JSON.stringify(process.env.VERCEL === '1'),
+    'import.meta.env.VITE_RELEASE': JSON.stringify(process.env.VITE_RELEASE ?? process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.npm_package_version),
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '0.0.0'),
   },
   build: {

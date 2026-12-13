@@ -107,7 +107,7 @@ export function SetupTabPlayers({
     <div className="space-y-4">
       {/* Optional subtitle with player summary */}
       {playersSummary && (
-        <p className="text-xs text-gray-500 dark:text-gray-400">{playersSummary}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-400">{playersSummary}</p>
       )}
 
       <PlayerManager
@@ -155,7 +155,7 @@ export function SetupTabPlayers({
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 config.tables && config.tables.length > 0
                   ? 'text-white'
-                  : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'
+                  : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
               }`}
               style={config.tables && config.tables.length > 0 ? { backgroundColor: 'var(--accent-700)' } : undefined}
             >
@@ -164,7 +164,7 @@ export function SetupTabPlayers({
             {config.tables && config.tables.length > 0 && (
               <div className="space-y-3 pl-2 border-l-2" style={{ borderColor: 'var(--accent-700)' }}>
                 {config.players.length >= 6 && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
                     {t('multiTable.suggested', { n: Math.max(2, Math.ceil(config.players.length / 8)) })}
                   </p>
                 )}
@@ -184,7 +184,7 @@ export function SetupTabPlayers({
                   <div key={tbl.id} className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-gray-600 dark:text-gray-400 min-w-[80px]">{tbl.name}</span>
-                      <label className="text-xs text-gray-500 dark:text-gray-400">{t('multiTable.seatsAtTable', { table: tbl.name })}</label>
+                      <label className="text-xs text-gray-600 dark:text-gray-400">{t('multiTable.seatsAtTable', { table: tbl.name })}</label>
                       <NumberStepper
                         label={t('multiTable.seatsAtTable', { table: tbl.name })}
                         value={tbl.maxSeats}
@@ -265,12 +265,12 @@ export function SetupTabPlayers({
                       const hasContent = seatInfos.some(s => s.name || s.locked);
                       if (!hasContent) return null;
                       return (
-                        <div key={tbl.id} className="text-xs text-gray-500 dark:text-gray-400">
+                        <div key={tbl.id} className="text-xs text-gray-600 dark:text-gray-400">
                           <span className="font-medium text-gray-600 dark:text-gray-300">{tbl.name}:</span>{' '}
                           {seatInfos.filter(s => s.name || s.locked).map((sp, i) => (
                             <span key={sp.seat}>
                               {i > 0 && ', '}
-                              <span className="text-gray-500 dark:text-gray-400">{t('multiTable.seatShort', { n: sp.seat })}</span>
+                              <span className="text-gray-600 dark:text-gray-400">{t('multiTable.seatShort', { n: sp.seat })}</span>
                               ={sp.locked ? (
                                 <button
                                   onClick={() => setConfig(prev => ({ ...prev, tables: toggleSeatLock(prev.tables ?? [], tbl.id, sp.seat) }))}
@@ -287,7 +287,7 @@ export function SetupTabPlayers({
                                 <button
                                   key={s.seat}
                                   onClick={() => setConfig(prev => ({ ...prev, tables: toggleSeatLock(prev.tables ?? [], tbl.id, s.seat) }))}
-                                  className="text-gray-500 dark:text-gray-400 hover:text-red-400 dark:hover:text-red-400 ml-0.5"
+                                  className="text-gray-600 dark:text-gray-400 hover:text-red-400 dark:hover:text-red-400 ml-0.5"
                                   title={t('multiTable.lockSeat', { n: s.seat })}
                                 >
                                   S{s.seat}&#128275;

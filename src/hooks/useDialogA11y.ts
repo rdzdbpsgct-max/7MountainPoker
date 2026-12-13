@@ -1,76 +1,92 @@
-import { useRef, useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
-const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), a[href]';
+const FOCUSABLE_SELECTOR = 'button, input:not([type="hidden"]), select, textarea, [tabindex], a[href]';
 
-/**
- * Accessibility hook for modal dialogs.
- * - Focuses the first focusable element on mount
- * - Traps focus within the dialog (Tab / Shift+Tab cycle)
- * - Returns focus to the previously focused element on unmount
- * - Closes on Escape key press
- * Returns a ref to attach to the dialog's content container.
+function tabStops(dialog: HTMLElement) {
+  return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) => element.tabIndex >= 0 && !element.matches(':disabled')
+      && !element.closest('[inert], [hidden]') && getComputedStyle(element).display !== 'none',
+  );
+}
+
+// Disable each background branch, leaving the dialog and its ancestors interactive.
+function isolateDialog(dialog: HTMLElement) {
+  const hidden: Element[] = [];
+  let branch = dialog;
+  while (branch.parentElement && branch.parentElement !== document.body) {
+    for (const sibling of branch.parentElement.children) {
+      if (sibling === branch || sibling.hasAttribute('inert')) continue;
+      sibling.setAttribute('inert', '');
+      hidden.push(sibling);
+    }
+    branch = branch.parentElement;
+  }
+  return () => hidden.forEach((element) => element.removeAttribute('inert'));
+}
+
+interface DialogOptions {
+  isolate?: boolean | undefined;
+  open?: boolean | undefined;
+  step?: string | undefined;
+}
+
+/** Trap Tab, handle Escape and restore focus. Mark a heading with data-dialog-focus
+ * to announce it on entry and after a wizard step change.
  */
-export function useDialogA11y(onClose: () => void) {
+export function useDialogA11y(onClose: () => void, { isolate, open = true, step }: DialogOptions = {}) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  // Store onClose in a ref so the keydown handler always uses the latest version
-  // without re-running the effect (which would re-focus and scroll to top)
   const onCloseRef = useRef(onClose);
-  // eslint-disable-next-line react-hooks/refs -- updating ref to latest onClose without re-running effect
-  onCloseRef.current = onClose;
+  useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
-  useEffect(() => {
-    // Remember the element that was focused before the dialog opened
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-
+  useLayoutEffect(() => {
     const el = dialogRef.current;
-    if (!el) return;
+    if (!el || !open) return;
+    const previous = document.activeElement;
+    const restoreBackground = isolate ? isolateDialog(el) : undefined;
 
-    // Focus the first interactive element inside the dialog (once on mount)
-    const focusable = el.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-    focusable?.focus();
-
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || el.closest('[inert]')) return;
+      const activeDialog = document.activeElement?.closest('[aria-modal="true"]');
+      if (activeDialog && activeDialog !== el && !activeDialog.contains(el)) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
         onCloseRef.current();
-        return;
-      }
-
-      // Focus trap: cycle Tab within dialog
-      if (e.key === 'Tab') {
-        const focusableElements = Array.from(
-          el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        );
-        if (focusableElements.length === 0) return;
-
-        const first = focusableElements[0]!;
-        const last = focusableElements[focusableElements.length - 1]!;
-
-        if (e.shiftKey) {
-          // Shift+Tab: if on first element, wrap to last
-          if (document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else {
-          // Tab: if on last element, wrap to first
-          if (document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
+      } else if (event.key === 'Tab') {
+        const elements = tabStops(el);
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        const active = document.activeElement;
+        if (!first || !last) {
+          event.preventDefault();
+          el.focus();
+        } else if (event.shiftKey && (active === first || !elements.some((node) => node === active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !el.contains(active))) {
+          event.preventDefault();
+          first.focus();
         }
       }
     };
-
     window.addEventListener('keydown', handleKey);
-
     return () => {
       window.removeEventListener('keydown', handleKey);
-      // Return focus to the previously focused element
-      previousFocusRef.current?.focus();
+      restoreBackground?.();
+      if (previous instanceof HTMLElement && previous.isConnected && previous !== document.body) {
+        previous.focus();
+      } else if (isolate) {
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+      }
     };
-  }, []);
+  }, [open, isolate]);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !open) return;
+    const heading = dialog.querySelector<HTMLElement>('[data-dialog-focus]');
+    if (step) dialog.scrollTop = 0;
+    (heading ?? tabStops(dialog)[0] ?? dialog).focus({ preventScroll: !!step });
+  }, [open, step]);
 
   return dialogRef;
 }

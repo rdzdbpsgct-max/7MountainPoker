@@ -1,7 +1,7 @@
 {
   "name": "7mountain-poker",
   "private": true,
-  "version": "7.8.3",
+  "version": "7.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -47,7 +47,6 @@
     "axe-core": "^4.11.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10.17.0",
-    "eslint-plugin-react-compiler": "^19.1.0-rc.2",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "eslint-plugin-security": "^4.0.0",
@@ -70,5 +69,8 @@
       "zod": "^4.6.6",
       "zod-validation-error": "^4.0.2"
     }
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }

@@ -33,7 +33,7 @@ Jeder 7MPX-Payload ist ein JSON-Objekt mit einheitlichem Umschlag:
   "kind": "template",     // "template" | "result" | "league"
   "app": {                // Herkunft (rein informativ, optional)
     "src": "web",         // erzeugende App
-    "ver": "7.0.1"        // App-Versionsstring
+    "ver": "7.9.0"        // App-Versionsstring
   },
   "createdAt": "2026-06-13T18:30:00Z", // ISO-8601, optional
   "payload": { /* kind-spezifisch, siehe §4 */ }
@@ -42,7 +42,7 @@ Jeder 7MPX-Payload ist ein JSON-Objekt mit einheitlichem Umschlag:
 
 **Pflichtfelder:** `fmt`, `v`, `kind`, `payload`.
 Ein Parser MUSS ablehnen, wenn `fmt !== "7mpx"`, `kind` unbekannt ist, oder
-`v` größer als die unterstützte Maximalversion ist (mit klarer Nutzer-Meldung
+`v` von der unterstützten Version 1 abweicht (mit klarer Nutzer-Meldung
 „Format zu neu, bitte App aktualisieren").
 
 ---
@@ -190,7 +190,7 @@ Teilen der *Tabelle* ab.
 
 Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 
-1. `fmt === "7mpx"` und `v <= MAX_SUPPORTED_VERSION`.
+1. `fmt === "7mpx"` und `v === 1`.
 2. `kind ∈ { template, result, league }`.
 3. `template`: ≥ 1 `level`-Eintrag, `payout.entries` lückenlos ab Platz 1,
    `buyIn ≥ 0`, Blinds monoton steigend (Warnung, kein harter Fehler).
@@ -218,6 +218,13 @@ Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 ---
 
 ## 7. Versionierung & Changelog
+
+### Web 7.9.0
+
+- Hülle weiterhin v1. Die Herkunft nennt die gebaute App-Version. Geteilte Resultate können zusätzlich `totalCost`, `entryCount` und `addOnCount` enthalten.
+- `paidAmount` und `entryPayments` bleiben in der lokalen Sicherung. Der 7MPX-Export entfernt sie auch aus Vorlagen und Konfigurationskopien. Fehlende Zahlungen sind unbekannt.
+- Höchstens 65.536 Byte unkomprimiertes UTF-8. Die App begrenzt die kodierte Eingabe vor dem Entpacken und den Ausgabepuffer während des Entpackens.
+- Eine Vorlage erscheint zuerst als Vorschau. „Als Kopie speichern“ behält den aktuellen Entwurf und schließt die Vorschau erst, wenn die Kopie gespeichert ist. Bei einem Abbruch lässt sich das Speichern wiederholen. „Entwurf ersetzen“ übernimmt die Vorlage.
 
 | v | Datum | Änderung |
 |---|---|---|

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { TournamentConfig, TournamentEvent, ChipDenomination } from '../domain/types';
 import type { TournamentResult } from '../domain/types';
 import {
+  isTournamentFinished,
   isRebuyActive,
   isLateRegistrationOpen,
   computeTournamentElapsedSeconds,
@@ -22,6 +23,7 @@ import type { TranslationKey } from '../i18n';
 type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
 interface UseGameComputedStateParams {
+  tournamentId?: string | undefined;
   config: TournamentConfig;
   timerState: {
     currentLevelIndex: number;
@@ -61,6 +63,7 @@ export interface GameComputedState {
 }
 
 export function useGameComputedState({
+  tournamentId,
   config,
   timerState,
   tournamentEvents,
@@ -133,13 +136,7 @@ export function useGameComputedState({
 
   const isBreak = config.levels[timerState.currentLevelIndex]?.type === 'break';
 
-  const tournamentFinished = (() => {
-    if (config.players.length < 2) return false;
-    const active = config.players.filter((p) => p.status === 'active').length;
-    if (active === 1) return true; // Normal win
-    if (active === 0 && config.players.some((p) => p.dealPayout !== undefined)) return true; // Deal
-    return false;
-  })();
+  const tournamentFinished = isTournamentFinished(config.players);
 
   const winner = (() => {
     if (!tournamentFinished) return null;
@@ -158,14 +155,14 @@ export function useGameComputedState({
 
   useEffect(() => {
     if (tournamentFinished && !finishedResult) {
-      setFinishedResult(
-        buildTournamentResult(finishedConfigRef.current, tournamentElapsed, currentPlayLevel, tournamentEvents),
-      );
+      const result = buildTournamentResult(finishedConfigRef.current, tournamentElapsed, currentPlayLevel, tournamentEvents);
+      if (tournamentId) result.id = tournamentId;
+      setFinishedResult(result);
     }
     if (!tournamentFinished && finishedResult) {
       setFinishedResult(null);
     }
-  }, [tournamentFinished, finishedResult, tournamentElapsed, currentPlayLevel, tournamentEvents]);
+  }, [tournamentId, tournamentFinished, finishedResult, tournamentElapsed, currentPlayLevel, tournamentEvents]);
 
   const startErrors = collectStartErrors(config, t);
 

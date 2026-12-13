@@ -18,6 +18,8 @@ import {
 import { useTranslation } from '../i18n';
 import { BottomSheet } from './BottomSheet';
 
+import { loadAudioBytes } from '../domain/storage';
+
 interface Props {
   onClose: () => void;
 }
@@ -32,6 +34,14 @@ export function CustomAudioEditor({ onClose }: Props) {
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void loadAudioBytes(true).then(() => {
+      if (alive) setFiles(loadCustomAudioFiles());
+    }).catch(() => { if (alive) setError(t('storage.warning')); });
+    return () => { alive = false; };
+  }, [t]);
 
   // Cleanup preview audio and blob URL on unmount
   useEffect(() => {

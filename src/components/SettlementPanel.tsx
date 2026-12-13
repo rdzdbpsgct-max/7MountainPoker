@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Currency, TournamentResult } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { BANK_ID, computeSettlement, formatSettlementAsText, type SettlementMode } from '../domain/settlement';
+import { BANK_ID, computeSettlement, formatSettlementAsText, type SettlementMode } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
 
@@ -13,9 +13,11 @@ interface Props {
 /** "Who pays whom" — minimal transfers or cash-box payouts for a finished tournament. */
 export function SettlementPanel({ result, currency }: Props) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<SettlementMode>('direct');
+  const [choice, setChoice] = useState<SettlementMode>();
   const sym = CURRENCY_SYMBOLS[currency ?? result.currency ?? 'EUR'];
-  const settlement = useMemo(() => computeSettlement(result, mode), [result, mode]);
+  const settlement = useMemo(() => computeSettlement(result, choice), [result, choice]);
+  const { mode, payments } = settlement;
+  const confirmed = payments !== null || (choice !== undefined && mode !== 'recorded');
   const bankLabel = t('settle.bank');
   const label = (name: string) => (name === BANK_ID ? bankLabel : name);
   const money = (n: number) => `${n.toFixed(2)} ${sym}`;
@@ -34,39 +36,56 @@ export function SettlementPanel({ result, currency }: Props) {
     }
   };
 
-  const sortedBalances = [...settlement.balances].sort((a, b) => b.net - a.net);
+  const sortedBalances = result.players.map((p) => ({ name: p.name, net: p.netBalance })).sort((a, b) => b.net - a.net);
 
   return (
     <div className="space-y-4" data-testid="settlement-panel">
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('settle.modeLabel')}>
-        {(['direct', 'cashBox'] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={mode === m}
-            onClick={() => setMode(m)}
-            data-testid={`settle-mode-${m}`}
-            className={`min-h-11 px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
-              mode === m
-                ? 'text-white border-transparent'
-                : 'bg-white dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-700/60'
-            }`}
-            style={mode === m ? { backgroundColor: 'var(--accent-700)' } : undefined}
-          >
-            {t(m === 'direct' ? 'settle.modeDirect' : 'settle.modeCashBox')}
-          </button>
-        ))}
-      </div>
-      <p className="text-xs text-gray-500 dark:text-gray-400">
-        {t(mode === 'direct' ? 'settle.modeDirectHint' : 'settle.modeCashBoxHint')}
-      </p>
+      {!payments && (
+        <p className="text-sm text-amber-800 dark:text-amber-300" data-testid="settle-unknown">
+          {t(mode === 'recorded' ? 'settle.incomplete' : 'settle.unknown')}
+        </p>
+      )}
+      {mode !== 'recorded' && (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('settle.modeLabel')}>
+          {(['direct', 'cashBox'] as const).map((m) => {
+            const selected = confirmed && mode === m;
+            return (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setChoice(m)}
+                data-testid={`settle-mode-${m}`}
+                className={`min-h-11 px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
+                  selected
+                    ? 'text-white border-transparent'
+                    : 'bg-white dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-700/60'
+                }`}
+                style={selected ? { backgroundColor: 'var(--accent-700)' } : undefined}
+              >
+                {t(m === 'direct' ? 'settle.modeDirect' : 'settle.modeCashBox')}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {payments && mode !== 'cashBox' && (
+        <p className="text-sm font-medium tabular-nums text-gray-800 dark:text-gray-200" data-testid="settle-payments">
+          {t('settle.paymentSummary', { paid: money(payments.paid), open: money(payments.open) })}
+        </p>
+      )}
+      {confirmed && (
+        <p className="text-xs text-gray-600 dark:text-gray-400">
+          {t(mode === 'recorded' ? 'settle.recordedHint' : mode === 'direct' ? 'settle.modeDirectHint' : 'settle.modeCashBoxHint')}
+        </p>
+      )}
 
-      <ul className="space-y-1.5" aria-label={t('settle.transfers')}>
-        {settlement.transfers.length === 0 && (
+      <ul hidden={!confirmed} className="space-y-1.5" aria-label={t('settle.transfers')}>
+        {confirmed && settlement.transfers.length === 0 && (
           <li className="text-sm text-gray-500 dark:text-gray-400">{t('settle.none')}</li>
         )}
-        {settlement.transfers.map((tr, i) => (
+        {confirmed && settlement.transfers.map((tr, i) => (
           <li
             key={`${tr.from}-${tr.to}-${i}`}
             data-testid="settle-transfer"
@@ -109,7 +128,8 @@ export function SettlementPanel({ result, currency }: Props) {
         type="button"
         onClick={() => { void copy(); }}
         data-testid="settle-copy"
-        className="min-h-11 w-full px-4 py-2 rounded-lg text-sm font-medium text-white btn-accent-gradient"
+        disabled={!confirmed}
+        className="min-h-11 w-full px-4 py-2 rounded-lg text-sm font-medium text-white btn-accent-gradient disabled:opacity-50"
       >
         📋 {t('settle.copy')}
       </button>

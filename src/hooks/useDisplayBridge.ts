@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { TournamentConfig, Settings, PotResult, PlayerPayout, TimerState } from '../domain/types';
 import type { DisplayStatePayload } from '../domain/displayChannel';
 import { serializeColorUpMap } from '../domain/displayChannel';
@@ -27,6 +27,7 @@ interface UseDisplayBridgeParams {
   /** Remote host ref for PeerJS display session */
   remoteHostRef: React.RefObject<RemoteHost | null>;
   remoteHostStatus: string | null;
+  connectedDisplays?: number;
 }
 
 interface UseDisplayBridgeReturn {
@@ -53,10 +54,11 @@ export function useDisplayBridge({
   showCallTheClock,
   remoteHostRef,
   remoteHostStatus,
+  connectedDisplays = 0,
 }: UseDisplayBridgeParams): UseDisplayBridgeReturn {
   // Ref keeps timerState fresh for the payload builder without causing re-memoisation
   const timerStateForPayloadRef = useRef(timerState);
-  useEffect(() => {
+  useLayoutEffect(() => {
     timerStateForPayloadRef.current = timerState;
   });
 
@@ -71,19 +73,23 @@ export function useDisplayBridge({
     isBubble: computed.bubbleActive,
     isLastHand: lastHandActive,
     isHandForHand: handForHandActive,
-    players: config.players,
+    players: config.players.map(({ id, name, status, rebuys, addOn, placement, chips }) => ({
+      id, name, status, rebuys, addOn, placement, chips, eliminatedBy: null, knockouts: 0,
+    })),
     dealerIndex: config.dealerIndex,
     buyIn: config.buyIn,
     payout: config.payout,
     rebuy: config.rebuy,
     addOn: config.addOn,
-    bounty: config.bounty,
+    bounty: { enabled: config.bounty.enabled, type: config.bounty.type, amount: config.bounty.amount },
     averageStack: computed.averageStack,
     tournamentElapsed: computed.tournamentElapsed,
     tables: config.tables,
     showDealerBadges,
     leagueName: computed.leagueDisplayData?.name,
-    leagueStandings: computed.leagueDisplayData?.standings,
+    leagueStandings: computed.leagueDisplayData?.standings.slice(0, 10).map(({
+      rank, name, points, corrections, qualified, wins, tournaments, liveStatus, livePlace, livePoints, rankChange,
+    }) => ({ rank, name, points, corrections, qualified, wins, tournaments, liveStatus, livePlace, livePoints, rankChange })),
     sidePotData: sidePotData ?? undefined,
     displayScreens: settings.displayScreens,
     displayRotationInterval: settings.displayRotationInterval,
@@ -113,6 +119,7 @@ export function useDisplayBridge({
   // Cross-device display via PeerJS
   const { displayCount } = useDisplaySession({
     hostRef: remoteHostRef,
+    displayCount: connectedDisplays,
     enabled: mode === 'game' && remoteHostStatus !== null,
     buildFullStatePayload,
     remainingSeconds: timerState.remainingSeconds,

@@ -1,5 +1,6 @@
+import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useState, useCallback, useMemo } from 'react';
-import type { TournamentSeries, SeriesStanding, TournamentConfig, TournamentResult } from '../domain/types';
+import type { TournamentSeries, SeriesStanding, TournamentConfig } from '../domain/types';
 import {
   loadAllSeries,
   saveSeries,
@@ -11,7 +12,7 @@ import {
   formatSeriesStandingsAsCSV,
   exportSeriesToJSON,
   parseSeriesFile,
-  saveTournamentResults,
+  importSeries,
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
@@ -132,22 +133,13 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      if (file.size > 5 * 1024 * 1024) return;
+      if (file.size > MAX_IMPORT_BYTES) { showToast(t('backup.tooLarge')); return; }
       try {
         const text = await file.text();
         const data = parseSeriesFile(text);
         if (data) {
-          // Import: save series + results
-          saveSeries(data.series);
-          // After importing the series, also save any embedded results to history
-          if (data.results && Array.isArray(data.results)) {
-            const validResults = data.results.slice(0, 100).filter(
-              (result): result is TournamentResult => result != null && typeof result === 'object' && typeof result.id === 'string',
-            );
-            if (validResults.length > 0) {
-              saveTournamentResults(validResults);
-            }
-          }
+          if (!window.confirm(t('import.confirm', { name: data.series.name, results: data.results.length, days: 0 }))) return;
+          await importSeries(data);
           setSeriesList(loadAllSeries());
           setImportSuccess(true);
           setTimeout(() => setImportSuccess(false), 3000);
@@ -161,7 +153,7 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
       }
     };
     input.click();
-  }, []);
+  }, [t]);
 
   return (
     <BottomSheet onClose={onClose} ariaLabelledBy="series-title">

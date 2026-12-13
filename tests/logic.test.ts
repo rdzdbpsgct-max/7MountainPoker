@@ -196,7 +196,7 @@ import {
 } from '../src/domain/chips';
 import type { Level, TournamentConfig, TimerState, PayoutConfig, RebuyConfig, Player, League, TournamentResult, Table, GameDay, ExtendedLeagueStanding, PlayerPotInput, PotWinnerAssignment, RegisteredPlayer, ChipDenomination, SeriesStanding, PotResult, TournamentSeries } from '../src/domain/types';
 import type { SeriesExport } from '../src/domain/series';
-import { generatePeerId, generateSecret, buildRemoteUrl, parseRemoteHash, buildHmacPayload, signMessage, verifyMessage, RateLimiter, MAX_MESSAGE_SIZE, REMOTE_STATE_CONTRACT_VERSION, persistHostSession, loadHostSession, clearHostSession, buildDisplayUrl, parseDisplayHash, isHelloMessage, MAX_CONTROLLERS, MAX_DISPLAYS } from '../src/domain/remote';
+import { generatePeerId, generateSecret, buildRemoteUrl, parseRemoteHash, buildHmacPayload, signMessage, verifyMessage, RateLimiter, MAX_MESSAGE_SIZE, REMOTE_STATE_CONTRACT_VERSION, clearHostSession, buildDisplayUrl, parseDisplayHash, isHelloMessage, MAX_CONTROLLERS, MAX_DISPLAYS } from '../src/domain/remote';
 import { serializeColorUpMap, deserializeColorUpMap } from '../src/domain/displayChannel';
 import { detectPlatform, detectDesktopOS } from '../src/domain/platform';
 import { isPresentationApiAvailable, buildPresentationUrl } from '../src/domain/presentationApi';
@@ -2805,7 +2805,7 @@ describe('IndexedDB migration filters corrupt data', () => {
     await initStorage();
     const result = loadTournamentHistory();
     expect(result).toHaveLength(2);
-    expect(result.map(r => r.id)).toEqual(['a', 'b']);
+    expect(result.map(r => r.id)).toEqual(['b', 'a']);
   });
 });
 
@@ -5120,74 +5120,40 @@ describe('REMOTE_STATE_CONTRACT_VERSION', () => {
 
 describe('buildRemoteUrl', () => {
   it('builds a valid URL with #remote= hash', () => {
-    const url = buildRemoteUrl('PKR-ABC23DEF');
+    const url = buildRemoteUrl('PKR-ABC23DEF', generateSecret(), 'admin');
     expect(url).toContain('#remote=PKR-ABC23DEF');
     expect(url).toContain(window.location.origin);
   });
 
   it('includes secret in URL when provided', () => {
-    const url = buildRemoteUrl('PKR-ABC23DEF', 'testSecret');
+    const url = buildRemoteUrl('PKR-ABC23DEF', 'testSecret', 'admin');
     expect(url).toContain('#remote=PKR-ABC23DEF&s=testSecret');
   });
 });
 
-describe('parseRemoteHash', () => {
-  it('extracts peer ID from valid hash', () => {
-    expect(parseRemoteHash('#remote=PKR-ABC23DEF')).toEqual({ peerId: 'PKR-ABC23DEF', secret: null, role: 'admin' });
-    expect(parseRemoteHash('#remote=PKR-ZZZZZ999')).toEqual({ peerId: 'PKR-ZZZZZ999', secret: null, role: 'admin' });
+describe('explicit remote invitations', () => {
+  it.each(['admin', 'viewer', 'cashier'] as const)('round-trips an explicit %s invitation', role => {
+    const secret = generateSecret();
+    const peerId = generatePeerId();
+    expect(parseRemoteHash(new URL(buildRemoteUrl(peerId, secret, role)).hash)).toEqual({ peerId, role, secret });
   });
-
-  it('extracts peer ID and secret from hash with &s= parameter', () => {
-    const result = parseRemoteHash('#remote=PKR-ABC23DEF&s=dGVzdHNlY3JldA');
-    expect(result).toEqual({ peerId: 'PKR-ABC23DEF', secret: 'dGVzdHNlY3JldA', role: 'admin' });
+  it.each(['', '#display', '#remote=', '#remote=invalid', '#remote=PKR-ABC23DEF', '#remote=PKR-ABC23DEF&s=',
+    '#remote=PKR-ABC23DEF&s=invalid&role=admin&v=3'])('rejects invalid or obsolete link %s', hash => {
+    expect(parseRemoteHash(hash)).toBeNull();
   });
-
-  it('returns null for invalid or empty hashes', () => {
-    expect(parseRemoteHash('')).toBeNull();
-    expect(parseRemoteHash('#display')).toBeNull();
-    expect(parseRemoteHash('#remote=')).toBeNull();
-    expect(parseRemoteHash('#remote=invalid')).toBeNull();
-    expect(parseRemoteHash('#rc=someOldSDP')).toBeNull();
-    // Contains forbidden characters
-    expect(parseRemoteHash('#remote=PKR-IO012345')).toBeNull();
+  it('rejects ambiguous roles or protocol conflicts', () => {
+    const h = new URL(buildRemoteUrl(generatePeerId(), generateSecret(), 'viewer')).hash;
+    expect(parseRemoteHash(h + '&role=admin')).toBeNull();
+    expect(parseRemoteHash(h.replace('viewer', 'unknown'))).toBeNull();
+    expect(parseRemoteHash(h.replace('&role=viewer', ''))).toBeNull();
+    expect(parseRemoteHash(h.replace('&v=3', '&v=2'))).toBeNull();
   });
-
-  it('returns null secret when &s= is empty', () => {
-    const result = parseRemoteHash('#remote=PKR-ABC23DEF&s=');
-    expect(result).toEqual({ peerId: 'PKR-ABC23DEF', secret: null, role: 'admin' });
-  });
-
-  it('extracts viewer role from hash', () => {
-    const result = parseRemoteHash('#remote=PKR-ABC23DEF&s=secret123&role=viewer');
-    expect(result).toEqual({ peerId: 'PKR-ABC23DEF', secret: 'secret123', role: 'viewer' });
-  });
-
-  it('defaults to admin role when role param is missing', () => {
-    const result = parseRemoteHash('#remote=PKR-ABC23DEF&s=secret123');
-    expect(result!.role).toBe('admin');
-  });
-});
-
-describe('Host Session Persistence', () => {
-  beforeEach(() => {
-    sessionStorage.clear();
-  });
-
-  it('round-trips peerId and secret via persistHostSession / loadHostSession', () => {
-    persistHostSession('PKR-ABC23DEF', 'mySecretValue');
-    const loaded = loadHostSession();
-    expect(loaded).toEqual({ peerId: 'PKR-ABC23DEF', secret: 'mySecretValue' });
-  });
-
-  it('returns null when nothing is persisted', () => {
-    expect(loadHostSession()).toBeNull();
-  });
-
-  it('clearHostSession removes persisted data', () => {
-    persistHostSession('PKR-XYZ99ABC', 'anotherSecret');
-    expect(loadHostSession()).not.toBeNull();
+  it('clears former host credentials', () => {
+    sessionStorage.setItem('poker-remote-secret', 'old');
+    sessionStorage.setItem('poker-remote-peerId', 'old');
     clearHostSession();
-    expect(loadHostSession()).toBeNull();
+    expect(sessionStorage.getItem('poker-remote-secret')).toBeNull();
+    expect(sessionStorage.getItem('poker-remote-peerId')).toBeNull();
   });
 });
 
@@ -6428,23 +6394,19 @@ describe('League Module', () => {
     });
 
     it('buildRemoteUrl includes peer ID as hash parameter', () => {
-      const url = buildRemoteUrl('PKR-ABCDEFGH');
+      const url = buildRemoteUrl('PKR-ABCDEFGH', generateSecret(), 'viewer');
       expect(url).toContain('#remote=PKR-ABCDEFGH');
       expect(url).toContain(window.location.origin);
     });
 
     it('buildRemoteUrl includes secret when provided', () => {
-      const url = buildRemoteUrl('PKR-ABCDEFGH', 'mySecret123');
+      const url = buildRemoteUrl('PKR-ABCDEFGH', 'mySecret123', 'admin');
       expect(url).toContain('#remote=PKR-ABCDEFGH&s=mySecret123');
     });
 
-    it('parseRemoteHash extracts valid peer ID', () => {
-      expect(parseRemoteHash('#remote=PKR-AB3D5XYZ')).toEqual({ peerId: 'PKR-AB3D5XYZ', secret: null, role: 'admin' });
-    });
-
-    it('parseRemoteHash extracts peer ID and secret', () => {
-      const result = parseRemoteHash('#remote=PKR-AB3D5XYZ&s=testSecret');
-      expect(result).toEqual({ peerId: 'PKR-AB3D5XYZ', secret: 'testSecret', role: 'admin' });
+    it('requires an authenticated invitation for a valid peer ID', () => {
+      expect(parseRemoteHash('#remote=PKR-AB3D5XYZ')).toBeNull();
+      expect(parseRemoteHash('#remote=PKR-AB3D5XYZ&s=testSecret')).toBeNull();
     });
 
     it('parseRemoteHash returns null for invalid format', () => {
@@ -6651,17 +6613,19 @@ describe('League Module', () => {
 
 describe('remote — display URL functions', () => {
   it('buildDisplayUrl includes peer ID as hash parameter', () => {
-    const url = buildDisplayUrl('PKR-ABCDEFGH');
+    const url = buildDisplayUrl('PKR-ABCDEFGH', generateSecret());
     expect(url).toContain('#display=PKR-ABCDEFGH');
   });
 
   it('buildDisplayUrl uses correct base URL', () => {
-    const url = buildDisplayUrl('PKR-ABCDEFGH');
-    expect(url).toMatch(/^https?:\/\/.+#display=PKR-ABCDEFGH$/);
+    const url = buildDisplayUrl('PKR-ABCDEFGH', generateSecret());
+    expect(url).toMatch(/^https?:\/\/.+#display=PKR-ABCDEFGH&s=.+&v=3$/);
   });
 
   it('parseDisplayHash extracts valid peer ID', () => {
-    expect(parseDisplayHash('#display=PKR-AB3D5XYZ')).toEqual({ peerId: 'PKR-AB3D5XYZ' });
+    const secret = generateSecret();
+    expect(parseDisplayHash('#display=PKR-AB3D5XYZ')).toBeNull();
+    expect(parseDisplayHash(new URL(buildDisplayUrl('PKR-AB3D5XYZ', secret)).hash)).toEqual({ peerId: 'PKR-AB3D5XYZ', secret });
   });
 
   it('parseDisplayHash returns null for invalid format', () => {
@@ -6678,11 +6642,11 @@ describe('remote — display URL functions', () => {
 
 describe('remote — hello handshake', () => {
   it('isHelloMessage validates display hello', () => {
-    expect(isHelloMessage({ type: 'hello', role: 'display', version: 2 })).toBe(true);
+    expect(isHelloMessage({ type: 'hello', role: 'display', version: 3, device: null, hmac: 'a'.repeat(64) })).toBe(true);
   });
 
   it('isHelloMessage validates remote hello', () => {
-    expect(isHelloMessage({ type: 'hello', role: 'remote', version: 2 })).toBe(true);
+    expect(isHelloMessage({ type: 'hello', role: 'admin', version: 3, device: generateSecret(), hmac: 'a'.repeat(64) })).toBe(true);
   });
 
   it('isHelloMessage rejects invalid messages', () => {
@@ -8577,7 +8541,7 @@ describe('cloudExport — full backup', () => {
     expect(parseFullBackup('{}')).toBeNull();
     expect(parseFullBackup('{"_backupVersion": 1}')).toBeNull();
     const valid = JSON.stringify({ _backupVersion: 1, _exportedAt: '2026-01-01', _appVersion: '6.9.9', stores: {} });
-    expect(parseFullBackup(valid)).not.toBeNull();
+    expect(parseFullBackup(valid)).toBeNull();
   });
 
   it('createFullBackup + parseFullBackup round-trips', () => {
@@ -8589,9 +8553,10 @@ describe('cloudExport — full backup', () => {
     expect(parsed!._appVersion).toBe('6.9.9');
   });
 
-  it('restoreFullBackup does not throw on valid backup', () => {
+  it('restoreFullBackup commits a valid backup', async () => {
+    await initStorage();
     const backup = createFullBackup('6.9.9');
-    expect(() => restoreFullBackup(backup)).not.toThrow();
+    await expect(restoreFullBackup(backup)).resolves.toBeUndefined();
   });
 });
 

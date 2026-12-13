@@ -36,6 +36,7 @@ function filteredWarn(...args: unknown[]) {
 beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(filteredWarn);
   await resetStorage();
+  localStorage.clear();
   // Clear IndexedDB databases between tests
   if (typeof indexedDB !== 'undefined' && indexedDB.databases) {
     try {

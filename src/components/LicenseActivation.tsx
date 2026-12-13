@@ -1,6 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from '../i18n';
-import { activateLicense, loadStoredLicense, parseLicenseKey, clearLicense, isLicenseExpired } from '../domain/license';
+import { activateLicense, loadValidLicense, parseLicenseKey, clearLicense } from '../domain/license';
 import type { LicenseInfo } from '../domain/license';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -15,14 +15,12 @@ export function LicenseActivation({ onClose, onActivated }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [storedInfo, setStoredInfo] = useState<LicenseInfo | null>(() => {
-    const key = loadStoredLicense();
-    if (key) {
-      const info = parseLicenseKey(key);
-      if (info && !isLicenseExpired(info)) return info;
-    }
-    return null;
-  });
+  const [storedInfo, setStoredInfo] = useState<LicenseInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadValidLicense().then(info => { if (alive) setStoredInfo(info); });
+    return () => { alive = false; };
+  }, []);
   const dialogRef = useDialogA11y(onClose);
 
   const handleActivate = useCallback(async () => {
@@ -136,7 +134,7 @@ export function LicenseActivation({ onClose, onActivated }: Props) {
                 onChange={(e) => { setInput(e.target.value); setError(null); }}
                 onKeyDown={handleKeyDown}
                 placeholder={t('license.placeholder')}
-                maxLength={50}
+                maxLength={160}
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-4 py-2.5 text-sm font-mono tracking-wider focus:ring-2 focus:outline-none uppercase"
                 style={{ focusRingColor: 'var(--accent-ring)' } as React.CSSProperties}
                 autoFocus

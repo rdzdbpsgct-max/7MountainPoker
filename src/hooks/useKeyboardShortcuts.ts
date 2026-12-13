@@ -1,5 +1,10 @@
 import { useEffect } from 'react';
 
+export const GAME_SHORTCUTS = {
+  startPause: 'Space', next: 'N', previous: 'V', reset: 'R', cleanView: 'F',
+  lastHand: 'L', tv: 'T', handForHand: 'H', clock: 'C',
+} as const;
+
 interface KeyboardShortcutHandlers {
   mode: 'setup' | 'game' | 'league';
   /** Single-key shortcuts can be turned off (WCAG 2.1.4). Undo/redo with Cmd/Ctrl stay active. */
@@ -17,11 +22,6 @@ interface KeyboardShortcutHandlers {
   onRedo: () => void;
 }
 
-/**
- * Game-mode keyboard shortcuts.
- * Space = play/pause, N = next, V = previous, R = reset,
- * F = clean view, L = last hand, T = TV display, H = hand-for-hand, C = call the clock
- */
 /** True when a key press belongs to the focused control (buttons, form fields, sliders, …). */
 export function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -77,32 +77,32 @@ export function useKeyboardShortcuts({
       if (isInteractiveTarget(e.target)) return;
 
       switch (e.code) {
-        case 'Space':
+        case GAME_SHORTCUTS.startPause:
           e.preventDefault();
           onToggleStartPause();
           break;
-        case 'KeyN':
+        case `Key${GAME_SHORTCUTS.next}`:
           onNextLevel();
           break;
-        case 'KeyV':
+        case `Key${GAME_SHORTCUTS.previous}`:
           onPreviousLevel();
           break;
-        case 'KeyR':
+        case `Key${GAME_SHORTCUTS.reset}`:
           onResetLevel();
           break;
-        case 'KeyF':
+        case `Key${GAME_SHORTCUTS.cleanView}`:
           onToggleCleanView();
           break;
-        case 'KeyL':
+        case `Key${GAME_SHORTCUTS.lastHand}`:
           onLastHand();
           break;
-        case 'KeyT':
+        case `Key${GAME_SHORTCUTS.tv}`:
           onToggleTVWindow();
           break;
-        case 'KeyH':
+        case `Key${GAME_SHORTCUTS.handForHand}`:
           onHandForHand();
           break;
-        case 'KeyC':
+        case `Key${GAME_SHORTCUTS.clock}`:
           onCallTheClock();
           break;
       }

@@ -140,11 +140,125 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
 
   return (
     <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-      <div className="flex-1 flex flex-col overflow-hidden relative">
+      <div className="flex-1 min-w-0 flex flex-wrap content-start xl:content-stretch xl:flex-nowrap">
         <h1 className="sr-only">{t('game.pageTitle')}</h1>
+        {/* Keep the timer and transport first in the reading order. */}
+        <div className="flex flex-col w-full min-w-0 xl:flex-1">
+          {/* Timer + Controls */}
+          <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 gap-3 sm:gap-6 relative">
+            <TimerDisplay
+              timerState={timer.timerState}
+              levels={config.levels}
+              largeDisplay={settings.largeDisplay}
+              countdownEnabled={settings.countdownEnabled}
+              onScrub={timer.setRemainingSeconds}
+              onScrubEnd={timer.start}
+              chipConfig={config.chips}
+              cleanView={ui.cleanView}
+              colorUpMap={state.colorUpMap}
+              anteMode={config.anteMode}
+            />
+            <Controls
+              shortcutsEnabled={settings.keyboardShortcutsEnabled !== false}
+              timerState={timer.timerState}
+              onToggleStartPause={timer.toggleStartPause}
+              onNext={timer.nextLevel}
+              onPrevious={timer.previousLevel}
+              isBreak={state.isBreak}
+              onSkipBreak={actions.onSkipBreak}
+              onExtendBreak={actions.onExtendBreak}
+              detailsHidden={ui.cleanView}
+              onToggleDetails={actions.onToggleCleanView}
+              lastHandActive={state.lastHandActive}
+              onLastHand={actions.onLastHand}
+              handForHandActive={state.handForHandActive}
+              onHandForHand={actions.onHandForHand}
+              onNextHand={actions.onNextHand}
+              showHandForHand={state.bubbleActive}
+              callTheClockSeconds={settings.callTheClockSeconds}
+              onCallTheClock={actions.onShowCallTheClock}
+              canUndo={undo?.canUndo}
+              canRedo={undo?.canRedo}
+              onUndo={undo?.onUndo}
+              onRedo={undo?.onRedo}
+              undoLabel={undo?.undoLabel}
+              redoLabel={undo?.redoLabel}
+              onAdjustTime={timer.adjustTime}
+            />
+            <BubbleIndicator
+              isBubble={state.bubbleActive}
+              showItmFlash={state.showItmFlash}
+              addOnWindowOpen={state.addOnWindowOpen}
+              addOnCost={config.addOn.cost}
+              addOnChips={config.addOn.chips}
+              lastHandActive={state.lastHandActive}
+              handForHandActive={state.handForHandActive}
+            />
+            {!ui.cleanView && (
+              <RebuyStatus
+                active={state.rebuyActive}
+                rebuy={config.rebuy}
+                currentPlayLevel={state.currentPlayLevel}
+                elapsedSeconds={state.tournamentElapsed}
+              />
+            )}
+            <GameInfoBar
+              players={config.players}
+              buyIn={config.buyIn}
+              rebuyConfig={config.rebuy}
+              addOnConfig={config.addOn}
+              averageStack={state.averageStack}
+              tournamentElapsed={state.tournamentElapsed}
+              estimatedRemaining={estimatedRemaining}
+              currency={config.currency}
+              onShowPayoutOverlay={actions.onShowPayoutOverlay}
+              prizePoolAdjust={config.payout}
+            />
+          </div>
+
+          {/* Panel toggles */}
+          {!ui.cleanView && <div className="flex justify-center gap-1.5 px-3 pb-2">
+            {config.players.length > 0 && (
+              <button
+                onClick={actions.onTogglePlayerPanel}
+                aria-expanded={ui.showPlayerPanel}
+                aria-controls={ui.showPlayerPanel ? 'game-players' : undefined}
+                title={ui.showPlayerPanel ? t('app.hidePlayers') : t('app.showPlayers')}
+                className={`min-h-11 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border ${
+                  ui.showPlayerPanel
+                    ? 'text-white shadow-sm'
+                    : 'bg-white/60 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 border-gray-200/60 dark:border-gray-700/30'
+                }`}
+                style={ui.showPlayerPanel ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-700)' } : undefined}
+              >
+                {t('app.players')}
+              </button>
+            )}
+            <button
+              onClick={actions.onToggleSidebar}
+              aria-expanded={ui.showSidebar}
+              aria-controls={ui.showSidebar ? 'game-info' : undefined}
+              title={ui.showSidebar ? t('app.hideSidebar') : t('app.showSidebar')}
+              className={`min-h-11 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border ${
+                ui.showSidebar
+                  ? 'text-white shadow-sm'
+                  : 'bg-white/60 dark:bg-gray-800/60 text-gray-600 dark:text-gray-400 border-gray-200/60 dark:border-gray-700/30'
+              }`}
+              style={ui.showSidebar ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-700)' } : undefined}
+            >
+              {t('app.sidebar')}
+            </button>
+          </div>}
+        </div>
+
         {/* Player Panel (LEFT) — hidden when details hidden */}
         {!ui.cleanView && ui.showPlayerPanel && config.players.length > 0 && (
-          <aside className="w-full md:absolute md:left-0 md:top-0 md:bottom-0 md:w-64 lg:w-72 md:z-20 md:shadow-xl md:shadow-black/30 border-b md:border-b-0 md:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 backdrop-blur-md p-3 sm:p-4 overflow-y-auto max-h-[35vh] sm:max-h-[45vh] md:max-h-none">
+          <aside
+            id="game-players"
+            aria-label={t('app.players')}
+            tabIndex={0}
+            className="w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
+          >
             <PlayerPanel
               players={config.players}
               dealerIndex={config.dealerIndex}
@@ -181,131 +295,14 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
           </aside>
         )}
 
-        {/* Timer area (CENTER) with edge toggle buttons */}
-        <div className="flex-1 flex flex-col relative">
-          {/* Desktop: side toggle buttons — hidden when details hidden */}
-          {!ui.cleanView && config.players.length > 0 && (
-            <button
-              onClick={actions.onTogglePlayerPanel}
-              className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-30 w-6 h-20 items-center justify-center bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-gray-700/90 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-r-lg text-xs transition-all duration-200 border-r border-y border-gray-200/60 dark:border-gray-700/20 shadow-md shadow-gray-300/20 dark:shadow-black/20 hover:w-7"
-              title={ui.showPlayerPanel ? t('app.hidePlayers') : t('app.showPlayers')}
-            >
-              {ui.showPlayerPanel ? '\u25C0' : '\u25B6'}
-            </button>
-          )}
-          {!ui.cleanView && (
-            <button
-              onClick={actions.onToggleSidebar}
-              className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-30 w-6 h-20 items-center justify-center bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm hover:bg-white/90 dark:hover:bg-gray-700/90 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white rounded-l-lg text-xs transition-all duration-200 border-l border-y border-gray-200/60 dark:border-gray-700/20 shadow-md shadow-gray-300/20 dark:shadow-black/20 hover:w-7"
-              title={ui.showSidebar ? t('app.hideSidebar') : t('app.showSidebar')}
-            >
-              {ui.showSidebar ? '\u25B6' : '\u25C0'}
-            </button>
-          )}
-
-          {/* Timer + Controls */}
-          <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 gap-3 sm:gap-6 relative">
-            <GameInfoBar
-              players={config.players}
-              buyIn={config.buyIn}
-              rebuyConfig={config.rebuy}
-              addOnConfig={config.addOn}
-              averageStack={state.averageStack}
-              tournamentElapsed={state.tournamentElapsed}
-              estimatedRemaining={estimatedRemaining}
-              currency={config.currency}
-              onShowPayoutOverlay={actions.onShowPayoutOverlay}
-              prizePoolAdjust={config.payout}
-            />
-            <TimerDisplay
-              timerState={timer.timerState}
-              levels={config.levels}
-              largeDisplay={settings.largeDisplay}
-              countdownEnabled={settings.countdownEnabled}
-              onScrub={timer.setRemainingSeconds}
-              onScrubEnd={timer.start}
-              chipConfig={config.chips}
-              cleanView={ui.cleanView}
-              colorUpMap={state.colorUpMap}
-              anteMode={config.anteMode}
-            />
-            <BubbleIndicator
-              isBubble={state.bubbleActive}
-              showItmFlash={state.showItmFlash}
-              addOnWindowOpen={state.addOnWindowOpen}
-              addOnCost={config.addOn.cost}
-              addOnChips={config.addOn.chips}
-              lastHandActive={state.lastHandActive}
-              handForHandActive={state.handForHandActive}
-            />
-            {!ui.cleanView && (
-              <RebuyStatus
-                active={state.rebuyActive}
-                rebuy={config.rebuy}
-                currentPlayLevel={state.currentPlayLevel}
-                elapsedSeconds={state.tournamentElapsed}
-              />
-            )}
-            <Controls
-              timerState={timer.timerState}
-              onToggleStartPause={timer.toggleStartPause}
-              onNext={timer.nextLevel}
-              onPrevious={timer.previousLevel}
-              isBreak={state.isBreak}
-              onSkipBreak={actions.onSkipBreak}
-              onExtendBreak={actions.onExtendBreak}
-              detailsHidden={ui.cleanView}
-              onToggleDetails={actions.onToggleCleanView}
-              lastHandActive={state.lastHandActive}
-              onLastHand={actions.onLastHand}
-              handForHandActive={state.handForHandActive}
-              onHandForHand={actions.onHandForHand}
-              onNextHand={actions.onNextHand}
-              showHandForHand={state.bubbleActive}
-              callTheClockSeconds={settings.callTheClockSeconds}
-              onCallTheClock={actions.onShowCallTheClock}
-              canUndo={undo?.canUndo}
-              canRedo={undo?.canRedo}
-              onUndo={undo?.onUndo}
-              onRedo={undo?.onRedo}
-              undoLabel={undo?.undoLabel}
-              redoLabel={undo?.redoLabel}
-              onAdjustTime={timer.adjustTime}
-            />
-          </div>
-
-          {/* Mobile: sidebar toggle buttons — hidden when details hidden */}
-          {!ui.cleanView && <div className="flex md:hidden justify-center gap-1.5 px-3 pb-2">
-            {config.players.length > 0 && (
-              <button
-                onClick={actions.onTogglePlayerPanel}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border ${
-                  ui.showPlayerPanel
-                    ? 'text-white shadow-sm'
-                    : 'bg-white/60 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 border-gray-200/60 dark:border-gray-700/30'
-                }`}
-                style={ui.showPlayerPanel ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-700)' } : undefined}
-              >
-                {t('app.players')}
-              </button>
-            )}
-            <button
-              onClick={actions.onToggleSidebar}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border ${
-                ui.showSidebar
-                  ? 'text-white shadow-sm'
-                  : 'bg-white/60 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 border-gray-200/60 dark:border-gray-700/30'
-              }`}
-              style={ui.showSidebar ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-700)' } : undefined}
-            >
-              {t('app.sidebar')}
-            </button>
-          </div>}
-        </div>
-
         {/* Sidebar (RIGHT) — hidden when details hidden */}
         {!ui.cleanView && ui.showSidebar && (
-          <aside className="w-full md:absolute md:right-0 md:top-0 md:bottom-0 md:w-64 lg:w-72 md:z-20 md:shadow-xl md:shadow-black/30 border-t md:border-t-0 md:border-l border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 backdrop-blur-md p-3 sm:p-4 space-y-4 sm:space-y-5 overflow-y-auto max-h-[60vh] sm:max-h-[70vh] md:max-h-none">
+          <aside
+            id="game-info"
+            aria-label={t('app.sidebar')}
+            tabIndex={0}
+            className="w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 border-t xl:border-t-0 md:border-l border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 space-y-4 sm:space-y-5 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
+          >
             <TournamentSidebar
               players={config.players}
               buyIn={config.buyIn}

@@ -138,6 +138,16 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         <SetupQRCode />
       </Suspense>
 
+      <details className="text-sm text-gray-700 dark:text-gray-200">
+        <summary className="min-h-11 cursor-pointer py-3">{t('footer.privacy')}</summary>
+        <div className="space-y-2 pb-3">
+          <p>{t('privacy.local')}</p>
+          <p>{t('privacy.pair')}</p>
+          {import.meta.env.PROD && import.meta.env.VITE_VERCEL_HOST && <p>{t('privacy.vercel')}</p>}
+          {import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN && <p>{t('privacy.errors')}</p>}
+        </div>
+      </details>
+
       {/* Legal footer links */}
       <div className="flex justify-center gap-4 text-xs text-gray-500 dark:text-gray-400 pt-4 pb-2 no-print">
         <a href="https://7mountain-poker.vercel.app/impressum" target="_blank" rel="noopener noreferrer" className="hover:text-gray-600 dark:hover:text-gray-300 transition-colors">

@@ -1,3 +1,5 @@
+import { RemoteAccessPanel } from './RemoteAccessPanel';
+import { buildRemoteUrl, buildDisplayUrl, type RemoteAccess } from '../domain/remote';
 import { memo, useState, useCallback, useMemo } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from '../i18n';
@@ -9,7 +11,7 @@ import { isPresentationApiAvailable, startPresentation } from '../domain/present
 
 interface Props {
   sessionId: string | null;
-  secret?: string | undefined;
+  access: RemoteAccess | null;
   displayCount: number;
   controllerCount: number;
   localTVActive: boolean;
@@ -18,22 +20,12 @@ interface Props {
   onClose: () => void;
 }
 
-function buildShareUrl(sessionId: string, mode: 'display' | 'remote', secret?: string): string {
-  const base = import.meta.env.BASE_URL || '/';
-  const origin = window.location.origin;
-  if (mode === 'display') {
-    return `${origin}${base}#display=${sessionId}`;
-  }
-  const hash = secret ? `#remote=${sessionId}&s=${secret}` : `#remote=${sessionId}`;
-  return `${origin}${base}${hash}`;
-}
-
 type TFunc = ReturnType<typeof useTranslation>['t'];
 type TKey = Parameters<TFunc>[0];
 
 function ShareHubInner({
   sessionId,
-  secret,
+  access,
   displayCount,
   controllerCount,
   localTVActive,
@@ -53,18 +45,10 @@ function ShareHubInner({
   const qrFg = resolved === 'dark' ? '#e5e7eb' : '#111827';
   const qrBg = resolved === 'dark' ? '#1f2937' : '#ffffff';
 
-  const displayUrl = useMemo(
-    () => (sessionId ? buildShareUrl(sessionId, 'display') : ''),
-    [sessionId],
-  );
-  const remoteUrl = useMemo(
-    () => (sessionId ? buildShareUrl(sessionId, 'remote', secret) : ''),
-    [sessionId, secret],
-  );
-  const viewerUrl = useMemo(
-    () => (remoteUrl ? remoteUrl + '&role=viewer' : ''),
-    [remoteUrl],
-  );
+  const displayUrl = sessionId && access ? buildDisplayUrl(sessionId, access.invitations.display) : '';
+  const remoteUrl = sessionId && access ? buildRemoteUrl(sessionId, access.invitations.admin, 'admin') : '';
+  const viewerUrl = sessionId && access ? buildRemoteUrl(sessionId, access.invitations.viewer, 'viewer') : '';
+  const cashierUrl = sessionId && access ? buildRemoteUrl(sessionId, access.invitations.cashier, 'cashier') : '';
 
   const copyToClipboard = useCallback(async (url: string, type: 'display' | 'remote') => {
     try {
@@ -114,8 +98,9 @@ function ShareHubInner({
           </button>
         </div>
 
+        {access && <RemoteAccessPanel access={access} />}
         {/* Session ID */}
-        {sessionId ? (
+        {sessionId && access ? (
           <div className="text-center py-2">
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
               {t('shareHub.sessionId' as TKey)}
@@ -144,12 +129,12 @@ function ShareHubInner({
           title={t('shareHub.displayTitle' as TKey)}
           description={t('shareHub.displayDesc' as TKey)}
         >
-          {sessionId ? (
+          {sessionId && access ? (
             <div className="space-y-3">
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowDisplayQR((v) => !v)}
-                  className="flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
+                  className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
                 >
                   {showDisplayQR
                     ? t('shareHub.hideQR' as TKey)
@@ -157,7 +142,7 @@ function ShareHubInner({
                 </button>
                 <button
                   onClick={() => copyToClipboard(displayUrl, 'display')}
-                  className="text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
+                  className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
                 >
                   {copiedDisplay ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
                 </button>
@@ -179,7 +164,7 @@ function ShareHubInner({
 
               {isPresentationApiAvailable() && sessionId && (
                 <button
-                  onClick={() => startPresentation(sessionId)}
+                  onClick={() => startPresentation(sessionId, access.invitations.display)}
                   className="w-full text-sm px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors active:scale-[0.97] flex items-center justify-center gap-2"
                 >
                   <span>{String.fromCodePoint(0x1F5A5)}</span>
@@ -209,12 +194,12 @@ function ShareHubInner({
           title={t('shareHub.remoteTitle' as TKey)}
           description={t('shareHub.remoteDesc' as TKey)}
         >
-          {sessionId ? (
+          {sessionId && access ? (
             <div className="space-y-3">
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowRemoteQR((v) => !v)}
-                  className="flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
+                  className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
                 >
                   {showRemoteQR
                     ? t('shareHub.hideQR' as TKey)
@@ -222,7 +207,7 @@ function ShareHubInner({
                 </button>
                 <button
                   onClick={() => copyToClipboard(remoteUrl, 'remote')}
-                  className="text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
+                  className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
                 >
                   {copiedRemote ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
                 </button>
@@ -253,12 +238,22 @@ function ShareHubInner({
                 }
               />
 
+              <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('remote.cashierHint')}</p>
+                <button
+                  onClick={() => { navigator.clipboard.writeText(cashierUrl).catch(() => showToast(t('clipboard.copyFailed'))); }}
+                  className="min-h-11 text-sm px-3 mt-2 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300"
+                >
+                  {t('shareHub.copyLink')} ({t('remote.roleCashier')})
+                </button>
+              </div>
+
               {/* Viewer link */}
               <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">{t('remote.viewerLink' as TKey)}</p>
                 <button
                   onClick={() => { navigator.clipboard.writeText(viewerUrl).catch(() => { showToast(t('clipboard.copyFailed')); }); }}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
+                  className="min-h-11 text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
                 >
                   {t('shareHub.copyLink' as TKey)} ({t('remote.roleViewer' as TKey)})
                 </button>
@@ -281,13 +276,13 @@ function ShareHubInner({
             <div className="flex gap-2">
               <button
                 onClick={onOpenLocalTV}
-                className="flex-1 text-sm px-3 py-2 rounded-lg btn-accent-gradient text-white font-medium transition-all active:scale-[0.97]"
+                className="min-h-11 flex-1 text-sm px-3 py-2 rounded-lg btn-accent-gradient text-white font-medium transition-all active:scale-[0.97]"
               >
                 {t('shareHub.openSecondWindow' as TKey)}
               </button>
               <button
                 onClick={onToggleFullscreen}
-                className="flex-1 text-sm px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors active:scale-[0.97]"
+                className="min-h-11 flex-1 text-sm px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors active:scale-[0.97]"
               >
                 {t('shareHub.fullscreen' as TKey)}
               </button>

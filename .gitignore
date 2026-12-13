@@ -40,3 +40,10 @@ playwright-report/
 # Local agent tooling (AGENTS.md is a symlink to CLAUDE.md)
 AGENTS.md
 .agents/
+
+# Local environment and private signing keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key

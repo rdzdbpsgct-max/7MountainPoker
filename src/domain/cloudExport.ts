@@ -4,7 +4,8 @@
 
 import type { TournamentResult, TournamentConfig } from './types';
 import { formatResultAsCSV, formatResultAsText } from './tournament';
-import { getCached, setCached, type StoreKey } from './storage';
+import { getCached, replaceStores } from './storage';
+import { BACKUP_STORES, parseImportJSON, record, validBackupStores } from './importValidation';
 
 export type ExportFormat = 'json' | 'csv' | 'text';
 
@@ -92,12 +93,6 @@ export async function shareExport(result: ExportResult): Promise<boolean> {
 // ---------------------------------------------------------------------------
 
 const BACKUP_VERSION = 1;
-const ALL_STORES: StoreKey[] = [
-  'config', 'settings', 'checkpoint',
-  'templates', 'history', 'players', 'leagues', 'gameDays',
-  'events', 'series', 'customAudio', 'audioMappings',
-];
-
 export interface FullBackup {
   _backupVersion: number;
   _exportedAt: string;
@@ -111,8 +106,7 @@ export interface FullBackup {
  */
 export function createFullBackup(appVersion: string): FullBackup {
   const stores: Record<string, unknown> = {};
-  for (const key of ALL_STORES) {
-    if (key === 'customAudio') continue; // ArrayBuffer can't be JSON-serialized
+  for (const key of BACKUP_STORES) {
     stores[key] = getCached(key);
   }
   return {
@@ -142,10 +136,10 @@ export function exportFullBackup(appVersion: string): ExportResult {
  */
 export function parseFullBackup(json: string): FullBackup | null {
   try {
-    const data = JSON.parse(json) as Record<string, unknown>;
-    if (typeof data !== 'object' || data === null) return null;
-    if (typeof data._backupVersion !== 'number') return null;
-    if (typeof data.stores !== 'object' || data.stores === null) return null;
+    const data = parseImportJSON(json);
+    if (!record(data) || data._backupVersion !== BACKUP_VERSION || !record(data.stores)
+      || typeof data._exportedAt !== 'string' || !Number.isFinite(Date.parse(data._exportedAt))
+      || typeof data._appVersion !== 'string' || !validBackupStores(data.stores)) return null;
     return data as unknown as FullBackup;
   } catch {
     return null;
@@ -156,16 +150,11 @@ export function parseFullBackup(json: string): FullBackup | null {
  * Restore all stores from a full backup.
  * Overwrites all existing data.
  */
-export function restoreFullBackup(backup: FullBackup): void {
-  for (const key of ALL_STORES) {
-    if (key === 'customAudio') continue;
-    const value = (backup.stores as Record<string, unknown>)[key];
-    if (value !== undefined) {
-      setCached(key, value as never);
-    }
-  }
-  // Mark backup timestamp
-  try { localStorage.setItem('poker-timer-last-backup', String(Date.now())); } catch { /* ignore */ }
+export async function restoreFullBackup(backup: FullBackup): Promise<void> {
+  const checked = parseFullBackup(JSON.stringify(backup));
+  if (!checked) throw new Error('Invalid backup');
+  await replaceStores(checked.stores);
+  try { localStorage.setItem('poker-timer-last-restore', String(Date.now())); } catch { /* optional metadata */ }
 }
 
 /**

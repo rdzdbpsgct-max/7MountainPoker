@@ -49,7 +49,7 @@ export interface SevenMpxEnvelope {
   payload: unknown;
 }
 
-const APP_ORIGIN = { src: 'web', ver: '7.1.0' };
+const APP_ORIGIN = { src: 'web', ver: __APP_VERSION__ };
 const VALID_KINDS: ReadonlySet<string> = new Set(['template', 'result', 'league']);
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -92,9 +92,17 @@ function wrap(kind: SevenMpxKind, payload: unknown, pretty: boolean): string {
   return pretty ? JSON.stringify(envelope, null, 2) : JSON.stringify(envelope);
 }
 
+/** Keep the local cash ledger out of shared results, templates and clone snapshots. */
+function withoutPayments<T extends { paidAmount?: number | undefined; entryPayments?: unknown }>(player: T) {
+  const copy = { ...player };
+  delete copy.paidAmount;
+  delete copy.entryPayments;
+  return copy;
+}
+
 /** Encode a tournament template (config) as a 7MPX JSON string. */
 export function encodeTemplate7mpx(config: TournamentConfig, pretty = false): string {
-  return wrap('template', config, pretty);
+  return wrap('template', { ...config, players: config.players.map(withoutPayments) }, pretty);
 }
 
 /**
@@ -107,13 +115,19 @@ export function encodeResult7mpx(
   options: { forQR?: boolean; pretty?: boolean } = {},
 ): string {
   const { forQR = false, pretty = false } = options;
-  let payload: (TournamentResult & { truncated?: boolean }) | Record<string, unknown> = result;
-  if (forQR && ((result.events && result.events.length > 0) || result.configSnapshot)) {
-    const rest: Record<string, unknown> = { ...result };
-    delete rest.events;
-    delete rest.configSnapshot;
-    rest.truncated = true;
-    payload = rest;
+  const payload: TournamentResult & { truncated?: boolean } = {
+    ...result,
+    players: result.players.map(withoutPayments),
+  };
+  if (forQR && (result.events?.length || result.configSnapshot)) {
+    delete payload.events;
+    delete payload.configSnapshot;
+    payload.truncated = true;
+  } else if (result.configSnapshot) {
+    payload.configSnapshot = {
+      ...result.configSnapshot,
+      players: result.configSnapshot.players.map(withoutPayments),
+    };
   }
   return wrap('result', payload, pretty);
 }
@@ -162,11 +176,11 @@ function stripDangerousKeys(value: unknown): unknown {
  */
 export function decode7mpx(input: string): SevenMpxEnvelope | null {
   try {
-    if (typeof input !== 'string' || input.length > MAX_ENCODED_BYTES) return null;
+    if (typeof input !== 'string' || input.length > MAX_ENCODED_BYTES || new TextEncoder().encode(input).length > MAX_ENCODED_BYTES) return null;
     const parsed = stripDangerousKeys(JSON.parse(input)) as Record<string, unknown>;
     if (!parsed || typeof parsed !== 'object') return null;
     if (parsed.fmt !== SEVENMPX_FMT) return null;
-    if (typeof parsed.v !== 'number' || parsed.v > SEVENMPX_VERSION) return null;
+    if (typeof parsed.v !== 'number' || parsed.v !== SEVENMPX_VERSION) return null;
     if (typeof parsed.kind !== 'string' || !VALID_KINDS.has(parsed.kind)) return null;
     if (!parsed.payload || typeof parsed.payload !== 'object') return null;
     return {
@@ -194,7 +208,7 @@ export function json7mpxFromHash(hash: string): string | null {
     : hash.startsWith('7mpx=')
       ? hash.slice('7mpx='.length)
       : hash;
-  if (!encoded) return null;
+  if (!encoded || encoded.length > 4 * MAX_ENCODED_BYTES) return null;
 
   for (const candidate of [encoded, safeDecodeURIComponent(encoded)]) {
     if (candidate == null) continue;
@@ -210,9 +224,11 @@ function safeDecodeURIComponent(s: string): string | null {
 
 function decodeEncodedPayload(encoded: string): string | null {
   try {
+    if (encoded.length > Math.ceil(MAX_ENCODED_BYTES * 4 / 3) + 2) return null;
     if (encoded.startsWith(SEVENMPX_COMPRESSION_MARKER)) {
       const bytes = base64UrlToBytes(encoded.slice(SEVENMPX_COMPRESSION_MARKER.length));
-      return new TextDecoder().decode(inflateSync(bytes));
+      const out = inflateSync(bytes, { out: new Uint8Array(MAX_ENCODED_BYTES + 1) });
+      return out.byteLength > MAX_ENCODED_BYTES ? null : new TextDecoder('utf-8', { fatal: true }).decode(out);
     }
     return new TextDecoder().decode(base64UrlToBytes(encoded));
   } catch {
@@ -250,7 +266,10 @@ export function decodeTemplate7mpx(input: string): TournamentConfig | null {
       return { ...p, id: typeof p.id === 'string' && p.id ? p.id : generatePlayerId() };
     });
   }
-  return parseConfigObject(hydrated);
+  const parsed = parseConfigObject(hydrated);
+  if (!parsed || !parsed.levels.some(level => level.type === 'level') ||
+      (typeof raw.buyIn === 'number' && raw.buyIn < 0)) return null;
+  return { ...parsed, players: parsed.players.map(withoutPayments) };
 }
 
 const CURRENCIES: ReadonlySet<string> = new Set(['EUR', 'USD', 'GBP', 'CHF', 'SEK']);

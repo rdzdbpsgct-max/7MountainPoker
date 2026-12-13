@@ -1,4 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import type { RemoteAccess } from '../domain/remote';
+import { RemoteAccessPanel } from './RemoteAccessPanel';
 import { QRCodeSVG } from 'qrcode.react';
 import { RemoteController, buildRemoteUrl } from '../domain/remote';
 import type { RemoteCommand, RemoteState, RemotePlayerInfo, HostStatus, ControllerStatus } from '../domain/remote';
@@ -16,8 +18,7 @@ import { ChevronIcon } from './ChevronIcon';
 interface HostProps {
   /** Peer ID of the running host */
   peerId: string;
-  /** HMAC secret for authentication */
-  secret?: string | undefined;
+  access: RemoteAccess | null;
   /** Current host connection status */
   status: HostStatus | null;
   /** Number of connected controller peers */
@@ -25,19 +26,19 @@ interface HostProps {
   onClose: () => void;
 }
 
-export function RemoteHostModal({ peerId, secret, status, controllerCount = 0, onClose }: HostProps) {
+export function RemoteHostModal({ peerId, access, status, controllerCount = 0, onClose }: HostProps) {
   const { t } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
   const { resolved } = useTheme();
 
-  const qrUrl = peerId ? buildRemoteUrl(peerId, secret) : '';
+  const qrUrl = peerId && access ? buildRemoteUrl(peerId, access.invitations.admin, 'admin') : '';
 
   const qrFg = resolved === 'dark' ? '#e5e7eb' : '#111827';
   const qrBg = resolved === 'dark' ? '#1f2937' : '#ffffff';
 
   return (
     <div className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="remote-host-title" className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-scale-in">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="remote-host-title" className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl p-6 max-w-md max-h-[92dvh] overflow-y-auto w-full space-y-4 shadow-2xl animate-scale-in">
         <div className="flex items-center justify-between">
           <h3 id="remote-host-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('remote.hostTitle')}</h3>
           <button onClick={onClose} aria-label={t('shared.close')} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl">&times;</button>
@@ -68,6 +69,7 @@ export function RemoteHostModal({ peerId, secret, status, controllerCount = 0, o
               </div>
             </div>
 
+            {access && <RemoteAccessPanel access={access} />}
             {/* Peer ID display */}
             <div className="text-center space-y-1">
               <p className="text-xs text-gray-400 dark:text-gray-500">{t('remote.peerId')}</p>
@@ -119,14 +121,14 @@ export function RemoteHostModal({ peerId, secret, status, controllerCount = 0, o
 interface ControllerProps {
   hostPeerId: string;
   /** HMAC secret for command authentication */
-  secret?: string | null;
-  /** Remote role — admin (full control) or viewer (read-only) */
-  role?: RemoteRole | undefined;
+  secret: string;
+  role: RemoteRole;
   onClose: () => void;
 }
 
-export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClose }: ControllerProps) {
+export function RemoteControllerView({ hostPeerId, secret, role, onClose }: ControllerProps) {
   const { t } = useTranslation();
+  const [code, setCode] = useState('');
   const [status, setStatus] = useState<ControllerStatus>('connecting');
   const [state, setState] = useState<RemoteState['data'] | null>(null);
   const controllerRef = useRef<RemoteController | null>(null);
@@ -153,6 +155,7 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
 
   useEffect(() => {
     const ctrl = new RemoteController(hostPeerId, {
+      onCode: setCode,
       onState: (s) => {
         setState(s);
         // Clear syncing indicator on first state update after reconnect
@@ -272,6 +275,8 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
       )}
 
       {/* Connecting state */}
+      {status === 'confirming' && <p role="status">{t('remote.compareCode')} <code className="text-xl">{code}</code></p>}
+      {!versionMismatch && status === 'denied' && <p role="alert">{t('remote.newInvite')}</p>}
       {!versionMismatch && status === 'connecting' && (
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center space-y-4 animate-pulse">
@@ -411,6 +416,19 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
           )}
 
           {/* Viewer mode badge */}
+          {role === 'cashier' && state?.payments && (
+            <section className="space-y-2">
+              <h2 className="font-bold">{t('remote.roleCashier')}</h2>
+              {state.payments.map((entry, i) => (
+                <button key={entry.id} disabled={status !== 'connected'} aria-pressed={entry.o === 0}
+                  onClick={() => sendCmd('togglePaid', { playerId: entry.id })}
+                  className="flex w-full min-h-11 items-center justify-between gap-2 rounded-lg bg-gray-800 p-3 text-white">
+                  <span>{entry.n} · {t('remote.entry', { n: i + 1 })}</span>
+                  <span>{entry.o > 0 ? t('remote.markPaid', { amount: entry.o.toFixed(2) }) : t('remote.paid')}</span>
+                </button>
+              ))}
+            </section>
+          )}
           {role === 'viewer' && (
             <div className="bg-blue-500/20 border border-blue-500/30 rounded-xl px-4 py-2 text-center text-sm text-blue-400 mb-3">
               {String.fromCodePoint(0x1F441)} {t('remote.viewerMode')}
@@ -521,7 +539,6 @@ export function RemoteControllerView({ hostPeerId, secret, role = 'admin', onClo
                   }}
                   onRebuy={(playerId) => sendCmd('rebuyPlayer', { playerId })}
                   onAddOn={(playerId, hasAddOn) => sendCmd('addOnPlayer', { playerId, hasAddOn })}
-                  onTogglePaid={(playerId) => sendCmd('togglePaid', { playerId })}
                   bountyEnabled={state.bountyEnabled ?? false}
                   rebuyActive={state.rebuyActive ?? false}
                   addOnWindowOpen={state.addOnWindowOpen ?? false}
@@ -564,7 +581,6 @@ interface PlayerSectionProps {
   onConfirmEliminate: (playerId: string, eliminatedBy: string | null) => void;
   onRebuy: (playerId: string) => void;
   onAddOn: (playerId: string, hasAddOn: boolean) => void;
-  onTogglePaid: (playerId: string) => void;
   bountyEnabled: boolean;
   rebuyActive: boolean;
   addOnWindowOpen: boolean;
@@ -583,7 +599,6 @@ function PlayerSection({
   onConfirmEliminate,
   onRebuy,
   onAddOn,
-  onTogglePaid,
   bountyEnabled,
   rebuyActive,
   addOnWindowOpen,
@@ -629,7 +644,6 @@ function PlayerSection({
                   onConfirmEliminate={(eliminatedBy) => onConfirmEliminate(player.id, eliminatedBy)}
                   onRebuy={() => onRebuy(player.id)}
                   onAddOn={(hasAddOn) => onAddOn(player.id, hasAddOn)}
-                  onTogglePaid={() => onTogglePaid(player.id)}
                   bountyEnabled={bountyEnabled}
                   rebuyActive={rebuyActive}
                   addOnWindowOpen={addOnWindowOpen}
@@ -653,7 +667,6 @@ interface PlayerRowProps {
   onConfirmEliminate: (eliminatedBy: string | null) => void;
   onRebuy: () => void;
   onAddOn: (hasAddOn: boolean) => void;
-  onTogglePaid: () => void;
   bountyEnabled: boolean;
   rebuyActive: boolean;
   addOnWindowOpen: boolean;
@@ -669,7 +682,6 @@ function PlayerRow({
   onConfirmEliminate,
   onRebuy,
   onAddOn,
-  onTogglePaid,
   bountyEnabled,
   rebuyActive,
   addOnWindowOpen,
@@ -692,23 +704,8 @@ function PlayerRow({
 
         {/* Action buttons */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* Payment: open amount → tap marks it as paid */}
-          {player.o !== undefined && (
-            <button
-              onClick={onTogglePaid}
-              aria-pressed={player.o === 0}
-              aria-label={player.o > 0 ? t('remote.markPaid', { amount: player.o.toFixed(2) }) : t('remote.paid')}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-95 transition-transform border tabular-nums ${
-                player.o > 0
-                  ? 'bg-amber-900/30 text-amber-300 border-amber-700/40'
-                  : 'bg-emerald-900/30 text-emerald-300 border-emerald-700/40'
-              }`}
-            >
-              {player.o > 0 ? `💶 ${player.o % 1 === 0 ? player.o : player.o.toFixed(2)}` : '💶 ✓'}
-            </button>
-          )}
           {/* Rebuy button — only during rebuy phase */}
-          {rebuyActive && (
+          {rebuyActive && player.canRebuy && (
             <button
               onClick={onRebuy}
               className="px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-95 transition-transform border"

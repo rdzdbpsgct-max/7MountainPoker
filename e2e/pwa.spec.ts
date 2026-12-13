@@ -30,43 +30,10 @@ test.describe('PWA Basics', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
 
-    // Wait for SW to install and cache assets — needs time in preview mode
-    await page.waitForTimeout(5000);
-
-    // Check if SW is actually registered before testing offline
-    const swReady = await page.evaluate(async () => {
-      if (!('serviceWorker' in navigator)) return false;
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      return registrations.length > 0;
-    });
-
-    if (!swReady) {
-      // SW not available in this environment — skip offline test gracefully
-      test.skip(true, 'Service worker not registered — offline test not applicable');
-      return;
-    }
-
-    // Go offline
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await context.setOffline(true);
-
-    // Reload — app shell should load from SW cache
-    try {
-      await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
-    } catch {
-      // SW cache may not be fully populated — acceptable in preview mode
-      await context.setOffline(false);
-      test.skip(true, 'SW cache not populated — offline reload failed');
-      return;
-    }
-
-    // The app should still render (at minimum the HTML shell)
-    const body = page.locator('body');
-    await expect(body).toBeVisible({ timeout: 10000 });
-
-    // Check that React mounted (a root div with content)
-    const root = page.locator('#root');
-    const rootHtml = await root.innerHTML().catch(() => '');
-    expect(rootHtml.length).toBeGreaterThan(100);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
+    await expect(page.getByTestId('quick-start-toggle-turbo')).toBeVisible();
 
     // Restore online
     await context.setOffline(false);
@@ -76,30 +43,16 @@ test.describe('PWA Basics', () => {
     await skipWizard(page);
     await page.goto('/');
 
-    // Wait for the page to fully load
-    await page.waitForLoadState('networkidle');
-
-    // Check that a service worker is registered
-    // In preview mode with vite-plugin-pwa, the SW should be available
-    const swRegistered = await page.evaluate(async () => {
-      if (!('serviceWorker' in navigator)) return 'no-support';
-      try {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        return registrations.length > 0 ? 'registered' : 'none';
-      } catch {
-        return 'error';
-      }
-    });
-
-    // In local preview, SW may or may not register depending on build config.
-    // We just verify the API is accessible and doesn't throw.
-    expect(['registered', 'none', 'no-support']).toContain(swRegistered);
+    const registered = await page.evaluate(async () => !!(await navigator.serviceWorker.ready).active);
+    expect(registered).toBe(true);
   });
 
   test('Voice files of the active language are cached for offline use, not precached', async ({ page }) => {
     test.setTimeout(90000);
     await skipWizard(page);
     await page.goto('/');
+    await page.getByTestId('header-backup').click();
+    await page.getByTestId('offline-voice').click();
     const expected = await page.evaluate(async () => {
       const res = await fetch(`${document.baseURI.replace(/\/$/, '')}/audio-index.json`);
       return ((await res.json()) as { de: string[] }).de.length;

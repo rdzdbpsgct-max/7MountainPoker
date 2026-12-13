@@ -27,10 +27,6 @@ test.describe('League live table', () => {
     await expect(liveButton).toBeVisible({ timeout: 5000 });
 
     // Eliminate the first player
-    const playerToggle = page.locator('button:has-text("Spieler")').first();
-    if (await playerToggle.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await playerToggle.click();
-    }
     const eliminateButton = page.locator('button:has-text("Raus")').first();
     await expect(eliminateButton).toBeVisible({ timeout: 5000 });
     await eliminateButton.click();
@@ -46,5 +42,22 @@ test.describe('League live table', () => {
     await expect(dialog.getByText('im Spiel')).toHaveCount(5);
     // All players are new in this league (first game day)
     await expect(dialog.getByText('Neu', { exact: true })).toHaveCount(6);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    for (let i = 0; i < 4; i++) await eliminateButton.click();
+    await expect(page.getByTestId('finished-tab-settle')).toBeVisible();
+    await page.waitForTimeout(700);
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await page.reload();
+    await expect(page.getByTestId('header-backup')).toBeVisible();
+    await page.reload();
+    await page.getByTestId('header-backup').click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('backup-export').click()]);
+    const { readFile } = await import('node:fs/promises');
+    const { stores } = JSON.parse(await readFile(await download.path(), 'utf8'));
+    expect(stores.history).toHaveLength(1);
+    expect(stores.gameDays).toHaveLength(1);
+    expect(stores.gameDays[0].tournamentResultId).toBe(stores.history[0].id);
+    expect(stores.checkpoint).toBeNull();
   });
 });

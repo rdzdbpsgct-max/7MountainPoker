@@ -1363,7 +1363,7 @@ describe('Full Backup Round-Trip', () => {
     await initStorage();
   });
 
-  it('creates backup, serializes to JSON, parses back, and restores', () => {
+  it('creates backup, serializes to JSON, parses back, and restores', async () => {
     // Seed some data
     const config = defaultConfig();
     config.name = 'Backup Test Tournament';
@@ -1382,7 +1382,7 @@ describe('Full Backup Round-Trip', () => {
     expect(parsed!._appVersion).toBe('6.9.9');
 
     // Restore
-    expect(() => restoreFullBackup(parsed!)).not.toThrow();
+    await restoreFullBackup(parsed!);
 
     // Verify config is restored
     const restoredConfig = loadConfig();

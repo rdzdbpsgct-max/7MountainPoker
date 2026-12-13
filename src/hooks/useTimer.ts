@@ -320,12 +320,14 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
     });
   }, [levels]);
 
-  const restoreLevel = useCallback((levelIndex: number, remaining: number) => {
+  const restoreLevel = useCallback((levelIndex: number, remaining: number, restoredLevels: Level[] = levels) => {
+    // The configuration and the recovered clock are applied together.
+    prevLevelsRef.current = restoredLevels;
     clearTick();
     navHistoryRef.current = [];
     lastCountdownSecRef.current = null;
     levelEndAudioPlayedRef.current = false;
-    const clamped = Math.max(0, Math.min(levelIndex, levels.length - 1));
+    const clamped = Math.max(0, Math.min(levelIndex, restoredLevels.length - 1));
     setTimerState({
       currentLevelIndex: clamped,
       remainingSeconds: Math.max(0, remaining),
