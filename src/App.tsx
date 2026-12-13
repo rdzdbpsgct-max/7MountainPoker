@@ -15,6 +15,7 @@ import {
   finalizeTournament,
   isTournamentFinished,
   saveTemplate,
+  saveAtomically,
   createEvent,
   computePrizePool,
 } from './domain/logic';
@@ -155,6 +156,21 @@ function App() {
     importedTemplate,
     setImportedTemplate,
   } = useSharedPayloads();
+  const [copyingTemplate, setCopyingTemplate] = useState(false);
+
+  async function copySharedTemplate() {
+    if (!importedTemplate || copyingTemplate) return;
+    setCopyingTemplate(true);
+    try {
+      await saveAtomically(() => saveTemplate(importedTemplate.name, importedTemplate));
+      setImportedTemplate(null);
+      showToast(t('interchange.templateImported'));
+    } catch {
+      showToast(t('shared.copyFailed'));
+    } finally {
+      setCopyingTemplate(false);
+    }
+  }
 
   const [config, setConfig] = useState<TournamentConfig>(
     () => {
@@ -936,18 +952,14 @@ function App() {
       {importedTemplate && mode === 'setup' && (
         <aside data-testid="shared-preview" className="mx-auto p-4 bg-sky-50 text-sky-950 dark:bg-sky-950 dark:text-sky-100">
           <p>{t('shared.preview', { name: importedTemplate.name, levels: importedTemplate.levels.length, players: importedTemplate.players.length })}</p>
-          <div className="flex flex-wrap gap-2">
+          <fieldset disabled={copyingTemplate} aria-busy={copyingTemplate} className="flex flex-wrap gap-2 disabled:opacity-60">
             <button className="min-h-11 px-3 underline" onClick={() => setImportedTemplate(null)}>{t('common.cancel')}</button>
-            <button className="min-h-11 px-3 underline" onClick={() => {
-              saveTemplate(importedTemplate.name, importedTemplate);
-              setImportedTemplate(null);
-              showToast(t('interchange.templateImported'));
-            }}>{t('shared.copy')}</button>
+            <button className="min-h-11 px-3 underline" onClick={copySharedTemplate}>{t('shared.copy')}</button>
             <button className="min-h-11 px-3 font-bold underline" onClick={() => {
               setConfig(importedTemplate);
               setImportedTemplate(null);
             }}>{t('shared.apply')}</button>
-          </div>
+          </fieldset>
         </aside>
       )}
       {/* Main content */}

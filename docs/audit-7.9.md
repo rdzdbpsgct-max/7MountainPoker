@@ -1,6 +1,6 @@
 # Umsetzung des Audits für 7Mountain Poker 7.9.0
 
-Stand 13. Dezember 2026. Grundlage war Version 7.8.3 bei `9e7c56d7`. Die Änderungen liegen auf `codex/audit-stabilisierung`. Die Prüfung verwendet lokale Testprofile und künstliche Turniere.
+Stand 13. Dezember 2026. Grundlage war Version 7.8.3 bei `9e7c56d7`. Die Änderungen sind in [Pull Request #71](https://github.com/rdzdbpsgct-max/7MountainPoker/pull/71) zusammengefasst. Die Prüfung verwendet lokale Testprofile und künstliche Turniere.
 
 ## Was sich am Spielabend ändert
 
@@ -19,9 +19,9 @@ Unter **Teilen** erhält jedes Gerät eine eigene Einladung. Prüfe den sechsste
 | 03 | Gemeinsames Turnierende für Timer, Eventlog und Sicherung. Ergebnis, Liga, Serie und Checkpoint in einer Transaktion | `league-live.spec.ts` und `audit-lifecycle.test.ts` einschließlich Abbruch und Korrektur |
 | 04 | Kopplung v3 mit Bestätigung und getrennten Rollen. Einladungen verfallen nach zehn Minuten oder nach erster Verwendung | `audit-devices.test.ts` mit lokalem Transport |
 | 05 | Centbeträge pro Einstieg, Kassenkonto, Re-Entries und Bountys im gemeinsamen Ergebnis. Neustart entfernt Altbuchungen | `audit-lifecycle.test.ts`, `money-ui.test.tsx` |
-| 06 | Bash mit pipefail, echte Abschluss- und Wiederherstellungstests, erweiterte WebKit-Prüfungen im Pull Request | Lokale Läufe bestanden. GitHub-Lauf steht aus |
+| 06 | Bash mit pipefail, echte Abschluss- und Wiederherstellungstests, erweiterte WebKit-Prüfungen im Pull Request | Lokale Läufe bestanden. [Läufe auf GitHub](https://github.com/rdzdbpsgct-max/7MountainPoker/pull/71/checks) |
 | 07 | Start wartet auf Speicherdaten. Fehlerhinweis und Exportzugang. Eigener Export für Ersatzdaten bei Rückkehr von IndexedDB | `audit-storage.test.ts`. localStorage kann keine gemeinsame Transaktion garantieren |
-| 08 | Vorlagenvorschau und Kopie. Liga und Serie werden mit neuen, zusammengehörigen IDs übernommen | `data-safety.spec.ts` und 220 verknüpfte Spieltage im Domänentest |
+| 08 | Vorlagenvorschau und Kopie mit erneutem Versuch nach Transaktionsabbruch. Liga und Serie werden mit neuen, zusammengehörigen IDs übernommen | `data-safety.spec.ts` und 220 verknüpfte Spieltage im Domänentest |
 | 09 | TV-Ligatabelle ohne Bilanz und Zahlungsfelder. Eigene Zahlungsansicht für die Kasse. Einzelner Widerruf | `remoteProtocol.ts`, `useDisplayBridge.ts` und `audit-devices.test.ts` |
 | 10 | Versionierte Nachrichten, signierte Befehlsfolge, Prüfung von Rolle, Spielphase und Eingabewerten. Erstzustand auch bei Pause | `audit-devices.test.ts`, `display-channel.test.ts` |
 | 11 | Eingabe- und Ausgabelimits bei 7MPX, Prüfung von Importdaten und einheitliche CSV-Maskierung | `interchange.ts`, `importValidation.ts`, `tournament.ts` |

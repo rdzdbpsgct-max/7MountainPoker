@@ -5,13 +5,14 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
-## 7.9.0 — 13.12.2026 · Audit, lokal vorbereitet
+## 7.9.0 — 13.12.2026 · Audit und Stabilisierung
 
 - Sicherungen werden vorab geprüft und in einer Transaktion ersetzt. Der Ersatzspeicher ist sichtbar und separat exportierbar. Der Start wartet auf die Datenbank.
 - Fortsetzen bewahrt Uhr, Zahlungen, Deals, Liga und Serie. Ein korrigiertes Turnier aktualisiert denselben Spieltag. Neue Runden übernehmen keine Buchungen.
 - Kosten, Eingänge und offene Beträge werden pro Einstieg in Cent geführt. Geteilte Ergebnisse enthalten keine Zahlungsliste.
 - Gerätekopplung v3 mit Einmalcodes, Bestätigung und Widerruf pro Gerät. Bestehende Geräte müssen neu gekoppelt werden.
-- Vorlagenvorschau, verknüpfte Liga- und Serienimporte ohne stille Kürzung, begrenzte Dekompression und CSV-Escaping.
+- Die Vorschau geteilter Vorlagen schließt beim Kopieren erst nach erfolgreichem Speichern. Bei einem Fehler kann der Vorgang wiederholt werden.
+- Verknüpfte Liga- und Serienimporte ohne stille Kürzung, begrenzte Dekompression und CSV-Escaping.
 - Mobilansicht, Tastaturfokus, Kontrast, Touch-Ziele, Startprüfung und Offline-Tests überarbeitet. Sprachpakete lassen sich unter Datensicherung laden und reparieren.
 - CI-Rechte begrenzt, Teststatus verbindlich, separate Paketprüfung. Monitoring berücksichtigt den Host. Optionale P-256-Lizenzen ersetzen die alten HMAC-Schlüssel. Alte Schlüssel müssen bei Bedarf neu ausgestellt werden.
 

@@ -8,6 +8,7 @@
 Die Zuordnung aller 22 Befunde, Einschränkungen und Betriebsprüfungen steht in [audit-7.9.md](audit-7.9.md).
 
 - `src/domain/importValidation.ts` prüft Version, Umfang, Beträge, IDs und Beziehungen. `cloudExport.ts` liefert JSON ohne eigene Binärdateien. `storage.ts` wartet auf die Schreibwarteschlange und prüft Zählwerte vor dem Commit. Bei einem Abbruch bleibt die bisherige Ansicht erhalten.
+- `App.tsx` wartet beim Kopieren einer geteilten Vorlage auf `saveAtomically`. `e2e/data-safety.spec.ts` bricht einen Schreibvorgang in IndexedDB ab und prüft nach erneutem Speichern und Neuladen den Entwurf und die Kopie.
 - `src/domain/finalizeTournament.ts` bündelt Ergebnis, Spielerdatenbank, Spieltag, Serienlink und Löschen des Checkpoints. `players.ts` bestimmt das Turnierende. `useTournamentModeTransitions.ts` trennt frische Runden und Fortsetzen.
 - `src/domain/remoteProtocol.ts` definiert Einladungen, Rollen, Nachrichten und Signaturen. `remote.ts` verwaltet Verbindungen. `RemoteAccessPanel.tsx` bestätigt und widerruft Geräte. `OfflineVoiceButton.tsx` zeigt den Fortschritt des Sprachdownloads.
 - `tests/audit-storage.test.ts`, `tests/audit-devices.test.ts` und `tests/audit-lifecycle.test.ts` prüfen Fehlerpfade, Kopplung und Turnierabläufe. Playwright prüft zusätzlich komplette Wiederherstellungen, Neuladungen, Tastatur, beide Farbschemata und Offline-Nutzung.

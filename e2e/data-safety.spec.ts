@@ -64,7 +64,17 @@ test('opening a template keeps the saved draft until the user applies it', async
   await goToSetup(page);
   const input = page.locator('#setup-basics input[type="text"]');
   await input.fill('My local draft');
-  await page.waitForTimeout(600);
+  await expect.poll(() => page.evaluate(() => new Promise<string | undefined>((resolve, reject) => {
+    const open = indexedDB.open('poker-timer-db');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const read = db.transaction('config').objectStore('config').get('current');
+      read.onerror = () => reject(read.error);
+      read.onsuccess = () => resolve(read.result?.name);
+      db.close();
+    };
+  }))).toBe('My local draft');
   const payload = { name: 'Shared', players: [], levels: [
     { type: 'level', durationSeconds: 300, smallBlind: 5, bigBlind: 10 },
   ] };
@@ -76,11 +86,29 @@ test('opening a template keeps the saved draft until the user applies it', async
     await expect(input).toHaveValue('My local draft');
   };
   await open();
-  await page.getByText('Als Kopie speichern').click();
+  const copy = page.getByRole('button', { name: 'Als Kopie speichern' });
+  // Abort one real write. The preview must survive and allow another attempt.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      if (this.name === 'templates') {
+        IDBObjectStore.prototype.put = put;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  });
+  await copy.click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Speichern fehlgeschlagen' })).toBeVisible();
+  await expect(copy).toBeEnabled();
+  await expect(input).toHaveValue('My local draft');
+  await copy.click();
+  await expect(page.getByTestId('shared-preview')).toBeHidden();
   await page.reload();
   await expect(input).toHaveValue('My local draft');
   const data = await exportData(page);
-  expect(data.stores.templates[0].config.name).toBe('Shared');
+  expect(data.stores.templates).toMatchObject([{ config: { name: 'Shared' } }]);
   await open();
   await page.getByText('Entwurf ersetzen').click();
   await expect(input).toHaveValue('Shared');

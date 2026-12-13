@@ -409,9 +409,9 @@ e2e/
 
 ## Änderungen in 7.9 / Changes in 7.9
 
-Ein neuer QR-Code gilt für ein Gerät und höchstens zehn Minuten. Alte Freigaben müssen neu erstellt werden. Nur die Kasse erhält offene Beträge. Geteilte Vorlagen lassen sich als Kopie speichern. Beim Fortsetzen bleiben Zahlungen, Zeitstand und Turnier-ID erhalten. Offline-Ansagen sind unter **Datensicherung** verfügbar.
+Ein neuer QR-Code gilt für ein Gerät und höchstens zehn Minuten. Alte Freigaben müssen neu erstellt werden. Nur die Kasse erhält offene Beträge. Beim Kopieren einer geteilten Vorlage bleibt der Entwurf erhalten. Bei einem Speicherfehler bleibt die Vorschau zum erneuten Versuch geöffnet. Beim Fortsetzen bleiben Zahlungen, Zeitstand und Turnier-ID erhalten. Offline-Ansagen sind unter **Datensicherung** verfügbar.
 
-Each new QR code works for one device for up to ten minutes. Create fresh invitations for older links. Only cashiers receive outstanding amounts. Save shared templates as copies. Resuming preserves payments, time and tournament ID. Offline voice downloads are available under **Data backup**.
+Each new QR code works for one device for up to ten minutes. Create fresh invitations for older links. Only cashiers receive outstanding amounts. Saving a shared template as a copy preserves your draft. If saving fails, the preview stays open so you can retry. Resuming preserves payments, time and tournament ID. Offline voice downloads are available under **Data backup**.
 
 [Prüfstand, Betriebsgrenzen und Rückfall / Verification and operational notes](docs/audit-7.9.md)
 

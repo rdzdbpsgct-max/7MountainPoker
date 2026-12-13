@@ -734,8 +734,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie teile ich eine Vorlage oder ein Ergebnis mit einem anderen Gerät?', en: 'How do I share a template or result with another device?' },
     answer: {
-      de: 'Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Den kopierten Link schickst du z. B. per Messenger — wer ihn öffnet, bekommt Vorlage, Ergebnis oder Liga-Tabelle direkt in der App angezeigt bzw. importiert.',
-      en: 'Use the "7MPX link" button (templates dialog, results screen, league table). Send the copied link e.g. via messenger — whoever opens it gets the template, result, or league table shown or imported directly in the app.',
+      de: 'Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Geteilte Vorlagen öffnen sich als Vorschau. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.',
+      en: 'Use the "7MPX link" button (templates dialog, results screen, league table). Shared templates open in a preview. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.',
     },
   },
   {

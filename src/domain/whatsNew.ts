@@ -15,6 +15,7 @@ export const WHATS_NEW: WhatsNewRelease[] = [
       { key: 'whatsNew.restore', icon: '💾' },
       { key: 'whatsNew.pairing', icon: '📱' },
       { key: 'whatsNew.ledger', icon: '🧾' },
+      { key: 'whatsNew.sharedCopy', icon: '📋' },
     ],
   },
   {

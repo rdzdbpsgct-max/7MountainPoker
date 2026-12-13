@@ -62,7 +62,7 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 - Node 22.22.2+ (22.x), 24.15+ (24.x) oder 26+ nötig (jsdom 31, Vitest 5, `@rolldown/plugin-babel`).
 - Dependabot bündelt Vite-/Test- und ESLint-Pakete (`vite-stack`, `eslint-stack`); TypeScript- und Babel-Hauptversionen kommen nicht automatisch — TypeScript erst, wenn `typescript-eslint` sie unterstützt (`npm view typescript-eslint peerDependencies`); Babel 8 lässt im React Compiler still Komponenten aus (Prüfung: `grep -l memo_cache_sentinel dist/assets/*.js | wc -l` darf nicht sinken).
 - `minimatch`-Override auf `^10` lassen — minimatch 11 bricht die Workbox-Globs.
-- Backup und Abschluss über `replaceStores` bzw. `finalizeTournament`. Keine zeitgesteuerten Reloads. Finale Spielstände nie als laufendes Turnier anbieten.
+- Backup und Abschluss über `replaceStores` bzw. `finalizeTournament`. Vorlagenkopien erst nach Abschluss von `saveAtomically` bestätigen. Keine zeitgesteuerten Reloads. Finale Spielstände nie als laufendes Turnier anbieten.
 - Sprach-MP3s sind **nicht** im Precache: `audio-index.json` (Vite-Plugin `audioIndexPlugin`) + `useVoiceCacheWarmup` laden nach dem ersten manuellen Download nur die aktive Sprache in `audio-cache`. Neue MP3s unter `public/audio/<lang>/` werden automatisch erfasst.
 - Branch-Schutz auf `main` verlangt den Check `quality` (Jobname in `deploy.yml`) und einen aktuellen Branch.
 - Ebenen: Kopfzeile `relative z-40` (ihr `backdrop-blur` bildet eine eigene Ebene, sonst überdecken Sticky-Leisten das ⋯-Menü); Sticky-Inhalte < z-40, Dialoge ab z-50.
