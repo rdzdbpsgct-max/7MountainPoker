@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.8.2 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.8.3 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
@@ -60,7 +60,7 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 - Base-Pfad nur über `VITE_BASE_PATH`, nie in `index.html` hart kodieren.
 - Playwright nutzt `npm run preview` (= `dist/`) und einen laufenden Server weiter — vor E2E immer `npm run build`.
 - Node ≥ 22.22 nötig (jsdom 31, Vitest 5, `@rolldown/plugin-babel`).
-- Dependabot bündelt Vite-/Test- und ESLint-Pakete (`vite-stack`, `eslint-stack`); TypeScript-Hauptversionen kommen nicht automatisch — erst wenn `typescript-eslint` sie unterstützt (`npm view typescript-eslint peerDependencies`), dann manuell.
+- Dependabot bündelt Vite-/Test- und ESLint-Pakete (`vite-stack`, `eslint-stack`); TypeScript- und Babel-Hauptversionen kommen nicht automatisch — TypeScript erst, wenn `typescript-eslint` sie unterstützt (`npm view typescript-eslint peerDependencies`); Babel 8 lässt im React Compiler still Komponenten aus (Prüfung: `grep -l memo_cache_sentinel dist/assets/*.js | wc -l` darf nicht sinken).
 - `minimatch`-Override auf `^10` lassen — minimatch 11 bricht die Workbox-Globs.
 - Sprach-MP3s sind **nicht** im Precache: `audio-index.json` (Vite-Plugin `audioIndexPlugin`) + `useVoiceCacheWarmup` laden nur die aktive Sprache in `audio-cache`. Neue MP3s unter `public/audio/<lang>/` werden automatisch erfasst.
 - Branch-Schutz auf `main` verlangt den Check `quality` (Jobname in `deploy.yml`) und einen aktuellen Branch.

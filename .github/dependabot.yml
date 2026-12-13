@@ -10,6 +10,11 @@ updates:
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # Babel 8 builds fine but React Compiler silently skips some components
+      # (BottomSheet, ChevronIcon with 8.1). Re-check before upgrading:
+      # grep -l memo_cache_sentinel dist/assets/*.js | wc -l must not drop.
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
     # Packages that depend on each other's major versions come as one PR,
     # so a single bump never breaks npm install (peer conflicts).
     # A dependency joins the first group it matches.
