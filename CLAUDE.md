@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.8.1 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.8.2 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
@@ -12,7 +12,7 @@ Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: 
 
 ## Tech Stack
 
-React 19 · TypeScript ~5.9 strict (inkl. `exactOptionalPropertyTypes`) · Vite 7 · Tailwind CSS 4 · Vitest + Testing Library (jsdom) · Playwright · ESLint 9 (Flat Config) · React Compiler · vite-plugin-pwa (Workbox) · PeerJS (Fernbedienung, Zweitgeräte). Kein State-Framework, kein CSS-in-JS.
+React 19 · TypeScript ~5.9 strict (inkl. `exactOptionalPropertyTypes`) · Vite 8 (Rolldown) · Tailwind CSS 4 · Vitest 5 + Testing Library (jsdom) · Playwright · ESLint 10 (Flat Config) · React Compiler (über `@rolldown/plugin-babel`) · vite-plugin-pwa (Workbox) · PeerJS (Fernbedienung, Zweitgeräte). Kein State-Framework, kein CSS-in-JS.
 
 ## Befehle
 
@@ -59,6 +59,8 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 
 - Base-Pfad nur über `VITE_BASE_PATH`, nie in `index.html` hart kodieren.
 - Playwright nutzt `npm run preview` (= `dist/`) und einen laufenden Server weiter — vor E2E immer `npm run build`.
+- Node ≥ 22.22 nötig (jsdom 31, Vitest 5, `@rolldown/plugin-babel`).
+- Dependabot bündelt Vite-/Test- und ESLint-Pakete (`vite-stack`, `eslint-stack`); TypeScript-Hauptversionen kommen nicht automatisch — erst wenn `typescript-eslint` sie unterstützt (`npm view typescript-eslint peerDependencies`), dann manuell.
 - `minimatch`-Override auf `^10` lassen — minimatch 11 bricht die Workbox-Globs.
 - Sprach-MP3s sind **nicht** im Precache: `audio-index.json` (Vite-Plugin `audioIndexPlugin`) + `useVoiceCacheWarmup` laden nur die aktive Sprache in `audio-cache`. Neue MP3s unter `public/audio/<lang>/` werden automatisch erfasst.
 - Branch-Schutz auf `main` verlangt den Check `quality` (Jobname in `deploy.yml`) und einen aktuellen Branch.

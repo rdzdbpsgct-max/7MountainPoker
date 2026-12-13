@@ -5,6 +5,19 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## [7.8.2] – 2026-12-13
+
+### Wartung: Abhängigkeiten
+
+- **Vite 8** (Rolldown) mit **@vitejs/plugin-react 6**: React Compiler läuft jetzt über `@rolldown/plugin-babel` und `reactCompilerPreset`; Startladung 245 KB statt 237 KB (gzip).
+- **Vitest 5** mit **@testing-library/jest-dom 8**, **jsdom 31**, **ESLint 10** (`@eslint/js` 10), **@sentry/react 11**, **@types/node 26**.
+- **GitHub Actions**: checkout 7.0.1, setup-node 7.2.0, deploy-pages 5.0.1.
+- ESLint 10 meldet überflüssige Startwerte (`no-useless-assignment`): in `LeagueCharts`, `RebuyStatus` und `StatsDashboard` bereinigt.
+- **Dependabot**: zusammengehörige Pakete kommen gebündelt (`vite-stack`, `eslint-stack`, GitHub Actions), damit einzelne Hauptversionen nicht mehr an Peer-Abhängigkeiten scheitern (fehlgeschlagene Vercel-Vorschauen). TypeScript-Hauptversionen werden ausgelassen, bis `typescript-eslint` sie unterstützt.
+- Node 22.22+ für die Entwicklung nötig.
+
+---
+
 ## [7.8.1] – 2026-12-12
 
 ### Korrektur

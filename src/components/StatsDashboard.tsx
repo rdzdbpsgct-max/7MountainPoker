@@ -132,8 +132,8 @@ export function StatsDashboard({ onClose }: Props) {
   const { lines, yMin, yMax, yLabel, formatY } = useMemo(() => {
     let min = 0;
     let max = 1;
-    let label = '';
-    let fmt = (v: number) => String(v);
+    let label: string;
+    let fmt: (v: number) => string;
 
     const allLines: { name: string; color: string; points: { x: number; y: number }[]; values: number[] }[] = [];
 
