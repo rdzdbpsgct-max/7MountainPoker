@@ -5,7 +5,33 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # TypeScript majors stay manual: typescript-eslint has to support them first
+    # (peer range), otherwise npm install fails. Check `npm view typescript-eslint peerDependencies`.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+    # Packages that depend on each other's major versions come as one PR,
+    # so a single bump never breaks npm install (peer conflicts).
+    # A dependency joins the first group it matches.
     groups:
+      vite-stack:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "@rolldown/*"
+          - "vite-plugin-pwa"
+          - "@tailwindcss/vite"
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "jsdom"
+      eslint-stack:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
+          - "eslint-plugin-*"
+          - "typescript-eslint"
+          - "globals"
       dev-dependencies:
         dependency-type: "development"
         update-types:
@@ -21,3 +47,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

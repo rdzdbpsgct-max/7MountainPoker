@@ -111,7 +111,7 @@ export function LeagueCharts({ standings, gameDays, currencySymbol }: Props) {
   const { yMin, yMax, yLabel, formatY } = (() => {
     let min = 0;
     let max = 1;
-    let label = '';
+    let label: string;
     let fmt = (v: number) => String(v);
 
     if (chartType === 'points') {

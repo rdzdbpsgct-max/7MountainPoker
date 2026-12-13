@@ -16,8 +16,8 @@ export const RebuyStatus = memo(function RebuyStatus({ active, rebuy, currentPla
   if (!rebuy.enabled) return null;
 
   if (active) {
-    let detail = '';
-    let isClosingSoon = false;
+    let detail: string;
+    let isClosingSoon: boolean;
     if (rebuy.limitType === 'levels') {
       const levelsLeft = rebuy.levelLimit - currentPlayLevel;
       detail = t('rebuyStatus.untilLevel', { limit: rebuy.levelLimit, current: currentPlayLevel });

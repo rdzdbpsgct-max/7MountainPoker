@@ -4,7 +4,8 @@ import type { Plugin } from 'vite'
 import { readdirSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, relative } from 'node:path'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -47,7 +48,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '0.0.0'),
   },
   build: {
-    // Support older iPads (iPadOS 15+) — Vite 7 defaults to safari16
+    // Support older iPads (iPadOS 15+) — Vite 8 defaults to newer Safari
     target: ['es2020', 'safari14'],
     sourcemap: false,
     rollupOptions: {
@@ -80,13 +81,9 @@ export default defineConfig({
     },
   },
   plugins: [
-    react({
-      babel: {
-        plugins: [
-          ['babel-plugin-react-compiler', {}],
-        ],
-      },
-    }),
+    react(),
+    // React Compiler via Babel (plugin-react 6 no longer takes a babel option)
+    babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     audioIndexPlugin(),
     VitePWA({
