@@ -31,7 +31,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
 
   const setMode = (mode: PayoutMode) => {
     const updated = { ...payout, mode };
-    onChange(updated);
+    onChange({ ...updated, manualSplit: true });
     setErrors(validate(updated));
   };
 
@@ -40,7 +40,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       i === index ? { ...e, value } : e,
     );
     const updated = { ...payout, entries };
-    onChange(updated);
+    onChange({ ...updated, manualSplit: true });
     setErrors(validate(updated));
   };
 
@@ -51,7 +51,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       ...payout,
       entries: [...payout.entries, { place: nextPlace, value: 0 }],
     };
-    onChange(updated);
+    onChange({ ...updated, manualSplit: true });
     setErrors(validate(updated));
   };
 
@@ -61,7 +61,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       ...payout,
       entries: payout.entries.slice(0, -1),
     };
-    onChange(updated);
+    onChange({ ...updated, manualSplit: true });
     setErrors(validate(updated));
   };
 
@@ -76,7 +76,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       entries = entries.slice(0, clamped);
     }
     const updated = { ...payout, entries };
-    onChange(updated);
+    onChange({ ...updated, manualSplit: true });
     setErrors(validate(updated));
   };
 
@@ -84,7 +84,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
     if (!playerCount) return;
     // Keep house fee / guarantee settings when the split is replaced
     const autoConfig = { ...payout, ...defaultPayoutForPlayerCount(playerCount) };
-    onChange(autoConfig);
+    onChange({ ...autoConfig, manualSplit: false });
     setErrors(validate(autoConfig));
   };
 
@@ -92,7 +92,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
     const tpl = PAYOUT_TEMPLATES.find(t => t.id === templateId);
     if (!tpl) return;
     const updated: PayoutConfig = { ...payout, mode: 'percent', entries: [...tpl.entries] };
-    onChange(updated);
+    onChange({ ...updated, manualSplit: true });
     setErrors(validate(updated));
   };
 
@@ -113,7 +113,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setMode('percent')}
-          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+          className={`min-h-11 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
             payout.mode === 'percent'
               ? 'bg-accent-700 text-white'
               : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -123,7 +123,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
         </button>
         <button
           onClick={() => setMode('euro')}
-          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+          className={`min-h-11 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
             payout.mode === 'euro'
               ? 'bg-accent-700 text-white'
               : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -136,9 +136,9 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
         {playerCount != null && playerCount > 0 && (
           <button
             onClick={applyAutoSplit}
-            className="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
+            className="min-h-11 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
           >
-            Auto
+            {t('payoutEditor.automatic')}
           </button>
         )}
 
@@ -148,7 +148,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
           aria-label={t('payout.template')}
           value=""
           onChange={(e) => applyTemplate(e.target.value)}
-          className="px-2 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
+          className="min-h-11 max-w-full px-2 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
         >
           <option value="">{t('payout.template')}</option>
           {PAYOUT_TEMPLATES.map((tpl) => (
@@ -158,7 +158,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       </div>
 
       {/* Place count */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <label className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('payoutEditor.paidPlaces')}</label>
         <NumberStepper
           label={t('payoutEditor.paidPlaces')}
@@ -202,14 +202,14 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
         <button
           onClick={addPlace}
           disabled={payout.entries.length >= maxPlaces}
-          className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors disabled:opacity-30"
+          className="min-h-11 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors disabled:opacity-30"
         >
           {t('payoutEditor.addPlace')}
         </button>
         <button
           onClick={removeLastPlace}
           disabled={payout.entries.length <= 1}
-          className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors disabled:opacity-30"
+          className="min-h-11 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors disabled:opacity-30"
         >
           {t('payoutEditor.removePlace')}
         </button>

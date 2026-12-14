@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TournamentConfig, TournamentEvent, ChipDenomination } from '../domain/types';
 import type { TournamentResult } from '../domain/types';
 import {
@@ -164,7 +164,7 @@ export function useGameComputedState({
     }
   }, [tournamentId, tournamentFinished, finishedResult, tournamentElapsed, currentPlayLevel, tournamentEvents]);
 
-  const startErrors = collectStartErrors(config, t);
+  const startErrors = useMemo(() => collectStartErrors(config, t), [config, t]);
 
   const leagueDisplayData = (() => {
     if (!config.leagueId) return undefined;

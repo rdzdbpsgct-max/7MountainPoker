@@ -20,6 +20,8 @@ interface Props {
   addOn: AddOnConfig;
   tournamentResult: TournamentResult | null;
   onBackToSetup: () => void;
+  saving?: boolean | undefined;
+  onRetry?: (() => void) | undefined;
   currency?: Currency | undefined;
   events?: TournamentEvent[] | undefined;
 }
@@ -34,6 +36,8 @@ export function TournamentFinished({
   addOn,
   tournamentResult,
   onBackToSetup,
+  saving,
+  onRetry,
   currency,
   events,
 }: Props) {
@@ -184,6 +188,12 @@ export function TournamentFinished({
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="finished-title" className="flex-1 min-w-0 flex items-start justify-center p-3 sm:p-6 overflow-y-auto">
       <div ref={resultsRef} className="w-full min-w-0 max-w-lg space-y-6 py-8">
+        {onRetry ? (
+          <div role="alert" className="rounded-lg p-3 bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-100">
+            <p>{t('storage.finishFailed')}</p>
+            <button type="button" className="min-h-11 px-3 font-semibold underline" onClick={onRetry}>{t('storage.retry')}</button>
+          </div>
+        ) : saving && <p role="status" className="text-center text-gray-700 dark:text-gray-300">{t('storage.finishing')}</p>}
         {/* Header: Deal banner or Winner celebration */}
         {isDeal ? (
           <div className="text-center space-y-3 py-6 px-4 rounded-2xl border-2 border-blue-500/30 bg-gradient-to-b from-blue-900/20 to-transparent shadow-xl shadow-blue-900/10">
@@ -470,9 +480,9 @@ export function TournamentFinished({
                 </div>
               ))}
               <div className="border-t border-gray-200 dark:border-gray-700/40 px-4 py-2 flex justify-between">
-                <span className="text-xs text-gray-600 dark:text-gray-400">{t('finished.bountyPoolTotal')}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-400">{bounty.type === 'mystery' ? t('bountyEditor.awarded') : t('finished.bountyPoolTotal')}</span>
                 <span className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-                  {(players.length * bounty.amount).toFixed(2)} {sym}
+                  {bountyResults.reduce((sum, p) => sum + p.bountyEarned, 0).toFixed(2)} {sym}
                 </span>
               </div>
             </div>
@@ -527,8 +537,8 @@ export function TournamentFinished({
             </div>
             {bounty.enabled && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600 dark:text-gray-400">{t('finished.bountyLabel')}</span>
-                <span className="text-gray-900 dark:text-white">{bounty.amount} {sym} / KO</span>
+                <span className="text-gray-600 dark:text-gray-400">{bounty.type === 'mystery' ? t('bountyEditor.entryFee') : t('finished.bountyLabel')}</span>
+                <span className="text-gray-900 dark:text-white">{bounty.amount} {sym}{bounty.type === 'fixed' && ' / KO'}</span>
               </div>
             )}
             {maxPaidPlace > 0 && (
@@ -619,8 +629,10 @@ export function TournamentFinished({
         {/* Back to setup */}
         <div>
           <button
+            data-testid="result-back"
+            disabled={saving}
             onClick={onBackToSetup}
-            className="w-full px-6 py-3 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-xl text-lg font-medium transition-all duration-200 border border-gray-200 dark:border-gray-600/30 active:scale-[0.97]"
+            className="w-full disabled:opacity-50 px-6 py-3 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-xl text-lg font-medium transition-all duration-200 border border-gray-200 dark:border-gray-600/30 active:scale-[0.97]"
             title={t('finished.backToSetup')}
           >
             {t('finished.backToSetup')}

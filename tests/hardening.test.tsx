@@ -274,8 +274,8 @@ describe('useAppHeaderCallbacks', () => {
       setShowTour: noop, setShowWizard: noop, setShowGameSettings: noop, setShowDataBackup: vi.fn(),
     };
     const { result } = renderHook(() => useAppHeaderCallbacks(
-      { mode, setMode, modals, canUseSeries: true, openFeatureGate: noop, remoteHostRef: { current: null },
-        startRemoteHost: noop, tournamentFinished: false, startTournament },
+      { mode, setMode, modals, canUseSeries: true, openFeatureGate: noop, openRemoteControl: noop,
+        tournamentFinished: false, startTournament },
       { setSettings: noop, handleExitToSetup: noop },
     ));
     return { result, setMode, startTournament, modals };

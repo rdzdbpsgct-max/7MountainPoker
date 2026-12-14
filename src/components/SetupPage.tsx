@@ -19,7 +19,7 @@ interface Props {
   pendingCheckpoint: TournamentCheckpoint | null;
   onRestoreCheckpoint: (continueClock?: boolean) => void;
   onDismissCheckpoint: () => void;
-  onSwitchToGame: () => void;
+  onSwitchToGame: (candidate?: TournamentConfig) => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
   onOpenBackup: () => void;
   canUseMultiTable?: boolean | undefined;
@@ -70,7 +70,7 @@ export function SetupPage({
   }, []);
 
   const focusIssue = (field: StartField) => {
-    const target = field === 'players' ? 1 : field === 'league' ? 0 : 2;
+    const target = field === 'players' || field === 'tables' ? 1 : field === 'league' ? 0 : 2;
     goToTab(target);
     requestAnimationFrame(() => {
       const area = document.getElementById(field === 'players' ? 'setup-player-count' : 'setup-' + field) ?? document.getElementById('setup-content');
@@ -87,10 +87,10 @@ export function SetupPage({
   // --- Tab status computation ---
   const tabStatus = useMemo(() => ({
     basis: (config.name || config.buyIn > 0) ? 'complete' as const : 'incomplete' as const,
-    players: config.players.length >= 2 ? 'complete' as const : 'incomplete' as const,
-    structure: config.levels.length > 0 ? 'complete' as const : 'incomplete' as const,
+    players: !issues.some(issue => issue.field === 'players' || issue.field === 'tables') ? 'complete' as const : 'incomplete' as const,
+    structure: !issues.some(issue => !['players', 'tables', 'league'].includes(issue.field)) ? 'complete' as const : 'incomplete' as const,
     review: startErrors.length === 0 ? 'complete' as const : 'warning' as const,
-  }), [config.name, config.buyIn, config.players.length, config.levels.length, startErrors.length]);
+  }), [config.name, config.buyIn, issues, startErrors.length]);
 
   // --- Keyboard: Cmd+1-4 to jump to tab ---
   useEffect(() => {
@@ -160,7 +160,6 @@ export function SetupPage({
               onDismissCheckpoint={onDismissCheckpoint}
               onSwitchToGame={onSwitchToGame}
               onConfirm={onConfirm}
-              startErrors={startErrors}
               onFix={focusIssue}
               issues={issues}
               onOpenBackup={onOpenBackup}
@@ -190,7 +189,7 @@ export function SetupPage({
               onSettingsChange={onSettingsChange}
               onShowCustomAudio={onShowCustomAudio}
               startErrors={startErrors}
-              onSwitchToGame={onSwitchToGame}
+              onSwitchToGame={() => onSwitchToGame()}
               onTabChange={goToTab}
             />
           )}
@@ -237,14 +236,14 @@ export function SetupPage({
             {activeTab > 0 ? (
               <button
                 onClick={() => goToTab(activeTab - 1)}
-                className="px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+                className="min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
               >
                 {'\u2190'} {t('setup.tabBack' as Parameters<typeof t>[0])}
               </button>
             ) : <div />}
             <button
               onClick={() => goToTab(activeTab + 1)}
-              className="px-6 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] ml-auto"
+              className="min-h-11 px-6 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] ml-auto"
               style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))', boxShadow: '0 4px 6px -1px var(--accent-900)' }}
             >
               {t('setup.tabNext' as Parameters<typeof t>[0])} {'\u2192'}

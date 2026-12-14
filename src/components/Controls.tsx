@@ -65,7 +65,7 @@ export const Controls = memo(function Controls({
   const playLabel = isRunning ? t('controls.pause') : isStopped && timerState.remainingSeconds <= 0 ? t('controls.end') : t('controls.start');
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:gap-4 max-w-full">
+    <div className="game-transport flex flex-col items-center gap-3 sm:gap-4 max-w-full">
       {/* Row 1: Main transport controls */}
       <div className="flex items-center justify-center gap-1 sm:gap-3 max-w-full">
         <button

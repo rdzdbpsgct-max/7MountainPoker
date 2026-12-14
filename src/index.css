@@ -335,3 +335,37 @@ input[type="number"] {
     display: none !important;
   }
 }
+
+/* Keep the transport in the first viewport even with browser chrome visible. */
+.game-clock { --blind-size: min(10cqw, 3.75rem); --digit-size: min(15cqw, 6rem); }
+.game-large { --blind-size: min(14cqw, 8rem); --digit-size: min(20cqw, 10rem); }
+.game-blinds { font-size: min(var(--blind-size), 145cqw / var(--blind-length)); }
+
+@media (min-width: 40rem) and (max-height: 53.125rem) {
+  .game-desk { gap: 0.75rem; padding-block: 0.875rem; }
+  .game-transport, .game-clock { gap: 0.625rem; }
+  .game-clock .game-blinds { font-size: min(var(--blind-size), 145cqw / var(--blind-length), 10dvh); }
+  .game-clock .game-digits { font-size: min(var(--digit-size), 14dvh); }
+}
+
+@media (min-width: 33.75rem) and (max-height: 31.25rem) {
+  .game-desk { gap: 0.625rem; padding-block: 0.5rem; }
+  .game-clock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 0.5fr));
+    justify-items: center;
+    gap: 0.25rem;
+  }
+  .game-progress { grid-area: 1 / 1 / 2 / 4; }
+  .game-level { grid-area: 2 / 1; }
+  .game-level > div { margin-top: 0; }
+  .game-level > p { font-size: 1rem; }
+  .game-clock .game-blinds { font-size: min(7cqw, 70cqw / var(--blind-length), 14dvh); }
+  .game-clock .game-digits { grid-area: 2 / 2 / 3 / 4; font-size: min(10cqw, 19dvh); }
+  .game-next { grid-area: 3 / 1; }
+  .game-next > p { font-size: 0.875rem; line-height: 1.15; }
+  .game-scrub { grid-area: 3 / 2; }
+  .game-scrub:has([role="slider"]) { grid-area: 4 / 1 / 5 / 4; }
+  .game-status { grid-area: 3 / 3; font-size: 0.75rem; }
+  .game-color-up { grid-column: 1 / -1; }
+}

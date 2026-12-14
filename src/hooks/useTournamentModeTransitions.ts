@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import type { SetStateAction } from 'react';
 import type { Settings, TableMove, TournamentCheckpoint, TournamentConfig, TournamentEvent } from '../domain/types';
-import { generateId, clearCheckpoint, computeResumedPosition, distributePlayersToTables, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
+import { generateId, clearCheckpoint, computeResumedPosition, freshTournament, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
 import { announceTournamentStart, cancelSpeech, initSpeech } from '../domain/speech';
+import { collectStartErrors } from '../domain/startValidation';
 import { showToast } from '../domain/toast';
 import type { TranslationKey } from '../i18n';
 
@@ -29,6 +30,7 @@ export interface TransitionState {
   config: TournamentConfig;
   settings: Settings;
   pendingCheckpoint: TournamentCheckpoint | null;
+  finishPending?: boolean | undefined;
 }
 
 /** All setState dispatchers used during mode transitions. */
@@ -66,36 +68,6 @@ interface UseTournamentModeTransitionsParams {
   callbacks: TransitionCallbacks;
 }
 
-function resetPlayerForNewTournament(player: TournamentConfig['players'][number]) {
-  return {
-    id: player.id,
-    name: player.name,
-    rebuys: 0,
-    addOn: false,
-    status: 'active' as const,
-    placement: null,
-    eliminatedBy: null,
-    knockouts: 0,
-  };
-}
-
-export function freshTournament(prev: TournamentConfig): TournamentConfig {
-  const resetPlayers = prev.players.filter(p => !p.originalPlayerId).map(resetPlayerForNewTournament);
-
-  let updatedTables = prev.tables;
-  if (updatedTables && updatedTables.length > 0) {
-    const playerIds = resetPlayers.map((player) => player.id);
-    updatedTables = distributePlayersToTables(playerIds, updatedTables);
-    updatedTables = updatedTables.map((table) => {
-      if (table.status !== 'active') return table;
-      const firstOccupiedSeat = table.seats.find((seat) => seat.playerId !== null);
-      return { ...table, dealerSeat: firstOccupiedSeat?.seatNumber ?? null };
-    });
-  }
-
-  return { ...prev, players: resetPlayers, tables: updatedTables };
-}
-
 export function useTournamentModeTransitions({
   state,
   timer,
@@ -103,7 +75,7 @@ export function useTournamentModeTransitions({
   setters,
   callbacks,
 }: UseTournamentModeTransitionsParams) {
-  const { config, settings, pendingCheckpoint } = state;
+  const { config, settings, pendingCheckpoint, finishPending } = state;
   const {
     setSession,
     setConfig,
@@ -124,13 +96,13 @@ export function useTournamentModeTransitions({
   const { closeTVWindow, resetGameEvents, resetVoice, confirmBeforeAction } = callbacks;
   const [showSeatingOverlay, setShowSeatingOverlay] = useState(false);
 
-  const switchToGame = useCallback(() => {
+  const beginTournament = useCallback((candidate: TournamentConfig) => {
     setSession({ id: generateId(), restored: false });
     // Starting a fresh tournament supersedes any stale recoverable checkpoint.
     clearCheckpoint();
     setPendingCheckpoint(null);
 
-    setConfig(freshTournament);
+    setConfig(freshTournament(candidate));
 
     setAddOnEndLevelIndex(null);
     setRecentTableMoves([]);
@@ -141,7 +113,7 @@ export function useTournamentModeTransitions({
     setMode('game');
     initSpeech();
 
-    if (config.tables && config.tables.length > 0) {
+    if (candidate.tables?.length) {
       setShowSeatingOverlay(true);
       return;
     }
@@ -151,7 +123,6 @@ export function useTournamentModeTransitions({
       announceTournamentStart(t);
     }
   }, [
-    config.tables,
     setSession,
     setConfig,
     setPendingCheckpoint,
@@ -167,6 +138,19 @@ export function useTournamentModeTransitions({
     t,
   ]);
 
+  const switchToGame = useCallback((candidate: TournamentConfig = config) => {
+    const [error] = collectStartErrors(candidate, t);
+    if (error) {
+      showToast(error);
+      return;
+    }
+    if (pendingCheckpoint) {
+      confirmBeforeAction(t('setup.newGameTitle'), t('setup.newGameConfirm'), t('setup.newGameStart'), () => beginTournament(candidate));
+      return;
+    }
+    beginTournament(candidate);
+  }, [config, t, pendingCheckpoint, confirmBeforeAction, beginTournament]);
+
   const handleDismissSeating = useCallback(() => {
     setShowSeatingOverlay(false);
     timer.restart();
@@ -176,6 +160,7 @@ export function useTournamentModeTransitions({
   }, [timer, settings.voiceEnabled, t]);
 
   const switchToSetup = useCallback(() => {
+    if (finishPending) return;
     cancelSpeech();
     timer.restart();
     setShowSeatingOverlay(false);
@@ -188,8 +173,11 @@ export function useTournamentModeTransitions({
     resetVoice();
     clearCheckpoint();
     setPendingCheckpoint(null);
+    setConfig(freshTournament);
     setMode('setup');
   }, [
+    setConfig,
+    finishPending,
     timer,
     setAddOnEndLevelIndex,
     setLastHandActive,
@@ -280,6 +268,7 @@ export function useTournamentModeTransitions({
   }, [confirmBeforeAction, t, timer]);
 
   const handleRestart = useCallback(() => {
+    if (finishPending) return;
     confirmBeforeAction(
       t('confirm.restartTournament.title'),
       t('confirm.restartTournament.message'),
@@ -298,6 +287,7 @@ export function useTournamentModeTransitions({
       },
     );
   }, [
+    finishPending,
     confirmBeforeAction,
     t,
     timer,

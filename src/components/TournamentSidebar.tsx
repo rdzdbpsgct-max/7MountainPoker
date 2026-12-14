@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { computePrizePool, computeTotalRebuys, computeTotalAddOns, computePayouts, computeRebuyPot } from '../domain/logic';
+import { cents, fromCents, remainingMysteryPool, computePrizePool, computeTotalRebuys, computeTotalAddOns, computePayouts, computeRebuyPot } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -44,9 +44,9 @@ export const TournamentSidebar = memo(function TournamentSidebar({
   const bountyPool = (() => {
     if (!bountyConfig.enabled) return 0;
     if (bountyConfig.type === 'mystery') {
-      return (bountyConfig.mysteryPool ?? []).reduce((s, v) => s + v, 0);
+      return fromCents(remainingMysteryPool(bountyConfig, players).reduce((s, v) => s + cents(v), 0));
     }
-    return players.length * (bountyConfig.amount ?? 0);
+    return fromCents(players.length * cents(bountyConfig.amount));
   })();
 
   return (
@@ -71,9 +71,9 @@ export const TournamentSidebar = memo(function TournamentSidebar({
             </span>
           </div>
         )}
-        {bountyConfig.enabled && bountyPool > 0 && (
+        {bountyConfig.enabled && (bountyConfig.type === 'mystery' || bountyPool > 0) && (
           <div className="flex items-center justify-between mt-0.5">
-            <span className="text-2xs text-gray-600 dark:text-gray-400">{t('sidebar.bountyPool')}</span>
+            <span className="text-2xs text-gray-600 dark:text-gray-400">{bountyConfig.type === 'mystery' ? t('bountyEditor.remaining') : t('sidebar.bountyPool')}</span>
             <span className="text-xs text-amber-800 dark:text-amber-400 font-mono tabular-nums">
               {bountyPool.toLocaleString()} {sym}
             </span>

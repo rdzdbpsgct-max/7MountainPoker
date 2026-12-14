@@ -55,6 +55,18 @@ export function countActivePlayersAtTable(table: Table, players: Player[]): numb
   return getActivePlayerIdsAtTable(table, players).length;
 }
 
+/**
+ * Usable seats after a redraw. An occupied lock reserves a player in place,
+ * an empty lock blocks the seat. A fresh game may reactivate a dissolved table.
+ */
+export function tableCapacity(table: Table): number {
+  return table.seats.filter(s => !s.locked || s.playerId !== null).length;
+}
+
+export function availableSeatCount(table: Table): number {
+  return table.status === 'active' ? table.seats.filter(s => !s.locked && s.playerId === null).length : 0;
+}
+
 /** Find the lowest-numbered empty and unlocked seat at a table. Returns null if table is full. */
 export function findLowestAvailableSeat(table: Table): number | null {
   for (const seat of table.seats) {
@@ -110,9 +122,9 @@ export function toggleSeatLock(tables: Table[], tableId: string, seatNumber: num
 /**
  * Round-robin distribute players across tables with seat assignment.
  * P1→T1S1, P2→T2S1, P3→T3S1, P4→T1S2, ...
- * Only distributes to 'active' tables. Clears all seats first.
+ * Only distributes to active tables, preserving locked seats.
  */
-export function distributePlayersToTables(playerIds: string[], tables: Table[]): Table[] {
+export function distributePlayersToTables(roster: string[], tables: Table[]): Table[] {
   const activeTables = tables.filter(t => t.status === 'active');
   if (activeTables.length === 0) return tables;
 
@@ -127,6 +139,9 @@ export function distributePlayersToTables(playerIds: string[], tables: Table[]):
 
   // Build index map for active tables in the updated array
   const activeUpdated = updated.filter(t => t.status === 'active');
+
+  const assigned = new Set(activeUpdated.flatMap(getTablePlayerIds));
+  const playerIds = roster.filter(id => !assigned.has(id));
 
   // Round-robin: player i goes to table (i % tableCount), at lowest available seat
   let playerIdx = 0;
@@ -275,13 +290,12 @@ export function balanceTables(tables: Table[], players: Player[]): { tables: Tab
     if (counts.length < 2) break;
 
     counts.sort((a, b) => b.active - a.active); // desc
-    const max = counts[0]!.active;
-    const min = counts[counts.length - 1]!.active;
+    const source = counts.find(c => findHighestOccupiedSeatInTable(c.table, activeIds));
+    const target = counts.reverse().find(c => availableSeatCount(c.table) > 0);
+    if (!source || !target || source.active - target.active <= 1) break;
 
-    if (max - min <= 1) break; // balanced
-
-    const fromTable = counts[0]!.table;
-    const toTable = counts[counts.length - 1]!.table;
+    const fromTable = source.table;
+    const toTable = target.table;
 
     // Find highest occupied seat by active player at source
     const sourceSeat = findHighestOccupiedSeatInTable(fromTable, activeIds);
@@ -327,7 +341,7 @@ export function balanceTables(tables: Table[], players: Player[]): { tables: Tab
 function findHighestOccupiedSeatInTable(table: Table, activeIds: Set<string>): Seat | null {
   for (let i = table.seats.length - 1; i >= 0; i--) {
     const seat = table.seats[i]!;
-    if (seat.playerId !== null && activeIds.has(seat.playerId)) {
+    if (!seat.locked && seat.playerId !== null && activeIds.has(seat.playerId)) {
       return seat;
     }
   }
@@ -350,9 +364,11 @@ export function findTableToDissolve(
 
   const activeIds = new Set(players.filter(p => p.status === 'active').map(p => p.id));
 
+  const free = activeTables.reduce((sum, t) => sum + availableSeatCount(t), 0);
   for (const table of activeTables) {
-    const count = table.seats.filter(s => s.playerId !== null && activeIds.has(s.playerId)).length;
-    if (count <= threshold && count > 0) {
+    const occupied = table.seats.filter(s => s.playerId !== null && activeIds.has(s.playerId));
+    const count = occupied.length;
+    if (count > 0 && count <= threshold && count <= free - availableSeatCount(table) && !occupied.some(s => s.locked)) {
       return table;
     }
   }
@@ -391,19 +407,22 @@ export function dissolveTable(
 
   // Get remaining active tables (excluding the one being dissolved)
   const remainingTables = updated.filter(t => t.status === 'active' && t.id !== tableId);
-  if (remainingTables.length === 0) return { tables: updated, moves, skipped };
+  const free = remainingTables.reduce((sum, table) => sum + availableSeatCount(table), 0);
+  if (!remainingTables.length || free < playersToMove.length ||
+      dissolvedTable.seats.some(s => s.locked && s.playerId !== null && activeIds.has(s.playerId))) {
+    // All or nothing. No player may lose a seat on a partial dissolution.
+    return { tables, moves: [], skipped: playersToMove.map(p => p.playerId) };
+  }
 
-  // Round-robin distribute players to remaining tables
-  for (let i = 0; i < playersToMove.length; i++) {
-    const { playerId, seatNumber: fromSeat } = playersToMove[i]!;
-    const targetTable = remainingTables[i % remainingTables.length]!;
-    const targetSeatNum = findLowestAvailableSeat(targetTable);
-    if (targetSeatNum === null) {
-      // No seat available — track skipped player
-      skipped.push(playerId);
-      console.warn(`[tables] dissolveTable: player ${playerId} could not be seated (all target tables full)`);
-      continue;
+  let nextTarget = 0;
+  for (const { playerId, seatNumber: fromSeat } of playersToMove) {
+    // Round-robin, skipping tables that filled up on a previous pass.
+    while (availableSeatCount(remainingTables[nextTarget]!) === 0) {
+      nextTarget = (nextTarget + 1) % remainingTables.length;
     }
+    const targetTable = remainingTables[nextTarget]!;
+    nextTarget = (nextTarget + 1) % remainingTables.length;
+    const targetSeatNum = findLowestAvailableSeat(targetTable)!;
 
     // Seat at target
     const seatIdx = targetTable.seats.findIndex(s => s.seatNumber === targetSeatNum);
@@ -436,20 +455,23 @@ export function dissolveTable(
 // Final Table
 // ---------------------------------------------------------------------------
 
-/**
- * Check if remaining active players can fit at a single table.
- * Only considers 'active' tables.
- */
+function findFinalTable(activeTables: Table[], activeIds: Set<string>): Table | undefined {
+  if (activeTables.length <= 1 || !activeIds.size) return undefined;
+  const pinned = activeTables.filter(t => t.seats.some(s => s.locked && s.playerId !== null && activeIds.has(s.playerId)));
+  if (pinned.length > 1) return undefined;
+  return (pinned.length ? pinned : activeTables).find(table =>
+    table.seats.filter(s => !s.locked || (s.playerId !== null && activeIds.has(s.playerId))).length >= activeIds.size,
+  );
+}
+
+/** Only merge when every active player fits and all occupied locks can be kept. */
 export function shouldMergeToFinalTable(tables: Table[], players: Player[]): boolean {
-  const activeTables = tables.filter(t => t.status === 'active');
-  if (activeTables.length <= 1) return false;
-  const activePlayers = players.filter(p => p.status === 'active').length;
-  const maxSeats = Math.max(...activeTables.map(t => t.maxSeats));
-  return activePlayers <= maxSeats;
+  const activeIds = new Set(players.filter(p => p.status === 'active').map(p => p.id));
+  return !!findFinalTable(tables.filter(t => t.status === 'active'), activeIds);
 }
 
 /**
- * Merge all active players to the first active table (Final Table).
+ * Merge all active players to the first suitable active table (Final Table).
  * All other tables become 'dissolved'. Returns moves for all re-seated players.
  */
 export function mergeToFinalTable(
@@ -467,15 +489,24 @@ export function mergeToFinalTable(
   const activeTables = updated.filter(t => t.status === 'active');
   if (activeTables.length <= 1) return { tables: updated, moves, unseated };
 
-  const finalTable = activeTables[0]!;
   const activeIds = new Set(players.filter(p => p.status === 'active').map(p => p.id));
+  const finalTable = findFinalTable(activeTables, activeIds);
+  if (!finalTable) {
+    const capacity = Math.max(...activeTables.map(tableCapacity));
+    const ids = [...activeIds];
+    return { tables, moves: [], unseated: ids.length > capacity ? ids.slice(capacity) : ids };
+  }
   const playerMap = new Map(players.map(p => [p.id, p]));
 
+  const seated = new Set<string>();
   // Collect all active players from all active tables (with source info)
   const allPlayers: { playerId: string; fromTable: Table; fromSeat: number }[] = [];
   for (const table of activeTables) {
     for (const seat of table.seats) {
       if (seat.playerId !== null && activeIds.has(seat.playerId)) {
+        if (seated.has(seat.playerId)) return { tables, moves: [], unseated: [seat.playerId] };
+        seated.add(seat.playerId);
+        if (seat.locked) continue;
         allPlayers.push({
           playerId: seat.playerId,
           fromTable: table,
@@ -483,6 +514,10 @@ export function mergeToFinalTable(
         });
       }
     }
+  }
+
+  if (seated.size !== activeIds.size) {
+    return { tables, moves: [], unseated: [...activeIds].filter(id => !seated.has(id)) };
   }
 
   // Redraw: random seat order at the final table (standard tournament practice)
@@ -494,19 +529,15 @@ export function mergeToFinalTable(
     }
   }
 
-  // Clear final table seats first
-  finalTable.seats = finalTable.seats.map(s => ({ ...s, playerId: null }));
+  // Keep the positions of locked players even during a redraw.
+  finalTable.seats = finalTable.seats.map(s => s.locked && s.playerId !== null && activeIds.has(s.playerId)
+    ? s : { ...s, playerId: null });
   finalTable.name = 'Final Table';
 
   // Seat at final table sequentially
   let seatIdx = 0;
   for (const { playerId, fromTable, fromSeat } of allPlayers) {
-    if (seatIdx >= finalTable.seats.length) {
-      // No more seats — track unseated player
-      unseated.push(playerId);
-      console.warn(`[tables] mergeToFinalTable: player ${playerId} could not be seated at Final Table (capacity exceeded)`);
-      continue;
-    }
+    while (finalTable.seats[seatIdx]?.locked) seatIdx++;
     finalTable.seats[seatIdx] = { ...finalTable.seats[seatIdx]!, playerId };
 
     // Create a move if the player changes table — or seat, after a redraw
@@ -526,6 +557,10 @@ export function mergeToFinalTable(
       });
     }
     seatIdx++;
+  }
+
+  if (!finalTable.seats.some(s => s.seatNumber === finalTable.dealerSeat && s.playerId !== null)) {
+    finalTable.dealerSeat = finalTable.seats.find(s => s.playerId !== null)?.seatNumber ?? null;
   }
 
   // Dissolve all other active tables

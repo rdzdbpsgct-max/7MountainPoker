@@ -53,3 +53,44 @@ test.describe('Display Modes', () => {
     }
   });
 });
+
+test('local TV and both sharing dialogs stay local until online pairing is requested', async ({ context, page, baseURL }) => {
+  const sockets: string[] = [];
+  const external: string[] = [];
+  await context.routeWebSocket(/^wss?:\/\//, socket => {
+    sockets.push(socket.url());
+    // Simulate a signalling server without connecting to an external service.
+    socket.send(JSON.stringify({ type: 'OPEN' }));
+  });
+  await context.route(/^https?:\/\//, route => {
+    const url = new URL(route.request().url());
+    if (url.origin === new URL(baseURL!).origin) return route.continue();
+    external.push(url.origin);
+    return route.abort();
+  });
+
+  await startTournamentFast(page);
+  const share = page.getByRole('button', { name: 'Teilen / Anzeigen' });
+  await share.click();
+  await expect(page.getByTestId('pairing-start')).toBeVisible();
+  await expect(page.getByTestId('sharehub-audio-hint')).toBeVisible();
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Zweites Fenster öffnen' }).click();
+  const tv = await popup;
+  await expect(tv).toHaveURL(/#display$/);
+  await page.getByRole('button', { name: 'Zweites Fenster schließen' }).click();
+  await expect.poll(() => tv.isClosed()).toBe(true);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Fernsteuerung', exact: true }).click();
+  await expect(page.getByTestId('pairing-start')).toBeVisible();
+  expect(sockets).toEqual([]);
+  expect(external).toEqual([]);
+
+  await page.getByTestId('pairing-start').click();
+  await expect(page.getByTestId('pairing-stop')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await share.click();
+  await page.getByTestId('pairing-stop').click();
+  await expect(page.getByTestId('pairing-start')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'QR-Code' })).toHaveCount(0);
+});

@@ -5,6 +5,11 @@ import {
   computePrizePoolBreakdown,
   buildTournamentResult,
   defaultConfig,
+  remainingMysteryPool,
+  parseConfigObject,
+  reEnterPlayer,
+  canReEntry,
+  canReinstate,
 } from '../src/domain/logic';
 import {
   BANK_ID,
@@ -80,6 +85,62 @@ describe('buildTournamentResult with money settings', () => {
       ...extra,
     };
   }
+
+  it('preserves duplicate mystery prizes and entry payments through recovery and settlement', () => {
+    const config = finishedConfig({ bounty: { type: 'mystery', amount: 2.5, enabled: true, mysteryPool: [1.5, 1.5, 6] } });
+    config.players[0]!.bountyEarned = 7.5;
+    config.players[1]!.mysteryBountyAward = 1.5;
+    config.players[2]!.mysteryBountyAward = 6;
+    const restored = parseConfigObject(JSON.parse(JSON.stringify(config)))!;
+    expect(remainingMysteryPool(restored.bounty, restored.players)).toEqual([1.5]);
+    expect(computePaymentSummary(restored.players, restored).due).toBe(67.5);
+    const r = buildTournamentResult(restored, 0, 0);
+    expect(r.players[0]!.bountyEarned).toBe(7.5);
+    expect(r.players.map(p => p.totalCost)).toEqual([22.5, 22.5, 22.5]);
+    expect(computeSettlement(r).bank).toBe(0);
+  });
+
+  it('allows only the latest eliminated entry to return and enforces the limit for the whole person', () => {
+    const rebuy = { ...defaultConfig().rebuy, reEntryEnabled: true, maxReEntries: 1 };
+    const initial = player('A', { status: 'eliminated' });
+    const joined = reEnterPlayer([initial, player('B')], 'A');
+    expect(canReinstate(joined[0]!, joined)).toBe(false);
+    expect(reEnterPlayer(joined, 'A')).toBe(joined);
+    const latest = joined.at(-1)!;
+    latest.status = 'eliminated';
+    expect(canReinstate(latest, joined)).toBe(true);
+    expect(canReEntry(latest, rebuy, joined)).toBe(false);
+    expect(canReEntry(joined[0]!, { ...rebuy, maxReEntries: 3 }, joined)).toBe(false);
+    expect(canReEntry(latest, { ...rebuy, maxReEntries: 3 }, joined)).toBe(true);
+  });
+
+  it('reports the final knockout even if a re-entry finishes in the same position', () => {
+    const config = finishedConfig();
+    const [anna, ben, cem] = config.players;
+    const entries = reEnterPlayer([{ ...anna! }, { ...ben!, status: 'active', placement: null, eliminatedBy: null }, cem!], 'Cem');
+    Object.assign(entries[3]!, { status: 'eliminated', placement: 3, eliminatedBy: 'Ben' });
+    Object.assign(entries[1]!, { status: 'eliminated', placement: 2, eliminatedBy: 'Anna' });
+    const result = buildTournamentResult({ ...config, players: entries }, 0, 0);
+    expect(result.players[2]).toMatchObject({ name: 'Cem', entryCount: 2, place: 3, eliminatedBy: 'Ben', totalCost: 40 });
+  });
+
+  it('shifts only the intervening finishes on a re-entry', () => {
+    const players = [player('A'), player('B'), player('C', { status: 'eliminated', placement: 3 }),
+      player('D', { status: 'eliminated', placement: 4 }), player('E', { status: 'eliminated', placement: 5 })];
+    const entered = reEnterPlayer(players, 'D');
+    expect(entered.find(p => p.id === 'C')?.placement).toBe(4);
+    expect(entered.find(p => p.id === 'E')?.placement).toBe(5);
+    expect(entered.filter(p => p.status === 'active')).toHaveLength(3);
+  });
+
+  it('charges only awarded prizes to the host in a sponsored mystery tournament', () => {
+    const config = finishedConfig({ bounty: { type: 'mystery', amount: 0, enabled: true, mysteryPool: [10, 4] } });
+    config.players[0]!.bountyEarned = 4;
+    config.players[1]!.mysteryBountyAward = 4;
+    const result = buildTournamentResult(config, 0, 0);
+    expect(computeSettlement(result).bank).toBe(-4);
+    expect(remainingMysteryPool(config.bounty, config.players)).toEqual([10]);
+  });
 
   it('stores rake / added money and pays out the net pool', () => {
     const cfg = finishedConfig({ payout: { mode: 'percent', entries: [{ place: 1, value: 100 }], rakePercent: 10, addedMoney: 6 } });

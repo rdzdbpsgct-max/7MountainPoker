@@ -7,7 +7,7 @@ import {
   applyDefaultAntes,
   checkBlindChipCompatibility,
   computeBlindStructureSummary,
-  computePrizePoolBreakdown,
+  openingSummary,
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { ConfigEditor } from './ConfigEditor';
@@ -36,9 +36,9 @@ export function SetupTabStructure({
   const { t } = useTranslation();
   const payoutBreakdown = useMemo(
     () => (config.players.length > 0
-      ? computePrizePoolBreakdown(config.players, config.buyIn, undefined, undefined, false, config.payout)
+      ? openingSummary(config)
       : undefined),
-    [config.players, config.buyIn, config.payout],
+    [config],
   );
 
   // --- Section summaries ---

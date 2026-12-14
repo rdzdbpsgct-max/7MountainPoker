@@ -37,7 +37,7 @@ describe('warmVoiceCache', () => {
       if (url.endsWith('audio-index.json')) {
         return new Response(JSON.stringify({ version: 'v1', de: ['a.mp3', 'b/c.mp3'], en: ['d.mp3'] }));
       }
-      return new Response('mp3');
+      return new Response('mp3', { headers: { 'Content-Type': 'audio/mpeg' } });
     }));
   });
 
@@ -61,12 +61,48 @@ describe('warmVoiceCache', () => {
     expect(store.has('/audio/de/a.mp3')).toBe(true);
   });
 
-  it('refreshes cached files when the voice files changed', async () => {
+  it('replaces an old copy under the original URL despite a CacheFirst worker', async () => {
+    storage['poker-timer-voice-cache'] = JSON.stringify({ de: 'v0', en: 'en-v0' });
+    const url = '/7MountainPoker/audio/de/a.mp3';
+    store.set(url, new Response('old', { headers: { 'Content-Type': 'audio/mpeg' } }));
+    vi.stubGlobal('fetch', vi.fn(async (requested: string) => {
+      if (requested.endsWith('audio-index.json')) {
+        return Response.json({ version: 'v1', de: ['a.mp3'] });
+      }
+      // A playback request during the download must still find the old file.
+      if (!store.has(url)) throw new Error('Offline playback gap');
+      // The service worker intercepts URLs ending in .mp3, including the old cache key.
+      if (requested.endsWith('.mp3') && store.has(requested)) return store.get(requested)!.clone();
+      return new Response('new', { headers: { 'Content-Type': 'audio/mpeg' } });
+    }));
+    expect(await warmVoiceCache('de', '/7MountainPoker/')).toEqual({ cached: 1, total: 1 });
+    expect(await store.get(url)?.text()).toBe('new');
+    expect([...store.keys()]).toEqual([url]);
+    expect(loadVoiceCacheState()).toEqual({ de: 'v1', en: 'en-v0' });
+  });
+
+  it.each(['offline', 'http', 'html', 'quota'])('keeps the previous offline file and version on %s failure', async failure => {
     storage['poker-timer-voice-cache'] = JSON.stringify({ de: 'v0' });
-    store.set('/audio/de/a.mp3', new Response('old'));
-    await warmVoiceCache('de', '/');
-    expect(fakeCache.delete).toHaveBeenCalledWith('/audio/de/a.mp3');
-    expect(loadVoiceCacheState().de).toBe('v1');
+    const url = '/audio/de/a.mp3';
+    store.set(url, new Response('old', { headers: { 'Content-Type': 'audio/mpeg' } }));
+    vi.stubGlobal('fetch', vi.fn(async (requested: string) => {
+      if (requested.endsWith('audio-index.json')) {
+        return Response.json({ version: 'v1', de: ['a.mp3'] });
+      }
+      if (failure === 'offline') throw new TypeError('Network interrupted');
+      if (failure === 'http') return new Response('Unavailable', { status: 503 });
+      if (failure === 'html') return new Response('<html>', { headers: { 'Content-Type': 'text/html' } });
+      return new Response('new', { headers: { 'Content-Type': 'audio/mpeg' } });
+    }));
+    if (failure === 'quota') fakeCache.put.mockRejectedValueOnce(new DOMException('Full', 'QuotaExceededError'));
+    expect(await warmVoiceCache('de', '/')).toEqual({ cached: 0, total: 1 });
+    expect(await store.get(url)?.text()).toBe('old');
+    expect(loadVoiceCacheState().de).toBe('v0');
+  });
+
+  it('keeps both version markers when two language downloads finish together', async () => {
+    await Promise.all([warmVoiceCache('de', '/'), warmVoiceCache('en', '/')]);
+    expect(loadVoiceCacheState()).toEqual({ de: 'v1', en: 'v1' });
   });
 
   it('works before the service worker controls the page (first visit)', async () => {

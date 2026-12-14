@@ -230,6 +230,9 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
     : defaultAddOnConfig(buyIn, startingChips);
   // Validate individual level objects — filter out malformed entries
   const rawLevels = parsed.levels as Record<string, unknown>[];
+  const validMoney = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER / 100;
+  const bounty = parsed.bounty as BountyConfig | undefined;
   const MAX_LEVELS = 200;
   const validatedLevels = rawLevels.slice(0, MAX_LEVELS).filter((l) =>
     l &&
@@ -260,7 +263,9 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
           eliminatedAt: typeof p.eliminatedAt === 'number' ? p.eliminatedAt : undefined,
           knockouts: typeof p.knockouts === 'number' ? p.knockouts : 0,
           chips: typeof p.chips === 'number' ? p.chips : undefined,
-          bountyEarned: typeof p.bountyEarned === 'number' ? p.bountyEarned : 0,
+          chipsBeforeElimination: p.status === 'eliminated' && validMoney(p.chipsBeforeElimination) ? p.chipsBeforeElimination : undefined,
+          bountyEarned: validMoney(p.bountyEarned) ? p.bountyEarned : 0,
+          mysteryBountyAward: p.status === 'eliminated' && validMoney(p.mysteryBountyAward) ? p.mysteryBountyAward : undefined,
           rebuyTimestamps: Array.isArray(p.rebuyTimestamps) ? p.rebuyTimestamps : undefined,
           originalPlayerId: typeof p.originalPlayerId === 'string' ? p.originalPlayerId : undefined,
           paidAmount: typeof p.paidAmount === 'number' && Number.isFinite(p.paidAmount) && p.paidAmount >= 0 ? p.paidAmount : undefined,
@@ -278,13 +283,13 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
       : defaultPayoutConfig(),
     rebuy,
     addOn,
-    bounty: parsed.bounty
+    bounty: bounty
       ? {
-          ...defaultBountyConfig(),
-          ...sanitize(parsed.bounty as Partial<BountyConfig> & Record<string, unknown>),
-          type: (parsed.bounty as Record<string, unknown>).type === 'mystery' ? 'mystery' : 'fixed',
-          mysteryPool: Array.isArray((parsed.bounty as Record<string, unknown>).mysteryPool)
-            ? (parsed.bounty as BountyConfig).mysteryPool
+          enabled: bounty.enabled === true,
+          type: bounty.type === 'mystery' ? 'mystery' : 'fixed',
+          amount: validMoney(bounty.amount) ? bounty.amount : defaultBountyConfig().amount,
+          mysteryPool: Array.isArray(bounty.mysteryPool)
+            ? bounty.mysteryPool.filter(prize => validMoney(prize) && prize > 0)
             : undefined,
         }
       : defaultBountyConfig(),

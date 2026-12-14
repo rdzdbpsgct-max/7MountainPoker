@@ -12,7 +12,7 @@ interface Props {
   pendingCheckpoint: TournamentCheckpoint | null;
   onRestoreCheckpoint: (continueClock?: boolean) => void;
   onDismissCheckpoint: () => void;
-  onSwitchToGame: () => void;
+  onSwitchToGame: (candidate?: TournamentConfig) => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
   onOpenBackup: () => void;
   canUseMultiTable?: boolean | undefined;

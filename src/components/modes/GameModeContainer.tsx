@@ -10,7 +10,7 @@ import type {
   TournamentConfig,
 } from '../../domain/types';
 import type { useTimer } from '../../hooks/useTimer';
-import { advanceTableDealer, computeEstimatedRemainingSeconds } from '../../domain/logic';
+import { advanceTableDealer, computeEstimatedRemainingSeconds, formatTime } from '../../domain/logic';
 import type { AppFeature } from '../../domain/entitlements';
 import { useTranslation } from '../../i18n';
 import { SectionErrorBoundary } from '../ErrorBoundary';
@@ -83,7 +83,7 @@ export interface GameModeActions {
   onUpdatePlayerStack: (playerId: string, chips: number) => void;
   onInitStacks: () => void;
   onClearStacks: () => void;
-  onAddLatePlayer: () => void;
+  onAddLatePlayer: (name?: string) => void;
   onReEntryPlayer: (playerId: string) => void;
   onSidePotResultChange: (data: { pots: PotResult[]; total: number; payouts?: PlayerPayout[] | undefined } | null) => void;
   onSkipBreak: () => void;
@@ -130,6 +130,17 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
     [config.levels, timer.timerState.currentLevelIndex, timer.timerState.remainingSeconds],
   );
 
+  function jumpToPanel(target: 'game-players' | 'game-info' | 'game-timer') {
+    if (target === 'game-players' && !ui.showPlayerPanel) actions.onTogglePlayerPanel();
+    if (target === 'game-info' && !ui.showSidebar) actions.onToggleSidebar();
+    requestAnimationFrame(() => {
+      const area = document.getElementById(target);
+      area?.scrollIntoView({ block: 'start' });
+      const focus = target === 'game-timer' ? area?.querySelector<HTMLElement>('[data-testid="play-pause"]') : area;
+      focus?.focus({ preventScroll: true });
+    });
+  }
+
   const handleAdvanceTableDealer = useCallback((tableId: string) => {
     const tables = config.tables ?? [];
     const table = tables.find(tbl => tbl.id === tableId);
@@ -145,7 +156,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
         {/* Keep the timer and transport first in the reading order. */}
         <div className="flex flex-col w-full min-w-0 xl:flex-1">
           {/* Timer + Controls */}
-          <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 gap-3 sm:gap-6 relative">
+          <div id="game-timer" className="game-desk flex-1 flex flex-col items-center justify-center p-3 sm:p-6 gap-3 sm:gap-6 relative">
             <TimerDisplay
               timerState={timer.timerState}
               levels={config.levels}
@@ -217,7 +228,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
           </div>
 
           {/* Panel toggles */}
-          {!ui.cleanView && <div className="flex justify-center gap-1.5 px-3 pb-2">
+          {!ui.cleanView && <div className="hidden xl:flex justify-center gap-1.5 px-3 pb-2">
             {config.players.length > 0 && (
               <button
                 onClick={actions.onTogglePlayerPanel}
@@ -251,13 +262,29 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
           </div>}
         </div>
 
+        {!ui.cleanView && (
+          <nav aria-label={t('game.navigation')} className="sticky top-0 z-20 w-full flex justify-center items-center gap-1 px-2 py-1 bg-white dark:bg-gray-900 border-y border-gray-200 dark:border-gray-700 xl:hidden">
+            <button type="button" className="min-h-11 px-2 text-sm font-bold tabular-nums text-[var(--accent-text)]" onClick={() => jumpToPanel('game-timer')}>
+              <span aria-hidden="true">↑ </span><span className="sr-only">{t('game.backClock')} </span>{formatTime(timer.timerState.remainingSeconds)}
+            </button>
+            {config.players.length > 0 && (
+              <button type="button" className="min-h-11 px-3 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100" onClick={() => jumpToPanel('game-players')}>
+                {t('app.players')}
+              </button>
+            )}
+            <button type="button" className="min-h-11 px-3 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100" onClick={() => jumpToPanel('game-info')}>
+              {t('game.info')}
+            </button>
+          </nav>
+        )}
+
         {/* Player Panel (LEFT) — hidden when details hidden */}
         {!ui.cleanView && ui.showPlayerPanel && config.players.length > 0 && (
           <aside
             id="game-players"
             aria-label={t('app.players')}
             tabIndex={0}
-            className="w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
+            className="scroll-mt-14 w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
           >
             <PlayerPanel
               players={config.players}
@@ -301,7 +328,7 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
             id="game-info"
             aria-label={t('app.sidebar')}
             tabIndex={0}
-            className="w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 border-t xl:border-t-0 md:border-l border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 space-y-4 sm:space-y-5 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
+            className="scroll-mt-14 w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 border-t xl:border-t-0 md:border-l border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 space-y-4 sm:space-y-5 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
           >
             <TournamentSidebar
               players={config.players}

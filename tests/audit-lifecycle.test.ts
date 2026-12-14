@@ -3,7 +3,7 @@ import { buildTournamentResult, computeSettlement, createSeries, defaultConfig, 
   defaultSettings, encodeResult7mpx, finalizeTournament, getCached, importLeague, initStorage, isTournamentFinished,
   json7mpxFromHash, parseFullBackup, createFullBackup, resetStorage, saveCheckpoint, saveLeague, saveSeries, to7mpxHash,
   verifyLicenseKey, parseLicenseKey, deleteTournamentResult, loadAudioBytes, hasAudioFile, setCachedItem } from '../src/domain/logic';
-import { freshTournament } from '../src/hooks/useTournamentModeTransitions';
+import { freshTournament } from '../src/domain/startPlan';
 
 beforeEach(async () => { await initStorage(); });
 

@@ -109,17 +109,16 @@ Entspricht der `TournamentConfig`.
 
 - `levels[*].type`: `"level"` oder `"break"`. Bei `break` sind `smallBlind`/
   `bigBlind`/`ante` bedeutungslos und dürfen fehlen.
-- `payout.mode`: `"percent"` (Werte summieren zu 100) oder `"fixed"`
+- `payout.mode`: `"percent"` (Werte summieren zu 100) oder `"euro"`
   (absolute Beträge).
 - `payout` darf seit v7.6.0 zusätzlich die optionalen Felder `rakePercent`
   (Hausgebühr in % vom Pool, 0–50), `rakePerEntry` (Hausgebühr pro Einstieg),
   `addedMoney` (Zuschuss) und `guarantee` (garantierter Preispool) enthalten.
   Fehlen sie, gilt der klassische Preispool. `v` bleibt 1.
+- Seit 7.10 kann `payout.manualSplit` die individuelle Auswahl festhalten. Bei `true` bleibt sie auch dann erhalten, wenn sie bei der aktuellen Personenzahl dem Standard entspricht. Ohne Kennzeichen wird nur der exakte Standard beim Ändern der Anzahl angepasst. Die Ergänzung ist optional, `v` bleibt 1.
 - `players` ist **optional** — eine Vorlage kann ohne konkrete Namen geteilt
   werden. Empfänger erzeugt sonst Default-Namen in seiner UI-Sprache.
-- **Keine internen IDs.** `levels[*]` und `players[*]` enthalten bewusst **keine**
-  geräte-lokalen `id`-Felder. Der Empfänger generiert frische IDs beim Import
-  (verlustarm-Prinzip aus §1).
+- Beim Import können IDs der Level und Personen vorhanden sein. Fehlende IDs ergänzt die App. Zahlungsfelder `paidAmount` und `entryPayments` werden beim Teilen und Einlesen von Vorlagen entfernt.
 
 ### 4.2 `kind: "result"` — Turnier-Ergebnis
 

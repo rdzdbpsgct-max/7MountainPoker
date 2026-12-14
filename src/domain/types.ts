@@ -18,6 +18,8 @@ export interface Player {
   eliminatedBy: string | null;
   knockouts: number;
   chips?: number | undefined;
+  /** Last tracked stack, for correcting an accidental elimination. */
+  chipsBeforeElimination?: number | undefined;
   /** Number of re-entries this player has used */
   reEntryCount?: number | undefined;
   /** Original player ID when this is a re-entry instance */
@@ -26,6 +28,8 @@ export interface Player {
   eliminatedAt?: number | undefined;
   /** Timestamps (epoch ms) of each rebuy taken */
   rebuyTimestamps?: number[] | undefined;
+  /** Mystery prize paid to the eliminating player for this entry. */
+  mysteryBountyAward?: number | undefined;
   /** Cumulative bounty earned (mystery bounties may vary per knockout) */
   bountyEarned?: number | undefined;
   /** Agreed payout from a deal/chop (overrides computed payout) */
@@ -57,6 +61,8 @@ export interface PayoutEntry {
 export interface PayoutConfig {
   mode: PayoutMode;
   entries: PayoutEntry[];
+  /** Keep a user-selected distribution even when it matches the current default. */
+  manualSplit?: boolean | undefined;
   /** House fee in percent of the gross pool (0–50). */
   rakePercent?: number | undefined;
   /** Fixed house fee per entry (buy-in, re-entry, rebuy). */

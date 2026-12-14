@@ -6,6 +6,7 @@ import type {
   LateRegistrationConfig,
   Player,
 } from './types';
+import { cents, fromCents } from './settlement';
 import { t as moduleT } from '../i18n/translations';
 
 // ---------------------------------------------------------------------------
@@ -77,10 +78,10 @@ export function validatePayoutConfig(payout: PayoutConfig, maxPlaces?: number, t
   }
 
   // In euro mode, warn if fixed payouts exceed the actual prize pool
-  if (payout.mode === 'euro' && prizePool !== undefined && prizePool > 0) {
-    const sum = payout.entries.reduce((s, e) => s + e.value, 0);
-    if (sum > prizePool) {
-      errors.push(t('logic.euroPayoutExceedsPrizePool', { sum: Math.round(sum), pool: Math.round(prizePool) }));
+  if (payout.mode === 'euro' && prizePool !== undefined) {
+    const sum = payout.entries.reduce((s, e) => s + cents(e.value), 0);
+    if (sum > cents(prizePool)) {
+      errors.push(t('logic.euroPayoutExceedsPrizePool', { sum: fromCents(sum), pool: fromCents(cents(prizePool)) }));
     }
   }
 

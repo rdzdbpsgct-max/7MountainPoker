@@ -1,5 +1,6 @@
 import type {
   TournamentConfig,
+  BountyConfig,
   TournamentResult,
   TournamentEvent,
   PlayerResult,
@@ -445,13 +446,11 @@ export function computePlayerResults(
   // Aggregate re-entry groups into single player results
   const nameById = new Map(config.players.map((pl) => [pl.id, pl.name]));
   const aggregated = [...reEntryGroups.values()].map((group) => {
-    const bestInstance = group.reduce((best, p) => {
-      if (p.status === 'active') return p;
-      if (best.status === 'active') return best;
-      if ((p.placement ?? Infinity) < (best.placement ?? Infinity)) return p;
-      return best;
-    });
-    const isActive = group.some((p) => p.status === 'active');
+    // Re-entries are appended. Two eliminations can have the same place but
+    // different opponents, so use the last entry for a completed run.
+    const active = group.find(p => p.status === 'active');
+    const bestInstance = active ?? group[group.length - 1]!;
+    const isActive = !!active;
     // Active players get sequential places later in the sorted map — use 0 as sentinel
     const bestPlace = isActive ? 0 : (bestInstance.placement ?? 999);
     const entryPayments = group.map((entry) => computeEntryPaymentCents(entry, config));
@@ -797,6 +796,24 @@ export function formatLeagueAsCSV(standings: LeagueStanding[]): string {
 // ---------------------------------------------------------------------------
 // Mystery Bounty
 // ---------------------------------------------------------------------------
+
+/** Derive available tickets from elimination records, so undo, recovery and a new round need no separate pool mutations. */
+export function remainingMysteryPool(bounty: BountyConfig, players: Player[]): number[] {
+  const drawn = new Map<number, number>();
+  for (const player of players) {
+    if (player.status !== 'eliminated' || !player.mysteryBountyAward) continue;
+    const value = cents(player.mysteryBountyAward);
+    drawn.set(value, (drawn.get(value) ?? 0) + 1);
+  }
+  return (bounty.mysteryPool ?? []).filter(prize => {
+    const value = cents(prize);
+    if (value <= 0) return false;
+    const count = drawn.get(value) ?? 0;
+    if (!count) return true;
+    drawn.set(value, count - 1);
+    return false;
+  });
+}
 
 export function drawMysteryBounty(pool: number[]): { amount: number; remainingPool: number[] } {
   if (pool.length === 0) return { amount: 0, remainingPool: [] };

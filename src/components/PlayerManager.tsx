@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { Player } from '../domain/types';
-import { MAX_SETUP_PLAYERS, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, parsePlayerNameList, applyPlayerNameList } from '../domain/logic';
+import { MAX_SETUP_PLAYERS, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, previewPlayerNames, applyPlayerNameList } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 
@@ -21,7 +21,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [showPaste, setShowPaste] = useState(false);
   const [pasteText, setPasteText] = useState('');
-  const pastedNames = useMemo(() => parsePlayerNameList(pasteText), [pasteText]);
+  const { names: pastedNames, duplicates } = useMemo(() => previewPlayerNames(pasteText), [pasteText]);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [showShuffleConfirm, setShowShuffleConfirm] = useState(false);
 
@@ -165,13 +165,31 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
             data-testid="player-paste-input"
             className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
           />
+          {pastedNames.length > MAX_SETUP_PLAYERS && (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+              {t('playerManager.cannotFit', { n: pastedNames.length, max: MAX_SETUP_PLAYERS })}
+            </p>
+          )}
+          {duplicates.length > 0 && (
+            <p className="text-sm text-amber-800 dark:text-amber-300 wrap-anywhere">
+              {t('playerManager.pasteDuplicates')} · {duplicates.join(', ')}
+            </p>
+          )}
+          {pastedNames.length > 0 && (
+            <details className="text-sm text-gray-700 dark:text-gray-200">
+              <summary className="min-h-11 py-3 cursor-pointer">{t('playerManager.preview')}</summary>
+              <ol className="list-decimal pl-6 wrap-anywhere">
+                {pastedNames.map(name => <li key={name}>{name}</li>)}
+              </ol>
+            </details>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-gray-600 dark:text-gray-400" aria-live="polite">
               {t('playerManager.pasteCount', { n: pastedNames.length })}
             </span>
             <button
               type="button"
-              disabled={pastedNames.length < 2}
+              disabled={pastedNames.length < 2 || pastedNames.length > MAX_SETUP_PLAYERS}
               data-testid="player-paste-apply"
               onClick={() => {
                 onChange(applyPlayerNameList(players, pastedNames), 0);

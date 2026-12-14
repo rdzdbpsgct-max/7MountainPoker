@@ -5,6 +5,21 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.10.0 — 14.12.2026 · Turnierleitung auf Laptop und Handy
+
+- Der Schnellstart mit Platzhaltern beginnt eine eigene Runde ohne Liga. Wer mit der eigenen Spielerliste spielen möchte, wählt den Namen der Vorlage. Vor dem Ersetzen eines fortsetzbaren Spielstands fragt die App nach.
+- Auf schmalen Bildschirmen führen Sprungtasten direkt zu Uhr, Spielern und Turnierinfos. Im Querformat stehen Uhr und Blinds nebeneinander. Eine Zeitkorrektur lässt eine pausierte Uhr angehalten.
+- Eingefügte Namen sind vorab prüfbar. Bei über 20 Namen bleibt die Übernahme gesperrt. Doppelte Namen werden angezeigt.
+- Die Startprüfung erkennt fehlende oder doppelte Namen und zu wenige Plätze. Ein vollständiger Sitzplan und individuell festgelegte Auszahlungen bleiben erhalten. „Kasse zum Start“ zeigt getrennt, was du einsammelst und wie viel in den Preispool fließt.
+- Nachmeldungen und Wiedereinstiege benötigen bei mehreren Tischen einen freien Platz. Die Kasse führt Zahlungen pro Einstieg. Bei Mystery Bounty zieht jeder zugeordnete Knockout ein Los, solange Lose übrig sind. Die Kasse gleicht die Differenz zwischen Einsätzen und gezogenen Prämien aus.
+- Ein angeschlossener Bildschirm zeigt das Turnier auch offline im zweiten Fenster. Weitere Geräte werden erst nach „Geräte online verbinden“ über PeerJS gekoppelt. „Online-Kopplung beenden“ trennt sie und widerruft offene Einladungen.
+- Wo der Browser es unterstützt, schützt eine Sperre vor gleichzeitigen Änderungen in mehreren Hauptfenstern. Bei einem fehlgeschlagenen Sprachupdate bleiben bereits geladene Ansagen verfügbar.
+- Die App prüft die exportierte JSON-Datei nach denselben Regeln wie beim Import. Bei der Wiederherstellung mit Vorab-Sicherung bestätigst du das Speichern, bevor die App Daten ersetzt. Frühere Downloads gelten als unbestätigt. Auch ungültige Altdaten lassen sich als Rohdaten exportieren.
+
+[Prüfbericht und priorisierter Ausbauplan](docs/ausbauplan-7.10.md) · [Produktvergleich und Empfehlungen für den lokalen Betrieb](docs/produktvergleich-7.10.md)
+
+---
+
 ## 7.9.0 — 13.12.2026 · Audit und Stabilisierung
 
 - Sicherungen werden vorab geprüft und in einer Transaktion ersetzt. Der Ersatzspeicher ist sichtbar und separat exportierbar. Der Start wartet auf die Datenbank.

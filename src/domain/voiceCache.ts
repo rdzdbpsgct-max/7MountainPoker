@@ -91,24 +91,28 @@ export async function warmVoiceCache(
     while (next < urls.length) {
       const url = urls[next++]!;
       try {
-        if (stale) await cache.delete(url);
-        else if (await cache.match(url)) { cached++; continue; }
+        if (!stale && await cache.match(url)) { cached++; continue; }
         missing = true;
-        // With an active service worker its CacheFirst rule may already store the response
-        const res = await fetch(url);
-        if (res.ok) {
-          if (!(await cache.match(url))) await cache.put(url, res.clone());
-          cached++;
-        } else {
+        // Workbox matches URLs ending in .mp3. Bypass its CacheFirst route on
+        // refresh, leaving the old playback URL intact until cache.put succeeds.
+        const res = stale
+          ? await fetch(`${url}?v=${encodeURIComponent(index.version)}`, { cache: 'no-store' })
+          : await fetch(url);
+        const type = res.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+        if (res.status !== 200 || res.headers.get('content-length') === '0' ||
+            (type && !type.startsWith('audio/') && type !== 'application/octet-stream')) {
           failed++;
+          continue;
         }
+        if (stale || !(await cache.match(url))) await cache.put(url, res);
+        cached++;
       } catch {
         failed++;
       } finally { onProgress?.(cached, urls.length); }
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
-  if (failed === 0) saveVoiceCacheState({ ...state, [language]: index.version });
+  if (failed === 0) saveVoiceCacheState({ ...loadVoiceCacheState(), [language]: index.version });
   if (!missing && state[language] === index.version && !onProgress) return null;
   return { cached, total: urls.length };
 }

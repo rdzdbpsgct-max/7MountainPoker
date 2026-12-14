@@ -65,3 +65,39 @@ describe('monetization telemetry', () => {
     );
   });
 });
+
+describe('monitoring build policy', () => {
+  beforeEach(() => {
+    vi.stubEnv('PROD', true);
+    vi.stubEnv('VITE_VERCEL_HOST', 'true');
+    vi.stubEnv('VITE_SENTRY_DSN', 'test-dsn');
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    history.replaceState(null, '', '/');
+    vi.resetModules();
+  });
+
+  it('requires explicit opt-in even on a production deployment with a DSN', async () => {
+    vi.stubEnv('VITE_MONITORING', undefined);
+    const policy = await import('../src/monitoring/policy');
+    expect(policy.sentryDsn).toBeUndefined();
+    expect(policy.vercelMonitoring).toBe(false);
+  });
+
+  it('limits opted-in monitoring to the main window', async () => {
+    vi.stubEnv('VITE_MONITORING', 'true');
+    const main = await import('../src/monitoring/policy');
+    expect(main.sentryDsn).toBe('test-dsn');
+    for (const hash of ['#display', '#display=invitation', '#remote=invitation']) {
+      history.replaceState(null, '', hash);
+      vi.resetModules();
+      const secondary = await import('../src/monitoring/policy');
+      history.replaceState(null, '', '/');
+      expect(secondary.sentryDsn).toBeUndefined();
+      expect(secondary.vercelMonitoring).toBe(false);
+    }
+  });
+});

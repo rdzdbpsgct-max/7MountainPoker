@@ -18,12 +18,13 @@ import * as logicMod from '../src/domain/logic';
 // ---------------------------------------------------------------------------
 
 let eventIdSeq = 0;
-vi.mock('../src/domain/logic', () => ({
+vi.mock('../src/domain/logic', async (importOriginal) => ({
+  ...await importOriginal<typeof logicMod>(),
   computeNextPlacement: vi.fn(() => 3),
-  drawMysteryBounty: vi.fn(() => ({ amount: 50, remainingPool: [25] })),
+  drawMysteryBounty: vi.fn(() => ({ amount: 50, remainingPool: [25, 100] })),
   removePlayerFromTable: vi.fn((tables: Table[]) => tables),
   findTableToDissolve: vi.fn(() => null),
-  dissolveTable: vi.fn(() => ({ tables: [], moves: [] })),
+  dissolveTable: vi.fn(() => ({ tables: [], moves: [], skipped: [] })),
   shouldMergeToFinalTable: vi.fn(() => false),
   mergeToFinalTable: vi.fn(() => ({ tables: [], moves: [] })),
   balanceTables: vi.fn((tables: Table[]) => ({ tables, moves: [] })),
@@ -92,8 +93,10 @@ function makeConfig(overrides?: Partial<TournamentConfig>): TournamentConfig {
     ],
     dealerIndex: 0,
     payout: { mode: 'percent', entries: [] },
+    lateRegistration: { enabled: true, levelLimit: 5 },
     rebuy: {
       enabled: true,
+      reEntryEnabled: true,
       limitType: 'levels',
       levelLimit: 3,
       timeLimit: 3600,
@@ -401,6 +404,21 @@ describe('useTournamentActions', () => {
       expect(newPlayer.placement).toBeNull();
     });
 
+    it('starts fresh stacks on late registration and re-entry and adjusts past places for a new person', () => {
+      const config = makeConfig();
+      Object.assign(config.players[0]!, { status: 'eliminated', placement: 3, chips: 0 });
+      Object.assign(config.players[1]!, { chips: 18000 });
+      const late = renderActions(config);
+      act(() => late.result.current.addLatePlayer('Dan'));
+      const updated = late.applyUpdate(config);
+      expect(updated.players[0].placement).toBe(4);
+      expect(updated.players[1].chips).toBe(18000);
+      expect(updated.players[3].chips).toBe(config.startingChips);
+      const returning = renderActions(config);
+      act(() => returning.result.current.handleReEntry('p1'));
+      expect(returning.applyUpdate(config).players[3].chips).toBe(config.startingChips);
+    });
+
     it('seats new player at smallest table in multi-table mode', () => {
       const tables: Table[] = [{
         id: 't1', name: 'Tisch 1', maxSeats: 9,
@@ -420,7 +438,6 @@ describe('useTournamentActions', () => {
         result.current.addLatePlayer();
       });
 
-      // Must apply updater first to trigger mock calls inside
       const next = applyUpdate(config);
       expect(seatFn).toHaveBeenCalled();
       expect(next.tables).toBeDefined();
@@ -431,6 +448,38 @@ describe('useTournamentActions', () => {
   // handleReEntry
   // -----------------------------------------------------------------------
   describe('handleReEntry', () => {
+    it('rejects duplicate or closed registrations and never appends events for rejected attempts', () => {
+      const closed = makeConfig({ lateRegistration: { enabled: false, levelLimit: 3 } });
+      Object.assign(closed.players[0], { status: 'eliminated', placement: 3 });
+      const game = renderActions(closed);
+      act(() => {
+        game.result.current.addLatePlayer('New');
+        game.result.current.handleReEntry('p1');
+      });
+      expect(game.onAppendEvent).not.toHaveBeenCalled();
+      expect(game.setConfig).not.toHaveBeenCalled();
+      const open = renderActions(makeConfig());
+      act(() => open.result.current.addLatePlayer(' Alice '));
+      expect(open.setConfig).not.toHaveBeenCalled();
+      expect(open.onAppendEvent).not.toHaveBeenCalled();
+      act(() => open.result.current.addLatePlayer(' New '));
+      expect(open.applyUpdate(makeConfig()).players.at(-1)?.name).toBe('New');
+    });
+
+    it('rejects late additions, re-entries and reinstatements if no seat is free', () => {
+      const config = makeConfig({ tables: [{ id: 't', name: 'Table', maxSeats: 2, status: 'active', dealerSeat: null,
+        seats: [{ seatNumber: 1, playerId: 'p2' }, { seatNumber: 2, playerId: 'p3' }] }] });
+      Object.assign(config.players[0], { status: 'eliminated', placement: 3 });
+      const game = renderActions(config);
+      act(() => {
+        game.result.current.addLatePlayer('New');
+        game.result.current.handleReEntry('p1');
+        game.result.current.reinstatePlayer('p1');
+      });
+      expect(game.onAppendEvent).not.toHaveBeenCalled();
+      expect(game.setConfig).not.toHaveBeenCalled();
+    });
+
     it('calls reEnterPlayer and adds re-entry player', () => {
       const config = makeConfig({
         players: [
@@ -444,7 +493,6 @@ describe('useTournamentActions', () => {
         result.current.handleReEntry('p1');
       });
 
-      // Must apply updater first to trigger mock calls inside
       const next = applyUpdate(config);
 
       const reEntryFn = logicMod.reEnterPlayer as ReturnType<typeof vi.fn>;
@@ -480,6 +528,18 @@ describe('useTournamentActions', () => {
       expect(next.players[0].eliminatedBy).toBeNull();
     });
 
+    it('restores the tracked stack when a mistaken elimination is corrected after recovery', () => {
+      const config = makeConfig();
+      config.players[0]!.chips = 4250;
+      const game = renderActions(config);
+      act(() => game.result.current.eliminatePlayer('p1', null));
+      const saved = logicMod.parseConfigObject(JSON.parse(JSON.stringify(game.applyUpdate(config))))!;
+      expect(saved.players[0]!.chips).toBe(0);
+      const recovered = renderActions(saved);
+      act(() => recovered.result.current.reinstatePlayer('p1'));
+      expect(recovered.applyUpdate(saved).players[0]!.chips).toBe(4250);
+    });
+
     it('decrements the killer knockouts', () => {
       const config = makeConfig({
         players: [
@@ -513,10 +573,10 @@ describe('useTournamentActions', () => {
       });
 
       const next = applyUpdate(config);
-      // p3 had placement 4 (> 3) → shifted to 3
-      expect(next.players[2].placement).toBe(3);
-      // p4 had placement 2 (< 3) → unchanged
-      expect(next.players[3].placement).toBe(2);
+      // p3 went out earlier and keeps fourth place.
+      expect(next.players[2].placement).toBe(4);
+      // Two players are active again. The later elimination now ranks third.
+      expect(next.players[3].placement).toBe(3);
     });
 
     it('does nothing when player is already active', () => {
@@ -529,10 +589,7 @@ describe('useTournamentActions', () => {
         result.current.reinstatePlayer('p1');
       });
 
-      // Updater should return prev unchanged (identity)
-      const updater = setConfig.mock.calls[0][0];
-      const next = updater(config);
-      expect(next).toBe(config);
+      expect(setConfig).not.toHaveBeenCalled();
     });
 
     it('does nothing when player does not exist', () => {
@@ -543,9 +600,7 @@ describe('useTournamentActions', () => {
         result.current.reinstatePlayer('nonexistent');
       });
 
-      const updater = setConfig.mock.calls[0][0];
-      const next = updater(config);
-      expect(next).toBe(config);
+      expect(setConfig).not.toHaveBeenCalled();
     });
   });
 
@@ -629,8 +684,42 @@ describe('useTournamentActions', () => {
 
       const drawFn = logicMod.drawMysteryBounty as ReturnType<typeof vi.fn>;
       expect(drawFn).toHaveBeenCalledWith([25, 50, 100]);
-      expect(next.bounty.amount).toBe(50);
-      expect(next.bounty.mysteryPool).toEqual([25]);
+      expect(next.bounty.amount).toBe(0);
+      expect(next.bounty.mysteryPool).toEqual([25, 50, 100]);
+      expect(next.players[0].mysteryBountyAward).toBe(50);
+      expect(next.players[1].bountyEarned).toBe(50);
+    });
+
+    it('keeps the original fee and restores only the correct mystery award after a correction', () => {
+      const config = makeConfig({
+        bounty: { enabled: true, type: 'mystery', amount: 2, mysteryPool: [25, 50, 100] },
+      });
+      config.players[1].bountyEarned = 25;
+      const game = renderActions(config);
+      act(() => game.result.current.eliminatePlayer('p1', 'p2'));
+      const next = game.applyUpdate(config);
+      expect(next.bounty.amount).toBe(2);
+      expect(next.players[1].bountyEarned).toBe(75);
+      expect(logicMod.remainingMysteryPool(next.bounty, next.players)).toEqual([25, 100]);
+      const correction = renderActions(next);
+      act(() => correction.result.current.reinstatePlayer('p1'));
+      const restored = correction.applyUpdate(next);
+      expect(restored.players[1].bountyEarned).toBe(25);
+      expect(restored.players[0].mysteryBountyAward).toBeUndefined();
+      expect(logicMod.remainingMysteryPool(restored.bounty, restored.players)).toEqual([25, 50, 100]);
+    });
+
+    it('does not pay the entry fee or reuse a previous award on an empty pool', () => {
+      const config = makeConfig({
+        bounty: { enabled: true, type: 'mystery', amount: 2, mysteryPool: [10] },
+      });
+      Object.assign(config.players[2], { status: 'eliminated', mysteryBountyAward: 10, eliminatedBy: 'p2' });
+      config.players[1].bountyEarned = 10;
+      const game = renderActions(config);
+      act(() => game.result.current.eliminatePlayer('p1', 'p2'));
+      const next = game.applyUpdate(config);
+      expect(next.players[1].bountyEarned).toBe(10);
+      expect(logicMod.drawMysteryBounty).not.toHaveBeenCalled();
     });
 
     it('does NOT draw mystery bounty when there is no killer', () => {
@@ -903,7 +992,7 @@ describe('useTournamentActions', () => {
         expect.objectContaining({
           type: 're_entry',
           levelIndex: 6,
-          data: expect.objectContaining({ playerId: 'p1', originalPlayerId: 'p1' }),
+          data: expect.objectContaining({ playerId: 'reentry-id', originalPlayerId: 'p1' }),
         }),
       );
     });

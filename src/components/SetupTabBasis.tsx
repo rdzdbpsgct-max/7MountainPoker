@@ -1,6 +1,6 @@
 import { showToast } from '../domain/toast';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { TournamentConfig, TournamentCheckpoint, League, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
@@ -12,6 +12,7 @@ import {
   importLeague,
   getBuiltInPresets,
   defaultPlayers,
+  defaultConfig,
   loadTournamentHistory,
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
@@ -26,9 +27,8 @@ interface Props {
   pendingCheckpoint: TournamentCheckpoint | null;
   onRestoreCheckpoint: (continueClock?: boolean) => void;
   onDismissCheckpoint: () => void;
-  onSwitchToGame: () => void;
+  onSwitchToGame: (candidate?: TournamentConfig) => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
-  startErrors: string[];
   issues: ReturnType<typeof import('../domain/startValidation').collectStartIssues>;
   onFix: (field: import('../domain/startValidation').StartField) => void;
   onOpenBackup: () => void;
@@ -42,7 +42,6 @@ export function SetupTabBasis({
   onDismissCheckpoint,
   onSwitchToGame,
   onConfirm,
-  startErrors,
   issues,
   onFix,
   onOpenBackup,
@@ -61,28 +60,6 @@ export function SetupTabBasis({
     snoozeBackupReminder();
     setShowBackupReminder(false);
   }, []);
-
-  // Setup guide steps
-  const setupGuideSteps = useMemo(() => ([
-    {
-      key: 'players',
-      done: !issues.some(issue => issue.field === 'players'),
-      label: t('setupGuide.stepPlayers'),
-    },
-    {
-      key: 'levels',
-      done: !issues.some(issue => issue.field === 'blinds'),
-      label: t('setupGuide.stepLevels'),
-    },
-    {
-      key: 'payout',
-      done: config.players.length >= 2 && !issues.some(issue => issue.field === 'payout'),
-      label: t('setupGuide.stepPayout'),
-    },
-  ]), [config.players.length, issues, t]);
-
-  const completedGuideSteps = setupGuideSteps.filter((step) => step.done).length;
-  const setupGuideProgress = Math.round((completedGuideSteps / setupGuideSteps.length) * 100);
 
   // Quick Start Presets state
   const [expandedPresetId, setExpandedPresetId] = useState<string | null>(null);
@@ -152,8 +129,8 @@ export function SetupTabBasis({
               </button>
             )}
             <button
-              onClick={onDismissCheckpoint}
-              className="px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+              onClick={() => onConfirm(t('setup.discardCheckpoint'), t('setup.cannotRecover'), t('checkpoint.dismiss'), onDismissCheckpoint)}
+              className="min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
             >
               {t('checkpoint.dismiss')}
             </button>
@@ -183,76 +160,14 @@ export function SetupTabBasis({
         </div>
       )}
 
-      {/* Quick-start guidance card */}
-      <div className="relative overflow-hidden rounded-2xl border border-teal-300/70 dark:border-teal-700/50 bg-gradient-to-br from-teal-50 via-cyan-50 to-white dark:from-teal-950/35 dark:via-cyan-950/20 dark:to-gray-900/20 shadow-lg shadow-cyan-200/40 dark:shadow-cyan-950/20 p-4 sm:p-5 animate-fade-in">
-        <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-teal-200/30 dark:from-teal-500/10 to-transparent pointer-events-none" />
-        <div className="relative space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-teal-700 dark:text-teal-300">
-                {t('setupGuide.badge')}
-              </p>
-              <h2 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
-                {t('setupGuide.title')}
-              </h2>
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-0.5">
-                {startErrors.length === 0 ? t('setupGuide.subtitleReady') : t('setupGuide.subtitlePending')}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-gray-600 dark:text-gray-400">{t('setupGuide.progress')}</p>
-              <p className="text-lg font-bold text-teal-700 dark:text-teal-300">{setupGuideProgress}%</p>
-            </div>
-          </div>
-
-          <div className="h-2 rounded-full bg-white/70 dark:bg-gray-800/70 border border-teal-200/60 dark:border-teal-800/40 overflow-hidden">
-            <div
-              className="h-full transition-all duration-500"
-              style={{
-                width: `${setupGuideProgress}%`,
-                background: 'linear-gradient(90deg, var(--accent-500), var(--accent-600))',
-              }}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {setupGuideSteps.map((step) => (
-              <div
-                key={step.key}
-                className={`rounded-lg border px-3 py-2 text-xs sm:text-sm ${
-                  step.done
-                    ? 'border-teal-300/70 dark:border-teal-700/60 bg-teal-100/70 dark:bg-teal-900/30 text-teal-800 dark:text-teal-200'
-                    : 'border-gray-300/70 dark:border-gray-700/60 bg-white/70 dark:bg-gray-800/60 text-gray-600 dark:text-gray-300'
-                }`}
-              >
-                <span className="font-semibold mr-1.5">{step.done ? '✓' : '•'}</span>
-                {step.label}
-              </div>
-            ))}
-          </div>
-
-          {startErrors.length > 0 && (
-            <ul className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50/80 dark:bg-rose-900/20 border border-rose-300/70 dark:border-rose-700/50 rounded-lg px-3 py-2 space-y-1">
-              {issues.slice(0, 1).map(issue => (
-                <li key={issue.field}>
-                  <button type="button" className="min-h-11 text-left underline" onClick={() => onFix(issue.field)}>
-                    {issue.message}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-
       {/* Quick Start Presets */}
       <div className="space-y-2" data-tour="presets">
-        <p className="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">{t('preset.title')}</p>
-        <div className="flex gap-2 flex-wrap">
+        <h2 className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('preset.title')}</h2>
+        <div className="grid gap-2">
           {getBuiltInPresets().map((preset) => (
             <div
               key={preset.id}
-              className="flex-1 min-w-[140px] bg-white dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/40 rounded-xl transition-all duration-200 overflow-hidden"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch bg-white dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/40 rounded-xl transition-all duration-200 overflow-hidden"
             >
               <button
                 onClick={() => {
@@ -272,53 +187,68 @@ export function SetupTabBasis({
                     },
                   );
                 }}
-                className="w-full px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 group"
+                title={t('setup.withPlayers', { name: t(preset.nameKey as Parameters<typeof t>[0]) })}
+                className="w-full min-h-11 px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 group"
               >
                 <span className="block text-sm font-medium text-gray-800 dark:text-gray-100 group-hover:text-[var(--accent-600)]">{t(preset.nameKey as Parameters<typeof t>[0])}</span>
                 <span className="block text-xs text-gray-600 dark:text-gray-400">{t(preset.descKey as Parameters<typeof t>[0])}</span>
               </button>
-              <div className="border-t border-gray-200 dark:border-gray-700/40">
+              <div className="flex border-l border-gray-200 dark:border-gray-700/40">
                 <button
                   onClick={() => setExpandedPresetId(expandedPresetId === preset.id ? null : preset.id)}
-                  className="w-full min-h-11 px-3 py-1.5 text-xs font-medium text-[var(--accent-700)] dark:text-[var(--accent-400)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
+                  aria-label={`${t('setup.quickStart')} · ${t('setup.withGuests', { name: t(preset.nameKey as Parameters<typeof t>[0]) })}`}
+                  aria-expanded={expandedPresetId === preset.id}
+                  className="w-full min-h-11 px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--accent-700)] dark:text-[var(--accent-400)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
                   data-testid={`quick-start-toggle-${preset.id}`}
                 >
                   {t('setup.quickStart')}
                   <svg className={`w-3 h-3 transition-transform ${expandedPresetId === preset.id ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
                 </button>
-                {expandedPresetId === preset.id && (
-                  <div className="px-3 pb-2 pt-1 space-y-2 animate-fade-in">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">{t('setup.quickStartPlayers')}</span>
-                      <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={MAX_SETUP_PLAYERS} step={1} inputClassName="w-14" />
-                    </div>
-                    <button
-                      onClick={() => {
-                        const players = defaultPlayers(quickStartPlayers, t);
-                        setConfig((prev) => ({
-                          ...prev,
-                          ...preset.config,
-                          players,
-                          dealerIndex: 0,
-                          payout: defaultPayoutForPlayerCount(quickStartPlayers),
-                          currency: prev.currency,
-                        }));
-                        onSwitchToGame();
-                      }}
-                      className="w-full min-h-11 py-1.5 btn-accent-gradient text-white text-sm font-medium rounded-lg shadow-md active:scale-[0.97] transition-all"
-                      data-testid={`quick-start-go-${preset.id}`}
-                    >
-                      {t('setup.quickStartGo')}
-                    </button>
-                  </div>
-                )}
               </div>
+              {expandedPresetId === preset.id && (
+                <div className="col-span-full grid sm:grid-cols-[1fr_auto] items-center gap-2 border-t border-gray-200 dark:border-gray-700/60 p-3">
+                  <div className="flex items-center flex-wrap justify-between sm:justify-start gap-2">
+                    <span className="text-sm text-gray-700 dark:text-gray-300">{t('setup.quickStartPlayers')}</span>
+                    <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={MAX_SETUP_PLAYERS} step={1} inputClassName="w-14" />
+                  </div>
+                  <button
+                    onClick={() => onSwitchToGame({
+                      ...defaultConfig(),
+                      ...preset.config,
+                      players: defaultPlayers(quickStartPlayers, t),
+                      dealerIndex: 0,
+                      payout: defaultPayoutForPlayerCount(quickStartPlayers),
+                      currency: config.currency,
+                    })}
+                    className="w-full min-h-11 px-5 py-1.5 btn-accent-gradient text-white text-sm font-medium rounded-lg shadow-md active:scale-[0.97] transition-all"
+                    data-testid={`quick-start-go-${preset.id}`}
+                  >
+                    {t('setup.quickStartGo')}
+                  </button>
+                  <p className="col-span-full text-xs text-gray-600 dark:text-gray-300">{t('setup.guestsNotice')}</p>
+                </div>
+              )}
             </div>
           ))}
         </div>
       </div>
 
-      {/* Turnier-Grundlagen (Name + Buy-In + Startchips) */}
+      <div className="space-y-2">
+        <h2 className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('setup.adjust')}</h2>
+        <button
+          type="button"
+          className="min-h-11 w-full flex items-center justify-between gap-2 px-3 py-2 text-left rounded-lg text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100"
+          onClick={() => issues[0] ? onFix(issues[0].field) : onSwitchToGame()}
+        >
+          <span>
+            <span className="block font-semibold text-[var(--accent-text)]">{issues[0] ? t('setup.nextStep') : t('setup.readyShort')}</span>
+            {issues[0]?.message ?? t('app.startTournament')}
+          </span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      {/* Name, buy-in and starting chips */}
       <CollapsibleSection id="setup-basics" title={t('app.tournamentBasics')}>
         <div className="space-y-3">
           <input
@@ -330,10 +260,10 @@ export function SetupTabBasis({
             maxLength={100}
             placeholder={t('app.tournamentNamePlaceholder')}
             aria-label={t('app.tournamentName')}
-            className="w-full px-3 py-2 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
+            className="w-full min-h-11 px-3 py-2 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
           />
           <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <label className="text-xs text-gray-600 dark:text-gray-400">{t('app.buyIn')}</label>
               <NumberStepper
                 value={config.buyIn}
@@ -353,12 +283,13 @@ export function SetupTabBasis({
                 }}
                 min={1}
                 step={1}
+                inputClassName="w-16"
                 label={t('app.buyIn')}
               />
               <select
                 value={config.currency}
                 onChange={(e) => setConfig((prev) => ({ ...prev, currency: e.target.value as Currency }))}
-                className="px-2 py-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
+                className="min-h-11 px-2 py-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
                 aria-label={t('setup.currency')}
               >
                 {(Object.keys(CURRENCY_SYMBOLS) as Currency[]).map((c) => (
@@ -366,7 +297,7 @@ export function SetupTabBasis({
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <label className="text-xs text-gray-600 dark:text-gray-400">{t('app.startingChips')}</label>
               <NumberStepper
                 value={config.startingChips}
@@ -419,7 +350,7 @@ export function SetupTabBasis({
                   return { ...prev, leagueId };
                 });
               }}
-              className="px-3 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
+              className="max-w-full min-h-11 px-3 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
             >
               <option value="">{t('league.noLeague')}</option>
               {leagues.map((l) => (
@@ -428,7 +359,7 @@ export function SetupTabBasis({
             </select>
             <button
               onClick={handleImportLeagueInSetup}
-              className="px-2 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+              className="min-h-11 px-2 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
             >
               {t('league.importFile')}
             </button>

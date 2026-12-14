@@ -28,9 +28,11 @@ function validConfig(value: unknown) {
       || !record(value.payout) || !Array.isArray(value.payout.entries)
       || !rows(value.payout.entries, entry => amount(entry.value) && amount(entry.place))
       || !record(value.rebuy) || !record(value.addOn) || !record(value.bounty)
+      || !amounts(value.bounty, ['amount'])
+      || (value.bounty.mysteryPool !== undefined && (!Array.isArray(value.bounty.mysteryPool) || !value.bounty.mysteryPool.every(amount)))
       || !amounts(value, ['buyIn', 'startingChips']) ||
       !collection(value.levels, level => amount(level.durationSeconds) && level.durationSeconds > 0) ||
-      !collection(value.players, p => typeof p.name === 'string' && (p.status === 'active' || p.status === 'eliminated') && amounts(p, ['paidAmount', 'dealPayout', 'bountyEarned', 'rebuys']))) return false;
+      !collection(value.players, p => typeof p.name === 'string' && (p.status === 'active' || p.status === 'eliminated') && amounts(p, ['paidAmount', 'dealPayout', 'bountyEarned', 'mysteryBountyAward', 'chipsBeforeElimination', 'rebuys']))) return false;
   if (value.tables !== undefined && !collection(value.tables, table => typeof table.name === 'string' && Array.isArray(table.seats))) return false;
   const parsed = parseConfigObject(value);
   return parsed !== null && parsed.levels.length === value.levels.length;

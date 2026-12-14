@@ -4,6 +4,7 @@ import type { AddOnConfig, BountyConfig, PayoutConfig, Player, RebuyConfig, Tour
 import { LanguageProvider } from '../src/i18n';
 import { ThemeProvider } from '../src/theme';
 import { SettlementPanel } from '../src/components/SettlementPanel';
+import { BountyEditor } from '../src/components/BountyEditor';
 import { PlayerPanel } from '../src/components/PlayerPanel';
 import { PayoutEditor } from '../src/components/PayoutEditor';
 import { computePrizePoolBreakdown } from '../src/domain/logic';
@@ -51,6 +52,55 @@ describe('PlayerPanel payment tracking', () => {
     { id: 'p2', name: 'Bob', status: 'active', rebuys: 0, addOn: false, knockouts: 0, placement: null, eliminatedBy: null },
   ];
 
+  it('uses the entire field for knockout attribution even with one or two search hits', () => {
+    const eliminate = vi.fn();
+    const entries = Array.from({ length: 10 }, (_, i) => ({ ...players[0]!, id: 'p' + i, name: i < 2 ? 'Ace ' + i : 'Seat ' + i }));
+    wrap(<PlayerPanel players={entries} dealerIndex={0} buyIn={20} payout={payout} rebuyActive={false}
+      rebuyConfig={rebuy} addOnConfig={addOn} addOnWindowOpen={false} bountyConfig={{ ...bounty, enabled: true }}
+      onUpdateRebuys={vi.fn()} onUpdateAddOn={vi.fn()} onEliminatePlayer={eliminate}
+      onReinstatePlayer={vi.fn()} onAdvanceDealer={vi.fn()} />);
+    const search = screen.getByPlaceholderText(/Spieler suchen|Search players/);
+    fireEvent.change(search, { target: { value: 'Ace' } });
+    fireEvent.click(screen.getAllByRole('button', { name: /^(Raus|Out)$/ })[0]!);
+    expect(eliminate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Seat 3' }));
+    expect(eliminate).toHaveBeenCalledWith('p0', 'p3');
+    fireEvent.change(search, { target: { value: 'Ace 1' } });
+    expect(screen.getByRole('button', { name: /^(Raus|Out)$/ })).toBeVisible();
+  });
+
+  it('registers a trimmed name and catches duplicate names before changing the roster', () => {
+    const add = vi.fn();
+    wrap(<PlayerPanel players={players} dealerIndex={0} buyIn={20} payout={payout} rebuyActive={false}
+      rebuyConfig={rebuy} addOnConfig={addOn} addOnWindowOpen={false} bountyConfig={bounty}
+      onUpdateRebuys={vi.fn()} onUpdateAddOn={vi.fn()} onEliminatePlayer={vi.fn()}
+      onReinstatePlayer={vi.fn()} onAdvanceDealer={vi.fn()} lateRegOpen onAddLatePlayer={add} />);
+    fireEvent.click(screen.getByRole('button', { name: /[+] (Spieler|Player)/ }));
+    const name = screen.getByRole('textbox', { name: /Nachmeldung|Late registration/ });
+    const register = screen.getByRole('button', { name: /Anmelden|Register/ });
+    fireEvent.change(name, { target: { value: ' aLICE ' } });
+    expect(register).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent(/vergeben|already in use/);
+    fireEvent.change(name, { target: { value: ' Carol ' } });
+    fireEvent.click(register);
+    expect(add).toHaveBeenCalledExactlyOnceWith('Carol');
+    expect(name).not.toBeInTheDocument();
+  });
+
+  it('explains why additional entries and corrections are blocked when all seats are taken', () => {
+    wrap(<PlayerPanel players={[...players, { ...players[0]!, id: 'p3', status: 'eliminated', name: 'Carol' }]}
+      dealerIndex={0} buyIn={20} payout={payout} rebuyActive={false}
+      rebuyConfig={{ ...rebuy, reEntryEnabled: true }} addOnConfig={addOn} addOnWindowOpen={false} bountyConfig={bounty}
+      onUpdateRebuys={vi.fn()} onUpdateAddOn={vi.fn()} onEliminatePlayer={vi.fn()}
+      onReinstatePlayer={vi.fn()} onAdvanceDealer={vi.fn()} lateRegOpen onAddLatePlayer={vi.fn()} onReEntryPlayer={vi.fn()}
+      tables={[{ id: 't', status: 'active', name: 'Table', maxSeats: 2, dealerSeat: null,
+        seats: players.map((p, index) => ({ playerId: p.id, seatNumber: index + 1 })) }]} />);
+    expect(screen.getByRole('status')).toHaveTextContent(/Kein freier Sitz|No seats available/);
+    expect(screen.getByRole('button', { name: /[+] (Spieler|Player)/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Wiedereinstieg|Re-Entry/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Zurück|Undo/ })).toBeDisabled();
+  });
+
   it('shows the open count and toggles a payment', () => {
     const onTogglePaid = vi.fn();
     wrap(
@@ -71,6 +121,18 @@ describe('PlayerPanel payment tracking', () => {
   });
 });
 
+describe('Mystery bounty controls', () => {
+  it('separates the entry fee from the prize total and removes one chosen ticket', () => {
+    const change = vi.fn();
+    const bounty: BountyConfig = { enabled: true, type: 'mystery', amount: 2, mysteryPool: [10, 5] };
+    wrap(<BountyEditor bounty={bounty} currency="USD" onChange={change} />);
+    expect(screen.getByText(/(Lose gesamt|Total prizes) · 15 [$]/)).toBeVisible();
+    expect(screen.getByText(/Bounty je Einstieg|Bounty fee per entry/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: /Los 1 entfernen|Remove prize 1/ }));
+    expect(change).toHaveBeenCalledWith({ ...bounty, mysteryPool: [5] });
+  });
+});
+
 describe('PayoutEditor house fee', () => {
   it('stores the house fee on the payout config and keeps it when a template is applied', () => {
     const onChange = vi.fn();
@@ -85,5 +147,8 @@ describe('PayoutEditor house fee', () => {
     const last = onChange.mock.calls.at(-1)?.[0] as PayoutConfig;
     expect(last.entries.length).toBeGreaterThan(1);
     expect(last.rakePercent).toBe(10);
+    expect(last.manualSplit).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /Automatisch|Automatic/ }));
+    expect(onChange.mock.calls.at(-1)?.[0]).toMatchObject({ manualSplit: false, rakePercent: 10 });
   });
 });

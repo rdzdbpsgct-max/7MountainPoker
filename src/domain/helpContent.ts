@@ -80,31 +80,38 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
+        title: { de: 'Schnellstart ohne Liga', en: 'Quick start outside a league' },
+        body: {
+          de: 'Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga.',
+          en: 'Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league.',
+        },
+      },
+      {
         title: { de: 'Setup-Übersicht', en: 'Setup Overview' },
         body: {
-          de: 'Im Setup-Modus siehst du aufklappbare Sektionen für alle Einstellungen: Turnier-Grundlagen, Spieler, Blindstruktur, Chip-Werte, Auszahlung, Rebuy/Add-On/Bounty und Audio-Einstellungen. Essentielle Bereiche sind standardmäßig geöffnet.',
-          en: 'In setup mode you see collapsible sections for all settings: tournament basics, players, blind structure, chip values, payout, rebuy/add-on/bounty, and audio settings. Essential sections are open by default.',
+          de: 'Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze und die Beträge für die Kasse.',
+          en: 'Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats and the opening cash box before starting.',
         },
       },
       {
         title: { de: 'Turnier starten', en: 'Start Tournament' },
         body: {
-          de: 'Drücke den grünen "Turnier starten"-Button. Die App prüft vorher, ob die Konfiguration gültig ist (mindestens 2 Spieler, Auszahlungsplätze passen etc.).',
-          en: 'Press the green "Start Tournament" button. The app validates your config first (at least 2 players, payout places match, etc.).',
+          de: 'Für den Start brauchst du mindestens zwei Spieler mit unterschiedlichen Namen. Unter „Kasse zum Start“ siehst du, wie viel du inklusive Bountys einsammeln musst. Hausgebühr und Zuschüsse fließen in den angezeigten Preispool ein. Tippe auf „Turnier starten“.',
+          en: 'You need at least two players with distinct names. Check “Opening cash box” for the total to collect including bounty fees. The prize pool reflects house fees and contributions. Tap “Start tournament”.',
         },
       },
       {
         title: { de: 'Vorlagen & Presets', en: 'Templates & Presets' },
         body: {
-          de: 'Speichere deine Turnierkonfiguration als Vorlage, um sie später wiederzuverwenden. Du kannst Vorlagen auch als JSON-Datei exportieren/importieren. Es gibt 3 eingebaute Presets für Schnellstart: Schnelles Cashgame, Standard Home Game, Deep Stack.',
-          en: 'Save your tournament config as a template for reuse. You can also export/import templates as JSON files. There are 3 built-in presets for quick start: Quick Cash Game, Standard Home Game, Deep Stack.',
+          de: 'Wähle unter „Schnellstart“ Turbo, Standard oder Deep Stack. Tippe links auf den Namen der Vorlage, um mit deiner Spielerliste und der gewählten Liga weiterzuplanen. Eigene Vorlagen kannst du speichern und als JSON-Datei übertragen.',
+          en: 'Choose Turbo, Standard or Deep Stack under “Quick Start”. Tap the preset name on the left to keep your roster and selected league. Save custom templates and transfer them as JSON files.',
         },
       },
       {
-        title: { de: 'Turnier-Checkpoint', en: 'Tournament Checkpoint' },
+        title: { de: 'Spielstand fortsetzen', en: 'Resume a saved game' },
         body: {
-          de: 'Der Spielstand wird bei jeder Aktion automatisch gespeichert. Bei einem App-Neustart kannst du das laufende Turnier fortsetzen oder verwerfen. Der Timer wird immer pausiert wiederhergestellt.',
-          en: 'Game state is auto-saved on every action. On app restart, you can resume or discard the running tournament. The timer is always restored paused.',
+          de: 'Die App speichert das laufende Turnier in diesem Browser. Beim Fortsetzen kannst du für eine zuvor laufende Uhr auch die verstrichene Zeit einrechnen. Wenn du stattdessen ein neues Turnier startest, bestätige das Ersetzen des Spielstands erst, wenn du ihn nicht mehr brauchst.',
+          en: 'The app saves your current tournament in this browser. If the clock was running, you can count elapsed time when resuming. If you start a new tournament, only confirm replacing the saved game when you no longer need it.',
         },
       },
       {
@@ -196,22 +203,22 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Multi-Table', en: 'Multi-Table' },
         body: {
-          de: 'Für größere Turniere: Aktiviere Multi-Table im Setup, definiere Tischanzahl und Sitzplätze. Spieler werden automatisch verteilt. Tisch-Balancing und Final-Table-Merge laufen automatisch bei Eliminierungen. Einzelne Sitze können gesperrt werden.',
-          en: 'For larger tournaments: enable multi-table in setup, define table count and seats. Players are distributed automatically. Table balancing and final table merge happen automatically on eliminations. Individual seats can be locked.',
+          de: 'Lege im Setup Tische und Plätze fest. Ein vollständiger Sitzplan bleibt beim Start erhalten. Freie gesperrte Plätze zählen nicht zur Kapazität. Fehlen Plätze, vergrößere die Tische oder entsperre Sitze. Den Tischausgleich kannst du automatisch ausführen lassen oder vor dem Anwenden prüfen.',
+          en: 'Set table sizes and seats in setup. A complete seating plan is preserved at the start. Locked empty seats do not count towards capacity. Increase table size or unlock seats if needed. You can balance tables automatically or preview the moves before applying them.',
         },
       },
       {
         title: { de: 'Re-Entry', en: 'Re-Entry' },
         body: {
-          de: 'Aktiviere Re-Entry in den Rebuy-Einstellungen. Eliminierte Spieler können mit neuem Stack wieder einsteigen (neuer Eintrag, gleiche Person). Maximale Re-Entries konfigurierbar. Automatische Platzierung am kleinsten Tisch.',
-          en: 'Enable re-entry in rebuy settings. Eliminated players can rejoin with a fresh stack (new entry, same person). Max re-entries configurable. Auto-seating at the smallest table.',
+          de: 'Aktiviere Re-Entry in den Rebuy-Einstellungen und öffne die späte Anmeldung. Wähle bei ausgeschiedenen Spielern den Wiedereinstieg. Er zählt als neuer Einstieg mit eigenem Einsatz und Zahlungsstatus. Bei mehreren Tischen muss ein Platz frei sein.',
+          en: 'Enable re-entry in the rebuy settings and open late registration. Choose re-entry for an eliminated player. Each new entry has its own fee and payment status. Multi-table tournaments need a free seat.',
         },
       },
       {
-        title: { de: 'Späte Anmeldung', en: 'Late Registration' },
+        title: { de: 'Nachmeldungen', en: 'Late Registration' },
         body: {
-          de: 'Konfiguriere bis zu welchem Level Nachmeldungen möglich sind. Während des Turniers kannst du dann über "+ Spieler" Nachzügler hinzufügen.',
-          en: 'Configure until which level late registrations are allowed. During the tournament, you can add latecomers via "+ Player".',
+          de: 'Aktiviere unter „Struktur“ die Late Registration und wähle das letzte erlaubte Level. Tippe im Spiel auf „+ Spieler“, gib einen eindeutigen Namen ein und wähle „Anmelden“. Bei mehreren Tischen sucht die App einen freien Platz am kleinsten verfügbaren Tisch.',
+          en: 'Enable Late Registration under “Structure” and choose the final eligible level. In the game, tap “+ Player”, enter a unique name and choose “Register”. For multiple tables, the app finds a seat at the smallest table with space.',
         },
       },
     ],
@@ -345,8 +352,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Mystery Bounty', en: 'Mystery Bounty' },
         body: {
-          de: 'Alternative zu Fixed Bounty: Ein Pool von zufälligen Beträgen. Bei jeder Elimination wird ein zufälliger Betrag gezogen und per Sprachansage verkündet. Presets für verschiedene Pool-Größen verfügbar.',
-          en: 'Alternative to fixed bounty: a pool of random amounts. On each elimination, a random amount is drawn and announced via voice. Presets for various pool sizes available.',
+          de: 'Lege den Bounty-Einsatz je Einstieg fest und füge mindestens ein Los mit positivem Wert hinzu. Beim Ausscheiden wählst du aus, wer den Knockout erzielt hat. Solange Lose übrig sind, zieht die App eine Prämie. Eine Korrektur gibt das zugehörige Los wieder frei.',
+          en: 'Set the bounty fee per entry and add at least one prize with a positive value. Select who made the knockout when recording an elimination. The app draws one prize while prizes remain. Reinstating a player returns that prize to the pool.',
         },
       },
     ],
@@ -360,8 +367,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Verbindung herstellen', en: 'Connect' },
         body: {
-          de: 'Wähle unter Teilen die Rolle, scanne den einmaligen QR-Code und vergleiche den Kurzcode auf beiden Geräten. Erst nach Freigabe am Hauptgerät erscheinen Daten. Der Link gilt höchstens zehn Minuten.',
-          en: 'Select the role under Share, scan the one-time QR code and compare the short code on both devices. Data appears after host approval. The link lasts up to ten minutes.',
+          de: 'Öffne im Spiel 📡 „Teilen / Anzeigen“ und tippe auf „Geräte online verbinden“. Erst dann vermittelt PeerJS die Verbindung über das Internet. Scanne den QR-Code oder öffne den Einladungslink auf dem zweiten Gerät. Vergleiche Rolle und Kurzcode und bestätige den Zugriff am Hauptgerät.',
+          en: 'In the game, open 📡 “Share / Display” and choose “Connect devices online”. PeerJS then sets up the connection over the internet. Scan the QR code or open the invitation link on the second device. Check the role and short code, then approve access on the host.',
         },
       },
       {
@@ -386,17 +393,17 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Mehrere Controller gleichzeitig', en: 'Multiple Controllers' },
+        title: { de: 'Geräte und Rollen', en: 'Devices and roles' },
         body: {
-          de: 'Jedes Gerät braucht einen eigenen Code. Nur die Kasse verwaltet Zahlungen. Steuerung, Zuschauer und TV erhalten keine Zahlungsliste. Geräte lassen sich einzeln widerrufen.',
-          en: 'Each device needs a separate code. Only the cashier handles payments. Controllers, viewers and TVs get no payment list. Access can be revoked per device.',
+          de: 'Jedes Gerät braucht eine eigene Einladung. Mit der Rolle „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. Nur Geräte mit der Rolle „Kasse“ sehen und ändern offene Beträge pro Einstieg. Zuschauer und TV sehen keine Zahlungsliste. Du kannst jedes Gerät einzeln trennen.',
+          en: 'Each device needs its own invitation. The Controls role can run the timer and manage players. Only paired devices with the Cashier role can see and update amounts due per entry. Viewers and TVs get no payment list. You can disconnect individual devices.',
         },
       },
       {
         title: { de: 'Verbindungsstatus', en: 'Connection Status' },
         body: {
-          de: 'Nach einem WLAN-Abbruch versucht das Gerät die Verbindung erneut. Nach einem Neustart oder Neuladen des Hauptgeräts musst du einen neuen Code scannen.',
-          en: 'The device retries after a connection loss. Scan a new code after a tournament restart or host reload.',
+          de: 'Beim Schließen des Dialogs bleiben Geräte verbunden. „Online-Kopplung beenden“ trennt alle Geräte und macht offene Einladungen ungültig. Nach einem Neustart oder Neuladen des Hauptgeräts brauchst du neue Einladungen.',
+          en: 'Closing the dialog keeps devices connected. “Stop online pairing” disconnects all devices and cancels outstanding invitations. Create new invitations after restarting or reloading the host.',
         },
       },
     ],
@@ -410,8 +417,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Aktivieren', en: 'Activate' },
         body: {
-          de: 'Im Spielmodus: Tippe auf 📺 im Header oder drücke T. Die Anzeige öffnet sich in einem separaten Fenster — ziehe es auf deinen TV/Beamer. Alternativ nutze den Share Hub (📡) für weitere Optionen.',
-          en: 'In game mode: tap 📺 in the header or press T. The display opens in a separate window — drag it to your TV/projector. Alternatively use the Share Hub (📡) for more options.',
+          de: 'Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster öffnen“ oder drücke T. Ziehe das Anzeigefenster auf den angeschlossenen Monitor oder Beamer. Das funktioniert auch offline. Falls sich kein Fenster öffnet, erlaube Pop-ups für die App.',
+          en: 'In the game, open 📡 “Share / Display” and choose “Open second window” or press T. Move the display window to your connected monitor or projector. This also works offline. If no window opens, allow pop-ups for the app.',
         },
       },
       {
@@ -429,10 +436,10 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Cross-Device Display', en: 'Cross-Device Display' },
+        title: { de: 'Anzeige auf einem anderen Gerät', en: 'Display on another device' },
         body: {
-          de: 'Zeige das Turnier auf einem anderen Gerät (Tablet, Laptop, Smart-TV) an. Im Share Hub den Display-QR-Code scannen oder den Link teilen. Mehrere Display-Geräte gleichzeitig möglich. Timer-Interpolation für flüssige Anzeige.',
-          en: 'Display the tournament on another device (tablet, laptop, smart TV). Scan the display QR code in the Share Hub or share the link. Multiple display devices simultaneously possible. Timer interpolation for smooth display.',
+          de: 'Für ein eigenständiges Tablet, einen Laptop oder einen Smart-TV brauchst du zur Kopplung Internet. Wähle „Geräte online verbinden“ und nutze die Einladung unter „Auf anderem Gerät anzeigen“. Prüfe den Kurzcode am Hauptgerät und gib die Anzeige frei.',
+          en: 'Pairing a separate tablet, laptop or smart TV needs internet access. Choose “Connect devices online” and use the invitation under “Display on another device”. Check the short code on the host and approve the display.',
         },
       },
       {
@@ -517,8 +524,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Turnier-Historie', en: 'Tournament History' },
         body: {
-          de: 'Alle Turnierergebnisse werden automatisch gespeichert (max 50). Aufrufbar über "Historie" im Header. Enthält vollständige Standings, Spielerstatistiken-Tab, Text- und CSV-Export. Spieler können daraus importiert werden.',
-          en: 'All tournament results are saved automatically (max 50). Access via "History" in header. Contains full standings, player statistics tab, text and CSV export. Players can be imported from here.',
+          de: 'Unter „Historie“ findest du die gespeicherten Ergebnisse, Spielerstatistiken sowie Text- und CSV-Export. Für die jüngsten 100 Turniere kann die App zusätzlich die Ereignisprotokolle aufbewahren. Ältere Ergebnisse bleiben erhalten.',
+          en: 'Open “History” for saved results, player statistics and text or CSV exports. The app can also keep event logs for the latest 100 tournaments. Older results stay available.',
         },
       },
       {
@@ -624,8 +631,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Dark / Light Mode', en: 'Dark / Light Mode' },
         body: {
-          de: 'Drei-Wege-Toggle im Header: System (folgt deinen Geräteeinstellungen), Hell oder Dunkel. Die Einstellung wird gespeichert.',
-          en: 'Three-way toggle in header: System (follows your device settings), Light, or Dark. The setting is saved.',
+          de: 'Wähle im Setup zwischen System, Hell und Dunkel. „System“ übernimmt die Darstellung deines Geräts. Die App merkt sich deine Wahl.',
+          en: 'In setup, choose System, Light or Dark. System follows your device appearance. The app remembers your choice.',
         },
       },
       {
@@ -645,15 +652,22 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Sprache', en: 'Language' },
         body: {
-          de: 'Deutsch oder Englisch — jederzeit umschaltbar über den DE/EN-Toggle im Header. Betrifft alle Texte, Ansagen und Exports.',
-          en: 'German or English — switchable anytime via the DE/EN toggle in header. Affects all texts, announcements, and exports.',
+          de: 'Wähle im Setup über DE/EN die Sprache für die Oberfläche und die Ansagen. Lade das passende Sprachpaket unter „Datensicherung“, wenn du offline spielen möchtest.',
+          en: 'Use DE/EN in setup to choose the language for the interface and announcements. Download the matching voice pack under “Data backup” for offline play.',
+        },
+      },
+      {
+        title: { de: 'Datensicherung und Backup', en: 'Data backup and restore' },
+        body: {
+          de: 'Wähle „Backup exportieren“ und suche die angezeigte JSON-Datei in deinen Downloads. Bestätige erst dann, dass du sie gespeichert hast. Beim Import kannst du vor dem Ersetzen eine Sicherung der aktuellen Daten herunterladen. Prüfe auch diese Datei vor der Bestätigung.',
+          en: 'Choose “Export backup” and locate the named JSON file in your downloads before confirming that you saved it. During import you can download a backup of your current data before replacing it. Check for this file before confirming too.',
         },
       },
       {
         title: { de: 'PWA & Offline', en: 'PWA & Offline' },
         body: {
-          de: 'Die App ist als Progressive Web App installierbar (Handy + Desktop). Alle Funktionen arbeiten offline — auch die Sprachansagen der eingestellten Sprache, sobald sie einmal im Hintergrund geladen wurden (wenige Minuten online genügen). Nur Fernbedienung und Zweitgeräte brauchen Internet zum Verbindungsaufbau.',
-          en: 'The app is installable as a Progressive Web App (mobile + desktop). All features work offline — including the voice announcements of the selected language once they have been loaded in the background (a few minutes online is enough). Only the remote control and second screens need internet to connect.',
+          de: 'Öffne die App vor dem Spiel einmal online und warte, bis sie vollständig geladen ist. Teste danach den Start ohne Netz im selben Browser. Timer, Kasse und lokales TV laufen ohne Konto. Lade die Ansagen vorab unter „Datensicherung“.',
+          en: 'Open the app online before the game and let it finish loading. Test an offline launch in the same browser. The timer, cash box and local TV work without an account. Download voice announcements in advance under “Data backup”.',
         },
       },
     ],
@@ -666,6 +680,41 @@ export const faqEntries: FaqEntry[] = [
     answer: {
       de: 'Die JSON-Datei sichert Turniere, Spielstand, Zahlungen, Vorlagen, Liga, Serien und Einstellungen. Eigene Audioaufnahmen bleiben auf dem Gerät. Beim Wiederherstellen siehst du die Anzahl der Einträge und fehlende Aufnahmen. Speichere die Datei vertraulich.',
       en: 'The JSON file saves tournaments, game progress, payments, templates, leagues, series and settings. Custom recordings stay on this device. The restore preview shows record counts and missing recordings. Keep the file private.',
+    },
+  },
+  {
+    question: { de: 'Warum steht bei „Backup bestätigt“ „noch nie“?', en: 'Why does “Confirmed backup” say “never”?' },
+    answer: {
+      de: 'Die App kann den Download anfordern und die Daten prüfen. Ob die Datei gespeichert wurde, weiß nur dein Browser. Suche die angezeigte JSON-Datei in deinen Downloads. Tippe erst dann auf „Ich habe die Datei gespeichert“. Downloads aus früheren Versionen zählen als unbestätigt.',
+      en: 'The app checks the data and requests a download. Only your browser knows if it was saved. Find the named JSON file in your downloads before tapping “I saved the file”. Earlier downloads are untouched and count as unconfirmed.',
+    },
+  },
+  {
+    question: { de: 'Wie spiele ich ein Backup sicher ein?', en: 'How do I restore a backup safely?' },
+    answer: {
+      de: 'Öffne „Backup importieren“ und prüfe Datum und Umfang. Lass die Vorab-Sicherung aktiviert und wähle „Aktuelle Daten herunterladen“. Prüfe, ob die Datei vorliegt, bevor du das Ersetzen bestätigst. Ohne Vorab-Sicherung kannst du die bisherigen Daten verlieren.',
+      en: 'Choose “Import backup” and check the date and contents. Keep the option to save current data enabled and choose “Download current data”. Find the file before confirming the replacement. Skipping this step risks losing the current data.',
+    },
+  },
+  {
+    question: { de: 'Was bedeutet der Hinweis auf Rohdaten?', en: 'What does the raw data warning mean?' },
+    answer: {
+      de: 'Die App prüft die erzeugte Datei nach denselben Regeln wie beim Import. Bei ungültigen Daten oder mehr als 32 MB kannst du die Rohdaten zur Prüfung herunterladen. Die App kann diese Datei so nicht wiederherstellen. Bewahre deine letzte funktionierende Sicherung auf.',
+      en: 'The app checks the generated file using the same rules as for imports. If the contents are invalid or the file exceeds 32 MB, you can still download the raw data for review. The app cannot restore that file as it stands. Keep your last working backup.',
+    },
+  },
+  {
+    question: { de: 'Wo liegen meine Daten?', en: 'Where is my data stored?' },
+    answer: {
+      de: 'Turniere und Ligen liegen im Browserprofil unter der verwendeten Webadresse. Andere Browser und andere Websites haben jeweils einen eigenen Datenbestand. Sichere deine Daten vor einem Gerätewechsel oder dem Löschen von Websitedaten. Bei eingeschränktem Speicher ist die Wiederherstellung gesperrt. Exportiere deine Daten vor dem Schließen.',
+      en: 'Tournaments and leagues are stored in the browser profile for the web address you use. Other browsers and addresses have separate data. Export a backup before switching devices or clearing site data. In limited storage mode, export before closing the app. Restoring is disabled in this mode.',
+    },
+  },
+  {
+    question: { de: 'Warum ist das zweite Fenster gesperrt?', en: 'Why is a second window blocked?' },
+    answer: {
+      de: 'Nutze nur ein Hauptfenster zur Turnierleitung. Unterstützt dein Browser die Sperre, verhindert er gleichzeitige Änderungen. Für einen Wechsel schließe das bisherige Hauptfenster und wähle im neuen „Erneut versuchen“. Für die TV-Anzeige öffne das zweite Fenster über „Teilen / Anzeigen“.',
+      en: 'Use one main window to manage the tournament. Supported browsers prevent simultaneous edits. To switch windows, close the previous main window and choose “Try again” in the new one. For TV, open a second window through “Share / Display”.',
     },
   },
   {
@@ -699,15 +748,15 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie rechne ich nach dem Turnier ab („Wer zahlt wem“)?', en: 'How do I settle up after the tournament ("who pays whom")?' },
     answer: {
-      de: 'Auf dem Ergebnis-Screen den Tab „💸 Abrechnung“ öffnen (auch später in der Historie). „Alles hinterher verrechnen“ berechnet so wenige Überweisungen wie möglich; „Einsätze liegen in der Kasse“ zeigt, was die Kasse an wen auszahlt. Mit „Abrechnung kopieren“ geht die Liste direkt in die WhatsApp-Gruppe. Bounty-Einsätze, Rebuys, Add-Ons und Hausgebühr sind eingerechnet.',
-      en: 'On the results screen open the "💸 Settle up" tab (also available later in the history). "Settle everything afterwards" computes as few transfers as possible; "Entries are in the cash box" shows what the box pays to whom. "Copy settle-up" puts the list straight into your WhatsApp group. Bounty fees, rebuys, add-ons and house fee are included.',
+      de: 'Öffne nach dem Turnier „Abrechnung“. Erfasste Zahlungen werden einmal angerechnet. Falls du keine Zahlungen erfasst hast, wähle, ob ihr alles hinterher verrechnet oder die Einsätze schon in der Kasse liegen. „Abrechnung kopieren“ legt die Liste in die Zwischenablage.',
+      en: 'Open “Settle up” after the tournament. Recorded payments are credited once. If no payments were recorded, choose whether to settle everything afterwards or assume all entry fees are already in the cash box. Copy the list to your clipboard to share it.',
     },
   },
   {
     question: { de: 'Wie behalte ich den Überblick, wer schon bezahlt hat?', en: 'How do I keep track of who has paid?' },
     answer: {
-      de: 'Im Spiel im Spieler-Panel auf „💶“ tippen: Jede Person zeigt „offen X €“ oder „✓“. Ein Tipp markiert den offenen Betrag als bezahlt. Nimmt jemand später einen Rebuy oder ein Add-On, erscheint nur der neue Betrag als offen. Auf der Handy-Fernbedienung gibt es denselben 💶-Knopf — die Uhr muss dafür nicht angehalten werden.',
-      en: 'In game mode tap "💶" in the player panel: every person shows "open X €" or "✓". One tap marks the open amount as paid. If someone takes a rebuy or add-on later, only the new amount shows as open. The phone remote has the same 💶 button — no need to stop the clock.',
+      de: 'Öffne im Spielerbereich 💶. Tippe auf den offenen Betrag, um ihn als bezahlt zu markieren. Ein Rebuy oder Add-on erhöht den offenen Betrag. Jeder Wiedereinstieg hat eine eigene Buchung. Auf einem zweiten Gerät brauchst du dafür die Rolle „Kasse“.',
+      en: 'Open 💶 in the player panel. Tap an outstanding amount to mark it paid. A rebuy or add-on increases the amount due. Each re-entry is tracked separately. To record payments on a second device, use the Cashier role.',
     },
   },
   {
@@ -741,15 +790,15 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie starte ich ein Turnier?', en: 'How do I start a tournament?' },
     answer: {
-      de: 'Konfiguriere dein Turnier im Setup (Spieler, Buy-In, Blindstruktur) und drücke den grünen "Turnier starten"-Button. Oder nutze eines der 3 Presets für einen Schnellstart.',
-      en: 'Configure your tournament in setup (players, buy-in, blind structure) and press the green "Start Tournament" button. Or use one of the 3 presets for a quick start.',
+      de: 'Für eine anonyme Runde wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle links die Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.',
+      en: 'For an anonymous game, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset on the left and edit the player list. You can also start a league game from the league.',
     },
   },
   {
     question: { de: 'Wie nutze ich die Fernbedienung?', en: 'How do I use the remote control?' },
     answer: {
-      de: 'Im Spielmodus: Tippe auf 📱 im Header oder öffne den Share Hub (📡). Scanne den QR-Code mit deinem Smartphone. Die App verbindet sich automatisch. Du steuerst dann Timer, Levels, Dealer und Spieler vom Handy. Mehrere Phones können gleichzeitig verbunden sein.',
-      en: 'In game mode: tap 📱 in the header or open the Share Hub (📡). Scan the QR code with your smartphone. The app connects automatically. You then control timer, levels, dealer, and players from your phone. Multiple phones can be connected simultaneously.',
+      de: 'Öffne im Spiel 📡 „Teilen / Anzeigen“ und wähle „Geräte online verbinden“. Scanne mit dem Handy den QR-Code unter „Mit Smartphone steuern“. Vergleiche den Kurzcode auf beiden Geräten und bestätige am Hauptgerät die Rolle „Steuerung“. Für Zahlungen nutze die separate Einladung als „Kasse“.',
+      en: 'Open 📡 “Share / Display” in the game and select “Connect devices online”. Scan the QR code under “Control with smartphone”. Compare the short code on both devices and approve the Controls role on the host. For payments, use the separate Cashier invitation.',
     },
   },
   {
@@ -769,8 +818,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie funktioniert der TV-Modus?', en: 'How does TV mode work?' },
     answer: {
-      de: 'Drücke 📺 im Header oder Taste T. Ein separates Fenster öffnet sich — ziehe es auf deinen TV/Beamer. Timer bleibt oben, Info-Screens rotieren unten automatisch. 4 Layouts verfügbar. Alternativ zeige das Turnier auf einem anderen Gerät über den Share Hub.',
-      en: 'Press 📺 in the header or key T. A separate window opens — drag it to your TV/projector. Timer stays on top, info screens rotate automatically below. 4 layouts available. Alternatively display the tournament on another device via the Share Hub.',
+      de: 'Für einen angeschlossenen Fernseher wähle unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster öffnen“. Ziehe dieses Fenster auf den Fernseher. Die lokale Anzeige braucht keine Online-Kopplung. Ton und Ansagen kommen weiter vom Hauptgerät.',
+      en: 'For a connected TV, choose “Open second window” under 📡 “Share / Display”. Move that window to the TV. The local display needs no online pairing. Audio and announcements still play on the host.',
     },
   },
   {
@@ -790,22 +839,22 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Was ist Mystery Bounty?', en: 'What is Mystery Bounty?' },
     answer: {
-      de: 'Statt eines festen Kopfgeldes wird bei jeder Elimination ein zufälliger Betrag aus einem Pool gezogen. Die Beträge können von klein bis sehr groß variieren — wie im Casino! Presets für verschiedene Pool-Größen verfügbar.',
-      en: 'Instead of a fixed bounty, a random amount is drawn from a pool on each elimination. Amounts can range from small to very large — just like in a casino! Presets for various pool sizes available.',
+      de: 'Jeder Einstieg zahlt denselben Bounty-Einsatz. Für jeden zugeordneten Knockout wird ein Los gezogen, solange Lose übrig sind. Die Kasse trägt die Differenz. Bei zehn Einstiegen zu je 2 € und 18 € an gezogenen Prämien bleiben 2 € in der Kasse.',
+      en: 'Every entry pays the same bounty fee. Each credited knockout draws a prize while prizes remain. The cash box covers the difference. With ten entries at €2 each and €18 in prizes drawn, €2 stays in the cash box.',
     },
   },
   {
     question: { de: 'Funktioniert die App offline?', en: 'Does the app work offline?' },
     answer: {
-      de: 'Ja! Die App ist eine PWA (Progressive Web App) und funktioniert vollständig offline. Alle Daten werden lokal in IndexedDB gespeichert. Nur die Fernbedienung und Cross-Device Display benötigen eine Internetverbindung zum Verbindungsaufbau.',
-      en: 'Yes! The app is a PWA (Progressive Web App) and works fully offline. All data is stored locally in IndexedDB. Only the remote control and cross-device display need internet for initial connection.',
+      de: 'Ja. Lade die App vorab einmal vollständig. Turnier, Liga, Kasse und ein lokales TV-Fenster laufen dann ohne Internet und ohne Anmeldung. Installiere bei Bedarf die Web-App auf dem Startbildschirm. Zusätzliche Geräte koppelst du ausdrücklich online. Offline-Ansagen lädst du vorab unter „Datensicherung“.',
+      en: 'Yes. Load the app fully once before the game. Tournaments, leagues, the cash box and a local TV window then work without internet or sign-in. You can install the web app on your home screen. Pairing additional devices is an explicit online step. Download offline voices in advance under “Data backup”.',
     },
   },
   {
     question: { de: 'Wie ändere ich die Sprache?', en: 'How do I change the language?' },
     answer: {
-      de: 'Tippe auf den DE/EN-Toggle im Header — jederzeit verfügbar, auch im Spielmodus. Die Sprache wird gespeichert und betrifft alle Texte und Sprachansagen.',
-      en: 'Tap the DE/EN toggle in the header — available at any time, even in game mode. The language setting is saved and affects all texts and voice announcements.',
+      de: 'Wähle im Setup über DE/EN die Sprache für Texte und Ansagen. Wenn du die Sprache wechselst, lade bei Bedarf auch das zweite Sprachpaket für den Offline-Betrieb.',
+      en: 'Select DE/EN in setup to change the language for text and announcements. If you switch languages, download the other voice pack for offline use as needed.',
     },
   },
   {
@@ -867,8 +916,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie zeige ich das Turnier auf einem anderen Gerät?', en: 'How do I display the tournament on another device?' },
     answer: {
-      de: 'Öffne den Share Hub (📡-Button im Spielmodus), scanne den Display-QR-Code mit dem Zielgerät oder teile den Link. Das andere Gerät zeigt die TV-Anzeige mit Timer und rotierenden Screens. Mehrere Geräte gleichzeitig möglich.',
-      en: 'Open the Share Hub (📡 button in game mode), scan the display QR code with the target device, or share the link. The other device shows the TV display with timer and rotating screens. Multiple devices simultaneously possible.',
+      de: 'Wähle unter 📡 „Teilen / Anzeigen“ zuerst „Geräte online verbinden“. Öffne auf jedem weiteren Gerät eine eigene Einladung unter „Auf anderem Gerät anzeigen“. Vergleiche den Kurzcode und bestätige die Freigabe am Hauptgerät. „Online-Kopplung beenden“ trennt alle Geräte.',
+      en: 'Under 📡 “Share / Display”, choose “Connect devices online”. Use a separate invitation under “Display on another device” for each additional device. Compare the short code and approve access on the host. “Stop online pairing” disconnects all paired devices.',
     },
   },
   {
@@ -909,8 +958,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Was bedeutet das Offline-Banner?', en: 'What does the offline banner mean?' },
     answer: {
-      de: 'Wenn dein Gerät die Internetverbindung verliert, erscheint ein dezenter Banner am oberen Bildschirmrand. Die App funktioniert weiterhin vollständig offline — alle Daten werden lokal gespeichert. Nur Fernbedienung und Cross-Device Display benötigen eine Verbindung. Der Banner verschwindet automatisch, sobald du wieder online bist.',
-      en: 'When your device loses internet connection, a subtle banner appears at the top of the screen. The app continues to work fully offline — all data is stored locally. Only remote control and cross-device display require a connection. The banner disappears automatically when you are back online.',
+      de: 'Dein Gerät meldet, dass es offline ist. Das laufende Turnier bleibt lokal bedienbar. Neue Online-Kopplungen und fehlende Sprachdateien brauchen Internet. Sobald du wieder online bist, verschwindet der Hinweis.',
+      en: 'Your device reports it is offline. You can continue running the tournament locally. Pairing new devices and downloading missing voice files need internet access. The notice disappears when you are back online.',
     },
   },
 ];

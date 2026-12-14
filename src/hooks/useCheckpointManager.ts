@@ -99,10 +99,11 @@ export function useCheckpointManager({
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flush();
     };
-    window.addEventListener('pagehide', flush);
+    // Run before the director's pagehide handler retires the app and closes storage.
+    window.addEventListener('pagehide', flush, true);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('pagehide', flush, true);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [enabled]);

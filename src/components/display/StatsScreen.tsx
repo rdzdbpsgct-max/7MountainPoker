@@ -96,7 +96,9 @@ export function StatsScreen({
     stats.push({ label: t('display.totalAddOns'), value: String(totalAddOns) });
   }
   if (bounty.enabled) {
-    stats.push({ label: t('display.bountyPool'), value: `${players.length * bounty.amount} ${sym}` });
+    stats.push(bounty.type === 'mystery'
+      ? { label: t('bountyEditor.entryFee'), value: `${bounty.amount} ${sym}` }
+      : { label: t('display.bountyPool'), value: `${players.length * bounty.amount} ${sym}` });
   }
 
   return (

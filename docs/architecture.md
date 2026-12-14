@@ -3,6 +3,17 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.10.0
+
+[Prüfergebnisse, Bildschirmmessungen und Ausbauplan](ausbauplan-7.10.md) · [Produktvergleich mit fünf Referenzen](produktvergleich-7.10.md)
+
+- **Ein Hauptfenster.** `main.tsx` sichert vor `initStorage` mit `directorLock.ts` eine exklusive Web-Sperre je Herkunft. Bei belegter Sperre lädt kein zweiter Schreibcache. Fehlt die API, erscheint ein Hinweis. Das Hauptfenster stößt bei `pagehide` zuerst den letzten Checkpoint an. Beim Wiederaufruf aus dem Seitencache werden Fenster und Daten neu initialisiert. Lokales TV und Einladungsfenster starten ohne Turnierdatenbank.
+- **Start und Kasse.** `startPlan.ts` bereinigt Sitze, bestimmt Brutto, Gebühr, Zuschuss, Garantiedifferenz, Nettopool und Kopfgelder aus den ersten Einstiegen. `startValidation.ts` prüft Namen, Plätze, Mystery-Lose und feste Auszahlungen in Cent. `freshTournament` trennt neue Runden vom Fortsetzen. Vorhandene gültige Sitzpläne bleiben erhalten. `payout.manualSplit` schützt eine bewusst gewählte Verteilung. Ältere Standardaufteilungen werden anhand von Platz und Wert erkannt.
+- **Spielbetrieb.** `players.ts` zeigt Namensdubletten vor Übernahme, grenzt Einstiege derselben Person ab und prüft das Limit. `tables.ts` unterscheidet nutzbare und aktuell freie Plätze. `useTournamentActions.ts` verbucht bei Mystery Bounty das gezogene Los auf der ausgeschiedenen Teilnahme und den Gewinn beim Gegner. Der Einsatz bleibt unverändert. `tournament.ts` rekonstruiert verfügbare Lose mit Mehrfachwerten. Nachmeldung und Wiedereinstieg übernehmen bei laufender Stack-Erfassung die Startchips.
+- **Abschluss und Backup.** Der Ergebnisdialog in `TournamentFinished.tsx` hält die Wiederholung im Fokusbereich. Verlassen und angebotene Updates warten auf die Transaktion. `cloudExport.ts` prüft den erzeugten Inhalt mit dem Importleser. `dataSafety.ts` zählt erst die aktive Bestätigung des Dateidownloads. Die Sicherungskopie vor dem Ersetzen ist ein zweistufiger Ablauf in `DataBackupModal.tsx`.
+- **Bedienung.** `AppHeader.tsx` fasst Nebenaktionen bis 68 rem zusammen. Das Menü reagiert auf Pfeile, Pos1, Ende, Escape und auf einen Fokuswechsel nach außerhalb. `GameModeContainer.tsx` bietet unterhalb der dreispaltigen Ansicht Sprungtasten mit Restzeit. `TimerDisplay.tsx` und `index.css` begrenzen Schriften nach Breite und Höhe. Bei mindestens 540 CSS-Pixeln Breite und höchstens 500 CSS-Pixeln Höhe stehen Blinds und Uhr nebeneinander. Eine pausierte Uhr bleibt nach der Zeitkorrektur angehalten.
+- **Lokaler Standard.** `OnlinePairing.tsx` startet erst auf ausdrückliche Auswahl die PeerJS-Verbindung. `useRemoteControl.ts` schließt sie beim Ende oder Wechsel der Runde. `monitoring/policy.ts` aktiviert externe Messungen ausschließlich im Produktionsbuild mit `VITE_MONITORING=true` und konfiguriertem Ziel. Die App verwendet nur lokale Systemstimmen. `voiceCache.ts` ersetzt bei Aktualisierungen jede bisherige Datei erst nach erfolgreichem Abruf. Bei Teilfehlern bleibt die Aktualisierung offen.
+
 ## Stand 7.9.0
 
 Die Zuordnung aller 22 Befunde, Einschränkungen und Betriebsprüfungen steht in [audit-7.9.md](audit-7.9.md).
@@ -87,6 +98,7 @@ src/
 │   ├── StackSplitPreview.tsx    # Starting stack split per player + total chips needed
 │   ├── HelpCenter.tsx           # In-app help center — bilingual guide, FAQ, keyboard shortcuts
 │   ├── RemoteControl.tsx        # PeerJS remote control — host QR modal + smartphone controller UI
+│   ├── OnlinePairing.tsx         # Internetkopplung starten oder beenden
 │   ├── ShareHub.tsx              # Central share/display/connect modal with QR codes
 │   ├── SettingsPanel.tsx        # Quick-access sound/volume, auto-advance, fullscreen, call-the-clock, accent color, background, TV screen config
 │   ├── SidePotCalculator.tsx    # Side pot calculator modal for all-in situations
@@ -120,6 +132,8 @@ src/
 │   ├── settlement.ts            # Settle-up (minimizeTransfers, computeSettlement), payment tracking (due/open/paid)
 │   ├── branding.ts              # sanitizeBranding (logo data-URL whitelist), hasSponsorSlide, computeBurnInOffset
 │   ├── achievements.ts          # League badges (computePlayerBadges) + nemesis/favourite victim (computeRivalries)
+│   ├── directorLock.ts           # Hauptfenster und Seitenlebenszyklus
+│   ├── startPlan.ts              # Sitzprüfung, Einzug und Preisplan
 │   ├── storage.ts               # Cache-First IndexedDB storage layer, migration, in-memory cache
 │   ├── persistence.ts           # Barrel re-export from 5 focused sub-modules (config, templates, history, players, leagues)
 │   ├── configPersistence.ts     # Default configs, config parsing, presets, config/settings/checkpoint persistence, wizard
@@ -187,6 +201,7 @@ src/
 │   ├── themeContextValue.ts     # Context value type + ThemeMode type
 │   └── useTheme.ts              # Hook: mode, setMode, resolved
 ├── monitoring/                  # Error tracking
+│   ├── policy.ts                # Zentrale Freigabe externer Messungen
 │   └── initSentry.ts           # Sentry initialization (idle-loaded in production)
 └── i18n/                        # Lightweight custom i18n (no react-i18next)
     ├── index.ts                 # Public re-exports
@@ -196,40 +211,43 @@ src/
     └── useTranslation.ts        # Hook: t(key, params) + language state
 
 tests/
-├── audit-devices.test.ts       # 2 Tests zu Freigabe, Rollen und Wiederverbindung
-├── audit-lifecycle.test.ts     # 8 Tests zu Turnierabschluss, Liga und Kasse
-├── audit-storage.test.ts       # 7 Tests zu Datenimport und Speicherfehlern
-├── interchange.test.ts         # 24 Tests zum Austauschformat 7MPX
-├── hardening.test.tsx          # 25 reliability/data-safety tests (timer overrun, resume clock, backup reminder, history compaction, checkpoint flush, header start)
-├── usability.test.tsx          # 11 usability/a11y tests (shortcut guards, ±1 min, setup tabs, sound test, header ⋯ menu)
-├── money.test.ts               # 17 tests: prize pool breakdown, bounty fee in balances, settle-up, payment tracking
-├── money-ui.test.tsx           # 3 UI tests: SettlementPanel, PlayerPanel cash box, PayoutEditor house fee
-├── league-helpers.test.ts      # 13 tests: drop results, qualification, badges/rivals, eliminatedBy, branding, name list, stack split, final-table redraw
-├── league-helpers-ui.test.tsx  # 3 UI tests: TV branding/sponsor slide, paste list, Q badge
-├── voice-cache.test.ts         # 5 tests: audio index validation, per-language warm-up, refresh on change, first visit, offline
-├── league-live.test.ts          # 17 live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
-├── league-live-ui.test.tsx      # 6 LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
-├── logic.test.ts                # 727 unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
-├── components.test.tsx          # 129 UI component tests (NumberStepper, CollapsibleSection, PrintView, CallTheClock, BubbleIndicator, RebuyStatus, ChevronIcon, CollapsibleSubSection, LanguageSwitcher, ThemeSwitcher, ErrorBoundary, useTimer, useConfirmDialog, LoadingFallback, ConfigEditor, SettingsPanel, PlayerPanel, TournamentLog)
-├── edge-cases.test.ts           # 101 edge case tests (timer, blinds, players, multi-table, format, tournament, validation, helpers)
-├── events.test.ts               # 52 tournament event creation, filtering, i18n formatting tests
-├── integration.test.ts          # 51 cross-module integration tests (checkpoint, timer, config compat, tournament flow, league, audio)
-├── tournamentActions.test.tsx   # 41 useTournamentActions hook tests
-├── sound-speech.test.ts         # 63 sound effects + speech announcement + AudioBuffer cache tests
-├── league-advanced.test.ts      # 31 league advanced tests (tiebreaker, ELO, weighted points, H2H, extended standings)
-├── controls.test.tsx            # 30 Controls component tests (buttons, icon buttons, ARIA, details toggle, break controls)
-├── hooks.test.tsx               # 25 useKeyboardShortcuts + useGameEvents tests
-├── persistence.test.ts          # 25 config/settings/checkpoint save/load round-trips
-├── i18n.test.ts                 # 24 i18n key parity, parameters, placeholder consistency, quality
-├── display-channel.test.ts      # 19 BroadcastChannel serialization + communication tests
-├── hooks-phase1.test.tsx        # 19 useVoiceAnnouncements + phase transition hook tests
-├── alertEngine.test.ts          # 18 alert engine tests (createDefaultAlert, interpolateAlertText, shouldFireAlert)
-├── entitlements.test.ts         # 12 feature gate / entitlement tests
-├── startValidation.test.ts      # 11 pre-tournament start validation tests (collectStartErrors)
-├── a11y.test.tsx                # 11 automated WCAG accessibility tests (axe-core)
-├── toast.test.ts                # 6 toast notification system tests
-├── monetizationTelemetry.test.ts # 3 monetization telemetry tests
-├── recovery.test.ts             # 3 error recovery tests
+├── start-plan.test.ts           # Start, Kapazität, Namen, manuelle Preispläne
+├── table-safety.test.ts         # Verteilung, Sperren, Auflösung und Finaltisch
+├── directorLock.test.ts         # Schreibzugriff und Wiederaufnahme aus dem Browsercache
+├── audit-devices.test.ts       # Freigabe, Rollen und Wiederverbindung
+├── audit-lifecycle.test.ts     # Turnierabschluss, Liga und Kasse
+├── audit-storage.test.ts       # Datenimport und Speicherfehler
+├── interchange.test.ts         # Tests zum Austauschformat 7MPX
+├── hardening.test.tsx          # reliability/data-safety tests (timer overrun, resume clock, backup reminder, history compaction, checkpoint flush, header start)
+├── usability.test.tsx          # usability/a11y tests (shortcut guards, ±1 min, setup tabs, sound test, header ⋯ menu)
+├── money.test.ts               # prize pool breakdown, bounty fee in balances, settle-up, payment tracking
+├── money-ui.test.tsx           # UI tests: SettlementPanel, PlayerPanel cash box, PayoutEditor house fee
+├── league-helpers.test.ts      # drop results, qualification, badges/rivals, eliminatedBy, branding, name list, stack split, final-table redraw
+├── league-helpers-ui.test.tsx  # UI tests: TV branding/sponsor slide, paste list, Q badge
+├── voice-cache.test.ts         # audio index validation, per-language warm-up, refresh on change, first visit, offline
+├── league-live.test.ts          # live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
+├── league-live-ui.test.tsx      # LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
+├── logic.test.ts                # unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
+├── components.test.tsx          # UI component tests (NumberStepper, CollapsibleSection, PrintView, CallTheClock, BubbleIndicator, RebuyStatus, ChevronIcon, CollapsibleSubSection, LanguageSwitcher, ThemeSwitcher, ErrorBoundary, useTimer, useConfirmDialog, LoadingFallback, ConfigEditor, SettingsPanel, PlayerPanel, TournamentLog)
+├── edge-cases.test.ts           # edge case tests (timer, blinds, players, multi-table, format, tournament, validation, helpers)
+├── events.test.ts               # tournament event creation, filtering, i18n formatting tests
+├── integration.test.ts          # cross-module integration tests (checkpoint, timer, config compat, tournament flow, league, audio)
+├── tournamentActions.test.tsx   # useTournamentActions hook tests
+├── sound-speech.test.ts         # sound effects + speech announcement + AudioBuffer cache tests
+├── league-advanced.test.ts      # league advanced tests (tiebreaker, ELO, weighted points, H2H, extended standings)
+├── controls.test.tsx            # Controls component tests (buttons, icon buttons, ARIA, details toggle, break controls)
+├── hooks.test.tsx               # useKeyboardShortcuts + useGameEvents tests
+├── persistence.test.ts          # config/settings/checkpoint save/load round-trips
+├── i18n.test.ts                 # i18n key parity, parameters, placeholder consistency, quality
+├── display-channel.test.ts      # BroadcastChannel serialization + communication tests
+├── hooks-phase1.test.tsx        # useVoiceAnnouncements + phase transition hook tests
+├── alertEngine.test.ts          # alert engine tests (createDefaultAlert, interpolateAlertText, shouldFireAlert)
+├── entitlements.test.ts         # feature gate / entitlement tests
+├── startValidation.test.ts      # pre-tournament start validation tests (collectStartErrors)
+├── a11y.test.tsx                # automated WCAG accessibility tests (axe-core)
+├── toast.test.ts                # toast notification system tests
+├── monetizationTelemetry.test.ts # monetization telemetry tests
+├── recovery.test.ts             # error recovery tests
 └── setup.ts                     # Test setup: jest-dom matchers, matchMedia mock, fake-indexeddb
 
 public/
@@ -261,7 +279,7 @@ public/
   - `storage.ts` (IndexedDB cache layer, migration), `helpers.ts` (ID generators, spinner rounding), `format.ts` (time/level formatting), `timer.ts` (level navigation, elapsed time), `blinds.ts` (blind generation, ante calculation), `players.ts` (player management, stacks, bubble), `chips.ts` (chip denominations, color-up), `validation.ts` (config validation, rebuy/late-reg checks), `tournament.ts` (results, payouts, stats, export, league standings, mystery bounty), `persistence.ts` (config parsing, templates, player database, league management, wizard), `tables.ts` (multi-table management, balancing, final table merge), `undoStack.ts` (undo/redo snapshots), `icm.ts` (ICM equity calculation), `cloudExport.ts` (unified export), `audioService.ts` (audio facade)
 - Importe der Fachlogik laufen bevorzugt über `domain/logic.ts`. Die Speicher- und Protokollmodule haben auch direkte Nutzer.
 
-### Speicherarchitektur (7.9.0)
+### Speicherarchitektur (7.10.0)
 - **Cache-First**: In-memory cache populated from IndexedDB on app start (~50ms)
 - **Reads**: Synchronous from cache — `getCached('history')`, `getCached('config')`, etc.
 - **Writes** Eine gemeinsame Warteschlange serialisiert normale Schreibvorgänge und Transaktionen. Änderungen an Sammlungen werden bei einem Abschluss anhand stabiler IDs geschrieben.
@@ -339,7 +357,7 @@ public/
 - **Stack Tracking**: Optional per-player `chips` field in Player interface. "Initialize stacks" button in PlayerPanel computes starting chips + rebuys + add-ons. Inline number input for editing stacks. Chip Leader badge ("C" amber circle). Auto-adjusts on rebuy/add-on/elimination. `initializePlayerStacks()`, `findChipLeader()`, `computeAverageStackFromPlayers()` in logic.ts.
 - **Tournament stats**: Live display of players, prizepool, avg stack in BB, elapsed/remaining time
 - **Dark/Light mode**: 3-way toggle (System/Light/Dark) in header; `ThemeProvider` manages mode + system preference listener + `dark` class on `<html>`; `useTheme()` hook; `poker-timer-theme` in localStorage; PWA `theme-color` meta tag updated dynamically
-- **Code splitting**: Game-mode components lazy-loaded via `React.lazy()` + `Suspense`; `html-to-image` dynamically imported only when capturing screenshots; main bundle ~606KB + game chunks (incl. RemoteControl ~9KB)
+- **Code splitting**: Game-mode components lazy-loaded via `React.lazy()` + `Suspense`; `html-to-image` dynamically imported only when capturing screenshots; main entry ~392 kB before compression plus separate vendor and game chunks
 - **SVG Chevrons**: `ChevronIcon` component with CSS rotation animation replaces Unicode triangles for collapsible sections
 - **NumberStepper**: Custom `+`/`-` stepper component replaces native number input spinners; long-press support via pointer events (400ms delay, 100ms repeat); optional `snap` function; used across all numeric inputs in setup
 - **Screenshot/share**: `html-to-image` (dynamic import) capture → Web Share API (mobile) or PNG download (desktop); theme-aware background color
@@ -410,7 +428,9 @@ public/
 
 ## Testing
 
-- **1542 tests** across 34 test files + 1 setup file (+ 44 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
+
+- **1592 tests** across 37 test files + 1 setup file (+ 58 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

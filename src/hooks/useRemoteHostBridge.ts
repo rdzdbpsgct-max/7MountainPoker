@@ -174,6 +174,7 @@ export function useRemoteHostBridge({
     showRemoteModal: showRemoteControl,
     setShowRemoteModal: setShowRemoteControl,
     startHost: startRemoteHost,
+    stopHost: stopRemoteHost,
   } = useRemoteControl({
     onCommand: handleRemoteCommand,
     enabled: mode === 'game' && activePlayerCount >= 2,
@@ -246,5 +247,6 @@ export function useRemoteHostBridge({
     showRemoteControl,
     setShowRemoteControl,
     startRemoteHost,
+    stopRemoteHost,
   };
 }

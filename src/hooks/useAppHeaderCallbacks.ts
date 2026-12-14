@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 import type { AppFeature } from '../domain/entitlements';
 import { trackFeatureUsed } from '../domain/monetizationTelemetry';
 import { resetTourCompleted, resetWizardCompleted } from '../domain/configPersistence';
-import type { RemoteHost } from '../domain/remote';
 import type { Settings } from '../domain/types';
 
 type Mode = 'setup' | 'game' | 'league';
@@ -27,8 +26,7 @@ interface UseAppHeaderCallbacksDeps {
   };
   canUseSeries: boolean;
   openFeatureGate: (feature: AppFeature) => void;
-  remoteHostRef: React.RefObject<RemoteHost | null>;
-  startRemoteHost: () => void;
+  openRemoteControl: () => void;
   tournamentFinished: boolean;
   /** Regular, validated tournament start (same path as the review tab button). */
   startTournament: () => void;
@@ -69,13 +67,8 @@ export function useAppHeaderCallbacks(
 ): AppHeaderCallbacks {
   const {
     mode, setMode, modals, canUseSeries, openFeatureGate,
-    remoteHostRef, startRemoteHost, tournamentFinished, startTournament,
+    openRemoteControl, tournamentFinished, startTournament,
   } = deps;
-
-  const onStartRemoteHost = useCallback(() => {
-    trackFeatureUsed('remoteControl', 'game');
-    startRemoteHost();
-  }, [startRemoteHost]);
 
   const onToggleSetupGame = useCallback(() => {
     if (mode === 'league') setMode('setup');
@@ -93,11 +86,6 @@ export function useAppHeaderCallbacks(
     else openFeatureGate('series');
   }, [canUseSeries, modals, openFeatureGate]);
 
-  const onShowShareHub = useCallback(() => {
-    if (!remoteHostRef.current) startRemoteHost();
-    modals.setShowShareHub(true);
-  }, [remoteHostRef, startRemoteHost, modals]);
-
   const onShowTour = useCallback(() => {
     resetTourCompleted();
     modals.setShowTour(true);
@@ -114,7 +102,7 @@ export function useAppHeaderCallbacks(
 
   return {
     onSettingsChange: passThrough.setSettings,
-    onStartRemoteHost,
+    onStartRemoteHost: openRemoteControl,
     onToggleSetupGame,
     onExitToSetup: passThrough.handleExitToSetup,
     onShowTemplates: () => modals.setShowTemplates(true),
@@ -127,7 +115,7 @@ export function useAppHeaderCallbacks(
     onShowLog: () => modals.setShowTournamentLog(true),
     onOpenFeatureGate: openFeatureGate,
     onShowSeries,
-    onShowShareHub,
+    onShowShareHub: () => modals.setShowShareHub(true),
     onShowTour,
     onShowWizard,
     onShowSettings,
