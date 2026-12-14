@@ -68,8 +68,7 @@ export function downloadExport(result: ExportResult): void {
   const a = document.createElement('a');
   a.href = url;
   a.download = result.filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  try { a.click(); } finally { URL.revokeObjectURL(url); }
 }
 
 /**
@@ -122,7 +121,7 @@ export function createFullBackup(appVersion: string): FullBackup {
  */
 export function exportFullBackup(appVersion: string): ExportResult {
   const backup = createFullBackup(appVersion);
-  const date = new Date().toISOString().split('T')[0];
+  const date = backup._exportedAt.replace(/[:.]/g, '-');
   return {
     filename: `7mountain-poker-backup_${date}.json`,
     mimeType: 'application/json',
@@ -144,6 +143,17 @@ export function parseFullBackup(json: string): FullBackup | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Check the exact file against the import limits and schema. Even legacy data
+ * that cannot be restored must remain downloadable for manual recovery.
+ * Browsers do not confirm whether the requested download reached disk.
+ */
+export function requestBackupDownload(file: ExportResult) {
+  const backup = parseFullBackup(file.content);
+  downloadExport(file);
+  return { filename: file.filename, exportedAt: backup ? Date.parse(backup._exportedAt) : null };
 }
 
 /**

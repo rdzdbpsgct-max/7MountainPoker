@@ -3,7 +3,7 @@ import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, Tabl
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
-import { computeTotalAddOns, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
+import { availableSeatCount, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
 import { NumberStepper } from './NumberStepper';
@@ -34,7 +34,7 @@ interface Props {
   onInitStacks?: (() => void) | undefined;
   onClearStacks?: (() => void) | undefined;
   lateRegOpen?: boolean | undefined;
-  onAddLatePlayer?: (() => void) | undefined;
+  onAddLatePlayer?: ((name?: string) => void) | undefined;
   onReEntryPlayer?: ((playerId: string) => void) | undefined;
   tables?: Table[] | undefined;
   onSidePotResultChange?: ((data: { pots: PotResult[]; total: number; payouts?: PlayerPayout[] | undefined } | null) => void) | undefined;
@@ -82,7 +82,8 @@ export const PlayerPanel = memo(function PlayerPanel({
   const { t } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
   const [eliminatingId, setEliminatingId] = useState<string | null>(null);
-  // selectedKiller removed — inline button grid replaced select dropdown
+  const [lateName, setLateName] = useState<string | null>(null);
+  const duplicateLateName = !!lateName?.trim() && isPlayerNameTaken(lateName, players);
   const [showSidePot, setShowSidePot] = useState(false);
   const [showDealMaker, setShowDealMaker] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
@@ -90,7 +91,6 @@ export const PlayerPanel = memo(function PlayerPanel({
   const paymentConfig = { buyIn, rebuy: rebuyConfig, addOn: addOnConfig, bounty: bountyConfig };
   const paymentSummary = onTogglePaid ? computePaymentSummary(players, paymentConfig) : null;
 
-  const totalAddOns = computeTotalAddOns(players);
   const prizePool = computePrizePool(players, buyIn, rebuyConfig.rebuyCost, addOnConfig.enabled ? addOnConfig.cost : 0, rebuyConfig.separatePot, payout);
 
   const nameSizeClass = (() => {
@@ -102,9 +102,20 @@ export const PlayerPanel = memo(function PlayerPanel({
 
   const chipLeaderId = findChipLeader(players);
   const hasAnyStacks = players.some((p) => p.chips !== undefined);
-  const multiTableActive = tables && tables.filter(tbl => tbl.status === 'active').length > 0;
+  const multiTableActive = !!tables?.length;
+  const hasSeat = !multiTableActive || tables.some(table => availableSeatCount(table) > 0);
 
   const allActivePlayers = players.filter((p) => p.status === 'active');
+  // Earlier entries still show their KO and prize, but only the last entry
+  // represents the player in the standings.
+  const entryNumbers = new Map<string, number>();
+  const latestIds = new Map<string, string>();
+  for (const player of players) {
+    const original = player.originalPlayerId ?? player.id;
+    const previous = latestIds.get(original);
+    entryNumbers.set(player.id, previous ? (entryNumbers.get(previous) ?? 0) + 1 : 1);
+    latestIds.set(original, player.id);
+  }
   const allEliminatedPlayers = [...players]
     .filter((p) => p.status === 'eliminated')
     .sort((a, b) => (a.placement ?? 0) - (b.placement ?? 0));
@@ -112,7 +123,7 @@ export const PlayerPanel = memo(function PlayerPanel({
   // Player search filter (shown when 10+ total players)
   const [playerFilter, setPlayerFilter] = useState('');
   const showFilter = players.length >= 10;
-  const filterLower = playerFilter.trim().toLowerCase();
+  const filterLower = showFilter ? playerFilter.trim().toLowerCase() : '';
   const activePlayers = filterLower
     ? allActivePlayers.filter(p => p.name.toLowerCase().includes(filterLower))
     : allActivePlayers;
@@ -124,7 +135,7 @@ export const PlayerPanel = memo(function PlayerPanel({
     if (bountyConfig.enabled) {
       setEliminatingId(playerId);
       // Auto-select if only one possible killer (heads-up)
-      const eligibleKillers = activePlayers.filter((p) => p.id !== playerId);
+      const eligibleKillers = allActivePlayers.filter((p) => p.id !== playerId);
       // Auto-eliminate if only one possible killer (heads-up)
       if (eligibleKillers.length === 1) {
         onEliminatePlayer(playerId, eligibleKillers[0]!.id);
@@ -144,7 +155,7 @@ export const PlayerPanel = memo(function PlayerPanel({
     <>
     <div className="space-y-4">
       {/* Add-On info banner (shown after rebuy phase ends) */}
-      {addOnWindowOpen && totalAddOns < activePlayers.length && (
+      {addOnWindowOpen && allActivePlayers.some(p => !p.addOn) && (
         <div className="px-3 py-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700/40 rounded-lg">
           <p className="text-amber-700 dark:text-amber-300 text-sm font-medium">
             {t('playerPanel.addOnAvailable')}
@@ -207,13 +218,9 @@ export const PlayerPanel = memo(function PlayerPanel({
             </span>
           </div>
           <ul className="space-y-1" role="list">
-            {players.map((player, index) => {
-              const originalId = player.originalPlayerId ?? player.id;
-              const entryNumber = player.originalPlayerId
-                ? 1 + players.slice(0, index).filter((p) => (p.originalPlayerId ?? p.id) === originalId).length
-                : 1;
+            {players.map(player => {
               const name = player.originalPlayerId || player.reEntryCount
-                ? t('settle.entry', { name: player.name, n: entryNumber }) : player.name;
+                ? t('settle.entry', { name: player.name, n: entryNumbers.get(player.id) ?? 1 }) : player.name;
               const open = computePlayerOpen(player, paymentConfig);
               const due = computePlayerDue(player, paymentConfig);
               return (
@@ -250,13 +257,15 @@ export const PlayerPanel = memo(function PlayerPanel({
       <div>
         <div className="space-y-1">
           <h3 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
-            {t('playerPanel.activePlayers')} ({allActivePlayers.length}{filterLower ? ` / ${activePlayers.length}` : ''})
+            {t('playerPanel.activePlayers')} ({filterLower ? `${activePlayers.length} / ` : ''}{allActivePlayers.length})
           </h3>
           <div className="flex flex-wrap items-center gap-1">
             {lateRegOpen && onAddLatePlayer && (
               <button
-                onClick={onAddLatePlayer}
-                className="min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium transition-colors"
+                onClick={() => setLateName(lateName === null ? '' : null)}
+                aria-expanded={lateName !== null && hasSeat}
+                disabled={!hasSeat}
+                className="disabled:opacity-50 min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium transition-colors"
                 style={{ backgroundColor: 'color-mix(in srgb, var(--accent-500) 15%, transparent)', color: 'var(--accent-text)', border: '1px solid color-mix(in srgb, var(--accent-500) 30%, transparent)' }}
                 title={t('lateReg.addPlayer')}
               >
@@ -293,7 +302,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 D
               </button>
             )}
-            {showDealerBadges && activePlayers.length > 1 && (
+            {showDealerBadges && allActivePlayers.length > 1 && (
               <button
                 onClick={onAdvanceDealer}
                 className="min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
@@ -330,7 +339,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   >
                     {t('sidePot.title')}
                   </button>
-                  {onAcceptDeal && activePlayers.length >= 2 && activePlayers.length <= 6 && (
+                  {onAcceptDeal && allActivePlayers.length >= 2 && allActivePlayers.length <= 6 && (
                     <button
                       onClick={() => { setShowDealMaker(true); setShowMoreActions(false); }}
                       className="w-full min-h-11 text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
@@ -351,6 +360,44 @@ export const PlayerPanel = memo(function PlayerPanel({
             </div>
           </div>
         </div>
+        {!hasSeat && (lateRegOpen || allEliminatedPlayers.some(p => canReinstate(p, players))) && (
+          <p role="status" className="mt-2 text-xs text-amber-800 dark:text-amber-300">{t('lateReg.full')}</p>
+        )}
+        {hasSeat && lateRegOpen && onAddLatePlayer && lateName !== null && (
+          <form
+            className="my-2 space-y-2 rounded-lg bg-gray-100 p-2 dark:bg-gray-800"
+            onSubmit={event => {
+              event.preventDefault();
+              if (!lateName.trim() || duplicateLateName) return;
+              onAddLatePlayer(lateName.trim());
+              setLateName(null);
+              setPlayerFilter('');
+            }}
+          >
+            <label className="block text-xs text-gray-700 dark:text-gray-200">
+              {t('lateReg.name')}
+              <input
+                value={lateName}
+                onChange={event => setLateName(event.target.value)}
+                maxLength={50}
+                required
+                aria-invalid={duplicateLateName}
+                className="mt-1 w-full min-h-11 rounded-lg bg-white px-2 text-base text-gray-900 dark:bg-gray-900 dark:text-white"
+              />
+            </label>
+            {duplicateLateName && <p role="alert" className="text-xs text-red-700 dark:text-red-300">{t('lateReg.duplicate')}</p>}
+            <div className="flex flex-wrap gap-2 text-sm">
+              <button type="submit" disabled={!lateName.trim() || duplicateLateName}
+                className="min-h-11 rounded-lg bg-accent-700 px-3 text-white disabled:opacity-50">
+                {t('lateReg.register')}
+              </button>
+              <button type="button" onClick={() => setLateName(null)}
+                className="min-h-11 px-2 text-gray-700 dark:text-gray-200">
+                {t('app.cancel')}
+              </button>
+            </div>
+          </form>
+        )}
         <ul className="mt-1 space-y-1" role="list">
           {activePlayers.map((player) => {
             const seatIndex = players.indexOf(player);
@@ -375,10 +422,10 @@ export const PlayerPanel = memo(function PlayerPanel({
                 {multiTableActive && (() => {
                   const info = findPlayerSeat(tables!, player.id);
                   return info ? (
-                    <span className="text-2xs text-gray-600 dark:text-gray-400 font-mono shrink-0">
-                      {t('multiTable.seatShort', { n: info.seat.seatNumber })}
+                    <span className="max-w-[45%] truncate text-2xs text-gray-600 dark:text-gray-400" title={info.table.name}>
+                      {info.table.name} · {t('multiTable.seatShort', { n: info.seat.seatNumber })}
                     </span>
-                  ) : null;
+                  ) : <span className="shrink-0 text-xs text-amber-800 dark:text-amber-300">{t('multiTable.unseated')}</span>;
                 })()}
                 {chipLeaderId === player.id && (
                   <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-400 text-gray-900 text-2xs font-bold shrink-0 ring-2 ring-amber-400/30" title={t('playerPanel.chipLeader')}>C</span>
@@ -467,7 +514,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 <div className="flex-1" />
 
                 {/* Eliminate button — right-aligned */}
-                {activePlayers.length > 1 && (
+                {allActivePlayers.length > 1 && (
                   <button
                     onClick={() => handleEliminate(player.id)}
                     className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-red-100 dark:bg-red-900/40 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 text-xs font-medium transition-all duration-200 border border-red-300 dark:border-red-800/30 hover:border-red-400 dark:hover:border-red-700/50"
@@ -477,39 +524,38 @@ export const PlayerPanel = memo(function PlayerPanel({
                   </button>
                 )}
               </div>
+              {/* Bounty elimination dialog */}
+              {eliminatingId === player.id && bountyConfig.enabled && (
+                <div className="mt-2 px-3 py-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg space-y-2">
+                  <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
+                    {t('playerPanel.whoEliminated', { name: player.name })}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                    {allActivePlayers
+                      .filter((p) => p.id !== eliminatingId)
+                      .map((p) => (
+                        <button
+                          key={p.id}
+                          onClick={() => { onEliminatePlayer(player.id, p.id); setEliminatingId(null); }}
+                          className="min-h-11 min-w-11 max-w-full break-all px-3 py-2 rounded-lg bg-white dark:bg-gray-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-sm font-medium text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700/40 hover:border-amber-400 dark:hover:border-amber-600/50 transition-all duration-150 active:scale-[0.95]"
+                        >
+                          {p.name}
+                        </button>
+                      ))}
+                  </div>
+                  <button
+                    onClick={cancelElimination}
+                    className="min-h-11 w-full px-2 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-xs font-medium transition-colors"
+                  >
+                    {t('app.cancel')}
+                  </button>
+                </div>
+              )}
             </li>
             );
           })}
         </ul>
       </div>
-
-      {/* Bounty elimination dialog */}
-      {eliminatingId && bountyConfig.enabled && (
-        <div className="px-3 py-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg space-y-2">
-          <p className="text-sm text-amber-700 dark:text-amber-300 font-medium">
-            {t('playerPanel.whoEliminated', { name: players.find((p) => p.id === eliminatingId)?.name ?? '?' })}
-          </p>
-          <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
-            {activePlayers
-              .filter((p) => p.id !== eliminatingId)
-              .map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => { onEliminatePlayer(eliminatingId!, p.id); setEliminatingId(null); }}
-                  className="min-h-11 min-w-11 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-sm font-medium text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700/40 hover:border-amber-400 dark:hover:border-amber-600/50 transition-all duration-150 active:scale-[0.95]"
-                >
-                  {p.name}
-                </button>
-              ))}
-          </div>
-          <button
-            onClick={cancelElimination}
-            className="min-h-11 w-full px-2 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-xs font-medium transition-colors"
-          >
-            {t('app.cancel')}
-          </button>
-        </div>
-      )}
 
       {/* Eliminated Players */}
       {eliminatedPlayers.length > 0 && (
@@ -525,10 +571,11 @@ export const PlayerPanel = memo(function PlayerPanel({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-xs text-gray-600 dark:text-gray-400 font-bold w-6 text-right shrink-0">
-                      {player.placement}.
+                      {latestIds.get(player.originalPlayerId ?? player.id) === player.id ? `${player.placement}.` : '–'}
                     </span>
                     <span className={`${nameSizeClass} text-gray-600 dark:text-gray-400 line-through truncate`}>
-                      {player.name}
+                      {player.originalPlayerId || player.reEntryCount
+                        ? t('settle.entry', { name: player.name, n: entryNumbers.get(player.id) ?? 1 }) : player.name}
                     </span>
                   </div>
                   <div className="flex items-center flex-wrap gap-1.5">
@@ -542,27 +589,32 @@ export const PlayerPanel = memo(function PlayerPanel({
                         {player.eliminatedBy && (
                           <span>
                             {t('playerPanel.by')} {players.find((p) => p.id === player.eliminatedBy)?.name ?? '?'}
+                            {player.mysteryBountyAward !== undefined && ` · ${player.mysteryBountyAward.toFixed(2)} ${sym}`}
                           </span>
                         )}
                       </div>
                     )}
-                    {onReEntryPlayer && lateRegOpen && canReEntry(player, rebuyConfig) && (
+                    {onReEntryPlayer && lateRegOpen && canReEntry(player, rebuyConfig, players) && (
                       <button
                         onClick={() => onReEntryPlayer(player.id)}
-                        className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200"
+                        disabled={!hasSeat}
+                        className="disabled:opacity-50 min-h-11 min-w-11 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200"
                         style={{ backgroundColor: 'color-mix(in srgb, var(--accent-600) 30%, transparent)', color: 'var(--accent-text)', border: '1px solid color-mix(in srgb, var(--accent-600) 20%, transparent)' }}
                         title={t('playerPanel.reEntryTooltip')}
                       >
                         {t('playerPanel.reEntry')}
                       </button>
                     )}
-                    <button
-                      onClick={() => onReinstatePlayer(player.id)}
-                      className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900/40 dark:hover:bg-blue-800 dark:text-blue-200 text-xs font-medium transition-all duration-200 border border-blue-800/30"
-                      title={t('playerPanel.reinstateTooltip')}
-                    >
-                      {t('playerPanel.reinstate')}
-                    </button>
+                    {canReinstate(player, players) && (
+                      <button
+                        onClick={() => onReinstatePlayer(player.id)}
+                        disabled={!hasSeat}
+                        className="disabled:opacity-50 min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900/40 dark:hover:bg-blue-800 dark:text-blue-200 text-xs font-medium transition-all duration-200 border border-blue-800/30"
+                        title={t('playerPanel.reinstateTooltip')}
+                      >
+                        {t('playerPanel.reinstate')}
+                      </button>
+                    )}
                   </div>
                 </li>
               ))}

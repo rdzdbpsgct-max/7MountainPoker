@@ -1,5 +1,6 @@
 import type { TranslationKey } from '../i18n';
 import { validateConfig, validatePayoutConfig, loadLeagues } from './logic';
+import { openingSummary } from './startPlan';
 import type { TournamentConfig } from './types';
 
 type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -7,7 +8,7 @@ type Translate = (key: TranslationKey, params?: Record<string, string | number>)
 /**
  * Centralized preflight checks for switching from setup/league into game mode.
  */
-export type StartField = 'players' | 'blinds' | 'payout' | 'chips' | 'format' | 'league';
+export type StartField = 'players' | 'tables' | 'blinds' | 'payout' | 'chips' | 'format' | 'league';
 
 export function collectStartIssues(config: TournamentConfig, t: Translate) {
   const issues: { field: StartField; message: string }[] = [];
@@ -20,15 +21,29 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
     add('blinds', t('app.noLevels'));
   }
 
-  if (config.players.length < 2) {
+  const plan = openingSummary(config);
+  const names = new Set<string>();
+  for (const player of config.players) {
+    if (player.originalPlayerId) continue;
+    const name = player.name.trim();
+    const key = name.toLowerCase();
+    if (!name) add('players', t('app.namesMissing'));
+    else if (names.has(key)) add('players', t('app.duplicateName', { name }));
+    names.add(key);
+  }
+  if (config.tables?.length && plan.seats !== undefined && plan.seats < plan.count) {
+    add('tables', t('app.seatsMissing', { seats: plan.seats, players: plan.count }));
+  }
+
+  if (plan.count < 2) {
     add('players', t('app.minPlayersRequired'));
   }
 
-  if (config.players.length >= 2 && config.payout.entries.length > config.players.length) {
+  if (plan.count >= 2 && config.payout.entries.length > plan.count) {
     add('payout',
       t('app.morePlacesThanPlayers', {
         places: config.payout.entries.length,
-        players: config.players.length,
+        players: plan.count,
       }),
     );
   }
@@ -41,6 +56,10 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
   // Bounty amount must be positive when bounty is enabled
   if (config.bounty.enabled && config.bounty.amount <= 0 && config.bounty.type === 'fixed') {
     add('format', t('app.bountyAmountMustBePositive'));
+  }
+
+  if (config.bounty.enabled && config.bounty.type === 'mystery' && !config.bounty.mysteryPool?.some(amount => amount > 0)) {
+    add('format', t('app.mysteryPoolRequired'));
   }
 
   // Blind levels must be monotonically increasing (BB[i] >= BB[i-1])
@@ -72,7 +91,7 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
   }
 
   // The number of payout places cannot be assessed until players are present.
-  for (const message of validatePayoutConfig(config.payout, undefined, t)) add('payout', message);
+  for (const message of validatePayoutConfig(config.payout, undefined, t, plan.count >= 2 ? plan.net : undefined)) add('payout', message);
   for (const issue of validateConfig(config, t)) add('blinds', issue.message);
   return issues;
 }

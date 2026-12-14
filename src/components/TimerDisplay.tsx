@@ -23,7 +23,7 @@ function NextLevelInfo({ levels, currentLevelIndex, largeDisplay }: { levels: Le
   if (!nextLvl) return null;
   const nextLabel = getLevelLabel(nextLvl, nextIdx, levels);
   return (
-    <div className="text-center">
+    <div className="game-next text-center min-w-0 wrap-anywhere">
       <p className={`text-gray-600 dark:text-gray-400 ${largeDisplay ? 'text-sm' : 'text-xs'} uppercase tracking-wider`}>
         {t('timer.next')} {nextLabel}
       </p>
@@ -44,6 +44,7 @@ function ScrubSlider({
   trackRef,
   progress,
   remaining,
+  running,
   duration,
   isBreak,
   onScrub,
@@ -53,12 +54,14 @@ function ScrubSlider({
   trackRef: React.RefObject<HTMLDivElement | null>;
   progress: number;
   remaining: number;
+  running: boolean;
   duration: number;
   isBreak: boolean;
   onScrub: (seconds: number) => void;
   onScrubEnd?: (() => void) | undefined;
   ariaLabel: string;
 }) {
+  const resumeOnRelease = useRef(false);
   const scrubFromEvent = useCallback(
     (e: React.PointerEvent | PointerEvent) => {
       if (!trackRef.current) return;
@@ -72,10 +75,11 @@ function ScrubSlider({
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
       e.preventDefault();
+      resumeOnRelease.current = running;
       trackRef.current?.setPointerCapture(e.pointerId);
       scrubFromEvent(e);
     },
-    [trackRef, scrubFromEvent],
+    [trackRef, scrubFromEvent, running],
   );
 
   const handlePointerMove = useCallback(
@@ -89,7 +93,8 @@ function ScrubSlider({
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
       trackRef.current?.releasePointerCapture(e.pointerId);
-      onScrubEnd?.();
+      if (resumeOnRelease.current) onScrubEnd?.();
+      resumeOnRelease.current = false;
     },
     [trackRef, onScrubEnd],
   );
@@ -101,19 +106,32 @@ function ScrubSlider({
       <span className="text-xs text-gray-600 dark:text-gray-400 w-12 text-right">0:00</span>
       <div
         ref={trackRef}
-        className="flex-1 relative cursor-pointer touch-none py-2"
+        className="flex-1 relative cursor-pointer touch-none flex flex-col justify-center min-h-11"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onKeyDown={(event) => {
+          const value = Math.max(0, duration - Math.round(remaining));
+          const positions: Record<string, number> = {
+            ArrowLeft: value - 1, ArrowDown: value - 1, ArrowRight: value + 1, ArrowUp: value + 1,
+            PageDown: value - 60, PageUp: value + 60, Home: 0, End: duration,
+          };
+          const next = positions[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          onScrub(Math.max(0, Math.min(duration, duration - next)));
+          if (running) onScrubEnd?.();
+        }}
         role="slider"
-        aria-valuenow={Math.round(remaining)}
+        aria-valuenow={Math.min(duration, Math.max(0, duration - Math.round(remaining)))}
+        aria-valuetext={formatTime(remaining)}
         aria-valuemin={0}
         aria-valuemax={duration}
         aria-label={ariaLabel}
         tabIndex={0}
       >
         {/* Track */}
-        <div className="h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+        <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full ${
               isBreak
@@ -173,13 +191,14 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
   const remaining = timerState.remainingSeconds;
   const isCountdown = countdownEnabled && remaining <= 10 && remaining > 0 && timerState.status === 'running';
   const isBreak = currentLevel.type === 'break';
-  const progress = 1 - remaining / currentLevel.durationSeconds;
+  const progress = Math.max(0, Math.min(1, 1 - remaining / Math.max(1, currentLevel.durationSeconds)));
+  const blindLength = String(currentLevel.smallBlind ?? 0).length + String(currentLevel.bigBlind ?? 0).length + 3;
 
   return (
-    <div className="flex flex-col items-center justify-center gap-2 sm:gap-4 select-none w-full @container">
+    <div className={`game-clock ${largeDisplay ? "game-large" : ""} flex flex-col items-center justify-center gap-2 sm:gap-4 select-none w-full @container`}>
       {/* Progress bar */}
       <div
-        className="w-full max-w-xl h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"
+        className="game-progress w-full max-w-xl h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"
         role="progressbar"
         aria-valuenow={Math.round(Math.min(100, progress * 100))}
         aria-valuemin={0}
@@ -201,7 +220,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
       </div>
 
       {/* Level info */}
-      <div className="text-center max-w-full wrap-anywhere">
+      <div className="game-level text-center max-w-full wrap-anywhere">
         <p
           data-testid="level-label"
           className={`font-bold uppercase tracking-wider ${
@@ -213,7 +232,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
         </p>
         {currentLevel.type === 'level' && (
           <div className={`mt-2 ${largeDisplay ? 'space-y-1' : 'space-y-0.5'}`}>
-            <p className={`text-gray-900 dark:text-white font-bold tabular-nums tracking-wide drop-shadow-[0_0_12px_rgba(255,255,255,0.1)] ${
+            <p style={{ '--blind-length': blindLength } as React.CSSProperties} className={`game-blinds text-gray-900 dark:text-white font-bold tabular-nums tracking-wide drop-shadow-[0_0_12px_rgba(255,255,255,0.1)] ${
               largeDisplay ? 'text-[clamp(2rem,14cqw,8rem)] leading-tight' : 'text-[clamp(2rem,10cqw,3.75rem)] leading-tight'
             }`}>
               {currentLevel.smallBlind ?? 0} / {currentLevel.bigBlind ?? 0}
@@ -248,7 +267,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
         const currentColorUp = colorUpMap?.get(timerState.currentLevelIndex);
         if (!currentColorUp || currentColorUp.length === 0) return null;
         return (
-          <div className="w-full max-w-xl px-4 py-2 bg-amber-50 dark:bg-amber-900/40 border border-amber-400 dark:border-amber-600 rounded-lg text-center">
+          <div className="game-color-up w-full max-w-xl px-4 py-2 bg-amber-50 dark:bg-amber-900/40 border border-amber-400 dark:border-amber-600 rounded-lg text-center">
             <div className="flex items-center justify-center gap-2">
               {currentColorUp.map((d) => (
                 <span
@@ -269,7 +288,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
 
       {/* Timer */}
       <div
-        className={`font-mono font-bold tabular-nums ${
+        className={`game-digits font-mono font-bold tabular-nums ${
           largeDisplay ? 'text-[clamp(3rem,20cqw,10rem)] leading-none' : 'text-[clamp(2.5rem,15cqw,6rem)] leading-none'
         } ${
           isCountdown
@@ -290,8 +309,9 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
 
       {/* Time-Scrub Controls (hidden in clean view) */}
       {!cleanView && onScrub && (
-        <div className="flex flex-col items-center gap-2 w-full max-w-xl">
+        <div className="game-scrub flex flex-col items-center gap-2 w-full max-w-xl">
           <button
+            aria-expanded={scrubbing}
             onClick={() => setScrubbing((v) => !v)}
             className={`min-h-11 px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
               scrubbing
@@ -306,6 +326,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
               trackRef={trackRef}
               progress={progress}
               remaining={remaining}
+              running={timerState.status === 'running'}
               duration={currentLevel.durationSeconds}
               isBreak={isBreak}
               onScrub={onScrub}
@@ -318,7 +339,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
 
       {/* Status (hidden in clean view) */}
       {!cleanView && (
-        <p className="text-sm text-gray-600 dark:text-gray-400 uppercase tracking-widest">
+        <p className="game-status text-sm text-gray-600 dark:text-gray-400 uppercase tracking-widest">
           {timerState.status === 'running'
             ? t('timer.running')
             : timerState.status === 'paused'

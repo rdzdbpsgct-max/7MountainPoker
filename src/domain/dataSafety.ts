@@ -4,7 +4,8 @@
 
 import type { FullBackup } from './cloudExport';
 
-export const LAST_BACKUP_KEY = 'poker-timer-last-backup';
+// The old key recorded download attempts, including blocked or cancelled ones.
+export const LAST_BACKUP_KEY = 'poker-timer-last-confirmed-backup';
 const BACKUP_SNOOZE_KEY = 'poker-timer-backup-snooze-until';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -24,12 +25,12 @@ function readNumber(key: string): number | null {
   }
 }
 
-/** Timestamp (ms) of the last real backup export, or null if none was made. */
+/** Timestamp (ms) of the last user-confirmed backup, or null if none was confirmed. */
 export function getLastBackupAt(): number | null {
   return readNumber(LAST_BACKUP_KEY);
 }
 
-/** Records that a backup file was actually written. */
+/** Only call after the user confirms that they saved the validated file. */
 export function markBackupDone(now: number = Date.now()): void {
   try {
     localStorage.setItem(LAST_BACKUP_KEY, String(now));

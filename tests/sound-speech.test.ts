@@ -229,6 +229,42 @@ describe('Speech system (speech.ts)', () => {
     });
   });
 
+  describe('local speech fallback', () => {
+    const remote = { name: 'Anna', lang: 'de-DE', localService: false, default: true, voiceURI: 'remote' };
+    const installed = { name: 'Max', lang: 'de-AT', localService: true, default: false, voiceURI: 'local' };
+    const utteranceClass = window.SpeechSynthesisUtterance;
+    const speak = vi.mocked(window.speechSynthesis.speak);
+    const getVoices = vi.mocked(window.speechSynthesis.getVoices);
+    const announce = () => announceLevelChange(1, 999, 1998, undefined, mockT as never);
+
+    beforeEach(() => {
+      setSpeechLanguage('de');
+      window.SpeechSynthesisUtterance = class {} as typeof SpeechSynthesisUtterance;
+      speak.mockImplementation(utterance => utterance.onend?.(new Event('end') as SpeechSynthesisEvent));
+    });
+
+    afterEach(() => {
+      window.SpeechSynthesisUtterance = utteranceClass;
+      getVoices.mockReset();
+      speak.mockReset();
+    });
+
+    it('uses a matching installed voice even if the preferred voice is online', () => {
+      getVoices.mockReturnValue([remote, installed]);
+      announce();
+      expect(speak).toHaveBeenCalledWith(expect.objectContaining({ voice: installed, lang: 'de-AT' }));
+    });
+
+    it('skips missing or online voices without blocking later local announcements', () => {
+      getVoices.mockReturnValue([remote, { ...installed, lang: 'en-US' }]);
+      announce();
+      expect(speak).not.toHaveBeenCalled();
+      getVoices.mockReturnValue([installed]);
+      announce();
+      expect(speak).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // All announce* functions should not throw and should accept t() function
   describe('announce functions (no-throw contract)', () => {
     const simpleFunctions = [

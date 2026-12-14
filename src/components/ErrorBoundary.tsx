@@ -1,3 +1,4 @@
+import { sentryDsn } from '../monitoring/policy';
 import { Component } from 'react';
 import type { ReactNode, ErrorInfo } from 'react';
 
@@ -20,7 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('ErrorBoundary caught:', error, info.componentStack);
     // Report to Sentry if available (dynamic import — no bundle impact when DSN not set)
-    if (import.meta.env.VITE_SENTRY_DSN) {
+    if (sentryDsn) {
       void import('@sentry/react').then((Sentry) => {
         Sentry.captureException(error, { extra: { componentStack: info.componentStack } });
       }).catch(() => { /* Sentry not available */ });
@@ -71,7 +72,7 @@ export class SectionErrorBoundary extends Component<Props, SectionState> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('SectionErrorBoundary caught:', error, info.componentStack);
-    if (import.meta.env.VITE_SENTRY_DSN) {
+    if (sentryDsn) {
       void import('@sentry/react').then((Sentry) => {
         Sentry.captureException(error, { extra: { componentStack: info.componentStack } });
       }).catch(() => { /* Sentry not available */ });

@@ -13,11 +13,42 @@ test.describe('Data safety', () => {
     await expect(page.getByTestId('backup-export')).toBeVisible();
     await expect(page.getByTestId('backup-import-input')).toBeAttached();
 
-    // Export triggers a JSON download
+    const before = await page.getByTestId('last-backup').innerText();
+    // Export requests a JSON download without claiming the file is saved.
     const downloadPromise = page.waitForEvent('download');
     await page.getByTestId('backup-export').click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/\.json$/);
+    await expect(page.getByTestId('backup-download-status')).toContainText(download.suggestedFilename());
+    await expect(page.getByTestId('last-backup')).toHaveText(before);
+    await page.getByTestId('backup-confirm-saved').click();
+    await expect(page.getByTestId('last-backup')).not.toHaveText(before);
+  });
+
+  test('a blocked backup download never auto-restores or records a backup', async ({ page }) => {
+    await goToSetup(page);
+    const backup = await exportData(page);
+    const before = await page.getByTestId('last-backup').innerText();
+    await page.getByTestId('backup-import-input').setInputFiles({
+      name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
+    });
+    const request = page.getByTestId('backup-restore-download');
+    const confirm = page.getByTestId('backup-restore-confirm');
+    await expect(request).toBeVisible();
+    await expect(confirm).toHaveCount(0);
+    // Browsers can silently ignore a download request.
+    await page.evaluate(() => { HTMLAnchorElement.prototype.click = () => {}; });
+    await request.click();
+    await expect(page.getByTestId('backup-download-status')).toBeVisible();
+    await expect(confirm).toBeVisible();
+    await expect(page.getByTestId('last-backup')).toHaveText(before);
+
+    // A thrown error during retry must also invalidate the previous request.
+    await page.evaluate(() => { HTMLAnchorElement.prototype.click = () => { throw new Error('Blocked'); }; });
+    await request.click();
+    await expect(confirm).toHaveCount(0);
+    await expect(page.getByTestId('last-backup')).toHaveText(before);
+    await expect(page.getByRole('alertdialog')).toBeVisible();
   });
 });
 
@@ -48,9 +79,17 @@ for (const size of [1, 15, 220]) {
       await page.getByTestId('backup-import-input').setInputFiles({
         name: 'test.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
       });
-      if (!preExport) await page.getByRole('alertdialog').getByRole('checkbox').uncheck();
-      const saved = preExport ? page.waitForEvent('download') : undefined;
-      await Promise.all([page.waitForEvent('load'), page.getByTestId('backup-restore-confirm').click(), saved]);
+      if (preExport) {
+        const [file] = await Promise.all([
+          page.waitForEvent('download'), page.getByTestId('backup-restore-download').click(),
+        ]);
+        const previous = JSON.parse(await readFile(await file.path(), 'utf8'));
+        expect(previous.stores.history).toEqual([]);
+        await expect(page.getByTestId('backup-download-status')).toContainText(file.suggestedFilename());
+      } else {
+        await page.getByRole('alertdialog').getByRole('checkbox').uncheck();
+      }
+      await Promise.all([page.waitForEvent('load'), page.getByTestId('backup-restore-confirm').click()]);
       await expect(page.getByTestId('header-backup')).toBeVisible();
       await page.reload();
       const after = await exportData(page);

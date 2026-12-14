@@ -25,7 +25,7 @@ test.describe('PWA Basics', () => {
     expect(inputCount).toBeGreaterThanOrEqual(1);
   });
 
-  test('App shell renders offline after initial load', async ({ page, context }) => {
+  test('a complete tournament can run and finish offline after initial load', async ({ page, context }) => {
     await skipWizard(page);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
@@ -35,7 +35,21 @@ test.describe('PWA Basics', () => {
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
     await expect(page.getByTestId('quick-start-toggle-turbo')).toBeVisible();
 
-    // Restore online
+    await page.getByTestId('quick-start-toggle-turbo').click();
+    await page.getByTestId('quick-start-go-turbo').click();
+    const play = page.getByTestId('play-pause');
+    await play.click();
+    await expect(play).toHaveAttribute('aria-pressed', 'true');
+    await play.click();
+    const out = page.getByText('Raus', { exact: true });
+    await expect(out).toHaveCount(8);
+    for (let i = 0; i < 7; i++) await out.first().click();
+    await expect(page.getByTestId('result-back')).toBeEnabled();
+    await page.getByTestId('result-back').click();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByTestId('header-more').click();
+    await page.getByTestId('header-menu-history').click();
+    await expect(page.getByRole('dialog')).toContainText('Spieler 8');
     await context.setOffline(false);
   });
 

@@ -2,9 +2,11 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.9.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.10.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
+
+- [Ausbauplan und Messwerte](docs/ausbauplan-7.10.md) · [Produktvergleich](docs/produktvergleich-7.10.md)
 
 - `docs/architecture.md` — Projektstruktur, Muster, Storage, Feature-Details, Testdateien (bei strukturellen Änderungen pflegen)
 - `docs/7mpx-v1.md` — Austauschformat für Teilen-Links (`#7mpx=`); additive optionale Felder lassen `v: 1`
@@ -20,8 +22,8 @@ React 19 · TypeScript ~5.9 strict (inkl. `exactOptionalPropertyTypes`) · Vite 
 npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run lint         # ESLint
-npm run test         # Vitest (1542 Tests, 34 Dateien)
-npx playwright test  # 44 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1592 Tests, 37 Dateien)
+npx playwright test  # 58 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -56,6 +58,10 @@ CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, d
 Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/Tests, Feature-Tabelle DE+EN, Testzahl), **CLAUDE.md** (Version, Testzahl, Gotchas — kurz halten, < 100 Zeilen), **docs/architecture.md** (neue Dateien, Module, Tests, Feature-Details). 7MPX-Änderungen zusätzlich in `docs/7mpx-v1.md`.
 
 ## Gotchas
+
+- Vor der Datenbank den Schreibzugriff über `directorLock.ts` sichern. TV und explizit gekoppelte Zweitgeräte laufen ohne eigene Turnierdatenbank. Externe Messung nur mit `VITE_MONITORING=true` und passender Zielkonfiguration.
+- Neue Runden über `startPlan.ts` und `collectStartIssues` vorbereiten. Wiederaufnahme übernimmt stattdessen den Spielstand. Einsatz und gezogenes Mystery-Los getrennt halten.
+- Vorab-Download und bestätigte Sicherung unterscheiden. Bei fehlgeschlagenem Abschluss muss der erneute Versuch im aktiven Ergebnisdialog bleiben.
 
 - Base-Pfad nur über `VITE_BASE_PATH`, nie in `index.html` hart kodieren.
 - Playwright nutzt `npm run preview` (= `dist/`) und einen laufenden Server weiter — vor E2E immer `npm run build`.

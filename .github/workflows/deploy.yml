@@ -120,6 +120,9 @@ jobs:
           e2e/league-live.spec.ts
           e2e/tournament-flow.spec.ts
           e2e/data-safety.spec.ts
+          e2e/local-director.spec.ts
+          e2e/pwa.spec.ts
+          e2e/display-modes.spec.ts
           --project=chromium
           --project=webkit
           --workers=1
@@ -155,7 +158,7 @@ jobs:
       contents: read
       pages: read
     # Required secrets:
-    #   VITE_SENTRY_DSN — Sentry DSN for error reporting (optional, monitoring disabled if not set)
+    #   VITE_SENTRY_DSN — inactive unless the build also explicitly opts into VITE_MONITORING=true
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: [quality, e2e]

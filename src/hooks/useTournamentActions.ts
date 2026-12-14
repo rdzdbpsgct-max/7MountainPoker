@@ -1,6 +1,12 @@
 import { useCallback, useRef, useEffect } from 'react';
 import type { TournamentConfig, TableMove, TournamentEvent } from '../domain/types';
 import {
+  canReEntry,
+  canReinstate,
+  isLateRegistrationOpen,
+  isPlayerNameTaken,
+  shiftEliminationPlaces,
+  remainingMysteryPool,
   computeNextPlacement,
   drawMysteryBounty,
   removePlayerFromTable,
@@ -22,7 +28,7 @@ import {
   announceMysteryBounty,
 } from '../domain/speech';
 import type { TranslationKey } from '../i18n/translations';
-import { togglePlayerPaid as togglePaid } from '../domain/settlement';
+import { cents, fromCents, togglePlayerPaid as togglePaid } from '../domain/settlement';
 
 type TranslationFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
@@ -93,7 +99,7 @@ export function useTournamentActions({
     pushUndo('undo.actions.clearStacks');
     setConfig((prev) => ({
       ...prev,
-      players: prev.players.map((p) => ({ ...p, chips: undefined })),
+      players: prev.players.map((p) => ({ ...p, chips: undefined, chipsBeforeElimination: undefined })),
     }));
   }, [setConfig, pushUndo]);
 
@@ -169,102 +175,77 @@ export function useTournamentActions({
     onAppendEvent(createEvent('dealer_advanced', currentLevelIndex, {}));
   }, [setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
 
-  // --- Late registration: add player during tournament ---
-  const addLatePlayer = useCallback(() => {
-    pushUndo('undo.actions.lateRegistration');
-    const playerNumber = config.players.length + 1;
-    const name = t('playerManager.playerN', { n: playerNumber });
-    const newId = generatePlayerId();
-    setConfig((prev) => {
-      const newPlayer = {
-        id: newId,
-        name,
-        rebuys: 0,
-        addOn: false,
-        status: 'active' as const,
-        placement: null,
-        eliminatedBy: null,
-        knockouts: 0,
-      };
-      const updatedPlayers = [...prev.players, newPlayer];
+  // Commit an admission only when the player can be seated. Failed attempts
+  // must not change the prize pool or leave events and undo entries behind.
+  const admitPlayer = useCallback((
+    players: TournamentConfig['players'], playerId: string, action: string, event: TournamentEvent,
+  ) => {
+    let tables = config.tables;
+    if (tables?.length) {
+      const result = seatPlayerAtSmallestTable(tables, players, playerId);
+      if (!result) return;
+      tables = result.tables;
+    }
+    const tracked = event.type !== 'player_reinstated' && config.players.some(p => p.chips !== undefined);
+    const seatedPlayers = tracked
+      ? players.map(p => p.id === playerId ? { ...p, chips: config.startingChips } : p)
+      : players;
+    pushUndo(action);
+    setConfig(prev => ({ ...prev, players: seatedPlayers, tables }));
+    onAppendEvent(event);
+  }, [config.tables, config.players, config.startingChips, onAppendEvent, pushUndo, setConfig]);
 
-      // Seat at table with fewest active players (multi-table mode)
-      let updatedTables = prev.tables;
-      if (updatedTables && updatedTables.length > 0) {
-        const result = seatPlayerAtSmallestTable(updatedTables, updatedPlayers, newId);
-        if (result) {
-          updatedTables = result.tables;
-        }
-      }
+  const addLatePlayer = useCallback((inputName?: string) => {
+    if (!isLateRegistrationOpen(config, currentLevelIndex, config.levels)) return;
+    const name = inputName === undefined
+      ? t('playerManager.playerN', { n: config.players.length + 1 })
+      : inputName.trim().slice(0, 50);
+    if (!name || isPlayerNameTaken(name, config.players)) return;
+    const id = generatePlayerId();
+    const players = [...shiftEliminationPlaces(config.players), {
+      id, name, rebuys: 0, addOn: false, status: 'active' as const,
+      placement: null, eliminatedBy: null, knockouts: 0,
+    }];
+    admitPlayer(players, id, 'undo.actions.lateRegistration',
+      createEvent('late_registration', currentLevelIndex, { playerId: id, playerName: name }));
+  }, [admitPlayer, config, currentLevelIndex, t]);
 
-      return { ...prev, players: updatedPlayers, tables: updatedTables };
-    });
-    onAppendEvent(createEvent('late_registration', currentLevelIndex, { playerId: newId, playerName: name }));
-  }, [config.players.length, t, setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
-
-  // --- Re-Entry handler ---
   const handleReEntry = useCallback((playerId: string) => {
-    pushUndo('undo.actions.reEntry');
-    setConfig((prev) => {
-      const newPlayers = reEnterPlayer(prev.players, playerId);
-      if (newPlayers === prev.players) return prev;
+    if (!isLateRegistrationOpen(config, currentLevelIndex, config.levels)) return;
+    const player = config.players.find(p => p.id === playerId);
+    if (!player || !canReEntry(player, config.rebuy, config.players)) return;
+    const players = reEnterPlayer(config.players, playerId);
+    if (players === config.players) return;
+    const id = players[players.length - 1]!.id;
+    admitPlayer(players, id, 'undo.actions.reEntry',
+      createEvent('re_entry', currentLevelIndex, { playerId: id, originalPlayerId: player.originalPlayerId ?? player.id }));
+  }, [admitPlayer, config, currentLevelIndex]);
 
-      // Find the newly added player (last one)
-      const newPlayer = newPlayers[newPlayers.length - 1];
-
-      // Seat at table with fewest active players (multi-table mode)
-      let updatedTables = prev.tables;
-      if (updatedTables && updatedTables.length > 0 && newPlayer) {
-        const result = seatPlayerAtSmallestTable(updatedTables, newPlayers, newPlayer.id);
-        if (result) {
-          updatedTables = result.tables;
-        }
-      }
-
-      return { ...prev, players: newPlayers, tables: updatedTables };
-    });
-    onAppendEvent(createEvent('re_entry', currentLevelIndex, { playerId, originalPlayerId: playerId }));
-  }, [setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
-
-  // --- Reinstate (undo elimination) handler ---
   const reinstatePlayer = useCallback((playerId: string) => {
-    pushUndo('undo.actions.reinstate');
-    setConfig((prev) => {
-      const player = prev.players.find((p) => p.id === playerId);
-      if (!player || player.status !== 'eliminated') return prev;
-
-      const killedBy = player.eliminatedBy;
-      const reinstatedPlacement = player.placement;
-
-      const updated = prev.players.map((p) => {
-        if (p.id === playerId) {
-          return { ...p, status: 'active' as const, placement: null, eliminatedBy: null };
-        }
-        if (killedBy && p.id === killedBy) {
-          return { ...p, knockouts: Math.max(0, p.knockouts - 1) };
-        }
-        if (p.status === 'eliminated' && reinstatedPlacement != null && p.placement != null && p.placement > reinstatedPlacement) {
-          return { ...p, placement: p.placement - 1 };
-        }
-        return p;
-      });
-
-      // Re-seat reinstated player at the table with fewest active players
-      let updatedTables = prev.tables;
-      if (updatedTables && updatedTables.length > 0) {
-        const result = seatPlayerAtSmallestTable(updatedTables, updated, playerId);
-        if (result) {
-          updatedTables = result.tables;
-        }
+    const player = config.players.find(p => p.id === playerId);
+    if (!player || !canReinstate(player, config.players)) return;
+    const award = config.bounty.type === 'mystery' ? player.mysteryBountyAward ?? 0 : config.bounty.amount;
+    const players = shiftEliminationPlaces(config.players, player.placement).map(p => {
+      if (p.id === playerId) {
+        return {
+          ...p, status: 'active' as const, placement: null, eliminatedBy: null,
+          eliminatedAt: undefined, mysteryBountyAward: undefined,
+          chips: p.chipsBeforeElimination ?? p.chips, chipsBeforeElimination: undefined,
+        };
       }
-
-      return { ...prev, players: updated, tables: updatedTables };
+      if (p.id === player.eliminatedBy) {
+        return {
+          ...p, knockouts: Math.max(0, p.knockouts - 1),
+          bountyEarned: fromCents(Math.max(0, cents(p.bountyEarned ?? 0) - (config.bounty.enabled ? cents(award) : 0))),
+        };
+      }
+      return p;
     });
-    onAppendEvent(createEvent('player_reinstated', currentLevelIndex, { playerId }));
-  }, [setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
+    admitPlayer(players, playerId, 'undo.actions.reinstate',
+      createEvent('player_reinstated', currentLevelIndex, { playerId }));
+  }, [admitPlayer, config, currentLevelIndex]);
 
   // --- Eliminate player handler ---
-  const lastMysteryDrawRef = useRef<number | null>(null);
   const pendingTableMovesRef = useRef<TableMove[]>([]);
   const pendingDissolutionRef = useRef<string | null>(null);
   const eliminatePlayer = useCallback((playerId: string, eliminatedBy: string | null) => {
@@ -282,21 +263,23 @@ export function useTournamentActions({
       placement: actualPlacement,
     }));
 
-    // Mystery bounty: draw from pool if applicable
-    let updatedBounty = prev.bounty;
-    if (prev.bounty.enabled && prev.bounty.type === 'mystery' && prev.bounty.mysteryPool && prev.bounty.mysteryPool.length > 0 && eliminatedBy) {
-      const draw = drawMysteryBounty(prev.bounty.mysteryPool);
-      lastMysteryDrawRef.current = draw.amount;
-      updatedBounty = { ...prev.bounty, amount: draw.amount, mysteryPool: draw.remainingPool };
-    }
-
+    // Keep the entry fee and the initial pool unchanged. Undo and recovery
+    // both restore player snapshots, including the prize drawn for this KO.
+    const pool = prev.bounty.enabled && prev.bounty.type === 'mystery' && eliminatedBy
+      ? remainingMysteryPool(prev.bounty, prev.players)
+      : [];
+    const mysteryBountyAward = pool.length ? drawMysteryBounty(pool).amount : undefined;
+    const bountyInc = !prev.bounty.enabled ? 0
+      : prev.bounty.type === 'mystery' ? mysteryBountyAward ?? 0 : prev.bounty.amount;
     const updatedPlayers = prev.players.map((p) => {
       if (p.id === playerId) {
-        return { ...p, status: 'eliminated' as const, placement: actualPlacement, eliminatedBy, eliminatedAt: Date.now(), chips: p.chips !== undefined ? 0 : undefined };
+        return {
+          ...p, status: 'eliminated' as const, placement: actualPlacement, eliminatedBy, mysteryBountyAward,
+          eliminatedAt: Date.now(), chipsBeforeElimination: p.chips, chips: p.chips !== undefined ? 0 : undefined,
+        };
       }
       if (eliminatedBy && p.id === eliminatedBy) {
-        const bountyInc = updatedBounty.enabled ? (updatedBounty.amount ?? 0) : 0;
-        return { ...p, knockouts: p.knockouts + 1, bountyEarned: (p.bountyEarned ?? 0) + bountyInc };
+        return { ...p, knockouts: p.knockouts + 1, bountyEarned: fromCents(cents(p.bountyEarned ?? 0) + cents(bountyInc)) };
       }
       return p;
     });
@@ -312,9 +295,10 @@ export function useTournamentActions({
 
       // Check dissolution: dissolve tables below threshold
       let tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
-      while (tableToDissolve) {
+      while (tableToDissolve && !shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
         pendingDissolutionRef.current = tableToDissolve.name;
         const dissResult = dissolveTable(updatedTables, updatedPlayers, tableToDissolve.id);
+        if (dissResult.skipped.length) break;
         updatedTables = dissResult.tables;
         allMoves.push(...dissResult.moves);
         tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
@@ -344,20 +328,13 @@ export function useTournamentActions({
 
     setConfig(current => ({
       ...current,
-      bounty: updatedBounty,
       players: updatedPlayers,
       tables: updatedTables,
     }));
-  }, [config, setConfig, pushUndo]);
-
-  // Voice: Mystery bounty draw
-  useEffect(() => {
-    if (mode !== 'game' || !settings.voiceEnabled) return;
-    if (lastMysteryDrawRef.current !== null) {
-      announceMysteryBounty(lastMysteryDrawRef.current, t);
-      lastMysteryDrawRef.current = null;
+    if (mysteryBountyAward !== undefined && mode === 'game' && settings.voiceEnabled) {
+      announceMysteryBounty(mysteryBountyAward, t);
     }
-  }, [mode, settings.voiceEnabled, config.bounty, t]);
+  }, [config, setConfig, pushUndo, mode, settings.voiceEnabled, t]);
 
   // Process pending table moves from elimination handler (dissolution, balance, merge)
   useEffect(() => {

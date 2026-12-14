@@ -1,4 +1,4 @@
-import { createFullBackup, parseFullBackup, restoreFullBackup } from '../src/domain/cloudExport';
+import { createFullBackup, exportFullBackup, parseFullBackup, requestBackupDownload, restoreFullBackup } from '../src/domain/cloudExport';
 import { fallbackStores, fallbackUpdatedAt, storageMode, getCached, initStorage, resetStorage, setCached } from '../src/domain/storage';
 import { defaultConfig, defaultSettings, loadCheckpoint, saveCheckpoint } from '../src/domain/logic';
 import { getLastBackupAt } from '../src/domain/dataSafety';
@@ -17,6 +17,43 @@ function backupWithResults(count: number) {
 beforeEach(async () => {
   localStorage.clear();
   await initStorage();
+});
+
+describe('backup download requests', () => {
+  beforeEach(() => {
+    vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:backup'), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('only offers confirmation for a restorable file and ignores old download-attempt dates', () => {
+    localStorage.setItem('poker-timer-last-backup', String(Date.now()));
+    const file = exportFullBackup('7.10');
+    const result = requestBackupDownload(file);
+    expect(result).toEqual({ filename: file.filename, exportedAt: Date.parse(JSON.parse(file.content)._exportedAt) });
+    expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledOnce();
+    expect(getLastBackupAt()).toBeNull();
+  });
+
+  it('keeps invalid legacy data downloadable without offering it as a valid backup', () => {
+    setCached('config', { ...defaultConfig(), name: 'Legacy', levels: [] });
+    const file = exportFullBackup('7.10');
+    expect(JSON.parse(file.content).stores.config).toMatchObject({ name: 'Legacy', levels: [] });
+    expect(requestBackupDownload(file).exportedAt).toBeNull();
+    expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledOnce();
+    expect(getLastBackupAt()).toBeNull();
+  });
+
+  it('reports a blocked attempt and releases the temporary URL', () => {
+    vi.mocked(HTMLAnchorElement.prototype.click).mockImplementation(() => { throw new Error('Blocked'); });
+    expect(() => requestBackupDownload(exportFullBackup('7.10'))).toThrow('Blocked');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:backup');
+    expect(getLastBackupAt()).toBeNull();
+  });
 });
 
 it('rejects unknown versions, wrong collections, broken IDs, links and amounts', () => {

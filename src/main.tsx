@@ -1,11 +1,14 @@
 import { StrictMode, lazy, Suspense, useEffect, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import './index.css'
 import { ThemeProvider } from './theme'
 import { LanguageProvider, useTranslation, t } from './i18n'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import App from './App.tsx'
-import { initStorage } from './domain/storage'
+import { initStorage, closeStorageForNavigation } from './domain/storage'
+import { runDirector } from './domain/directorLock'
+import { sentryDsn, vercelMonitoring } from './monitoring/policy'
+import { setCurrentLanguage } from './i18n/translations'
 import { requestPersistentStorage } from './domain/dataSafety'
 import { installAudioResumeListeners } from './domain/audioContext'
 import { trackSessionStarted } from './domain/monetizationTelemetry'
@@ -33,12 +36,11 @@ const isPairingWindow = hash.startsWith('#display=') || hash.startsWith('#remote
 if (isPairingWindow) history.replaceState(null, '', window.location.pathname + window.location.search);
 clearHostSession();
 
-const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
-if (sentryDsn && import.meta.env.PROD && !isLocalDisplayWindow && !isPairingWindow) {
+function scheduleSentry(dsn: string) {
   const initSentryOnIdle = () => {
     import('./monitoring/initSentry')
       .then(({ initSentry }) => initSentry({
-        dsn: sentryDsn,
+        dsn,
         environment: import.meta.env.VITE_DEPLOY_ENV,
       }))
       .catch(() => {
@@ -57,7 +59,7 @@ if (sentryDsn && import.meta.env.PROD && !isLocalDisplayWindow && !isPairingWind
   }
 }
 
-function renderApp() {
+function renderApp(protectedByLock = true) {
   // Lazy-loaded inside renderApp to avoid top-level component declarations
   // in the entry-point file (react-refresh/only-export-components).
   const TVDisplayWindow = lazy(() =>
@@ -82,7 +84,7 @@ function renderApp() {
     const [enabled, setEnabled] = useState(false);
 
     useEffect(() => {
-      if (!import.meta.env.PROD || !import.meta.env.VITE_VERCEL_HOST || isLocalDisplayWindow || isPairingWindow) return;
+      if (!vercelMonitoring) return;
       // Delay monitoring bundle loading to protect initial render performance.
       const id = window.setTimeout(() => setEnabled(true), 2000);
       return () => window.clearTimeout(id);
@@ -97,7 +99,18 @@ function renderApp() {
     );
   }
 
-  createRoot(document.getElementById('root')!).render(
+  function LockWarning() {
+    const { t } = useTranslation();
+    return (
+      <aside role="alert" className="p-3 text-center bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+        {t('storage.noLock')}
+      </aside>
+    );
+  }
+
+  installAudioResumeListeners();
+  const root = createRoot(document.getElementById('root')!);
+  root.render(
     <StrictMode>
       <ErrorBoundary>
         <ThemeProvider>
@@ -118,6 +131,7 @@ function renderApp() {
                 <InvalidInvite />
               ) : (
                 <>
+                  {!protectedByLock && <LockWarning />}
                   <App />
                   <DeferredMonitoring />
                 </>
@@ -127,51 +141,66 @@ function renderApp() {
         </ThemeProvider>
       </ErrorBoundary>
     </StrictMode>,
-  )
+  );
+  return root;
 }
 
-// Initialize IndexedDB storage before mounting React.
-// Typically completes in <50ms. Falls back to localStorage if unavailable.
-// Display a retry option without mounting autosave against an empty cache.
-function showBootMessage(failed: boolean) {
+// Offer a retry without mounting autosave against an empty or stale cache.
+function showBootMessage(key: 'storage.wait' | 'storage.bootFailed' | 'storage.anotherWindow') {
+  try {
+    setCurrentLanguage(localStorage.getItem('poker-timer-language') === 'en' ? 'en' : 'de');
+  } catch { /* The browser may deny access to local storage. */ }
   const root = document.getElementById('root')!;
+  const panel = document.createElement('main');
+  panel.className = 'mx-auto max-w-lg p-6 text-center space-y-4 rounded-xl bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100';
+  if (key === 'storage.anotherWindow') panel.dataset.testid = 'another-window';
   const message = document.createElement('p');
-  message.setAttribute('role', failed ? 'alert' : 'status');
-  message.textContent = t(failed ? 'storage.bootFailed' : 'storage.wait');
+  message.setAttribute('role', key === 'storage.wait' ? 'status' : 'alert');
+  message.textContent = t(key);
   const retry = document.createElement('button');
   retry.className = 'min-h-11 px-4 underline';
   retry.textContent = t('storage.retry');
   retry.onclick = () => window.location.reload();
-  root.replaceChildren(message, retry);
+  panel.append(message, retry);
+  root.replaceChildren(panel);
 }
-const STORAGE_INIT_TIMEOUT_MS = 5000;
-let appRendered = false;
 
-function renderAppOnce() {
-  if (appRendered) return;
-  appRendered = true;
-  installAudioResumeListeners();
-  if (!isPairingWindow && !isLocalDisplayWindow) trackSessionStarted();
+if (isLocalDisplayWindow || isPairingWindow) {
+  // Secondary windows receive state from the host. Do not run database migrations.
   renderApp();
-}
-
-const timeoutId = window.setTimeout(() => {
-  showBootMessage(false);
-}, STORAGE_INIT_TIMEOUT_MS);
-
-initStorage()
-  .then(() => {
-    window.clearTimeout(timeoutId);
-    renderAppOnce();
-    // Installed apps get persistent storage silently in Chromium — protects
-    // leagues/history from eviction. Browsers in tab mode are asked later,
-    // after a tournament finished (see App.tsx), to avoid an early prompt.
-    if (window.matchMedia?.('(display-mode: standalone)').matches) {
-      void requestPersistentStorage();
-    }
-  })
-  .catch((err) => {
-    window.clearTimeout(timeoutId);
-    console.warn('[storage] init failed:', err);
-    showBootMessage(true);
+} else {
+  let root: Root | undefined;
+  let loading: Promise<void> | undefined;
+  let retired = false;
+  void runDirector({
+    blocked: () => showBootMessage('storage.anotherWindow'),
+    reload: () => window.location.reload(),
+    start(protectedByLock) {
+      const timeout = window.setTimeout(() => {
+        if (!retired) showBootMessage('storage.wait');
+      }, 5000);
+      loading = initStorage()
+        .then(() => {
+          if (retired) return;
+          if (sentryDsn) scheduleSentry(sentryDsn);
+          trackSessionStarted();
+          root = renderApp(protectedByLock);
+          // Installed apps can request storage persistence without an early prompt.
+          if (window.matchMedia?.('(display-mode: standalone)').matches) {
+            void requestPersistentStorage();
+          }
+        })
+        .catch(error => {
+          console.warn('[storage] init failed:', error);
+          if (!retired) showBootMessage('storage.bootFailed');
+        })
+        .finally(() => window.clearTimeout(timeout));
+    },
+    async retire() {
+      retired = true;
+      root?.unmount();
+      await loading;
+      await closeStorageForNavigation();
+    },
   });
+}

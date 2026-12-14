@@ -26,6 +26,8 @@ interface Props {
   addOn: AddOnConfig;
   tournamentResult: TournamentResult | null;
   onBackToSetup: () => void;
+  saving?: boolean | undefined;
+  onRetry?: (() => void) | undefined;
   currency?: Currency | undefined;
   events?: TournamentEvent[] | undefined;
 }
@@ -40,6 +42,8 @@ export function TournamentFinishedContainer({
   addOn,
   tournamentResult,
   onBackToSetup,
+  saving,
+  onRetry,
   currency,
   events,
 }: Props) {
@@ -55,6 +59,8 @@ export function TournamentFinishedContainer({
         addOn={addOn}
         tournamentResult={tournamentResult}
         onBackToSetup={onBackToSetup}
+        saving={saving}
+        onRetry={onRetry}
         currency={currency}
         events={events}
       />

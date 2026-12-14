@@ -2,7 +2,8 @@ import { useMemo, lazy, Suspense } from 'react';
 import type { TournamentConfig, Settings } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useTranslation } from '../i18n';
-import { computeBlindStructureSummary, estimatePlayedLevels, estimateDuration, formatBlindStructureAsCSV } from '../domain/logic';
+import { sentryDsn, vercelMonitoring } from '../monitoring/policy';
+import { openingSummary, computeBlindStructureSummary, estimatePlayedLevels, estimateDuration, formatBlindStructureAsCSV } from '../domain/logic';
 import { LoadingFallback } from './LoadingFallback';
 import { SetupAudioSection } from './SetupAudioSection';
 const SetupQRCode = lazy(() => import('./SetupQRCode').then(m => ({ default: m.SetupQRCode })));
@@ -18,7 +19,8 @@ interface Props {
 }
 
 export function SetupTabReview({ config, settings, onSettingsChange, onShowCustomAudio, startErrors, onSwitchToGame, onTabChange }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const plan = useMemo(() => openingSummary(config), [config]);
   const cs = CURRENCY_SYMBOLS[config.currency ?? 'EUR'];
 
   const blindSummary = useMemo(() => {
@@ -27,19 +29,16 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
   }, [config.levels, t]);
 
   const duration = useMemo(() => {
-    const playedLevels = estimatePlayedLevels(config.levels, config.players.length, config.startingChips);
+    const playedLevels = estimatePlayedLevels(config.levels, plan.count, config.startingChips);
     const seconds = estimateDuration(playedLevels);
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.round((seconds % 3600) / 60);
     if (hours > 0) return `~${hours}h ${minutes}m`;
     return `~${minutes}m`;
-  }, [config.levels, config.players.length, config.startingChips]);
+  }, [config.levels, plan.count, config.startingChips]);
 
-  const prizepool = useMemo(() => {
-    return config.players.length * config.buyIn;
-  }, [config.players.length, config.buyIn]);
-
-  const tables = config.tables?.filter(tbl => tbl.status === 'active').length ?? 1;
+  const tables = config.tables?.length || 1;
+  const money = (value: number) => value.toLocaleString(language === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cs;
   const canStart = startErrors.length === 0;
 
   return (
@@ -52,15 +51,29 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
       <div className="bg-gray-100/80 dark:bg-gray-800/40 backdrop-blur-sm border border-gray-200 dark:border-gray-700/40 rounded-xl p-4 space-y-1">
         <Row label={t('setup.reviewName' as Parameters<typeof t>[0])} value={config.name || '\u2014'} onClick={() => onTabChange(0)} />
         <Row label={t('setup.reviewBuyIn' as Parameters<typeof t>[0])} value={`${config.buyIn} ${cs}`} onClick={() => onTabChange(0)} />
-        <Row label={t('setup.reviewPlayers' as Parameters<typeof t>[0])} value={String(config.players.length)} onClick={() => onTabChange(1)} />
-        <Row label={t('setup.reviewTables' as Parameters<typeof t>[0])} value={String(tables)} onClick={() => onTabChange(1)} />
+        <Row label={t('setup.reviewPlayers' as Parameters<typeof t>[0])} value={String(plan.count)} onClick={() => onTabChange(1)} />
+        <Row label={t('setup.reviewTables' as Parameters<typeof t>[0])} value={config.tables?.length ? `${tables} · ${t('setup.places', { n: plan.seats ?? 0 })}` : String(tables)} onClick={() => onTabChange(1)} />
         <Row label={t('setup.reviewLevels' as Parameters<typeof t>[0])} value={blindSummary} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewDuration' as Parameters<typeof t>[0])} value={duration} onClick={() => onTabChange(2)} />
-        <Row label={t('setup.reviewPrizepool' as Parameters<typeof t>[0])} value={`${prizepool} ${cs}`} onClick={() => onTabChange(0)} />
         <Row label={t('setup.reviewRebuy' as Parameters<typeof t>[0])} value={config.rebuy?.enabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewBounty' as Parameters<typeof t>[0])} value={config.bounty?.enabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewSound' as Parameters<typeof t>[0])} value={settings.soundEnabled ? '\u2713' : '\u2014'} onClick={() => document.getElementById('setup-audio')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
       </div>
+
+      <section aria-labelledby="opening-ledger" className="rounded-xl border border-gray-200 dark:border-gray-700/40 p-4">
+        <h3 id="opening-ledger" className="font-semibold text-gray-900 dark:text-white">{t('setup.startLedger')}</h3>
+        <Row label={t('setup.entryFees')} value={money(plan.gross)} onClick={() => onTabChange(0)} />
+        {config.bounty.enabled && <Row label={t('setup.bountyFees')} value={money(plan.bounties)} onClick={() => onTabChange(2)} />}
+        <div className="flex items-center justify-between gap-2 min-h-11 font-semibold text-sm text-[var(--accent-text)]">
+          <span>{t('setup.initialCash')}</span>
+          <span className="tabular-nums">{money(plan.collect)}</span>
+        </div>
+        <div className="border-t border-gray-200 dark:border-gray-700">
+          {plan.rake > 0 && <Row label={t('setup.fee')} value={money(-plan.rake)} onClick={() => onTabChange(2)} />}
+          {plan.contribution > 0 && <Row label={t('setup.payoutBoost')} value={money(plan.contribution)} onClick={() => onTabChange(2)} />}
+          <Row label={t('setup.reviewPrizepool')} value={money(plan.net)} onClick={() => onTabChange(2)} />
+        </div>
+      </section>
 
       {/* Audio & announcements incl. sound test — checked right before starting */}
       <SetupAudioSection settings={settings} onSettingsChange={onSettingsChange} onShowCustomAudio={onShowCustomAudio} />
@@ -114,7 +127,7 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
       <div className="space-y-2">
         <button
           onClick={() => window.print()}
-          className="w-full px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
+          className="w-full min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
         >
           {t('print.button')}
         </button>
@@ -129,7 +142,7 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
             a.click();
             URL.revokeObjectURL(url);
           }}
-          className="w-full px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
+          className="w-full min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
         >
           {t('setup.exportBlinds')}
         </button>
@@ -142,9 +155,10 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         <summary className="min-h-11 cursor-pointer py-3">{t('footer.privacy')}</summary>
         <div className="space-y-2 pb-3">
           <p>{t('privacy.local')}</p>
+          {!vercelMonitoring && !sentryDsn && <p>{t('privacy.noMonitoring')}</p>}
           <p>{t('privacy.pair')}</p>
-          {import.meta.env.PROD && import.meta.env.VITE_VERCEL_HOST && <p>{t('privacy.vercel')}</p>}
-          {import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN && <p>{t('privacy.errors')}</p>}
+          {vercelMonitoring && <p>{t('privacy.vercel')}</p>}
+          {sentryDsn && <p>{t('privacy.errors')}</p>}
         </div>
       </details>
 
@@ -166,10 +180,10 @@ function Row({ label, value, onClick }: { label: string; value: string; onClick:
   return (
     <button
       onClick={onClick}
-      className="w-full flex justify-between items-center py-2 px-2 -mx-2 rounded-lg hover:bg-gray-200/50 dark:hover:bg-gray-700/30 transition-colors text-left group"
+      className="w-full min-h-11 flex justify-between gap-2 items-center py-2 px-2 -mx-2 rounded-lg hover:bg-gray-200/50 dark:hover:bg-gray-700/30 transition-colors text-left group"
     >
       <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
-      <span className="text-sm text-gray-800 dark:text-gray-200 font-medium flex items-center gap-1">
+      <span className="text-sm text-gray-800 dark:text-gray-200 font-medium flex items-center gap-1 text-right wrap-anywhere tabular-nums">
         {value}
         <svg className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 group-hover:text-[var(--accent-500)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />

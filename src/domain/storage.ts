@@ -258,6 +258,13 @@ export async function initStorage(): Promise<void> {
   ready = true;
 }
 
+/** Stop this document from issuing any more writes before handing off to another window. */
+export async function closeStorageForNavigation(): Promise<void> {
+  replacing = true;
+  await pending;
+  db?.close();
+}
+
 /**
  * Reset storage state. Used in tests to ensure clean state between test runs.
  * Closes the IndexedDB connection so the database can be deleted cleanly.

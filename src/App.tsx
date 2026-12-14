@@ -564,6 +564,7 @@ function App() {
     showRemoteControl,
     setShowRemoteControl,
     startRemoteHost,
+    stopRemoteHost,
   } = useRemoteHostBridge({
     tournamentId: session.id,
     mode,
@@ -660,24 +661,31 @@ function App() {
   });
 
   const savedResult = useRef<typeof finishedResult>(null);
-  const [failedId, setFailedId] = useState<string | null>(null);
+  const [written, setWritten] = useState<typeof finishedResult>(null);
+  const [failed, setFailed] = useState<typeof finishedResult>(null);
+  const finishPending = mode === 'game' && tournamentFinished && (!finishedResult || finishedResult !== written);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (mode !== 'game' || !tournamentFinished || !finishedResult ||
         finishedResult.id !== session.id || savedResult.current === finishedResult) return;
     savedResult.current = finishedResult;
     void finalizeTournament(finishedResult, config, n => t('league.editor.gameDayLabel', { n }))
-      .then(() => { void requestPersistentStorage(); })
-      .catch(() => setFailedId(finishedResult.id));
+      .then(() => {
+        if (savedResult.current === finishedResult) setWritten(finishedResult);
+        void requestPersistentStorage();
+      })
+      .catch(() => {
+        if (savedResult.current === finishedResult) setFailed(finishedResult);
+      });
   }, [mode, tournamentFinished, finishedResult, session.id, config, t, attempt]);
 
-  // Warn before navigating away during active tournament
+  // Keep the recovery point protected until the whole result transaction commits.
   useEffect(() => {
-    if (mode !== 'game' || tournamentFinished) return;
+    if (mode !== 'game' || (tournamentFinished && !finishPending)) return;
     const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
-  }, [mode, tournamentFinished]);
+  }, [mode, tournamentFinished, finishPending]);
 
   // Game events: victory sound/pause, bubble/ITM effects
   const { showItmFlash, reset: resetGameEvents } = useGameEvents({
@@ -747,7 +755,7 @@ function App() {
     handleRestart,
     handleExitToSetup,
   } = useTournamentModeTransitions({
-    state: { config, settings, pendingCheckpoint },
+    state: { config, settings, pendingCheckpoint, finishPending },
     timer,
     t,
     setters: {
@@ -860,10 +868,21 @@ function App() {
     switchToGame();
   }, [startErrors, switchToGame]);
 
+  const handleStartOnlinePairing = () => {
+    if (!canUseRemoteControl) {
+      modals.setShowShareHub(false);
+      setShowRemoteControl(false);
+      openFeatureGate('remoteControl');
+      return;
+    }
+    trackFeatureUsed('remoteControl', 'game');
+    startRemoteHost();
+  };
+
   const headerCallbacks = useAppHeaderCallbacks(
     {
       mode, setMode, modals, canUseSeries, openFeatureGate,
-      remoteHostRef, startRemoteHost, tournamentFinished,
+      openRemoteControl: () => setShowRemoteControl(true), tournamentFinished,
       startTournament: startTournamentValidated,
     },
     { setSettings, handleExitToSetup },
@@ -888,7 +907,7 @@ function App() {
         </button>
       )}
       {/* Never tempt a reload mid-tournament — the banner waits until the game is over. */}
-      {updateAvailable && !(mode === 'game' && !tournamentFinished) && (
+      {updateAvailable && !finishPending && !(mode === 'game' && !tournamentFinished) && (
         <div className="bg-amber-100 dark:bg-amber-900/30 border-b border-amber-300 dark:border-amber-700/50 px-4 py-2 flex items-center justify-center gap-3 text-sm">
           <span className="text-amber-800 dark:text-amber-200">{t('app.updateAvailable')}</span>
           <button
@@ -919,7 +938,7 @@ function App() {
         canUseRemoteControl={canUseRemoteControl}
         canUseTVDisplay={canUseTVDisplay}
         canUseLeagueMode={canUseLeagueMode}
-        remoteHostConnected={remoteHostStatus === 'connected'}
+        remoteHostConnected={remoteHostStatus !== null}
         tvWindowActive={tvWindowActive}
         isOnline={isOnline}
         onToggleTVWindow={handleToggleTVWindow}
@@ -933,16 +952,6 @@ function App() {
         <aside role="alert" className="p-3 text-center bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
           {t(storage === 'limited' ? 'storage.limited' : storage === 'failed' ? 'storage.warning' : recoveryDate ? 'storage.recovery' : 'checkpoint.review')}
           <button className="min-h-11 px-3 underline" onClick={() => modals.setShowDataBackup(true)}>{t('backup.title')}</button>
-        </aside>
-      )}
-      {failedId === session.id && mode === 'game' && tournamentFinished && (
-        <aside role="alert" className="p-3 bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-100">
-          {t('storage.finishFailed')}
-          <button className="min-h-11 px-3 underline" onClick={() => {
-            savedResult.current = null;
-            setFailedId(null);
-            setAttempt(n => n + 1);
-          }}>{t('storage.retry')}</button>
         </aside>
       )}
       {invalidShare && <aside role="alert" className="p-3 text-center bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
@@ -990,7 +999,7 @@ function App() {
                 const quickConfig = { ...config, leagueId, ...(leaguePlayers ? { players: leaguePlayers } : {}) };
                 const quickStartErrors = collectStartErrors(quickConfig, t);
                 if (quickStartErrors.length === 0) {
-                  switchToGame();
+                  switchToGame(quickConfig);
                   return;
                 }
                 // Fallback: switch to setup mode instead of staying in league view
@@ -1028,6 +1037,12 @@ function App() {
             addOn={config.addOn}
             tournamentResult={finishedResult}
             onBackToSetup={switchToSetup}
+            saving={finishPending}
+            onRetry={failed && failed === finishedResult ? () => {
+              savedResult.current = null;
+              setFailed(null);
+              setAttempt(n => n + 1);
+            } : undefined}
             currency={config.currency}
             events={tournamentEvents}
           /></Suspense>
@@ -1066,6 +1081,8 @@ function App() {
             peerId={remoteHostPeerId ?? ''}
             access={remoteAccess}
             status={remoteHostStatus}
+            onStart={handleStartOnlinePairing}
+            onStop={stopRemoteHost}
             controllerCount={remoteControllerCount}
             onClose={() => setShowRemoteControl(false)}
           />
@@ -1077,11 +1094,17 @@ function App() {
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <ShareHub
             sessionId={remoteHostPeerId}
+            status={remoteHostStatus}
+            onStart={handleStartOnlinePairing}
+            onStop={stopRemoteHost}
             access={remoteAccess}
             displayCount={displayCount}
             controllerCount={remoteControllerCount}
             localTVActive={tvWindowActive}
-            onOpenLocalTV={handleToggleTVWindow}
+            onOpenLocalTV={() => {
+              if (!canUseTVDisplay) modals.setShowShareHub(false);
+              handleToggleTVWindowWithGate();
+            }}
             onToggleFullscreen={toggleFullscreen}
             onClose={() => { setShowRemoteControl(false); modals.setShowShareHub(false); }}
           />
@@ -1152,7 +1175,7 @@ function App() {
               modals.setShowWizard(false);
               if (startNow) {
                 // "Jetzt starten" really starts: same validated path as every other start.
-                switchToGame();
+                switchToGame(wizardConfig);
                 return;
               }
               // Fine-tuning in setup: show the short tour once

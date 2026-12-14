@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.9.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.10.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1542%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1592%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -35,7 +35,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 1. **Blindstruktur generieren** (schnell/normal/langsam) oder eigene erstellen
 2. **Spieler hinzufügen** (2–20), Buy-In und Startchips festlegen
 3. **Optional**: Chips, Rebuys, Add-Ons, Bounties, Auszahlung konfigurieren
-4. **Turnier starten** — Timer läuft, Blinds steigen automatisch, Color-Up-Banner bei Chip Race
+4. **Turnier starten** und mit „Los“ die Uhr starten. Die Einstellungen bestimmen den automatischen Levelwechsel.
 5. **Spieler eliminieren** — Platzierung, Killer und Bounties werden erfasst
 6. **Ergebnis** — Auszahlungen, Bounties und Platzierungen als Screenshot teilen
 
@@ -55,6 +55,10 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 
 | Feature | Beschreibung |
 |---------|-------------|
+| Lokale Turnierleitung | Kein Login oder Backend. Zweites Fenster für TV am selben Gerät. Online-Kopplung erst auf Wunsch. Browser mit Web Locks schützen das Hauptfenster vor konkurrierenden Änderungen. |
+| Schnellstart und Kontrolle | Eigene Runde mit Platzhaltern, Namensvorschau, Prüfung von Sitzplätzen und Nettopool, Schutz für manuelle Auszahlungen und vorhandene Spielstände. |
+| Mobil und Laptop | Kompaktmenü, Uhr neben den Blinds im Querformat, Sprungnavigation zu Spielern und Turnierinfos, Zeitregler per Touch und Tastatur. |
+| Korrekturen | Mystery-Lose einzeln zurückgeben, Nachmeldungen und Re-Entry mit Sitzprüfung, Ergebnis nach einem Schreibfehler erneut speichern. |
 | Sprache | DE/EN-Umschalter im Setup, alle Texte zweisprachig |
 | Timer | Drift-freier Countdown mit Fortschrittsbalken und Countdown-Warnung (letzte 10 Sek.) |
 | Blindstruktur | Generator mit 3 Geschwindigkeiten + vollständig anpassbare Levels und Pausen |
@@ -80,7 +84,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | TV-Modus | Split-Layout: Timer permanent oben, 8 rotierende Screens unten (Spieler, Stats, Auszahlung, Blindstruktur, Chips, Sitzplan, Liga, Side-Pots) — optimiert für TV/Beamer. 4 Display-Layouts (Standard, Kompakt, Timer-Only, Ultra Large). Sofortige Anzeige beim Öffnen (auch bei pausiertem Timer) |
 | Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — TV-Code scannen und am Hauptgerät bestätigen |
 | Share Hub | Zentrales „Teilen/Anzeigen"-Modal — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
-| PWA | Installierbar auf Mobile/Desktop, offline nutzbar; schlanke Installation (~2,5 MB statt ~20 MB) |
+| PWA | Installierbar auf Mobile/Desktop, nach Erstinstallation offline nutzbar. Vorab-Cache rund 3 MiB ohne Sprachpakete |
 | Barrierefreiheit | Automatische WCAG-2.1-AA-Prüfung (axe) für Setup, Spiel, Einstellungen, Liga und Handy-Layout; alle Eingabefelder beschriftet |
 | Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
@@ -91,7 +95,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Turnier-Checkpoint | Automatische Spielstandsicherung, Wiederherstellung nach Browser-Crash |
 | Barrierefreiheit | ARIA-Labels, Dialog-Rollen, Auto-Fokus, Escape-zum-Schließen |
 | Kompatibilität | Safe Area Insets, dynamische Viewport-Höhe, optimierte Touch-Targets, numerische Tastatur, Tablet-Layout |
-| Usability | Aufklappbare Sektionen mit Summary-Badges, ausklappbare Blindstruktur, Sticky Start-Button auf Mobile |
+| Usability | Aufklappbare Sektionen mit Summary-Badges, ausklappbare Blindstruktur, kompakte Kopfzeile auf dem Handy |
 | Dark/Light Mode | 3-Wege-Umschalter (System/Hell/Dunkel), folgt Systemeinstellung, merkt sich Auswahl |
 | Turnier-Presets | 3 vordefinierte Profile (Schnelles Cashgame, Standard, Deep Stack) für sofortigen Start |
 | Side-Pot-Rechner | Berechnung von Haupt- und Nebenpötten bei All-In-Situationen |
@@ -158,7 +162,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 1. **Generate blind structure** (fast/normal/slow) or create your own
 2. **Add players** (2–20), set buy-in and starting chips
 3. **Optional**: Configure chips, rebuys, add-ons, bounties, payout
-4. **Start the tournament** — timer runs, blinds increase automatically, color-up banner on chip race
+4. **Start the tournament** and press the play button to run the clock. Settings control automatic level changes.
 5. **Eliminate players** — placement, killer and bounties are tracked
 6. **Results** — share payouts, bounties and placements as screenshot
 
@@ -178,6 +182,10 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 
 | Feature | Description |
 |---------|-------------|
+| Local tournament management | No login or backend. Use a second window on the same device for TV. Online pairing is opt-in. Web Locks protect the main window where supported. |
+| Quick start and review | Standalone game with placeholders, name preview, seat and net prize pool checks, protection for custom payouts and saved games. |
+| Mobile and laptop | Compact menu, clock next to blinds in landscape, shortcuts to players and event details, touch and keyboard time adjustments. |
+| Corrections | Return individual mystery prizes, require seats for late entries and re-entries and retry saving after a failed result transaction. |
 | Language | DE/EN toggle in setup, all texts bilingual |
 | Timer | Drift-free countdown with progress bar and countdown warning (last 10 sec.) |
 | Blind structure | Generator with 3 speeds + fully customizable levels and breaks |
@@ -206,7 +214,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — scan the TV code and approve it on the host |
 | Share Hub | Central "Share/Display" modal — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
 | Fullscreen | Large timer mode for TV or projector display |
-| PWA | Installable on mobile/desktop, works offline; lean install (~2.5 MB instead of ~20 MB) |
+| PWA | Installable on mobile/desktop, works offline after initial installation. About 3 MiB precached without voice packs |
 | Accessibility | Automated WCAG 2.1 AA checks (axe) for setup, game, settings, league and phone layout; all inputs labelled |
 | Wake Lock | Screen stays on during active timer (no sleep mode) |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
@@ -218,7 +226,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Tournament history | Persistent results across sessions (max 50), expandable standings, player statistics, WhatsApp text copy, CSV download |
 | Accessibility | ARIA labels, dialog roles, auto-focus, escape-to-close |
 | Compatibility | Safe area insets, dynamic viewport height, optimized touch targets, numeric keyboard, tablet layout |
-| Usability | Collapsible sections with summary badges, collapsible blind structure, sticky start button on mobile |
+| Usability | Collapsible sections with summary badges, collapsible blind structure, compact mobile header |
 | Dark/Light mode | 3-way toggle (System/Light/Dark), follows system preference, remembers selection |
 | Tournament Presets | 3 built-in profiles (Quick Cash Game, Standard, Deep Stack) for instant start |
 | Side-Pot Calculator | Calculate main and side pots for all-in situations |
@@ -275,13 +283,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1542_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1592_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling (keine CSS-Dateien / no CSS files)
-- **Vitest 5** — 1542 Tests / Unit tests
+- **Vitest 5** — 1592 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -315,8 +323,9 @@ App: `http://localhost:5173/`
 
 ```bash
 npm run lint        # ESLint
-npm run test        # 1542 Tests
+npm run test        # 1592 Tests
 npm run build       # Production-Build → ./dist
+npm run test:e2e:cross -- --workers=3 --retries=0   # 58 × Chromium + 58 × WebKit
 ```
 
 ---
@@ -326,6 +335,8 @@ npm run build       # Production-Build → ./dist
 ```
 src/
   domain/
+    startPlan.ts         # Sitze, Kasse und Neustart / seats, cash box and new rounds
+    directorLock.ts      # Hauptfenster / single writer
     types.ts            # TypeScript-Typen / Types
     logic.ts            # Barrel-Export / Barrel re-export (15 fokussierte Module)
     sounds.ts           # Web Audio API Sounds (Beeps, Melodien)
@@ -399,13 +410,29 @@ tests/
   logic.test.ts         # Domain-Logik / domain logic
   league-live.test.ts   # Liga live / live league table
   voice-cache.test.ts   # Offline-Sprachdateien / voice offline cache
+  directorLock.test.ts  # Fensterwechsel / window lifecycle
+  start-plan.test.ts    # Startprüfung / start checks
+  table-safety.test.ts  # Verteilung und Auflösung / seating and table breaks
   audit-storage.test.ts # Import, Abbruch, Speicherersatz / restore, rollback and fallback
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1542 Tests (34 Testdateien / test files)
+                        # gesamt / total: 1592 Tests (37 Testdateien / test files)
 e2e/
+  local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.10 / Changes in 7.10
+
+Das erste Laden und Aktualisierungen erfolgen über den statischen Host. Danach läuft ein kompletter Spielabend lokal. Lade für Ansagen im Flugmodus vorab das Sprachpaket. Für den zweiten Monitor genügt das TV-Fenster. Geräteübergreifende Steuerung benötigt eine ausdrücklich gestartete PeerJS-Verbindung mit Internetzugang. Externes Monitoring ist standardmäßig deaktiviert.
+
+Vor dem Ersetzen mit Vorab-Export bestätigst du das Speichern der geprüften Datei. Ältere Downloads zählen als unbestätigt. Bei früheren Mystery-Spielständen kann eine bereits verlorene Zuordnung von Prämien nicht rekonstruiert werden. Vor der Übernahme Restlose und Kasse vergleichen.
+
+The initial load and updates use a static host. Once cached, a complete event runs locally. Download the voice pack before using airplane mode. A second monitor can use the local TV window. Pairing another device uses the internet and requires an explicit action. External monitoring is off by default.
+
+When restoring with a safety export, confirm that you saved the validated file before replacement. Older downloads count as unconfirmed. Previously lost mystery prize assignments cannot be reconstructed. Check remaining prizes and the cash box before resuming older games.
+
+[Prüfergebnisse und Ausbauplan](docs/ausbauplan-7.10.md) · [Produktvergleich und Primärquellen](docs/produktvergleich-7.10.md)
 
 ## Änderungen in 7.9 / Changes in 7.9
 

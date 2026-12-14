@@ -1,5 +1,6 @@
+import { OnlinePairing } from './OnlinePairing';
 import { RemoteAccessPanel } from './RemoteAccessPanel';
-import { buildRemoteUrl, buildDisplayUrl, type RemoteAccess } from '../domain/remote';
+import { buildRemoteUrl, buildDisplayUrl, type HostStatus, type RemoteAccess } from '../domain/remote';
 import { memo, useState, useCallback, useMemo } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from '../i18n';
@@ -11,6 +12,9 @@ import { isPresentationApiAvailable, startPresentation } from '../domain/present
 
 interface Props {
   sessionId: string | null;
+  status: HostStatus | null;
+  onStart: () => void;
+  onStop: () => void;
   access: RemoteAccess | null;
   displayCount: number;
   controllerCount: number;
@@ -25,6 +29,9 @@ type TKey = Parameters<TFunc>[0];
 
 function ShareHubInner({
   sessionId,
+  status,
+  onStart,
+  onStop,
   access,
   displayCount,
   controllerCount,
@@ -91,180 +98,12 @@ function ShareHubInner({
           </h3>
           <button
             onClick={onClose}
-            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl"
+            className="min-w-11 min-h-11 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl"
             aria-label={t('shareHub.close' as TKey)}
           >
             &times;
           </button>
         </div>
-
-        {access && <RemoteAccessPanel access={access} />}
-        {/* Session ID */}
-        {sessionId && access ? (
-          <div className="text-center py-2">
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-              {t('shareHub.sessionId' as TKey)}
-            </p>
-            <p className="text-xl font-mono font-bold tracking-widest text-gray-900 dark:text-white select-all">
-              {sessionId}
-            </p>
-          </div>
-        ) : (
-          <div className="text-center py-3 text-sm text-gray-500 dark:text-gray-400">
-            {t('shareHub.noSession' as TKey)}
-          </div>
-        )}
-
-        <p
-          className="flex items-start gap-2 rounded-lg border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
-          data-testid="sharehub-audio-hint"
-        >
-          <span aria-hidden="true">🔊</span>
-          <span>{t('shareHub.audioHint')}</span>
-        </p>
-
-        {/* Section: Display on another device */}
-        <SectionCard
-          icon={String.fromCodePoint(0x1F4FA)}
-          title={t('shareHub.displayTitle' as TKey)}
-          description={t('shareHub.displayDesc' as TKey)}
-        >
-          {sessionId && access ? (
-            <div className="space-y-3">
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowDisplayQR((v) => !v)}
-                  className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
-                >
-                  {showDisplayQR
-                    ? t('shareHub.hideQR' as TKey)
-                    : t('shareHub.showQR' as TKey)}
-                </button>
-                <button
-                  onClick={() => copyToClipboard(displayUrl, 'display')}
-                  className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
-                >
-                  {copiedDisplay ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
-                </button>
-              </div>
-
-              {showDisplayQR && (
-                <div className="flex justify-center">
-                  <div className="p-3 bg-white dark:bg-gray-800 rounded-xl">
-                    <QRCodeSVG
-                      value={displayUrl}
-                      size={200}
-                      fgColor={qrFg}
-                      bgColor={qrBg}
-                      level="M"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {isPresentationApiAvailable() && sessionId && (
-                <button
-                  onClick={() => startPresentation(sessionId, access.invitations.display)}
-                  className="w-full text-sm px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors active:scale-[0.97] flex items-center justify-center gap-2"
-                >
-                  <span>{String.fromCodePoint(0x1F5A5)}</span>
-                  <span>{t('shareHub.presentationApi' as TKey)}</span>
-                </button>
-              )}
-
-              <StatusDot
-                connected={displayCount > 0}
-                label={
-                  displayCount > 0
-                    ? t('shareHub.displaysConnected' as TKey, { n: displayCount })
-                    : t('shareHub.displayNotConnected' as TKey)
-                }
-              />
-            </div>
-          ) : (
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t('shareHub.startFirst' as TKey)}
-            </p>
-          )}
-        </SectionCard>
-
-        {/* Section: Remote control */}
-        <SectionCard
-          icon={String.fromCodePoint(0x1F4F1)}
-          title={t('shareHub.remoteTitle' as TKey)}
-          description={t('shareHub.remoteDesc' as TKey)}
-        >
-          {sessionId && access ? (
-            <div className="space-y-3">
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowRemoteQR((v) => !v)}
-                  className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
-                >
-                  {showRemoteQR
-                    ? t('shareHub.hideQR' as TKey)
-                    : t('shareHub.showQR' as TKey)}
-                </button>
-                <button
-                  onClick={() => copyToClipboard(remoteUrl, 'remote')}
-                  className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
-                >
-                  {copiedRemote ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
-                </button>
-              </div>
-
-              {showRemoteQR && (
-                <div className="flex justify-center">
-                  <div className="p-3 bg-white dark:bg-gray-800 rounded-xl">
-                    <QRCodeSVG
-                      value={remoteUrl}
-                      size={200}
-                      fgColor={qrFg}
-                      bgColor={qrBg}
-                      level="M"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <StatusDot
-                connected={controllerCount > 0}
-                label={
-                  controllerCount > 1
-                    ? (t as (key: string, params?: Record<string, string | number>) => string)('remote.controllersConnected', { n: controllerCount })
-                    : controllerCount === 1
-                      ? t('shareHub.remoteConnected' as TKey)
-                      : t('shareHub.remoteNotConnected' as TKey)
-                }
-              />
-
-              <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
-                <p className="text-xs text-gray-600 dark:text-gray-300">{t('remote.cashierHint')}</p>
-                <button
-                  onClick={() => { navigator.clipboard.writeText(cashierUrl).catch(() => showToast(t('clipboard.copyFailed'))); }}
-                  className="min-h-11 text-sm px-3 mt-2 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300"
-                >
-                  {t('shareHub.copyLink')} ({t('remote.roleCashier')})
-                </button>
-              </div>
-
-              {/* Viewer link */}
-              <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">{t('remote.viewerLink' as TKey)}</p>
-                <button
-                  onClick={() => { navigator.clipboard.writeText(viewerUrl).catch(() => { showToast(t('clipboard.copyFailed')); }); }}
-                  className="min-h-11 text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
-                >
-                  {t('shareHub.copyLink' as TKey)} ({t('remote.roleViewer' as TKey)})
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t('shareHub.startFirst' as TKey)}
-            </p>
-          )}
-        </SectionCard>
 
         {/* Section: This device */}
         <SectionCard
@@ -273,12 +112,12 @@ function ShareHubInner({
           description={t('shareHub.localDesc' as TKey)}
         >
           <div className="space-y-2">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={onOpenLocalTV}
                 className="min-h-11 flex-1 text-sm px-3 py-2 rounded-lg btn-accent-gradient text-white font-medium transition-all active:scale-[0.97]"
               >
-                {t('shareHub.openSecondWindow' as TKey)}
+                {t(localTVActive ? 'shareHub.closeSecondWindow' : 'shareHub.openSecondWindow')}
               </button>
               <button
                 onClick={onToggleFullscreen}
@@ -292,6 +131,173 @@ function ShareHubInner({
             )}
           </div>
         </SectionCard>
+
+        <p
+          className="flex items-start gap-2 rounded-lg border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
+          data-testid="sharehub-audio-hint"
+        >
+          <span aria-hidden="true">🔊</span>
+          <span>{t('shareHub.audioHint')}</span>
+        </p>
+
+        <OnlinePairing
+          status={status}
+          onStart={onStart}
+          onStop={() => {
+            setShowDisplayQR(false);
+            setShowRemoteQR(false);
+            onStop();
+          }}
+        />
+
+        {(status === 'ready' || status === 'connected') && sessionId && access && (
+          <>
+            <RemoteAccessPanel access={access} />
+            <div className="text-center py-2">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                {t('shareHub.sessionId' as TKey)}
+              </p>
+              <p className="text-xl font-mono font-bold tracking-widest break-all text-gray-900 dark:text-white select-all">
+                {sessionId}
+              </p>
+            </div>
+
+            {/* Section: Display on another device */}
+            <SectionCard
+              icon={String.fromCodePoint(0x1F4FA)}
+              title={t('shareHub.displayTitle' as TKey)}
+              description={t('shareHub.displayDesc' as TKey)}
+            >
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setShowDisplayQR((v) => !v)}
+                    className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
+                  >
+                    {showDisplayQR
+                      ? t('shareHub.hideQR' as TKey)
+                      : t('shareHub.showQR' as TKey)}
+                  </button>
+                  <button
+                    onClick={() => copyToClipboard(displayUrl, 'display')}
+                    className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
+                  >
+                    {copiedDisplay ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
+                  </button>
+                </div>
+
+                {showDisplayQR && (
+                  <div className="flex justify-center">
+                    <div className="p-3 bg-white dark:bg-gray-800 rounded-xl">
+                      <QRCodeSVG
+                        value={displayUrl}
+                        title={t('shareHub.displayTitle')}
+                        className="max-w-full h-auto"
+                        size={200}
+                        fgColor={qrFg}
+                        bgColor={qrBg}
+                        level="M"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {isPresentationApiAvailable() && sessionId && (
+                  <button
+                    onClick={() => startPresentation(sessionId, access.invitations.display)}
+                    className="min-h-11 w-full text-sm px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors active:scale-[0.97] flex items-center justify-center gap-2"
+                  >
+                    <span>{String.fromCodePoint(0x1F5A5)}</span>
+                    <span>{t('shareHub.presentationApi' as TKey)}</span>
+                  </button>
+                )}
+
+                <StatusDot
+                  connected={displayCount > 0}
+                  label={
+                    displayCount > 0
+                      ? t('shareHub.displaysConnected' as TKey, { n: displayCount })
+                      : t('shareHub.displayNotConnected' as TKey)
+                  }
+                />
+              </div>
+            </SectionCard>
+
+            {/* Section: Remote control */}
+            <SectionCard
+              icon={String.fromCodePoint(0x1F4F1)}
+              title={t('shareHub.remoteTitle' as TKey)}
+              description={t('shareHub.remoteDesc' as TKey)}
+            >
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setShowRemoteQR((v) => !v)}
+                    className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
+                  >
+                    {showRemoteQR
+                      ? t('shareHub.hideQR' as TKey)
+                      : t('shareHub.showQR' as TKey)}
+                  </button>
+                  <button
+                    onClick={() => copyToClipboard(remoteUrl, 'remote')}
+                    className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
+                  >
+                    {copiedRemote ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
+                  </button>
+                </div>
+
+                {showRemoteQR && (
+                  <div className="flex justify-center">
+                    <div className="p-3 bg-white dark:bg-gray-800 rounded-xl">
+                      <QRCodeSVG
+                        value={remoteUrl}
+                        title={t('shareHub.remoteTitle')}
+                        className="max-w-full h-auto"
+                        size={200}
+                        fgColor={qrFg}
+                        bgColor={qrBg}
+                        level="M"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <StatusDot
+                  connected={controllerCount > 0}
+                  label={
+                    controllerCount > 1
+                      ? (t as (key: string, params?: Record<string, string | number>) => string)('remote.controllersConnected', { n: controllerCount })
+                      : controllerCount === 1
+                        ? t('shareHub.remoteConnected' as TKey)
+                        : t('shareHub.remoteNotConnected' as TKey)
+                  }
+                />
+
+                <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('remote.cashierHint')}</p>
+                  <button
+                    onClick={() => { navigator.clipboard.writeText(cashierUrl).catch(() => showToast(t('clipboard.copyFailed'))); }}
+                    className="min-h-11 text-sm px-3 mt-2 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300"
+                  >
+                    {t('shareHub.copyLink')} ({t('remote.roleCashier')})
+                  </button>
+                </div>
+
+                {/* Viewer link */}
+                <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">{t('remote.viewerLink' as TKey)}</p>
+                  <button
+                    onClick={() => { navigator.clipboard.writeText(viewerUrl).catch(() => { showToast(t('clipboard.copyFailed')); }); }}
+                    className="min-h-11 text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
+                  >
+                    {t('shareHub.copyLink' as TKey)} ({t('remote.roleViewer' as TKey)})
+                  </button>
+                </div>
+              </div>
+            </SectionCard>
+          </>
+        )}
 
         {/* Section: Cable & Wireless */}
         <SectionCard

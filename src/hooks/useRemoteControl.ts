@@ -34,10 +34,15 @@ export function useRemoteControl({ onCommand, enabled, tournamentId }: UseRemote
       hostRef.current = host;
       setSession({ tournamentId, peerId: host.peerId, status: host.status, access: host.access });
     }
-    setShowRemoteModal(true);
   }, [enabled, tournamentId]);
 
-  if (session && (!enabled || session.tournamentId !== tournamentId)) {
+  const stopHost = useCallback(() => {
+    hostRef.current?.destroy();
+    hostRef.current = null;
+    setSession(null);
+  }, []);
+
+  if ((!enabled && (session || showRemoteModal)) || (session && session.tournamentId !== tournamentId)) {
     setSession(null);
     setShowRemoteModal(false);
   }
@@ -56,5 +61,6 @@ export function useRemoteControl({ onCommand, enabled, tournamentId }: UseRemote
     showRemoteModal: showRemoteModal && enabled,
     setShowRemoteModal,
     startHost,
+    stopHost,
   };
 }

@@ -73,13 +73,38 @@ export function advanceDealer(players: Player[], currentDealerIndex: number): nu
 // ---------------------------------------------------------------------------
 
 /**
+ * A new person pushes all previous finishes down one place. A returning person
+ * only pushes down the players who finished after their previous elimination.
+ */
+export function shiftEliminationPlaces(players: Player[], previousPlace?: number | null): Player[] {
+  return players.map(p => p.status === 'eliminated' && p.placement != null && p.placement < (previousPlace ?? Infinity)
+    ? { ...p, placement: p.placement + 1 }
+    : p);
+}
+
+export function isPlayerNameTaken(name: string, players: Player[]): boolean {
+  const key = name.trim().toLowerCase();
+  return players.some(p => p.name.trim().toLowerCase() === key);
+}
+
+/** Only the last entry may return. Re-entries are appended in chronological order. */
+export function canReinstate(player: Player, players: Player[]): boolean {
+  if (player.status !== 'eliminated' || player.dealPayout !== undefined) return false;
+  const root = player.originalPlayerId ?? player.id;
+  const entries = players.filter(p => (p.originalPlayerId ?? p.id) === root);
+  return entries[entries.length - 1]?.id === player.id && entries.every(p => p.status === 'eliminated');
+}
+
+/**
  * Check if a player can re-enter the tournament.
  * Requires: reEntryEnabled, player is eliminated, within max re-entries limit.
  */
-export function canReEntry(player: Player, rebuy: RebuyConfig): boolean {
-  if (!rebuy.reEntryEnabled) return false;
-  if (player.status !== 'eliminated') return false;
-  const count = player.reEntryCount ?? 0;
+export function canReEntry(player: Player, rebuy: RebuyConfig, players?: Player[]): boolean {
+  if (!rebuy.reEntryEnabled || player.status !== 'eliminated' || player.dealPayout !== undefined) return false;
+  if (players && !canReinstate(player, players)) return false;
+  const root = player.originalPlayerId ?? player.id;
+  const repeats = players?.filter(p => p.originalPlayerId === root).length ?? 0;
+  const count = Math.max(player.reEntryCount ?? 0, repeats);
   if (rebuy.maxReEntries !== undefined && count >= rebuy.maxReEntries) return false;
   return true;
 }
@@ -91,7 +116,7 @@ export function canReEntry(player: Player, rebuy: RebuyConfig): boolean {
  */
 export function reEnterPlayer(players: Player[], eliminatedPlayerId: string): Player[] {
   const eliminated = players.find((p) => p.id === eliminatedPlayerId);
-  if (!eliminated || eliminated.status !== 'eliminated') return players;
+  if (!eliminated || !canReinstate(eliminated, players)) return players;
 
   const originalId = eliminated.originalPlayerId ?? eliminated.id;
   const reEntryCount = (eliminated.reEntryCount ?? 0) + 1;
@@ -110,7 +135,7 @@ export function reEnterPlayer(players: Player[], eliminatedPlayerId: string): Pl
   };
 
   // Mark old instance with updated reEntryCount, add new player
-  const updated = players.map((p) =>
+  const updated = shiftEliminationPlaces(players, eliminated.placement).map((p) =>
     p.id === eliminatedPlayerId ? { ...p, reEntryCount } : p,
   );
   return [...updated, newPlayer];
@@ -228,7 +253,13 @@ export const MAX_SETUP_PLAYERS = 20;
  * "1.", "2)", "-", "•", drops empties and case-insensitive duplicates.
  */
 export function parsePlayerNameList(text: string, max = MAX_SETUP_PLAYERS): string[] {
+  return previewPlayerNames(text).names.slice(0, Math.max(0, max));
+}
+
+/** A paste preview must show duplicates and overflow before changing the roster. */
+export function previewPlayerNames(text: string) {
   const seen = new Set<string>();
+  const duplicates = new Set<string>();
   const names: string[] = [];
   for (const raw of text.split(/[\n\r,;\t]+/)) {
     const name = raw
@@ -240,12 +271,14 @@ export function parsePlayerNameList(text: string, max = MAX_SETUP_PLAYERS): stri
       .slice(0, 50);
     if (!name) continue;
     const key = name.toLowerCase();
-    if (seen.has(key)) continue;
+    if (seen.has(key)) {
+      duplicates.add(key);
+      continue;
+    }
     seen.add(key);
     names.push(name);
-    if (names.length >= max) break;
   }
-  return names;
+  return { names, duplicates: names.filter(name => duplicates.has(name.toLowerCase())) };
 }
 
 /**

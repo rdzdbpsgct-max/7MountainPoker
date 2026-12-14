@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { RemoteAccess } from '../domain/remote';
+import { OnlinePairing } from './OnlinePairing';
 import { RemoteAccessPanel } from './RemoteAccessPanel';
 import { QRCodeSVG } from 'qrcode.react';
 import { RemoteController, buildRemoteUrl } from '../domain/remote';
@@ -21,12 +22,14 @@ interface HostProps {
   access: RemoteAccess | null;
   /** Current host connection status */
   status: HostStatus | null;
+  onStart: () => void;
+  onStop: () => void;
   /** Number of connected controller peers */
   controllerCount?: number | undefined;
   onClose: () => void;
 }
 
-export function RemoteHostModal({ peerId, access, status, controllerCount = 0, onClose }: HostProps) {
+export function RemoteHostModal({ peerId, access, status, onStart, onStop, controllerCount = 0, onClose }: HostProps) {
   const { t } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
   const { resolved } = useTheme();
@@ -41,14 +44,10 @@ export function RemoteHostModal({ peerId, access, status, controllerCount = 0, o
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="remote-host-title" className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl p-6 max-w-md max-h-[92dvh] overflow-y-auto w-full space-y-4 shadow-2xl animate-scale-in">
         <div className="flex items-center justify-between">
           <h3 id="remote-host-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('remote.hostTitle')}</h3>
-          <button onClick={onClose} aria-label={t('shared.close')} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl">&times;</button>
+          <button onClick={onClose} aria-label={t('shared.close')} className="min-w-11 min-h-11 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl">&times;</button>
         </div>
 
-        {(status === 'initializing' || status === null) && (
-          <div className="text-center py-8 text-gray-500 dark:text-gray-400 animate-pulse">
-            {t('remote.waitingForConnection')}
-          </div>
-        )}
+        <OnlinePairing status={status} onStart={onStart} onStop={onStop} />
 
         {(status === 'ready' || status === 'connected') && qrUrl && (
           <div className="space-y-4">
@@ -61,6 +60,8 @@ export function RemoteHostModal({ peerId, access, status, controllerCount = 0, o
               <div className="p-3 bg-white dark:bg-gray-800 rounded-xl">
                 <QRCodeSVG
                   value={qrUrl}
+                  title={t('remote.hostTitle')}
+                  className="max-w-full h-auto"
                   size={220}
                   fgColor={qrFg}
                   bgColor={qrBg}
@@ -73,7 +74,7 @@ export function RemoteHostModal({ peerId, access, status, controllerCount = 0, o
             {/* Peer ID display */}
             <div className="text-center space-y-1">
               <p className="text-xs text-gray-400 dark:text-gray-500">{t('remote.peerId')}</p>
-              <p className="text-2xl font-mono font-bold tracking-widest text-gray-900 dark:text-white select-all">
+              <p className="text-xl font-mono font-bold tracking-widest break-all text-gray-900 dark:text-white select-all">
                 {peerId}
               </p>
             </div>
@@ -100,13 +101,6 @@ export function RemoteHostModal({ peerId, access, status, controllerCount = 0, o
                 {t('remote.waitingForConnection')}
               </p>
             )}
-          </div>
-        )}
-
-        {status === 'error' && (
-          <div className="text-center py-6 space-y-3">
-            <div className="text-4xl">{String.fromCodePoint(0x274C)}</div>
-            <p className="text-sm text-red-500">{t('remote.error')}</p>
           </div>
         )}
       </div>

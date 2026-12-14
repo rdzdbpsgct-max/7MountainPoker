@@ -1,6 +1,7 @@
 import type { BountyConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useTranslation } from '../i18n';
+import { cents, fromCents } from '../domain/logic';
 import { NumberStepper } from './NumberStepper';
 
 interface Props {
@@ -27,13 +28,14 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
     onChange({
       ...bounty,
       type,
+      amount: type === 'fixed' ? Math.max(1, bounty.amount) : bounty.amount,
       mysteryPool: type === 'mystery' && !bounty.mysteryPool ? [1, 2, 3, 5, 5, 10] : bounty.mysteryPool,
     });
   };
 
   const addPoolAmount = () => {
     const pool = bounty.mysteryPool ?? [];
-    onChange({ ...bounty, mysteryPool: [...pool, bounty.amount] });
+    onChange({ ...bounty, mysteryPool: [...pool, Math.max(1, bounty.amount)] });
   };
 
   const removePoolEntry = (index: number) => {
@@ -51,14 +53,17 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
     onChange({ ...bounty, mysteryPool: [...preset] });
   };
 
-  const poolTotal = (bounty.mysteryPool ?? []).reduce((sum, v) => sum + v, 0);
+  const poolTotal = fromCents((bounty.mysteryPool ?? []).reduce((sum, v) => sum + cents(v), 0));
+  const entryLabel = bounty.type === 'mystery' ? t('bountyEditor.entryFee') : t('bountyEditor.perKnockout');
+  const minEntry = bounty.type === 'mystery' ? 0 : 1;
 
   return (
     <div className="space-y-3">
       {/* Toggle */}
       <button
         onClick={toggle}
-        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+        aria-pressed={bounty.enabled}
+        className={`min-h-11 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
           bounty.enabled
             ? 'bg-accent-700 text-white'
             : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'
@@ -75,8 +80,9 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
             <label className="text-sm text-gray-700 dark:text-gray-300">{t('bountyEditor.type')}</label>
             <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700/40">
               <button
+                aria-pressed={bounty.type === 'fixed'}
                 onClick={() => setType('fixed')}
-                className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-11 px-3 py-1.5 text-xs font-medium transition-colors ${
                   bounty.type === 'fixed'
                     ? 'bg-accent-700 text-white'
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -85,8 +91,9 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
                 {t('bountyEditor.fixed')}
               </button>
               <button
+                aria-pressed={bounty.type === 'mystery'}
                 onClick={() => setType('mystery')}
-                className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-11 px-3 py-1.5 text-xs font-medium transition-colors ${
                   bounty.type === 'mystery'
                     ? 'bg-accent-700 text-white'
                     : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -97,20 +104,17 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
             </div>
           </div>
 
-          {/* Fixed bounty amount */}
-          {bounty.type === 'fixed' && (
-            <div className="flex items-center gap-2">
-              <label className="text-sm text-gray-700 dark:text-gray-300">{t('bountyEditor.perKnockout')}</label>
-              <NumberStepper
-                label={t('bountyEditor.perKnockout')}
-                value={bounty.amount}
-                onChange={(v) => onChange({ ...bounty, amount: Math.max(1, v) })}
-                min={1}
-                step={1}
-              />
-              <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-gray-700 dark:text-gray-300">{entryLabel}</span>
+            <NumberStepper
+              label={entryLabel}
+              value={bounty.amount}
+              onChange={(v) => onChange({ ...bounty, amount: Math.max(minEntry, v) })}
+              min={minEntry}
+              step={1}
+            />
+            <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
+          </div>
 
           {/* Mystery bounty pool */}
           {bounty.type === 'mystery' && (
@@ -130,8 +134,9 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
                     />
                     <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
                     <button
+                      aria-label={t('bountyEditor.removePrize', { n: i + 1 })}
                       onClick={() => removePoolEntry(i)}
-                      className="ml-1 px-2 py-1 text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs font-medium transition-colors"
+                      className="min-w-11 min-h-11 ml-1 px-2 py-1 text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-xs font-medium transition-colors"
                     >
                       &times;
                     </button>
@@ -142,7 +147,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
               {/* Add amount button */}
               <button
                 onClick={addPoolAmount}
-                className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+                className="min-h-11 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
               >
                 + {t('bountyEditor.addAmount')}
               </button>
@@ -150,7 +155,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
               {/* Pool total */}
               {(bounty.mysteryPool ?? []).length > 0 && (
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {t('bountyEditor.poolTotal', { total: poolTotal })}
+                  {t('bountyEditor.prizeTotal', { total: poolTotal, symbol: sym })}
                 </p>
               )}
 
@@ -162,7 +167,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
                     <button
                       key={i}
                       onClick={() => applyPreset(preset)}
-                      className="px-2 py-1 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded text-xs transition-colors border border-gray-200 dark:border-gray-700/40"
+                      className="min-h-11 px-2 py-1 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded text-xs transition-colors border border-gray-200 dark:border-gray-700/40"
                     >
                       [{preset.join(', ')}]
                     </button>
@@ -173,7 +178,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
           )}
 
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            {t('bountyEditor.description')}
+            {bounty.type === 'mystery' ? t('bountyEditor.mysteryHelp') : t('bountyEditor.description')}
           </p>
         </div>
       )}

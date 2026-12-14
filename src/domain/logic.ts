@@ -14,6 +14,7 @@ export * from './branding';
 export * from './achievements';
 export * from './persistence';
 export * from './finalizeTournament';
+export * from './startPlan';
 export * from './tables';
 export * from './league';
 export * from './storage';

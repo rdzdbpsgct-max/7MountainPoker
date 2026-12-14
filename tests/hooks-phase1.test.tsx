@@ -4,6 +4,7 @@ import { useModalManager } from '../src/hooks/useModalManager';
 import { useGameComputedState } from '../src/hooks/useGameComputedState';
 import { useTournamentEventLog } from '../src/hooks/useTournamentEventLog';
 import { useCheckpointManager } from '../src/hooks/useCheckpointManager';
+import { useRemoteControl } from '../src/hooks/useRemoteControl';
 import { useDisplayBridge } from '../src/hooks/useDisplayBridge';
 import { defaultConfig, defaultSettings, loadCheckpoint, clearCheckpoint } from '../src/domain/logic';
 import type { RemoteHost } from '../src/domain/remote';
@@ -17,6 +18,39 @@ vi.mock('../src/domain/configPersistence', async (importOriginal) => {
     isWizardCompleted: vi.fn(() => true),
     isTourCompleted: vi.fn(() => true),
   };
+});
+
+vi.mock('peerjs', () => ({ default: class {
+  on() {}
+  destroy() {}
+} }));
+
+describe('useRemoteControl', () => {
+  it('only starts explicitly, keeps pairing when hidden, and resets all invitations on stop', () => {
+    const { result } = renderHook(() => useRemoteControl({ enabled: true, onCommand: vi.fn() }));
+    act(() => result.current.setShowRemoteModal(true));
+    expect(result.current.hostRef.current).toBeNull();
+    expect(result.current.hostStatus).toBeNull();
+
+    act(() => result.current.startHost());
+    const host = result.current.hostRef.current!;
+    const destroy = vi.spyOn(host, 'destroy');
+    const invitations = result.current.access!.invitations;
+    act(() => result.current.setShowRemoteModal(false));
+    expect(result.current.hostRef.current).toBe(host);
+
+    act(() => result.current.stopHost());
+    expect(destroy).toHaveBeenCalledOnce();
+    expect(result.current.hostRef.current).toBeNull();
+    expect(result.current.hostStatus).toBeNull();
+    expect(result.current.access).toBeNull();
+
+    act(() => result.current.startHost());
+    expect(result.current.showRemoteModal).toBe(false);
+    for (const token of Object.values(result.current.access!.invitations)) {
+      expect(Object.values(invitations)).not.toContain(token);
+    }
+  });
 });
 
 describe('useModalManager', () => {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from '../i18n';
 import { OfflineVoiceButton } from './OfflineVoiceButton';
 import { BottomSheet } from './BottomSheet';
-import { exportFullBackup, parseFullBackup, restoreFullBackup, downloadExport, type FullBackup } from '../domain/cloudExport';
+import { exportFullBackup, parseFullBackup, restoreFullBackup, requestBackupDownload, type FullBackup } from '../domain/cloudExport';
 import {
   formatBytes,
   getLastBackupAt,
@@ -20,6 +20,9 @@ interface Props {
   onClose: () => void;
 }
 
+type DownloadPurpose = 'export' | 'recovery' | 'beforeRestore';
+type Download = ReturnType<typeof requestBackupDownload> & { purpose: DownloadPurpose };
+
 /** Central place for everything that protects the user's data. */
 export function DataBackupModal({ onClose }: Props) {
   const { t } = useTranslation();
@@ -27,6 +30,7 @@ export function DataBackupModal({ onClose }: Props) {
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
   const [pending, setPending] = useState<FullBackup | null>(null);
   const [saveCurrentFirst, setSaveCurrentFirst] = useState(true);
+  const [download, setDownload] = useState<Download | null>(null);
   const [recovery, setRecovery] = useState(fallbackUpdatedAt);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -37,11 +41,31 @@ export function DataBackupModal({ onClose }: Props) {
     return () => { alive = false; };
   }, []);
 
-  const exportNow = () => {
-    downloadExport(exportFullBackup(__APP_VERSION__));
-    markBackupDone();
-    setLastBackupAt(getLastBackupAt());
-    showToast(t('backup.exported'));
+  const requestDownload = (purpose: DownloadPurpose) => {
+    if (busy || (purpose === 'recovery' && !recovery)) return;
+    setError('');
+    setDownload(null);
+    try {
+      const file = purpose === 'recovery' && recovery ? {
+        filename: '7mountain-fallback.json',
+        mimeType: 'application/json',
+        content: JSON.stringify({ _backupVersion: 1, _exportedAt: new Date(recovery).toISOString(),
+          _appVersion: __APP_VERSION__, stores: fallbackStores() }),
+      } : exportFullBackup(__APP_VERSION__);
+      setDownload({ purpose, ...requestBackupDownload(file) });
+    } catch { setError(t('backup.downloadFailed')); }
+  };
+
+  const confirmDownload = () => {
+    if (download?.exportedAt == null) return;
+    if (download.purpose === 'recovery') {
+      markFallbackExported();
+      setRecovery(null);
+    } else {
+      markBackupDone(download.exportedAt);
+      setLastBackupAt(getLastBackupAt());
+    }
+    setDownload(null);
   };
 
   const askPersist = async () => {
@@ -55,6 +79,8 @@ export function DataBackupModal({ onClose }: Props) {
     e.target.value = '';
     if (!file) return;
     setPending(null);
+    setDownload(null);
+    setSaveCurrentFirst(true);
     setError('');
     if (file.size > MAX_IMPORT_BYTES) { setError(t('backup.tooLarge')); return; }
     setBusy(true);
@@ -66,16 +92,13 @@ export function DataBackupModal({ onClose }: Props) {
     finally { setBusy(false); }
   };
 
+  const backupReady = download?.purpose === 'beforeRestore' && download.exportedAt !== null;
   const confirmRestore = async () => {
-    if (!pending || busy) return;
+    if (!pending || busy || (saveCurrentFirst && !backupReady)) return;
     setBusy(true);
     setError('');
     try {
-      if (saveCurrentFirst) {
-        downloadExport(exportFullBackup(__APP_VERSION__));
-        markBackupDone();
-        setLastBackupAt(getLastBackupAt());
-      }
+      if (saveCurrentFirst) confirmDownload();
       await restoreFullBackup(pending);
       try { sessionStorage.setItem('poker-timer-restored', '1'); } catch { /* optional confirmation */ }
       window.location.reload();
@@ -84,6 +107,25 @@ export function DataBackupModal({ onClose }: Props) {
       setBusy(false);
     }
   };
+
+  const downloadNotice = download && (
+    <div className="text-sm text-gray-800 dark:text-gray-100 space-y-1">
+      {download.exportedAt === null
+        ? <p role="alert" className="text-amber-900 dark:text-amber-200">{t('backup.rawOnly')}</p>
+        : <>
+          <p role="status" data-testid="backup-download-status">
+            {t('backup.downloadRequested')}
+            <span className="block break-all font-mono text-xs">{download.filename}</span>
+          </p>
+          {download.purpose !== 'beforeRestore' && (
+            <button type="button" disabled={busy} onClick={confirmDownload} className="min-h-11 underline"
+              data-testid="backup-confirm-saved">
+              {t('backup.confirmSaved')}
+            </button>
+          )}
+        </>}
+    </div>
+  );
 
   const unchanged = pending ? BACKUP_STORES.filter(key => !Object.prototype.hasOwnProperty.call(pending.stores, key)) : [];
   const missing = Array.isArray(pending?.stores.audioMappings)
@@ -121,20 +163,15 @@ export function DataBackupModal({ onClose }: Props) {
 
         {recovery && <aside className="text-sm text-amber-900 dark:text-amber-200">
           {t('storage.recovery')} {new Date(recovery).toLocaleString()}
-          <button type="button" className="min-h-11 px-2 underline" onClick={() => {
-            try {
-              const content = JSON.stringify({ _backupVersion: 1, _exportedAt: new Date(recovery).toISOString(),
-                _appVersion: __APP_VERSION__, stores: fallbackStores() });
-              downloadExport({ filename: '7mountain-fallback.json', mimeType: 'application/json', content });
-              markFallbackExported();
-              setRecovery(null);
-            } catch { setError(t('backup.invalidFile')); }
-          }}>{t('storage.download')}</button>
+          <button type="button" disabled={busy} className="min-h-11 px-2 underline" onClick={() => requestDownload('recovery')}>
+            {t('storage.download')}
+          </button>
+          {download?.purpose === 'recovery' && downloadNotice}
         </aside>}
         <OfflineVoiceButton />
         {/* Status */}
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700/40 p-3">
-          <dt className="text-gray-500 dark:text-gray-400">{t('backup.lastBackup')}</dt>
+          <dt className="text-gray-500 dark:text-gray-400">{t('backup.lastConfirmed')}</dt>
           <dd className="text-gray-900 dark:text-gray-100 font-medium" data-testid="last-backup">
             {lastBackupAt ? new Date(lastBackupAt).toLocaleString() : t('backup.never')}
           </dd>
@@ -161,12 +198,13 @@ export function DataBackupModal({ onClose }: Props) {
         )}
 
         <button
-          disabled={busy} onClick={exportNow}
+          disabled={busy} onClick={() => requestDownload('export')}
           className="w-full min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold text-white btn-accent-gradient"
           data-testid="backup-export"
         >
           {t('backup.export')}
         </button>
+        {download?.purpose === 'export' && downloadNotice}
 
         <div className="space-y-2">
           <label className="w-full min-h-11 px-4 py-2.5 rounded-lg text-sm font-medium flex items-center justify-center cursor-pointer bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white">
@@ -193,25 +231,36 @@ export function DataBackupModal({ onClose }: Props) {
               <li>{t('backup.countPlayers', { n: summary.players })}</li>
             </ul>
             <p className="text-sm font-medium text-red-700 dark:text-red-300">{t('backup.restoreWarning')}</p>
-            <label className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-100">
-              <input disabled={busy} type="checkbox" checked={saveCurrentFirst} onChange={(e) => setSaveCurrentFirst(e.target.checked)} className="w-5 h-5" />
+            <label className="flex min-h-11 items-center gap-2 text-sm text-gray-800 dark:text-gray-100">
+              <input disabled={busy} type="checkbox" checked={saveCurrentFirst} onChange={(e) => {
+                setDownload(null);
+                setSaveCurrentFirst(e.target.checked);
+              }} className="w-5 h-5 shrink-0" />
               {t('backup.saveCurrentFirst')}
             </label>
-            <div className="flex gap-2">
-              <button
-                disabled={busy} onClick={() => setPending(null)}
-                className="flex-1 min-h-11 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-100"
-              >
-                {t('common.cancel')}
+            {saveCurrentFirst && (
+              <button type="button" disabled={busy} onClick={() => requestDownload('beforeRestore')}
+                data-testid="backup-restore-download"
+                className="w-full min-h-11 px-2 py-2 rounded-lg text-sm font-semibold text-white btn-accent-gradient">
+                {t('backup.downloadBeforeRestore')}
               </button>
+            )}
+            {download?.purpose === 'beforeRestore' && downloadNotice}
+            {(!saveCurrentFirst || backupReady) && (
               <button
                 disabled={busy} onClick={confirmRestore}
-                className="flex-1 min-h-11 rounded-lg text-sm font-semibold text-white bg-red-700 hover:bg-red-800"
+                className="w-full min-h-11 px-2 py-2 rounded-lg text-sm font-semibold text-white bg-red-700 hover:bg-red-800"
                 data-testid="backup-restore-confirm"
               >
-                {t('backup.restoreConfirm')}
+                {saveCurrentFirst ? t('backup.confirmAndRestore') : t('backup.restoreConfirm')}
               </button>
-            </div>
+            )}
+            <button
+              disabled={busy} onClick={() => { setDownload(null); setPending(null); setError(''); }}
+              className="w-full min-h-11 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-100"
+            >
+              {t('common.cancel')}
+            </button>
           </div>
         )}
       </div>

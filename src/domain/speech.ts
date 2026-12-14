@@ -7,9 +7,7 @@ import { isCategoryEnabled } from './audioCategories';
 
 type TranslateFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
-let preferredVoice: SpeechSynthesisVoice | null = null;
 let voiceLanguage: Language = 'de';
-let voicesLoaded = false;
 let speechVolume = 1.0;
 
 /** Set the master volume for speech announcements (0.0 – 1.0). */
@@ -86,23 +84,9 @@ function findVoice(lang: Language): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
   const langPrefix = lang === 'de' ? 'de' : 'en';
 
-  const langVoices = voices.filter(v => v.lang.startsWith(langPrefix));
-  if (langVoices.length === 0) return null;
-
-  // Prefer female local voice → female any voice → any local voice → any voice
-  const femaleLocal = langVoices.find(v => v.localService && isFemaleVoice(v));
-  if (femaleLocal) return femaleLocal;
-  const femaleAny = langVoices.find(v => isFemaleVoice(v));
-  if (femaleAny) return femaleAny;
-  const localAny = langVoices.find(v => v.localService);
-  if (localAny) return localAny;
-  return langVoices[0] ?? null;
-}
-
-function ensureVoice(): void {
-  if (voicesLoaded) return;
-  preferredVoice = findVoice(voiceLanguage);
-  voicesLoaded = true;
+  // Never send spoken content to an online voice or an unspecified system default.
+  const local = voices.filter(v => v.localService === true && v.lang.toLowerCase().split('-')[0] === langPrefix);
+  return local.find(isFemaleVoice) ?? local[0] ?? null;
 }
 
 /**
@@ -110,8 +94,6 @@ function ensureVoice(): void {
  */
 export function setSpeechLanguage(lang: Language): void {
   voiceLanguage = lang;
-  voicesLoaded = false;
-  preferredVoice = null;
   setAudioLanguage(lang);
 }
 
@@ -121,13 +103,8 @@ export function setSpeechLanguage(lang: Language): void {
 export function initSpeech(): void {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
   try {
+    // Warm up the list. Voices may change as the OS loads or removes voice packs.
     window.speechSynthesis.getVoices();
-    if (!voicesLoaded) {
-      window.speechSynthesis.addEventListener('voiceschanged', () => {
-        voicesLoaded = false;
-        ensureVoice();
-      }, { once: true });
-    }
   } catch {
     // speechSynthesis not available
   }
@@ -185,15 +162,15 @@ function speakUtterance(
       return;
     }
 
-    ensureVoice();
+    const voice = findVoice(voiceLanguage);
+    if (!voice) {
+      onDone();
+      return;
+    }
 
     const utterance = new SpeechSynthesisUtterance(text);
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
-      utterance.lang = preferredVoice.lang;
-    } else {
-      utterance.lang = voiceLanguage === 'de' ? 'de-DE' : 'en-US';
-    }
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
     utterance.rate = options?.rate ?? 1.0;
     utterance.pitch = options?.pitch ?? 1.0;
     utterance.volume = (options?.volume ?? 0.8) * speechVolume;
