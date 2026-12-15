@@ -1,5 +1,6 @@
 import type { TranslationKey } from '../i18n';
 import { validateConfig, validatePayoutConfig, loadLeagues } from './logic';
+import { fieldLimit } from './players';
 import { openingSummary } from './startPlan';
 import type { TournamentConfig } from './types';
 
@@ -22,6 +23,8 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
   }
 
   const plan = openingSummary(config);
+  const limit = fieldLimit(config);
+  if (plan.count > limit) add('players', t('desk.overLimit', { count: plan.count, limit }));
   const names = new Set<string>();
   for (const player of config.players) {
     if (player.originalPlayerId) continue;

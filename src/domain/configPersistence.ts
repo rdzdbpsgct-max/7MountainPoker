@@ -1,3 +1,4 @@
+import { FIELD_LIMITS, MAX_SETUP_PLAYERS } from './players';
 import { validDesk, publicFields } from './desk';
 import type {
   TournamentConfig,
@@ -209,6 +210,9 @@ function sanitize<T extends Record<string, unknown>>(raw: T): T {
 /** Shared parser: normalizes a raw parsed object into a TournamentConfig. */
 export function parseConfigObject(parsed: Record<string, unknown>): TournamentConfig | null {
   if (!parsed || !Array.isArray(parsed.levels)) return null;
+  // A checkpoint can contain many historical entries, including re-entries.
+  if (Array.isArray(parsed.players) && parsed.players.filter(p => p?.status !== 'eliminated').length > MAX_SETUP_PLAYERS) return null;
+  if (parsed.fieldLimit !== undefined && !FIELD_LIMITS.some(limit => parsed.fieldLimit === limit)) return null;
   const buyIn = typeof parsed.buyIn === 'number' && parsed.buyIn >= 0 ? parsed.buyIn : 10;
   const startingChips = typeof parsed.startingChips === 'number' && parsed.startingChips > 0 ? parsed.startingChips : 20000;
   const rebuyRaw = parsed.rebuy as Record<string, unknown> | undefined;
@@ -247,6 +251,7 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
   return {
     name: typeof parsed.name === 'string' ? parsed.name : 'Tournament',
     levels: validatedLevels,
+    fieldLimit: FIELD_LIMITS.find(limit => parsed.fieldLimit === limit),
     waitingNames: Array.isArray(parsed.waitingNames) && parsed.waitingNames.length <= 500 &&
       parsed.waitingNames.every(name => typeof name === 'string' && name.trim() && name.length <= 50)
       ? parsed.waitingNames as string[] : undefined,

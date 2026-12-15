@@ -145,7 +145,7 @@ describe('setup helpers', () => {
   it('parses pasted name lists', () => {
     const text = '1. Anna\n2) Ben\n- Cem, Dana; anna\n\n• Eli\t✅ Finn';
     expect(parsePlayerNameList(text)).toEqual(['Anna', 'Ben', 'Cem', 'Dana', 'Eli', 'Finn']);
-    expect(parsePlayerNameList(Array.from({ length: 30 }, (_, i) => `P${i}`).join('\n'))).toHaveLength(20);
+    expect(parsePlayerNameList(Array.from({ length: 97 }, (_, i) => 'P' + i).join('\n'))).toHaveLength(96);
   });
 
   it('applies a name list keeping existing ids', () => {

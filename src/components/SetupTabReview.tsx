@@ -3,7 +3,7 @@ import type { TournamentConfig, Settings } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { sentryDsn, vercelMonitoring } from '../monitoring/policy';
-import { openingSummary, computeBlindStructureSummary, estimatePlayedLevels, estimateDuration, formatBlindStructureAsCSV } from '../domain/logic';
+import { SINGLE_TABLE_LIMIT, suggestedTableCount, openingSummary, computeBlindStructureSummary, estimatePlayedLevels, estimateDuration, formatBlindStructureAsCSV } from '../domain/logic';
 import { LoadingFallback } from './LoadingFallback';
 import { SetupAudioSection } from './SetupAudioSection';
 const SetupQRCode = lazy(() => import('./SetupQRCode').then(m => ({ default: m.SetupQRCode })));
@@ -37,7 +37,8 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
     return `~${minutes}m`;
   }, [config.levels, plan.count, config.startingChips]);
 
-  const tables = config.tables?.length || 1;
+  const automatic = !config.tables?.length && plan.count > SINGLE_TABLE_LIMIT;
+  const tables = config.tables?.length || (automatic ? suggestedTableCount(plan.count) : 1);
   const money = (value: number) => value.toLocaleString(language === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cs;
   const canStart = startErrors.length === 0;
 
@@ -52,7 +53,7 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         <Row label={t('setup.reviewName' as Parameters<typeof t>[0])} value={config.name || '\u2014'} onClick={() => onTabChange(0)} />
         <Row label={t('setup.reviewBuyIn' as Parameters<typeof t>[0])} value={`${config.buyIn} ${cs}`} onClick={() => onTabChange(0)} />
         <Row label={t('setup.reviewPlayers' as Parameters<typeof t>[0])} value={String(plan.count)} onClick={() => onTabChange(1)} />
-        <Row label={t('setup.reviewTables' as Parameters<typeof t>[0])} value={config.tables?.length ? `${tables} · ${t('setup.places', { n: plan.seats ?? 0 })}` : String(tables)} onClick={() => onTabChange(1)} />
+        <Row label={t('setup.reviewTables' as Parameters<typeof t>[0])} value={automatic ? t('desk.autoTables', { n: tables }) : config.tables?.length ? `${tables} · ${t('setup.places', { n: plan.seats ?? 0 })}` : String(tables)} onClick={() => onTabChange(1)} />
         <Row label={t('setup.reviewLevels' as Parameters<typeof t>[0])} value={blindSummary} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewDuration' as Parameters<typeof t>[0])} value={duration} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewRebuy' as Parameters<typeof t>[0])} value={config.rebuy?.enabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />

@@ -37,6 +37,7 @@ for (const [width, height] of [[320,568], [844,390], [1280,720]] as const) {
 test('split a 21-person list, admit the waiting player and record one payment', async ({ page }) => {
   await goToSetup(page);
   await page.getByTestId('setup-tab-1').click();
+  await page.getByTestId('field-limit').selectOption('20');
   await page.getByTestId('player-paste-toggle').click();
   await page.getByTestId('player-paste-input').fill(Array.from({ length: 21 }, (_, i) => 'P' + (i + 1)).join(', '));
   await page.getByTestId('split-queue').click();
@@ -113,3 +114,45 @@ test('payout and reversal survive switching away from settlement', async ({ page
   await page.getByText(/Gegenbuchung bestätigen/).click();
   await expect(payout).toHaveCount(originalCount);
 });
+
+for (const count of [48, 96]) {
+  test('start a full field of ' + count + ', search, navigate with keys and resume', async ({ page }) => {
+    await page.setViewportSize(count === 48 ? { width: 1280, height: 720 } : { width: 390, height: 844 });
+    await goToSetup(page);
+    await page.getByTestId('setup-tab-1').click();
+    await expect(page.getByTestId('field-limit')).toHaveValue('48');
+    await page.getByTestId('player-paste-toggle').click();
+    await page.getByTestId('player-paste-input').fill(Array.from({ length: count }, (_, i) => 'Guest ' + (i + 1)).join('\n'));
+    if (count === 96) {
+      await expect(page.getByTestId('player-paste-apply')).toBeDisabled();
+      await page.getByTestId('field-limit').selectOption('96');
+    }
+    await page.getByTestId('player-paste-apply').click();
+    await page.getByTestId('setup-tab-3').click();
+    const before = Date.now();
+    await page.getByRole('button', { name: /Spiel starten/ }).click();
+    const seating = page.getByRole('dialog');
+    await expect(seating.getByText('Guest ' + count, { exact: true })).toBeVisible();
+    test.info().annotations.push({ type: 'start-' + count + '-ms', description: String(Date.now() - before) });
+    await seating.getByRole('searchbox').fill('Guest ' + count);
+    await expect(seating.getByText(/^Guest /)).toHaveCount(1);
+    await seating.getByRole('button', { name: 'Turnier starten' }).click();
+    const panel = page.locator('#game-players');
+    const search = panel.getByPlaceholder('Spieler suchen…');
+    await expect(panel.locator('[data-roster-row]')).toHaveCount(count);
+    await expect(panel.getByLabel('Spielerliste filtern').locator('option')).toHaveCount(count / 8 + 4);
+    const start = Date.now();
+    await search.fill('Guest ' + count);
+    await expect(panel.locator('[data-roster-row]')).toHaveCount(1);
+    test.info().annotations.push({ type: 'search-' + count + '-ms', description: String(Date.now() - start) });
+    await search.press('ArrowDown');
+    await expect(panel.locator('[data-roster-row]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
+    await expect(panel.locator('[data-roster-row]')).toHaveCount(count);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.reload();
+    await page.getByRole('button', { name: 'Turnier fortsetzen', exact: true }).click();
+    await expect(panel.locator('[data-roster-row]')).toHaveCount(count);
+  });
+}

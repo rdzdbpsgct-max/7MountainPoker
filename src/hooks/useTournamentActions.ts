@@ -2,7 +2,7 @@ import { useCallback, useRef, useEffect } from 'react';
 import type { TournamentConfig, TableMove, TournamentEvent } from '../domain/types';
 import {
   canReEntry,
-  MAX_SETUP_PLAYERS,
+  freeSeats, resetSeatChecks,
   canReinstate,
   isLateRegistrationOpen,
   isPlayerNameTaken,
@@ -173,7 +173,7 @@ export function useTournamentActions({
     players: TournamentConfig['players'], playerId: string, action: string, event: TournamentEvent,
   ) => {
     let tables = config.tables;
-    if (!tables?.length && players.filter(p => p.status === 'active').length > MAX_SETUP_PLAYERS) return;
+    if (!freeSeats(config)) return;
     if (tables?.length) {
       const result = seatPlayerAtSmallestTable(tables, players, playerId);
       if (!result) return;
@@ -184,9 +184,9 @@ export function useTournamentActions({
       ? players.map(p => p.id === playerId ? { ...p, chips: config.startingChips } : p)
       : players;
     pushUndo(action);
-    setConfig(prev => ({ ...prev, players: seatedPlayers, tables }));
+    setConfig(prev => ({ ...prev, players: seatedPlayers, tables, desk: resetSeatChecks(prev.desk) }));
     onAppendEvent(event);
-  }, [config.tables, config.players, config.startingChips, onAppendEvent, pushUndo, setConfig]);
+  }, [config, onAppendEvent, pushUndo, setConfig]);
 
   const addLatePlayer = useCallback((inputName?: string) => {
     if (!isLateRegistrationOpen(config, currentLevelIndex, config.levels)) return;
@@ -326,6 +326,7 @@ export function useTournamentActions({
       ...current,
       players: updatedPlayers,
       tables: updatedTables,
+      desk: resetSeatChecks(current.desk),
     }));
     if (mysteryBountyAward !== undefined && mode === 'game' && settings.voiceEnabled) {
       announceMysteryBounty(mysteryBountyAward, t);

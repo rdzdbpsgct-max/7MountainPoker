@@ -676,6 +676,20 @@ export const helpSections: HelpSection[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
+    question: { de: 'Wie richte ich ein großes Turnier ein?', en: 'How do I set up a large tournament?' },
+    answer: {
+      de: 'Schnellstart und Assistent unterstützen bis zu 48 Personen. Unter Spieler kannst du 96 freischalten. Ohne eigenen Sitzplan entstehen ab 21 Personen automatisch Tische mit acht Plätzen. Suche im Sitzplan nach Namen oder Tisch. Im Spiel wechseln die Pfeiltasten zwischen Treffern. Tab führt zu den Aktionen, Escape zur Suche.',
+      en: 'Quick start and the wizard support up to 48 people. Choose 96 under Players for larger fields. With 21 or more players and no custom plan, the app creates tables of eight. Search seats by name or table. In play, use the arrows to navigate results, Tab for actions and Escape to return to search.',
+    },
+  },
+  {
+    question: { de: 'Was passiert, wenn ein Tisch noch nicht fertig ist?', en: 'What if a table has not finished yet?' },
+    answer: {
+      de: 'Bei Hand für Hand bleibt die pausierte Uhr gesperrt, bis alle belegten Tische bestätigt sind. Unter Turnierleitung → Regeln kannst du eine Ausnahme für die aktuelle Hand begründen. Die Uhr startest du danach selbst. Prüfe nach einem Platzwechsel erneut Button und Blinds.',
+      en: 'In hand-for-hand play, the paused clock stays locked until all occupied tables confirm. Under Tournament director → Rules, record a reason for a one-hand exception. Start the clock separately. Recheck the button and blinds after a move.',
+    },
+  },
+  {
     question: { de: 'Wo finde ich Kasse und Warteliste?', en: 'Where are the ledger and waiting list?' },
     answer: {
       de: 'Öffne im Spiel unter Spieler die Turnierleitung. Der Bezahlt-Schalter erfasst den offenen Betrag bar. In der Kasse kannst du Teilbeträge und unbare Zahlungen buchen. Nach dem Speichern kannst du einen Beleg drucken. Storno erzeugt eine Gegenbuchung. Zahlungen und bestätigte Aufnahmen beginnen eine neue Rückgängig-Historie.',
@@ -685,8 +699,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie rückt jemand nach?', en: 'How do I seat someone from the waiting list?' },
     answer: {
-      de: 'Bei mehr als 20 Namen kannst du im Setup die ersten 20 setzen und den Rest vormerken. Unter Anmeldung kannst du weitere Namen einfügen oder eine einfache CSV mit Namen in der ersten Spalte einlesen. Nur während der Nachmeldung mit freiem Platz lassen sich anwesende oder wartende Personen setzen. Prüfe Stack und Zahlung vor der Bestätigung.',
-      en: 'For more than 20 names, seat the first 20 in setup and queue the rest. In Registration, paste names or load a simple CSV with names in the first column. Seat present or waiting players during late registration if a seat is free. Check the stack and payment before confirming.',
+      de: 'Wähle unter Spieler eine Grenze von 20, 48 oder 96 Startplätzen. Bei längeren Listen kannst du den Rest auf die Warteliste setzen. Unter Anmeldung kannst du weitere Namen einfügen oder eine einfache CSV mit Namen in der ersten Spalte einlesen. Nur während der Nachmeldung mit freiem Platz lassen sich anwesende oder wartende Personen setzen. Prüfe Stack und Zahlung vor der Bestätigung.',
+      en: 'Under Players, choose a limit of 20, 48 or 96 starting seats. You can put extra names on the waiting list. In Registration, paste names or load a simple CSV with names in the first column. Seat present or waiting players during late registration if a seat is free. Check the stack and payment before confirming.',
     },
   },
   {

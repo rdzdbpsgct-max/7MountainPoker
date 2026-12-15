@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.11.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.12.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1605%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1611%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -33,7 +33,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 ### Verwendung
 
 1. **Blindstruktur generieren** (schnell/normal/langsam) oder eigene erstellen
-2. **Spieler hinzufügen** (2–20), Buy-In und Startchips festlegen
+2. **Spieler hinzufügen** (2–48, optional bis 96), Buy-In und Startchips festlegen
 3. **Optional**: Chips, Rebuys, Add-Ons, Bounties, Auszahlung konfigurieren
 4. **Turnier starten** und mit „Los“ die Uhr starten. Die Einstellungen bestimmen den automatischen Levelwechsel.
 5. **Spieler eliminieren** — Platzierung, Killer und Bounties werden erfasst
@@ -89,6 +89,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
 | Liga-Extras & TV-Branding | Streichergebnisse (beste N zählen), Qualifikationsplätze „Q“, Abzeichen & Angstgegner, Club-Logo/Slogan/Sponsorenfolie im TV, Einbrennschutz, Spielerliste einfügen, Startstack-Aufteilung, Neuverlosung am Finaltisch |
+| Große Turniere | 48 Startplätze, optional 96. Ab 21 Personen automatisch Achtertische oder eigener Sitzplan. Suche, Tischfilter und Tastaturnavigation. |
 | Turnierleitung | Lokales Kassenjournal mit Teilbeträgen, Storno, Belegen und Auszahlungen. Warteliste, Sitzkarten, Tischvorschau, Handfreigabe und private Entscheidungen. |
 | Wiederherstellungsprobe | JSON-Datei in einer separaten lokalen Testdatenbank prüfen. Speicher, Sprachpaket und lokalen TV-Kanal prüfen. |
 | Abrechnung & Kasse | Zahlungen, Kosten und Bountys je Einstieg. Kasse und Ligaspieltag verwenden dasselbe Ergebnis. |
@@ -162,7 +163,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 ### Usage
 
 1. **Generate blind structure** (fast/normal/slow) or create your own
-2. **Add players** (2–20), set buy-in and starting chips
+2. **Add players** (2–48, optionally up to 96), set buy-in and starting chips
 3. **Optional**: Configure chips, rebuys, add-ons, bounties, payout
 4. **Start the tournament** and press the play button to run the clock. Settings control automatic level changes.
 5. **Eliminate players** — placement, killer and bounties are tracked
@@ -221,6 +222,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Wake Lock | Screen stays on during active timer (no sleep mode) |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
 | League extras & TV branding | Drop results (best N count), qualification spots "Q", badges & nemesis, club logo/tagline/sponsor slide on TV, burn-in protection, paste player list, starting-stack split, final-table redraw |
+| Large fields | 48 starting seats, optionally 96. Automatic tables of eight for 21 or more players or a custom layout. Search, table filters and keyboard navigation. |
 | Tournament director | Local ledger with partial payments, linked reversals, receipts and payouts. Waiting list, seat cards, move previews, hand confirmations and private rulings. |
 | Restore rehearsal | Test a JSON file in a separate local database. Check storage, voice pack and local TV channel. |
 | Settle-up & cash box | Payments, costs and bounties per entry. The cash box and league use the same result. Transfers account for amounts already paid. |
@@ -287,13 +289,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1605_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1611_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling (keine CSS-Dateien / no CSS files)
-- **Vitest 5** — 1605 Tests / Unit tests
+- **Vitest 5** — 1611 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -327,9 +329,9 @@ App: `http://localhost:5173/`
 
 ```bash
 npm run lint        # ESLint
-npm run test        # 1605 Tests
+npm run test        # 1611 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 66 × Chromium + 66 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 68 × Chromium + 68 × WebKit
 ```
 
 ---
@@ -423,21 +425,31 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1605 Tests (38 Testdateien / test files)
+                        # gesamt / total: 1611 Tests (38 Testdateien / test files)
 e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
 
+## Änderungen in 7.12 / Changes in 7.12
+
+**Spieler → Startplätze bis** bietet 20, 48 und 96 an. Schnellstart und Assistent gehen bis 48. Wähle die Grenze vor der Listenübernahme. Bei Überhang kannst du weitere Personen auf die Warteliste setzen. Für eine Nachmeldung braucht es einen freien Platz und eine offene Nachmeldephase. Ohne Tischplan gibt es bis zu 20 Plätze. Bei mehr als 20 Teilnehmenden erzeugt die App zum Start bis zu zwölf Achtertische. Eigene Pläne haben Vorrang.
+
+Im Spiel mit den Pfeiltasten durch die Suchtreffer gehen. Tab führt zu den Aktionen und Escape zurück zur Suche. Bei Hand für Hand kann die Leitung unter **Regeln** eine begründete Ausnahme für die aktuelle Hand erfassen. Der Timer startet danach erst auf ausdrückliche Freigabe. Beim Neuladen öffnet ein fortsetzbarer Spielstand die Grundlagen. Die Betriebsprüfung testet das Schreiben und Lesen in einer eigenen temporären Datenbank.
+
+**Players → Starting seats up to** offers 20, 48 or 96. Quick start and the wizard support up to 48. Select the limit before importing names. Extra names can join the waiting list. Late entries require a free seat and an open registration period. For more than 20 players the app creates up to twelve tables of eight unless you provide a layout.
+
+Use the arrow keys to navigate search results, Tab for actions and Escape to return to search. Under **Rules**, record the reason for a one-hand exception and start the clock separately. Reloading a recoverable game opens the recovery tab. The local readiness check writes and reads a temporary database.
+
 ## Änderungen in 7.11 / Changes in 7.11
 
 **Spieler → Turnierleitung** öffnet die Kasse. „Bezahlt“ verbucht den Restbetrag bar. Für unbare Zahlungen die Geldart in der Kasse wählen. Ein Storno behält den ursprünglichen Beleg. Buchungen und bestätigtes Nachrücken setzen die Rückgängig-Liste zurück. Die vollständige Sicherung enthält private Daten im Klartext und gehört an einen geschützten Ort.
 
-Die Einrichtung unterstützt weiter 20 Startplätze. Bei mehr Namen lässt sich der Rest für die Nachmeldung vormerken. Unter **Datensicherung** gibt es eine getrennte Wiederherstellungsprobe. [Abnahme und offene Schritte](docs/ausbauplan-7.10.md)
+In 7.11 war die Einrichtung auf 20 Startplätze begrenzt. Bei mehr Namen lässt sich der Rest für die Nachmeldung vormerken. Unter **Datensicherung** gibt es eine getrennte Wiederherstellungsprobe. [Abnahme und offene Schritte](docs/ausbauplan-7.10.md)
 
 **Players → Tournament director** opens the ledger. “Paid” records the outstanding amount as cash. Select the payment method for digital payments. A reversal keeps the original receipt. Recording payments and confirming admissions reset undo history. Full backups contain private data in plain text. Store them securely.
 
-Setup supports 20 starting seats. Extra names can join a waiting list for late registration. Use **Data safety** for a separate restore rehearsal.
+Version 7.11 supported 20 starting seats. Extra names can join a waiting list for late registration. Use **Data safety** for a separate restore rehearsal.
 
 ## Änderungen in 7.10 / Changes in 7.10
 

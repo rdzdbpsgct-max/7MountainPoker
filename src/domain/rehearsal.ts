@@ -78,7 +78,26 @@ async function probeVoice(language: Language) {
   return index.files.every(file => files.has(new URL(base + 'audio/' + language + '/' + file, location.href).href));
 }
 
+async function probeStorage() {
+  const name = 'poker-timer-probe-' + generateId();
+  const open = indexedDB.open(name, 1);
+  open.onupgradeneeded = () => open.result.createObjectStore('probe');
+  const db = await request(open);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('probe', 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      tx.objectStore('probe').put(name, 'test');
+    });
+    return await request(db.transaction('probe').objectStore('probe').get('test')) === name;
+  } finally {
+    db.close();
+    await request(indexedDB.deleteDatabase(name));
+  }
+}
+
 export async function probeLocalServices(language: Language) {
-  const [tv, voice] = await Promise.all([probeChannel().catch(() => false), probeVoice(language).catch(() => false)]);
-  return { tv, voice };
+  const [tv, voice, storage] = await Promise.all([probeChannel().catch(() => false), probeVoice(language).catch(() => false), probeStorage().catch(() => false)]);
+  return { tv, voice, storage };
 }

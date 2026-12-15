@@ -12,7 +12,7 @@ import {
   fallbackUpdatedAt,
   loadAudioBytes,
   storageMode,
-  markPaid, readyForNextHand,
+  markPaid, readyForNextHand, resetSeatChecks,
   isTournamentFinished,
   saveTemplate,
   saveAtomically,
@@ -743,7 +743,7 @@ function App() {
 
   const handleUpdateTables = useCallback((tables: Table[]) => {
     pushUndoSnapshot('desk.seats');
-    setConfig(prev => ({ ...prev, tables, desk: prev.desk?.hand ? { ...prev.desk, hand: { ...prev.desk.hand, ready: [] } } : prev.desk }));
+    setConfig(prev => ({ ...prev, tables, desk: resetSeatChecks(prev.desk) }));
   }, [pushUndoSnapshot]);
 
   const handleTableMoves = useCallback((moves: TableMove[]) => {

@@ -47,8 +47,10 @@ export function SetupPage({
 
   // --- Tab state (persisted in sessionStorage) ---
   const [activeTab, setActiveTab] = useState<number>(() => {
-    const saved = sessionStorage.getItem('setup-active-tab');
-    return saved ? Math.min(Number(saved), 3) : 0;
+    // Recovery actions live on the first tab, even after starting from review.
+    if (pendingCheckpoint) return 0;
+    const saved = Number(sessionStorage.getItem('setup-active-tab'));
+    return Number.isInteger(saved) && saved >= 0 && saved <= 3 ? saved : 0;
   });
 
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');

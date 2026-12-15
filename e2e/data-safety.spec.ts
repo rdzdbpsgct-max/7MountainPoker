@@ -159,6 +159,7 @@ test('restore rehearsal verifies a separate database without marking or replacin
   const before = await page.getByTestId('last-backup').innerText();
   await page.getByText('Lokalen Betrieb prüfen').click();
   await expect(page.getByText('Lokaler TV-Kanal · Bereit')).toBeVisible();
+  await expect(page.getByText('Speicher · Bereit', { exact: true })).toBeVisible();
   await page.getByText('Wiederherstellung testen', { exact: true }).click();
   const upload = (json: string) => page.getByTestId('trial-input').setInputFiles({
     name: 'trial.json', mimeType: 'application/json', buffer: Buffer.from(json),

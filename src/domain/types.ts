@@ -151,6 +151,7 @@ export interface MultiTableConfig {
 }
 
 export interface TournamentConfig {
+  fieldLimit?: 20 | 48 | 96 | undefined;
   waitingNames?: string[] | undefined;
   desk?: import('./desk').Desk | undefined;
   name: string;

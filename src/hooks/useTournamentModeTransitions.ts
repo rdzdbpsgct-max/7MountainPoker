@@ -1,8 +1,7 @@
-import { register, startDesk } from '../domain/logic';
 import { useCallback, useState } from 'react';
 import type { SetStateAction } from 'react';
 import type { Settings, TableMove, TournamentCheckpoint, TournamentConfig, TournamentEvent } from '../domain/types';
-import { generateId, clearCheckpoint, computeResumedPosition, freshTournament, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
+import { register, startDesk, prepareField, generateId, clearCheckpoint, computeResumedPosition, freshTournament, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
 import { announceTournamentStart, cancelSpeech, initSpeech } from '../domain/speech';
 import { collectStartErrors } from '../domain/startValidation';
 import { showToast } from '../domain/toast';
@@ -104,7 +103,7 @@ export function useTournamentModeTransitions({
     clearCheckpoint();
     setPendingCheckpoint(null);
 
-    const current = { ...freshTournament(candidate), desk: startDesk(id, []) };
+    const current = { ...freshTournament(prepareField(candidate, t)), desk: startDesk(id, []) };
     setConfig(register(current, candidate.waitingNames ?? [], 'waiting'));
 
     setAddOnEndLevelIndex(null);
@@ -116,7 +115,7 @@ export function useTournamentModeTransitions({
     setMode('game');
     initSpeech();
 
-    if (candidate.tables?.length) {
+    if (current.tables?.length) {
       setShowSeatingOverlay(true);
       return;
     }

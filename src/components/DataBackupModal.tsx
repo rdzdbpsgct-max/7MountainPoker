@@ -29,7 +29,7 @@ export function DataBackupModal({ onClose }: Props) {
   const { t, language } = useTranslation();
   const [trial, setTrial] = useState(lastTrial);
   const [verified, setVerified] = useState<boolean>();
-  const [checks, setChecks] = useState<{ tv: boolean; voice: boolean }>();
+  const [checks, setChecks] = useState<Awaited<ReturnType<typeof probeLocalServices>>>();
   const checkTrial = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -192,7 +192,7 @@ export function DataBackupModal({ onClose }: Props) {
             finally { setBusy(false); }
           }}>{t('desk.probe')}</button>
           {checks && <div role="status">
-            <p>{t('desk.storage')} · {t(storageMode() === 'ready' ? 'desk.yes' : 'desk.no')}</p>
+            <p>{t('desk.storage')} · {t(checks.storage && storageMode() === 'ready' ? 'desk.yes' : 'desk.no')}</p>
             <p>{t('desk.tv')} · {t(checks.tv ? 'desk.yes' : 'desk.no')}</p>
             <p>{t('desk.voice')} · {t(checks.voice ? 'desk.yes' : 'desk.no')}</p>
           </div>}

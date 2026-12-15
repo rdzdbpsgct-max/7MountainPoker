@@ -2,7 +2,7 @@ import type { TournamentConfig, Player, TournamentResult, Table } from './types'
 import { cents, computeEntryPaymentCents, fromCents } from './settlement';
 import { generateId } from './helpers';
 import { dissolveTable, mergeToFinalTable, seatPlayerAtSmallestTable, availableSeatCount } from './tables';
-import { MAX_SETUP_PLAYERS, isPlayerNameTaken, shiftEliminationPlaces } from './players';
+import { SINGLE_TABLE_LIMIT, fieldLimit, isPlayerNameTaken, shiftEliminationPlaces } from './players';
 import { isLateRegistrationOpen } from './validation';
 
 export type PaymentKind = 'deposit' | 'refund' | 'float' | 'sponsor' | 'prize' | 'cancel' | 'legacy';
@@ -192,7 +192,7 @@ export function admission(config: TournamentConfig, id: string, index: number, p
   const q = d?.queue.find(p => p.id === id);
   if (!d || !q || q.status === 'registered' || isPlayerNameTaken(q.name, config.players) ||
       !isLateRegistrationOpen(config, index, config.levels) ||
-      config.players.some(p => p.id === id) || (!config.tables?.length && config.players.filter(p => p.status === 'active').length >= MAX_SETUP_PLAYERS)) return config;
+      config.players.some(p => p.id === id) || !freeSeats(config)) return config;
   let tables = config.tables;
   const player: Player = { id, name: q.name, status: 'active', rebuys: 0, addOn: false,
     placement: null, eliminatedBy: null, knockouts: 0,
@@ -203,20 +203,44 @@ export function admission(config: TournamentConfig, id: string, index: number, p
     if (!seat) return config;
     tables = seat.tables;
   }
-  const next = { ...config, players, tables, desk: { ...d, queue: d.queue.filter(item => item.id !== id) } };
+  const next = { ...config, players, tables, desk: { ...resetSeatChecks(d)!, queue: d.queue.filter(item => item.id !== id) } };
   if (!paid || !computeEntryPaymentCents(player, config).due) return next;
   const recorded = markPaid(next, id);
   return recorded === next ? config : recorded;
 }
 
-export function freeSeats(config: TournamentConfig) {
-  return config.tables?.length ? config.tables.reduce((sum, t) => sum + availableSeatCount(t), 0)
-    : Math.max(0, MAX_SETUP_PLAYERS - config.players.filter(p => p.status === 'active').length);
+export function freeSeats(config: Pick<TournamentConfig, 'players' | 'tables' | 'fieldLimit'>) {
+  const active = config.players.filter(p => p.status === 'active').length;
+  const seats = config.tables?.length ? config.tables.reduce((sum, t) => sum + availableSeatCount(t), 0)
+    : SINGLE_TABLE_LIMIT - active;
+  return Math.max(0, Math.min(seats, fieldLimit(config) - active));
 }
 
 export function occupiedTables(tables: Table[] = []) {
   return tables.filter(t => t.status === 'active' && t.seats.some(s => s.playerId));
 }
+export function resetSeatChecks(desk: Desk | undefined) {
+  if (!desk) return undefined;
+  const hand = desk.hand;
+  if (!hand?.ready.length && !desk.chipsChecked?.some(value => value < 0)) return desk;
+  return { ...desk, hand: hand ? { ...hand, ready: [] } : undefined,
+    chipsChecked: desk.chipsChecked?.filter(value => value >= 0) };
+}
+
+/** A director override applies only to the current hand. Keep the reason private. */
+export function releaseHand(config: TournamentConfig, reason: string, label: string): TournamentConfig {
+  const d = config.desk;
+  if (!d?.hand || !reason.trim() || readyForNextHand(config)) return config;
+  const occupied = occupiedTables(config.tables);
+  const { ready } = d.hand;
+  const missing = occupied.filter(t => !ready.includes(t.id)).map(t => t.name).join(', ');
+  const text = label + ' #' + d.hand.round + ' · ' + missing.slice(0, 200) + ' · ' + reason.trim().slice(0, 250);
+  return { ...config, desk: { ...d,
+    hand: { ...d.hand, ready: occupied.map(t => t.id) },
+    notes: [...(d.notes ?? []), { id: generateId(), at: Date.now(), text: text.slice(0, 550) }],
+  } };
+}
+
 export function readyForNextHand(config: TournamentConfig) {
   const hand = config.desk?.hand;
   return !hand || occupiedTables(config.tables).every(t => hand.ready.includes(t.id));

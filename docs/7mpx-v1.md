@@ -118,6 +118,7 @@ Entspricht der `TournamentConfig`.
 - Seit 7.10 kann `payout.manualSplit` die individuelle Auswahl festhalten. Bei `true` bleibt sie auch dann erhalten, wenn sie bei der aktuellen Personenzahl dem Standard entspricht. Ohne Kennzeichen wird nur der exakte Standard beim Ändern der Anzahl angepasst. Die Ergänzung ist optional, `v` bleibt 1.
 - `players` ist **optional** — eine Vorlage kann ohne konkrete Namen geteilt
   werden. Empfänger erzeugt sonst Default-Namen in seiner UI-Sprache.
+- Seit 7.12 kann eine Vorlage mit `fieldLimit` die Startgrenze 20, 48 oder 96 festlegen. Ohne Angabe gilt für die normale Einrichtung 48. Bereits größere Listen bis 96 werden erhalten. Ungültige Grenzwerte und mehr als 96 gleichzeitig aktive Personen werden abgewiesen. Das optionale Feld ist mit Version 1 kompatibel.
 - Beim Import können IDs der Level und Personen vorhanden sein. Fehlende IDs ergänzt die App. Zahlungsfelder `paidAmount` und `entryPayments` werden beim Teilen und Einlesen von Vorlagen entfernt.
 
 ### 4.2 `kind: "result"` — Turnier-Ergebnis

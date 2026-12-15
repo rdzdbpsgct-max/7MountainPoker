@@ -5,6 +5,16 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.12.0 — 15.12.2026 · Große Turniere und Wiederanlauf
+
+- Schnellstart und Assistent erlauben 48 Personen. In der Spielerliste stehen Grenzen von 20, 48 und 96 zur Wahl. Überzählige Namen lassen sich für die Nachmeldung vormerken.
+- Ab 21 Personen legt die App bei fehlendem Sitzplan automatisch Achtertische an. Suche und Tastatur helfen bei der Sitzverteilung und der Spielerwahl.
+- Hand für Hand lässt sich bei mehreren belegten Tischen aktivieren. Ausnahmen benötigen eine Begründung im privaten Protokoll. Platzwechsel setzen die Bestätigung von Positionen und offenen Händen zurück.
+- Die lokale Betriebsprüfung schreibt und liest einen Testwert in einer eigenen Datenbank. Nach dem Neuladen erscheint die Wiederaufnahme auch dann direkt, wenn das Turnier aus der Übersicht gestartet wurde.
+- Die automatisierten Proben umfassen 48 Personen am Laptop und 96 im Handyformat. Die Abnahme mit physischen Geräten und durch die Gastgeber bleibt offen.
+
+---
+
 ## 7.11.0 — 15.12.2026 · Lokale Turnierleitung
 
 - In der Spielerliste öffnet **Turnierleitung** die Kasse mit Teilzahlungen, Geldart, Rückgaben, verknüpften Stornos, nummerierten Druckbelegen und Bargeldvergleich. Auszahlungen lassen sich in der Abrechnung bestätigen und stornieren.

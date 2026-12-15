@@ -3,7 +3,7 @@ import type { TournamentConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { BlindSpeed } from '../domain/logic';
 import {
-  MAX_SETUP_PLAYERS,
+  DEFAULT_FIELD_LIMIT, SINGLE_TABLE_LIMIT, suggestedTableCount,
   defaultConfig,
   defaultPlayers,
   defaultPayoutForPlayerCount,
@@ -134,15 +134,16 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                 <NumberStepper
                   label={t('wizard.players')}
                   value={playerCount}
-                  onChange={(v) => setPlayerCount(Math.max(2, Math.min(MAX_SETUP_PLAYERS, Math.round(v))))}
+                  onChange={(v) => setPlayerCount(Math.max(2, Math.min(DEFAULT_FIELD_LIMIT, Math.round(v))))}
                   min={2}
-                  max={MAX_SETUP_PLAYERS}
+                  max={DEFAULT_FIELD_LIMIT}
                   step={1}
                   inputClassName="w-20 text-center text-2xl"
                 />
               </div>
               <p className="text-gray-600 dark:text-gray-300 text-sm">
                 {t('section.playerCount', { n: playerCount })}
+                {playerCount > SINGLE_TABLE_LIMIT && ' · ' + t('desk.autoTables', { n: suggestedTableCount(playerCount) })}
               </p>
             </div>
           )}

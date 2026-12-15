@@ -1,3 +1,4 @@
+import { resetSeatChecks } from '../domain/logic';
 import { useState, useCallback } from 'react';
 import type { Player, Table, TournamentConfig, TournamentEvent } from '../domain/types';
 import type { TranslationKey } from '../i18n/translations';
@@ -54,6 +55,7 @@ export function useUndoManager({
       ...prev,
       players: entry.players,
       tables: entry.tables,
+      desk: resetSeatChecks(prev.desk),
       dealerIndex: entry.dealerIndex,
     }));
     setTournamentEvents(entry.events);
@@ -71,6 +73,7 @@ export function useUndoManager({
       ...prev,
       players: entry.players,
       tables: entry.tables,
+      desk: resetSeatChecks(prev.desk),
       dealerIndex: entry.dealerIndex,
     }));
     setTournamentEvents(entry.events);

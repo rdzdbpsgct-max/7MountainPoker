@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import type { TournamentConfig, TournamentCheckpoint, League, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
-  MAX_SETUP_PLAYERS,
+  DEFAULT_FIELD_LIMIT, SINGLE_TABLE_LIMIT, suggestedTableCount,
   snapSpinnerValue,
   defaultPayoutForPlayerCount,
   loadLeagues,
@@ -107,7 +107,7 @@ export function SetupTabBasis({
           <p className="text-amber-700 dark:text-amber-300 text-sm font-medium">{t('checkpoint.found')}</p>
           <p className="text-gray-600 dark:text-gray-400 text-xs">
             {t('checkpoint.details', {
-              name: pendingCheckpoint.config.name || 'Tournament',
+              name: pendingCheckpoint.config.name || t('app.title'),
               date: new Date(pendingCheckpoint.savedAt).toLocaleString(),
             })}
           </p>
@@ -209,7 +209,7 @@ export function SetupTabBasis({
                 <div className="col-span-full grid sm:grid-cols-[1fr_auto] items-center gap-2 border-t border-gray-200 dark:border-gray-700/60 p-3">
                   <div className="flex items-center flex-wrap justify-between sm:justify-start gap-2">
                     <span className="text-sm text-gray-700 dark:text-gray-300">{t('setup.quickStartPlayers')}</span>
-                    <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={MAX_SETUP_PLAYERS} step={1} inputClassName="w-14" />
+                    <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={DEFAULT_FIELD_LIMIT} step={1} inputClassName="w-14" />
                   </div>
                   <button
                     onClick={() => onSwitchToGame({
@@ -225,7 +225,8 @@ export function SetupTabBasis({
                   >
                     {t('setup.quickStartGo')}
                   </button>
-                  <p className="col-span-full text-xs text-gray-600 dark:text-gray-300">{t('setup.guestsNotice')}</p>
+                  <p className="col-span-full text-xs text-gray-600 dark:text-gray-300">{t('setup.guestsNotice')}
+                    {quickStartPlayers > SINGLE_TABLE_LIMIT && ' ' + t('desk.autoTables', { n: suggestedTableCount(quickStartPlayers) })}</p>
                 </div>
               )}
             </div>

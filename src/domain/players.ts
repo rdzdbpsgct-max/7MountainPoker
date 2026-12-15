@@ -1,4 +1,4 @@
-import type { Player, RebuyConfig } from './types';
+import type { Player, RebuyConfig, TournamentConfig } from './types';
 import { generatePlayerId } from './helpers';
 import { t as moduleT } from '../i18n/translations';
 
@@ -244,8 +244,16 @@ export function addAddOnToStack(player: Player, addOnChips: number): Player {
   return { ...player, chips: player.chips + (addOnChips || 0) };
 }
 
-/** Maximum number of players the setup accepts */
-export const MAX_SETUP_PLAYERS = 20;
+/** Larger fields require an explicit choice in setup. */
+export const SINGLE_TABLE_LIMIT = 20;
+export const DEFAULT_FIELD_LIMIT = 48;
+export const MAX_SETUP_PLAYERS = 96;
+export const FIELD_LIMITS = [SINGLE_TABLE_LIMIT, DEFAULT_FIELD_LIMIT, MAX_SETUP_PLAYERS] as const;
+
+export function fieldLimit(config: Pick<TournamentConfig, 'fieldLimit' | 'players'>) {
+  return config.fieldLimit ?? (config.players.filter(p => p.status === 'active').length > DEFAULT_FIELD_LIMIT
+    ? MAX_SETUP_PLAYERS : DEFAULT_FIELD_LIMIT);
+}
 
 /**
  * Parse a pasted list of names (WhatsApp message, spreadsheet column, CSV line).
@@ -253,7 +261,7 @@ export const MAX_SETUP_PLAYERS = 20;
  * "1.", "2)", "-", "•", drops empties and case-insensitive duplicates.
  */
 export function parsePlayerNameList(text: string, max = MAX_SETUP_PLAYERS): string[] {
-  return previewPlayerNames(text).names.slice(0, Math.max(0, max));
+  return previewPlayerNames(text).names.slice(0, Math.min(MAX_SETUP_PLAYERS, Math.max(0, max)));
 }
 
 /** A paste preview must show duplicates and overflow before changing the roster. */

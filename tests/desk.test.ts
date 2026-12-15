@@ -1,4 +1,6 @@
+import { collectStartIssues } from '../src/domain/startValidation';
 import {
+  prepareField, releaseHand, resetSeatChecks, decodeTemplate7mpx,
   createFullBackup, parseFullBackup, removePlayerFromTable, reEnterPlayer, seatPlayerAtSmallestTable,
   admission, book, booking, buildTournamentResult, computeEntryPaymentCents, computeSettlement,
   createTable, defaultConfig, defaultPlayers, defaultSettings, distributePlayersToTables, encodeResult7mpx,
@@ -217,4 +219,61 @@ it('rehearses six tables of eight, four re-entries, a replacement, two restarts,
   backup.stores.checkpoint = null;
   backup.stores.history = [result];
   expect(parseFullBackup(JSON.stringify(backup))).not.toBeNull();
+});
+
+describe('large fields and rule exceptions', () => {
+  it.each([21, 48, 96])('builds a complete balanced draw for %i people', count => {
+    const g = game(count);
+    g.fieldLimit = count > 48 ? 96 : 48;
+    const plan = prepareField(g);
+    expect(prepareField(plan)).toBe(plan);
+    const started = freshTournament(plan);
+    expect(started.tables).toHaveLength(Math.ceil(count / 8));
+    const seated = started.tables!.flatMap(table => table.seats.map(s => s.playerId).filter(Boolean));
+    expect(seated.sort()).toEqual(g.players.map(p => p.id).sort());
+    expect(started.tables!.every(table => table.seats.length === 8 && table.dealerSeat !== null)).toBe(true);
+    expect(recover({ ...started, desk: startDesk('round', []) })?.tables).toEqual(started.tables);
+    const decoded = decodeTemplate7mpx(encodeTemplate7mpx(started));
+    expect(decoded?.players).toHaveLength(count);
+    expect(decoded?.fieldLimit).toBe(g.fieldLimit);
+  });
+
+  it('refuses excessive fields without losing historical entries on a restore', () => {
+    const g = game(97);
+    g.fieldLimit = 96;
+    expect(collectStartIssues(g, key => key).map(issue => issue.message)).toContain('desk.overLimit');
+    expect(recover(g)).toBeUndefined();
+    expect(decodeTemplate7mpx(encodeTemplate7mpx(g))).toBeNull();
+    g.players[0]!.status = 'eliminated';
+    g.players[0]!.placement = 97;
+    expect(recover(g)?.players).toHaveLength(97);
+  });
+
+  it('limits late registration even with unused physical seats', () => {
+    const g = register(game(48), ['Extra'], 'present');
+    g.fieldLimit = 48;
+    g.tables = distributePlayersToTables(g.players.map(p => p.id), Array.from({ length: 7 }, (_, i) => createTable('T' + i, 8)));
+    const id = g.desk!.queue[0]!.id;
+    expect(freeSeats(g)).toBe(0);
+    expect(admission(g, id, 0, true)).toBe(g);
+    g.fieldLimit = 96;
+    expect(freeSeats(g)).toBe(8);
+    expect(admission(g, id, 0, true).players).toHaveLength(49);
+  });
+
+  it('requires a reason to release pending tables and resets seat checks after a move', () => {
+    const g = game(24);
+    g.tables = freshTournament(prepareField(g)).tables;
+    g.desk!.hand = { round: 5, ready: g.tables!.slice(0, 2).map(t => t.id) };
+    g.desk!.chipsChecked = [-1, -2, 100];
+    expect(readyForNextHand(g)).toBe(false);
+    expect(releaseHand(g, ' ', 'Exception')).toBe(g);
+    const next = releaseHand(g, 'Floor decision', 'Exception');
+    expect(readyForNextHand(next)).toBe(true);
+    expect(releaseHand(next, 'Repeat', 'Exception')).toBe(next);
+    expect(recover(next)?.desk?.notes?.[0]?.text).toContain(g.tables![2]!.name);
+    expect(encodeTemplate7mpx(next)).not.toContain('Floor decision');
+    expect(resetSeatChecks(next.desk)?.chipsChecked).toEqual([100]);
+    expect(resetSeatChecks(next.desk)?.hand?.ready).toEqual([]);
+  });
 });

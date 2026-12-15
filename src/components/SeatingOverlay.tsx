@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Player, Table } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -12,6 +13,9 @@ export function SeatingOverlay({ tables, players, onDismiss }: Props) {
   const { t } = useTranslation();
   const dialogRef = useDialogA11y(onDismiss);
 
+  const [search, setSearch] = useState('');
+  const term = search.trim().toLowerCase();
+  const names = new Map(players.map(p => [p.id, p]));
   const activeTables = tables.filter((tbl) => tbl.status === 'active');
 
   return (
@@ -20,13 +24,16 @@ export function SeatingOverlay({ tables, players, onDismiss }: Props) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-labelledby="seat-title"
         className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in"
       >
         {/* Header */}
         <div className="px-6 pt-5 pb-3 text-center">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+          <h2 id="seat-title" className="text-lg font-bold text-gray-900 dark:text-white">
             {t('seating.title')}
           </h2>
+          {players.length > 10 && <input className="desk-field dark:text-white" type="search" value={search}
+            onChange={e => setSearch(e.target.value)} placeholder={t('desk.search')} aria-label={t('desk.search')} />}
         </div>
 
         {/* Table grid */}
@@ -35,10 +42,12 @@ export function SeatingOverlay({ tables, players, onDismiss }: Props) {
             {activeTables.map((tbl) => {
               const seatPlayers = tbl.seats.map((seat) => {
                 const player = seat.playerId
-                  ? players.find((p) => p.id === seat.playerId)
+                  ? names.get(seat.playerId)
                   : null;
                 return { seatNumber: seat.seatNumber, player };
               });
+              const visible = seatPlayers.filter(s => !term || (tbl.name + ' #' + s.seatNumber + ' ' + (s.player?.name ?? '')).toLowerCase().includes(term));
+              if (!visible.length) return null;
               const activeCount = seatPlayers.filter(
                 (s) => s.player != null,
               ).length;
@@ -57,7 +66,7 @@ export function SeatingOverlay({ tables, players, onDismiss }: Props) {
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
-                    {seatPlayers.map(({ seatNumber, player }) => (
+                    {visible.map(({ seatNumber, player }) => (
                       <div
                         key={seatNumber}
                         className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs ${
@@ -70,7 +79,7 @@ export function SeatingOverlay({ tables, players, onDismiss }: Props) {
                           {seatNumber}
                         </span>
                         {player ? (
-                          <span className="font-medium truncate">
+                          <span className="font-medium wrap-anywhere">
                             {player.name}
                           </span>
                         ) : (

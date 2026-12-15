@@ -204,7 +204,7 @@ export const GameModeContainer = memo(function GameModeContainer({ checkpoint, o
               handForHandActive={state.handForHandActive}
               onHandForHand={actions.onHandForHand}
               onNextHand={actions.onNextHand}
-              showHandForHand={state.bubbleActive}
+              showHandForHand={state.bubbleActive || occupiedTables(config.tables).length > 1}
               callTheClockSeconds={settings.callTheClockSeconds}
               onCallTheClock={actions.onShowCallTheClock}
               canUndo={undo?.canUndo}
@@ -306,10 +306,11 @@ export const GameModeContainer = memo(function GameModeContainer({ checkpoint, o
             className="scroll-mt-14 w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
           >
             {config.desk && checkpoint && onDeskChange && <Suspense fallback={null}>
-              <DirectorPanel config={config} index={timer.timerState.currentLevelIndex} checkpoint={checkpoint}
+              <DirectorPanel paused={timer.timerState.status !== 'running'} config={config} index={timer.timerState.currentLevelIndex} checkpoint={checkpoint}
                 onChange={onDeskChange} onUpdateTables={onUpdateTables} onTableMoves={actions.onTableMoves} />
             </Suspense>}
             <PlayerPanel
+              fieldLimit={config.fieldLimit}
               players={config.players}
               dealerIndex={config.dealerIndex}
               buyIn={config.buyIn}

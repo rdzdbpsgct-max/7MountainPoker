@@ -9,6 +9,7 @@ import { SeatingDesk } from './SeatingDesk';
 import { RulesDesk } from './RulesDesk';
 
 interface Props {
+  paused: boolean;
   config: TournamentConfig;
   index: number;
   checkpoint: { saved: string; failed: boolean; retry: () => void; rescue: () => void };
@@ -19,7 +20,7 @@ interface Props {
 
 const tabs = ['journal','registration','seats','rules'] as const;
 
-export function DirectorPanel({ config, index, checkpoint, onChange, onUpdateTables, onTableMoves }: Props) {
+export function DirectorPanel({ paused, config, index, checkpoint, onChange, onUpdateTables, onTableMoves }: Props) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<typeof tabs[number]>();
   const symbol = CURRENCY_SYMBOLS[config.currency];
@@ -46,7 +47,7 @@ export function DirectorPanel({ config, index, checkpoint, onChange, onUpdateTab
         {tab === 'journal' && <CashDesk config={config} symbol={symbol} onChange={onChange} committed={!!checkpoint.saved} />}
         {tab === 'registration' && <RegistrationDesk config={config} index={index} symbol={symbol} onChange={onChange} />}
         {tab === 'seats' && <SeatingDesk config={config} onChange={onChange} onUpdateTables={onUpdateTables} onTableMoves={onTableMoves} />}
-        {tab === 'rules' && <RulesDesk config={config} index={index} onChange={onChange} />}
+        {tab === 'rules' && <RulesDesk paused={paused} config={config} index={index} onChange={onChange} />}
       </div>
     </BottomSheet>, document.body)}
   </div>;

@@ -1,7 +1,21 @@
 import type { PayoutConfig, Table, TournamentConfig } from './types';
 import { computePrizePoolBreakdown, defaultPayoutConfig, defaultPayoutForPlayerCount } from './tournament';
 import { cents, fromCents } from './settlement';
-import { distributePlayersToTables, tableCapacity } from './tables';
+import { createTable, defaultMultiTableConfig, distributePlayersToTables, tableCapacity } from './tables';
+import { SINGLE_TABLE_LIMIT } from './players';
+import { t as moduleT } from '../i18n/translations';
+
+export function suggestedTableCount(count: number) {
+  return Math.max(2, Math.ceil(count / 8));
+}
+
+export function prepareField(config: TournamentConfig, t = moduleT): TournamentConfig {
+  const count = config.players.filter(p => !p.originalPlayerId).length;
+  if (count <= SINGLE_TABLE_LIMIT || config.tables?.length) return config;
+  const tables = Array.from({ length: suggestedTableCount(count) }, (_, i) =>
+    createTable(t('multiTable.tableName', { n: i + 1 }), 8));
+  return { ...config, tables, multiTable: { ...defaultMultiTableConfig(), enabled: true, seatsPerTable: 8 } };
+}
 
 /** Seats that lost an occupant remain locked until the host unlocks them. */
 export function reconcileSeats(tables: Table[] | undefined, players: { id: string }[]) {
