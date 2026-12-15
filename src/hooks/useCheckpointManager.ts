@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint } from '../domain/types';
-import { saveCheckpoint, isTournamentFinished } from '../domain/logic';
+import { createFullBackup, requestBackupDownload, saveAtomically, saveCheckpoint, isTournamentFinished } from '../domain/logic';
 
 type Mode = 'setup' | 'game' | 'league';
 
@@ -34,7 +34,7 @@ export function useCheckpointManager({
   remainingSeconds,
   timerStatus,
   tournamentEvents,
-}: UseCheckpointManagerParams): void {
+}: UseCheckpointManagerParams) {
   const enabled = mode === 'game' && !isTournamentFinished(config.players);
   const checkpointIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const checkpointDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,6 +61,19 @@ export function useCheckpointManager({
       events: l.tournamentEvents,
     };
   });
+
+  const [receipt, setReceipt] = useState<{ desk: TournamentConfig['desk']; at: string; failed: boolean }>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!enabled || !config.desk) return;
+    let active = true;
+    const snapshot = buildSnapshotRef.current();
+    const update = (failed: boolean) => {
+      if (active) setReceipt({ desk: snapshot.config.desk, at: snapshot.savedAt, failed });
+    };
+    void saveAtomically(() => saveCheckpoint(snapshot)).then(() => update(false), () => update(true));
+    return () => { active = false; };
+  }, [enabled, config.desk, attempt, timerStatus, tournamentId]);
 
   // Debounced save on state changes (config, settings, level, events, status)
   useEffect(() => {
@@ -107,4 +120,14 @@ export function useCheckpointManager({
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [enabled]);
+
+  const current = receipt && receipt.desk === config.desk ? receipt : undefined;
+  return { saved: current && !current.failed ? current.at : '', failed: !!current?.failed,
+    retry: () => setAttempt(n => n + 1),
+    rescue: () => {
+      const backup = createFullBackup(__APP_VERSION__);
+      backup.stores.checkpoint = buildSnapshotRef.current();
+      requestBackupDownload({ filename: '7mountain-recovery-' + Date.now() + '.json',
+        mimeType: 'application/json', content: JSON.stringify(backup) });
+    } };
 }

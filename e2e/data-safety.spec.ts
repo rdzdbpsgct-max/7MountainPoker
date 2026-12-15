@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { test, expect } from '@playwright/test';
-import { goToSetup } from './helpers';
+import { goToSetup, startTournamentFast } from './helpers';
 
 test.describe('Data safety', () => {
   test('backup dialog opens from the header and offers export + restore', async ({ page }) => {
@@ -151,4 +151,64 @@ test('opening a template keeps the saved draft until the user applies it', async
   await open();
   await page.getByText('Entwurf ersetzen').click();
   await expect(input).toHaveValue('Shared');
+});
+
+test('restore rehearsal verifies a separate database without marking or replacing the live backup', async ({ page }) => {
+  await goToSetup(page);
+  const backup = await exportData(page);
+  const before = await page.getByTestId('last-backup').innerText();
+  await page.getByText('Lokalen Betrieb prüfen').click();
+  await expect(page.getByText('Lokaler TV-Kanal · Bereit')).toBeVisible();
+  await page.getByText('Wiederherstellung testen', { exact: true }).click();
+  const upload = (json: string) => page.getByTestId('trial-input').setInputFiles({
+    name: 'trial.json', mimeType: 'application/json', buffer: Buffer.from(json),
+  });
+  await upload(JSON.stringify(backup));
+  await expect(page.getByTestId('trial-status')).toContainText('erfolgreich');
+  await upload('{');
+  await expect(page.getByTestId('trial-status')).toContainText('fehlgeschlagen');
+  await expect(page.getByTestId('last-backup')).toHaveText(before);
+  await expect(page.getByTestId('backup-restore-confirm')).toHaveCount(0);
+});
+
+test('48-player rehearsal restores six tables and blocks the next hand until all confirm', async ({ page }) => {
+  await startTournamentFast(page);
+  await expect(page.getByText(/Lokal gespeichert/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Turnier fortsetzen', exact: true })).toBeVisible();
+  const backup = await exportData(page);
+  const c = backup.stores.checkpoint.config;
+  c.players = Array.from({ length: 48 }, (_, i) => ({ ...c.players[0], id: 'p' + i, name: 'Guest ' + (i + 1) }));
+  c.multiTable = { enabled: true, seatsPerTable: 8, autoBalanceOnElimination: false };
+  c.tables = Array.from({ length: 6 }, (_, i) => ({
+    id: 'table' + i, name: 'Table ' + (i + 1), status: 'active', maxSeats: 8, dealerSeat: 1,
+    seats: Array.from({ length: 8 }, (_, j) => ({ seatNumber: j + 1, playerId: 'p' + (i * 8 + j) })),
+  }));
+  c.desk.hand = { round: 7, ready: ['table0','table1','table2','table3','table4'] };
+  await page.getByTestId('backup-import-input').setInputFiles({
+    name: 'large.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await page.getByRole('alertdialog').getByRole('checkbox').uncheck();
+  await Promise.all([page.waitForEvent('load'), page.getByTestId('backup-restore-confirm').click()]);
+  await page.getByRole('button', { name: 'Turnier fortsetzen', exact: true }).click();
+  const panel = page.locator('#game-players');
+  const search = panel.getByPlaceholder('Spieler suchen…');
+  await expect(search).toBeVisible();
+  const filter = panel.getByLabel('Spielerliste filtern');
+  await filter.selectOption({ label: 'Table 6' });
+  await expect(panel.getByText('Raus', { exact: true })).toHaveCount(8);
+  await filter.selectOption('');
+  const start = Date.now();
+  await search.fill('Guest 48');
+  await expect(panel.getByText('Raus', { exact: true })).toHaveCount(1);
+  test.info().annotations.push({ type: 'search-48-ms', description: String(Date.now() - start) });
+  const play = page.getByTestId('play-pause');
+  await expect(play).toBeDisabled();
+  await page.getByRole('button', { name: 'Table 6 · Hand beendet' }).click();
+  await expect(play).toBeEnabled();
+  await play.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  await play.click();
+  await expect(play).toBeDisabled();
+  await expect(page.getByText('Hand Nr. 8')).toBeVisible();
 });

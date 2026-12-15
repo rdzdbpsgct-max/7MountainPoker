@@ -3,7 +3,7 @@ import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, Tabl
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
-import { availableSeatCount, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
+import { MAX_SETUP_PLAYERS, availableSeatCount, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
 import { NumberStepper } from './NumberStepper';
@@ -103,7 +103,8 @@ export const PlayerPanel = memo(function PlayerPanel({
   const chipLeaderId = findChipLeader(players);
   const hasAnyStacks = players.some((p) => p.chips !== undefined);
   const multiTableActive = !!tables?.length;
-  const hasSeat = !multiTableActive || tables.some(table => availableSeatCount(table) > 0);
+  const hasSeat = multiTableActive ? tables.some(table => availableSeatCount(table) > 0)
+    : players.filter(p => p.status === 'active').length < MAX_SETUP_PLAYERS;
 
   const allActivePlayers = players.filter((p) => p.status === 'active');
   // Earlier entries still show their KO and prize, but only the last entry
@@ -122,14 +123,19 @@ export const PlayerPanel = memo(function PlayerPanel({
 
   // Player search filter (shown when 10+ total players)
   const [playerFilter, setPlayerFilter] = useState('');
+  const [scope, setScope] = useState('');
   const showFilter = players.length >= 10;
   const filterLower = showFilter ? playerFilter.trim().toLowerCase() : '';
-  const activePlayers = filterLower
-    ? allActivePlayers.filter(p => p.name.toLowerCase().includes(filterLower))
-    : allActivePlayers;
-  const eliminatedPlayers = filterLower
-    ? allEliminatedPlayers.filter(p => p.name.toLowerCase().includes(filterLower))
-    : allEliminatedPlayers;
+  const tableFilter = tables?.find(table => table.status === 'active' && 'table-' + table.id === scope);
+  const matches = (p: Player) => {
+    if (!showFilter) return true;
+    if (filterLower && !p.name.toLowerCase().includes(filterLower)) return false;
+    if (scope === 'open') return computePlayerOpen(p, paymentConfig) > 0;
+    if (scope === 'active' || scope === 'eliminated') return p.status === scope;
+    return !tableFilter || tableFilter.seats.some(seat => seat.playerId === p.id);
+  };
+  const activePlayers = allActivePlayers.filter(matches);
+  const eliminatedPlayers = allEliminatedPlayers.filter(matches);
 
   const handleEliminate = (playerId: string) => {
     if (bountyConfig.enabled) {
@@ -204,6 +210,17 @@ export const PlayerPanel = memo(function PlayerPanel({
         />
       )}
 
+      {showFilter && (
+        <select className="desk-field mb-2 dark:text-gray-100" aria-label={t('desk.filter')} value={scope} onChange={e => setScope(e.target.value)}>
+          <option value="">{t('desk.all')}</option>
+          <option value="active">{t('desk.seated')}</option>
+          <option value="eliminated">{t('desk.out')}</option>
+          {onTogglePaid && <option value="open">{t('desk.open')}</option>}
+          {tables?.filter(table => table.status === 'active').map(table =>
+            <option key={table.id} value={'table-' + table.id}>{table.name}</option>)}
+        </select>
+      )}
+
       {/* Payment tracking (cash box) */}
       {showPayments && onTogglePaid && paymentSummary && (
         <section className="space-y-1.5" aria-label={t('payments.title')} data-testid="payments-panel">
@@ -218,7 +235,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             </span>
           </div>
           <ul className="space-y-1" role="list">
-            {players.map(player => {
+            {players.filter(matches).map(player => {
               const name = player.originalPlayerId || player.reEntryCount
                 ? t('settle.entry', { name: player.name, n: entryNumbers.get(player.id) ?? 1 }) : player.name;
               const open = computePlayerOpen(player, paymentConfig);
@@ -257,7 +274,7 @@ export const PlayerPanel = memo(function PlayerPanel({
       <div>
         <div className="space-y-1">
           <h3 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
-            {t('playerPanel.activePlayers')} ({filterLower ? `${activePlayers.length} / ` : ''}{allActivePlayers.length})
+            {t('playerPanel.activePlayers')} ({filterLower || (showFilter && scope) ? `${activePlayers.length} / ` : ''}{allActivePlayers.length})
           </h3>
           <div className="flex flex-wrap items-center gap-1">
             {lateRegOpen && onAddLatePlayer && (

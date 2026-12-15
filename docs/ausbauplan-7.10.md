@@ -2,11 +2,30 @@
 
 **Stand 14. Dezember 2026** · Ausgangspunkt [7.9.0 bei eac07d9](https://github.com/rdzdbpsgct-max/7MountainPoker/tree/eac07d91f4efeeffddb5efcaa9a9fe9e13dd2b99) · geprüfter lokaler Entwicklungsstand 7.10.0
 
+## Umsetzungsstand 7.11.0 · 15. Dezember 2026
+
+Der Ausgangsbefund und die Aufwandsschätzung unten beziehen sich auf 7.10. Die Entwicklung erfolgt auf einem eigenen Branch. Die reguläre Einrichtung bleibt auf 20 Startplätze ausgelegt.
+
+| Bereich | Umgesetzt und automatisiert geprüft | Verbleibende Abnahme |
+|---|---|---|
+| P0 · Lokaler Betrieb | Wiederaufnahme, Offline-Runde, lokale TV-Verbindung, fehlgeschlagene Schreibvorgänge und Dateiprobe | Mehrstündiger Flugmodus auf echten Geräten, Sperren und Stromsparmodus, zweiter Bildschirm, Ausdrucke, Wechsel auf Ersatzgerät und Test mit fünf Gastgebern |
+| P1 · Kasse | Beträge in Cent, Geldart, Anfangsbestand, Zuschuss, Rückgabe, verknüpftes Storno, Beleg, Auszahlung und Bargeldvergleich. Nach 6 € plus 4 € und Storno der 4 € bleiben bei 10 € Einsatz auch nach dem Laden 4 € offen. | Belegdruck und Bargeldabgleich am Spielabend. Die Zählung ist ein temporärer Vergleich. |
+| P1 · Anmeldung | Aufteilung von 21 Namen auf 20 Startplätze und einen Warteplatz. Bestätigtes Nachrücken mit genau einer Buchung. Namenslisten und einfache CSV-Dateien mit Namen in der ersten Spalte | Ablauf an der realen Anmeldung erproben und Rückmeldung zu Spaltenformaten einholen |
+| P1 · Tische | Platzsuche, Sitzkartendruck, manuelle oder automatische Verwaltung, Vorschau von Auflösung und Finaltisch, Übernahme in die Rücknahmehistorie. 1.000 reproduzierbare Verteilungen im Test | Ausdrucke und Laufwege im Raum prüfen. Vor einer weiteren Buchung zurücknehmen. |
+| P2 · Regeln | Haus- und Vereinsprofil, Prüfliste, private Entscheidungen mit Rücknahme, Handbestätigung je belegtem Tisch. Nach dem Wiederladen blockiert der noch offene Tisch die Freigabe. | Gastgeber müssen die Profile und den Umgang mit Ausnahmen abnehmen |
+| P2 · Wiederanlauf | Test der lokalen Speicherart, des Sprachpakets und des TV-Kanals. Getrennte Datenbank für eine geprüfte Testkopie. Rettungsdatei aus dem Arbeitsspeicher bei Schreibfehlern. | Ersatzgerät, Offline-Ansagen und echte Lautsprecher prüfen |
+| P2 · 48 Personen | Test mit sechs Tischen zu acht Personen, einem Nachrücker, vier Wiedereinstiegen, zwei Wiederaufnahmen, Finaltisch und 530 € bei 53 Einsätzen. Browserprobe mit eingespielter Sicherung, Suche, Tischfilter und Handfreigabe | Feldtest auf Zielgeräten und Freigabe des höheren Startlimits. Erst danach über 96 entscheiden |
+| P3 · Mehrere Starttage | Weiterhin abhängig von stabiler P2 und Bedarf aus realen Spielabenden | Regel für Mehrfachqualifikationen festlegen, Reststacks und Prüfsumme implementieren, doppelte Dateiübergabe und Auslosung prüfen |
+
+**Messung zur Einordnung.** Beim ersten Browserdurchlauf mit 48 simulierten Personen dauerte es vom Füllen der Suche bis zu einem einzelnen Treffer 25 ms in Chromium und 46 ms in WebKit. Einzelmessungen einschließlich Testwerkzeug, keine Aussage über reale Mobilgeräte. Weitere Testläufe führen die Dauer als `search-48-ms` in den Playwright-Anmerkungen. Die App sendet keine Messdaten.
+
+**Nächster Schritt am Spielabend.** Die [Abnahmeliste](#abnahme) mit eigenen Testdaten in einem getrennten Browserprofil durchführen. Je Gerät Betriebssystem, Browser, Fenstergröße, Stromsparmodus, Startzeit, Suchzeit und Abweichungen notieren. Bei einer Abweichung zuerst die vollständige Sicherung und den letzten Beleg prüfen.
+
 ## Entscheidung für den nächsten Spielabend
 
-Für eine Runde mit bis zu 20 Personen sind die größten Risiken ein verlorener Spielstand, eine falsche Sitzzuordnung und eine unklare Abrechnung. Die erste Ausbaustufe behebt konkrete Fehler in diesen Abläufen und verkürzt den Weg zur Uhr. **Als Nächstes lohnt sich ein lokales Zahlungsjournal mit Teilzahlungen und Storno.** Der vorhandene Bezahlt-Schalter bleibt der schnelle Weg für ein Homegame.
+Für eine Runde mit bis zu 20 Personen sind die größten Risiken ein verlorener Spielstand, eine falsche Sitzzuordnung und eine unklare Abrechnung. Die erste Ausbaustufe behebt konkrete Fehler in diesen Abläufen und verkürzt den Weg zur Uhr. 7.11 ergänzt das lokale Zahlungsjournal mit Teilzahlungen und Storno. Der vorhandene Bezahlt-Schalter bleibt der schnelle Weg für ein Homegame.
 
-Für den Verein folgt eine Anmeldung mit Warteliste. Erst danach sollte die Leitung größere Felder freigeben. Ein Limit von 48 Personen ist hier ein **Testziel**. Die aktuelle Einrichtung bleibt bei 20. Mehrere Starttage sind eine spätere Option.
+Für den Verein gibt es eine Anmeldung mit Warteliste. Erst danach sollte die Leitung größere Felder freigeben. Ein Limit von 48 Personen ist hier ein **Testziel**. Die aktuelle Einrichtung bleibt bei 20. Mehrere Starttage sind eine spätere Option.
 
 Ein Gerät führt das Turnier. Darauf stehen alle für den Spielabend nötigen Daten zur Verfügung. Beim ersten Laden werden die statischen Dateien abgerufen. Nach erfolgreicher Zwischenspeicherung braucht der Spielbetrieb weder Backend noch Anmeldung. Für einen zweiten Bildschirm reicht ein weiteres Fenster am selben Gerät. Eine Fernbedienung auf einem anderen Gerät braucht weiterhin die ausdrücklich aktivierte Online-Kopplung.
 

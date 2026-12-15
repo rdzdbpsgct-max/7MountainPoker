@@ -7,7 +7,7 @@ import { NumberStepper } from './NumberStepper';
 interface Props {
   players: Player[];
   dealerIndex: number;
-  onChange: (players: Player[], dealerIndex: number) => void;
+  onChange: (players: Player[], dealerIndex: number, waiting?: string[]) => void;
   multiTableEnabled?: boolean | undefined;
   onShuffleToTables?: (() => void) | undefined;
 }
@@ -170,6 +170,14 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               {t('playerManager.cannotFit', { n: pastedNames.length, max: MAX_SETUP_PLAYERS })}
             </p>
           )}
+          {pastedNames.length > MAX_SETUP_PLAYERS && pastedNames.length <= MAX_SETUP_PLAYERS + 500 && (
+            <button type="button" className="desk-primary" data-testid="split-queue" onClick={() => {
+              onChange(applyPlayerNameList(players, pastedNames.slice(0, MAX_SETUP_PLAYERS)), 0,
+                pastedNames.slice(MAX_SETUP_PLAYERS));
+              setPasteText('');
+              setShowPaste(false);
+            }}>{t('desk.split', { n: MAX_SETUP_PLAYERS, count: pastedNames.length - MAX_SETUP_PLAYERS })}</button>
+          )}
           {duplicates.length > 0 && (
             <p className="text-sm text-amber-800 dark:text-amber-300 wrap-anywhere">
               {t('playerManager.pasteDuplicates')} · {duplicates.join(', ')}
@@ -192,7 +200,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               disabled={pastedNames.length < 2 || pastedNames.length > MAX_SETUP_PLAYERS}
               data-testid="player-paste-apply"
               onClick={() => {
-                onChange(applyPlayerNameList(players, pastedNames), 0);
+                onChange(applyPlayerNameList(players, pastedNames), 0, []);
                 setPasteText('');
                 setShowPaste(false);
               }}

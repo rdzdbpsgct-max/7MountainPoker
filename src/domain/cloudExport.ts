@@ -1,3 +1,4 @@
+import { publicFields } from './desk';
 // Cloud Export — unified export module for tournament data.
 // Provides JSON, CSV, and share-ready formats for tournament results and league data.
 // All client-side — no server needed. Uses Web Share API or File System Access API.
@@ -30,7 +31,7 @@ export function exportTournamentResult(
       return {
         filename: `${safeName}_${date}.json`,
         mimeType: 'application/json',
-        content: JSON.stringify(result, null, 2),
+        content: JSON.stringify(result, publicFields, 2),
       };
     case 'csv':
       return {
@@ -55,7 +56,7 @@ export function exportConfigBackup(config: TournamentConfig): ExportResult {
   return {
     filename: `${safeName}_backup.json`,
     mimeType: 'application/json',
-    content: JSON.stringify(config, null, 2),
+    content: JSON.stringify(config, publicFields, 2),
   };
 }
 

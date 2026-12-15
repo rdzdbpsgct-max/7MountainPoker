@@ -676,6 +676,27 @@ export const helpSections: HelpSection[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
+    question: { de: 'Wo finde ich Kasse und Warteliste?', en: 'Where are the ledger and waiting list?' },
+    answer: {
+      de: 'Öffne im Spiel unter Spieler die Turnierleitung. Der Bezahlt-Schalter erfasst den offenen Betrag bar. In der Kasse kannst du Teilbeträge und unbare Zahlungen buchen. Nach dem Speichern kannst du einen Beleg drucken. Storno erzeugt eine Gegenbuchung. Zahlungen und bestätigte Aufnahmen beginnen eine neue Rückgängig-Historie.',
+      en: 'Open Tournament director under Players. The paid button records the outstanding amount as cash. Use the ledger for partial or digital payments. Print a receipt after saving. Reversals keep the original transaction. Payments and confirmed admissions reset the undo history.',
+    },
+  },
+  {
+    question: { de: 'Wie rückt jemand nach?', en: 'How do I seat someone from the waiting list?' },
+    answer: {
+      de: 'Bei mehr als 20 Namen kannst du im Setup die ersten 20 setzen und den Rest vormerken. Unter Anmeldung kannst du weitere Namen einfügen oder eine einfache CSV mit Namen in der ersten Spalte einlesen. Nur während der Nachmeldung mit freiem Platz lassen sich anwesende oder wartende Personen setzen. Prüfe Stack und Zahlung vor der Bestätigung.',
+      en: 'For more than 20 names, seat the first 20 in setup and queue the rest. In Registration, paste names or load a simple CSV with names in the first column. Seat present or waiting players during late registration if a seat is free. Check the stack and payment before confirming.',
+    },
+  },
+  {
+    question: { de: 'Wie prüfe ich die Sicherung vor dem Spiel?', en: 'How do I test a backup before playing?' },
+    answer: {
+      de: 'Wähle unter Datensicherung „Wiederherstellung testen“ und öffne deine JSON-Datei. Die Probe prüft eine getrennte Datenbank. Die Datei enthält private Angaben. Bewahre sie geschützt auf und prüfe vor einem Gerätewechsel die Übernahme im Zielprofil.',
+      en: 'Choose Test a restore under Data safety and open the JSON file. The trial uses a separate database. The file contains private data. Store it securely and verify the import in the target profile before switching devices.',
+    },
+  },
+  {
     question: { de: 'Was ist in der Datensicherung enthalten?', en: 'What does a backup contain?' },
     answer: {
       de: 'Die JSON-Datei sichert Turniere, Spielstand, Zahlungen, Vorlagen, Liga, Serien und Einstellungen. Eigene Audioaufnahmen bleiben auf dem Gerät. Beim Wiederherstellen siehst du die Anzahl der Einträge und fehlende Aufnahmen. Speichere die Datei vertraulich.',

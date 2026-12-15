@@ -16,6 +16,7 @@ interface Props {
   onToggleDetails?: (() => void) | undefined;
   lastHandActive?: boolean | undefined;
   onLastHand?: (() => void) | undefined;
+  handBlocked?: boolean | undefined;
   handForHandActive?: boolean | undefined;
   onHandForHand?: (() => void) | undefined;
   onNextHand?: (() => void) | undefined;
@@ -45,6 +46,7 @@ export const Controls = memo(function Controls({
   onToggleDetails,
   lastHandActive,
   onLastHand,
+  handBlocked,
   handForHandActive,
   onHandForHand,
   onNextHand,
@@ -78,6 +80,7 @@ export const Controls = memo(function Controls({
         </button>
 
         <button
+          disabled={handBlocked && !isRunning}
           onClick={onToggleStartPause}
           className="px-4 sm:px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
           style={isRunning
@@ -137,6 +140,7 @@ export const Controls = memo(function Controls({
       )}
       {handForHandActive && onNextHand && timerState.status !== 'running' && (
         <button
+          disabled={handBlocked}
           onClick={onNextHand}
           className="px-4 sm:px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
           style={{ background: `linear-gradient(to bottom, var(--accent-700), var(--accent-800))`, boxShadow: `0 10px 15px -3px var(--accent-900)` }}
@@ -280,6 +284,7 @@ export const Controls = memo(function Controls({
   prev.onToggleDetails === next.onToggleDetails &&
   prev.lastHandActive === next.lastHandActive &&
   prev.onLastHand === next.onLastHand &&
+  prev.handBlocked === next.handBlocked &&
   prev.handForHandActive === next.handForHandActive &&
   prev.onHandForHand === next.onHandForHand &&
   prev.onNextHand === next.onNextHand &&

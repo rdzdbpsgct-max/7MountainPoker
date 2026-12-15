@@ -1,3 +1,4 @@
+import { publicFields } from './desk';
 // 7MPX — 7Mountain Poker Interchange Format v1
 // Versioned JSON format for sharing templates, results and league tables as links.
 // Spec: docs/7mpx-v1.md.
@@ -89,7 +90,7 @@ function wrap(kind: SevenMpxKind, payload: unknown, pretty: boolean): string {
     app: APP_ORIGIN,
     payload,
   };
-  return pretty ? JSON.stringify(envelope, null, 2) : JSON.stringify(envelope);
+  return pretty ? JSON.stringify(envelope, publicFields, 2) : JSON.stringify(envelope, publicFields);
 }
 
 /** Keep the local cash ledger out of shared results, templates and clone snapshots. */
@@ -253,7 +254,7 @@ export function decodeTemplate7mpx(input: string): TournamentConfig | null {
   const env = decode7mpx(input);
   if (!env || env.kind !== 'template') return null;
   const raw = env.payload as Record<string, unknown>;
-  const hydrated: Record<string, unknown> = { ...raw };
+  const hydrated: Record<string, unknown> = { ...raw, waitingNames: undefined };
   if (Array.isArray(raw.levels)) {
     hydrated.levels = raw.levels.map((lvl) => {
       const l = (lvl && typeof lvl === 'object' ? lvl : {}) as Record<string, unknown>;

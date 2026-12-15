@@ -10,7 +10,7 @@ import type {
   TournamentConfig,
 } from '../../domain/types';
 import type { useTimer } from '../../hooks/useTimer';
-import { advanceTableDealer, computeEstimatedRemainingSeconds, formatTime } from '../../domain/logic';
+import { occupiedTables, readyForNextHand, advanceTableDealer, computeEstimatedRemainingSeconds, formatTime } from '../../domain/logic';
 import type { AppFeature } from '../../domain/entitlements';
 import { useTranslation } from '../../i18n';
 import { SectionErrorBoundary } from '../ErrorBoundary';
@@ -19,6 +19,7 @@ import { LoadingFallback } from '../LoadingFallback';
 const TimerDisplay = lazy(() => import('../TimerDisplay').then((m) => ({ default: m.TimerDisplay })));
 const Controls = lazy(() => import('../Controls').then((m) => ({ default: m.Controls })));
 const LevelPreview = lazy(() => import('../LevelPreview').then((m) => ({ default: m.LevelPreview })));
+const DirectorPanel = lazy(() => import('../DirectorPanel').then(m => ({ default: m.DirectorPanel })));
 const PlayerPanel = lazy(() => import('../PlayerPanel').then((m) => ({ default: m.PlayerPanel })));
 const ChipSidebar = lazy(() => import('../ChipSidebar').then((m) => ({ default: m.ChipSidebar })));
 const RebuyStatus = lazy(() => import('../RebuyStatus').then((m) => ({ default: m.RebuyStatus })));
@@ -109,6 +110,8 @@ export interface GameModeActions {
 // ─── Component Props ────────────────────────────────────────────────────────
 
 interface Props {
+  onDeskChange?: (config: TournamentConfig) => void;
+  checkpoint?: { saved: string; failed: boolean; retry: () => void; rescue: () => void };
   config: TournamentConfig;
   settings: Settings;
   timer: TimerController;
@@ -121,7 +124,7 @@ interface Props {
   onOpenFeatureGate?: ((feature: AppFeature) => void) | undefined;
 }
 
-export const GameModeContainer = memo(function GameModeContainer({ config, settings, timer, state, ui, actions, undo, canUseSidePot, canUseMultiTable, onOpenFeatureGate }: Props) {
+export const GameModeContainer = memo(function GameModeContainer({ checkpoint, onDeskChange, config, settings, timer, state, ui, actions, undo, canUseSidePot, canUseMultiTable, onOpenFeatureGate }: Props) {
   const { t } = useTranslation();
   const { onUpdateTables } = actions;
 
@@ -169,7 +172,23 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
               colorUpMap={state.colorUpMap}
               anteMode={config.anteMode}
             />
+            {config.desk?.hand && onDeskChange && timer.timerState.status !== 'running' && (
+              <div className="flex flex-wrap gap-2 items-center justify-center">
+                <strong>{t('desk.round')} {config.desk.hand.round}</strong>
+                {occupiedTables(config.tables).map(table => {
+                  const desk = config.desk!;
+                  const hand = desk.hand!;
+                  const ready = hand.ready.includes(table.id);
+                  return <button key={table.id} className="desk-btn" aria-pressed={ready}
+                    onClick={() => onDeskChange({ ...config, desk: { ...desk, hand: { ...hand,
+                      ready: ready ? hand.ready.filter(id => id !== table.id) : [...hand.ready, table.id] } } })}>
+                    {ready && '✓ '}{table.name} · {t('desk.ready')}
+                  </button>;
+                })}
+              </div>
+            )}
             <Controls
+              handBlocked={!readyForNextHand(config)}
               shortcutsEnabled={settings.keyboardShortcutsEnabled !== false}
               timerState={timer.timerState}
               onToggleStartPause={timer.toggleStartPause}
@@ -286,6 +305,10 @@ export const GameModeContainer = memo(function GameModeContainer({ config, setti
             tabIndex={0}
             className="scroll-mt-14 w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
           >
+            {config.desk && checkpoint && onDeskChange && <Suspense fallback={null}>
+              <DirectorPanel config={config} index={timer.timerState.currentLevelIndex} checkpoint={checkpoint}
+                onChange={onDeskChange} onUpdateTables={onUpdateTables} onTableMoves={actions.onTableMoves} />
+            </Suspense>}
             <PlayerPanel
               players={config.players}
               dealerIndex={config.dealerIndex}

@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.10.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.11.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
@@ -22,8 +22,8 @@ React 19 · TypeScript ~5.9 strict (inkl. `exactOptionalPropertyTypes`) · Vite 
 npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run lint         # ESLint
-npm run test         # Vitest (1592 Tests, 37 Dateien)
-npx playwright test  # 58 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1605 Tests, 38 Dateien)
+npx playwright test  # 66 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -58,6 +58,9 @@ CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, d
 Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/Tests, Feature-Tabelle DE+EN, Testzahl), **CLAUDE.md** (Version, Testzahl, Gotchas — kurz halten, < 100 Zeilen), **docs/architecture.md** (neue Dateien, Module, Tests, Feature-Details). 7MPX-Änderungen zusätzlich in `docs/7mpx-v1.md`.
 
 ## Gotchas
+
+- `desk.ts` führt Buchungen in Cent je Einstieg. Storno verweist auf das Original. Geldaktionen und Nachrücken leeren die Spieler-Rücknahme. Turnierdaten nur im Checkpoint und im privaten Ergebnis behalten. `publicFields` für öffentliche JSON-Dateien verwenden.
+- `rehearsal.ts` prüft eine eigene temporäre Datenbank. Die Einrichtung bleibt bei 20 aktiven Startplätzen, der 48er-Lauf ist ein Test.
 
 - Vor der Datenbank den Schreibzugriff über `directorLock.ts` sichern. TV und explizit gekoppelte Zweitgeräte laufen ohne eigene Turnierdatenbank. Externe Messung nur mit `VITE_MONITORING=true` und passender Zielkonfiguration.
 - Neue Runden über `startPlan.ts` und `collectStartIssues` vorbereiten. Wiederaufnahme übernimmt stattdessen den Spielstand. Einsatz und gezogenes Mystery-Los getrennt halten.

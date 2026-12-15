@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.10.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.11.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1592%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1605%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -89,6 +89,8 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
 | Liga-Extras & TV-Branding | Streichergebnisse (beste N zählen), Qualifikationsplätze „Q“, Abzeichen & Angstgegner, Club-Logo/Slogan/Sponsorenfolie im TV, Einbrennschutz, Spielerliste einfügen, Startstack-Aufteilung, Neuverlosung am Finaltisch |
+| Turnierleitung | Lokales Kassenjournal mit Teilbeträgen, Storno, Belegen und Auszahlungen. Warteliste, Sitzkarten, Tischvorschau, Handfreigabe und private Entscheidungen. |
+| Wiederherstellungsprobe | JSON-Datei in einer separaten lokalen Testdatenbank prüfen. Speicher, Sprachpaket und lokalen TV-Kanal prüfen. |
 | Abrechnung & Kasse | Zahlungen, Kosten und Bountys je Einstieg. Kasse und Ligaspieltag verwenden dasselbe Ergebnis. |
 | Bedienung & Barrierefreiheit | Assistent mit „Jetzt starten“, Ton-Test + Hinweis bei blockiertem Ton, ±1 Minute ohne Pause, ⋯-Menü, 44-px-Tippflächen, abschaltbare Tastenkürzel, TV-Wechsel anhalten (P), WCAG-AA-Kontraste |
 | Datensicherung | Geprüfter JSON-Import bis 32 MiB in einer IndexedDB-Transaktion, Vorab-Export, getrennte Ersatzdaten und optionaler Offline-Sprachdownload. Eigene Audiodateien bleiben lokal. |
@@ -219,6 +221,8 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Wake Lock | Screen stays on during active timer (no sleep mode) |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
 | League extras & TV branding | Drop results (best N count), qualification spots "Q", badges & nemesis, club logo/tagline/sponsor slide on TV, burn-in protection, paste player list, starting-stack split, final-table redraw |
+| Tournament director | Local ledger with partial payments, linked reversals, receipts and payouts. Waiting list, seat cards, move previews, hand confirmations and private rulings. |
+| Restore rehearsal | Test a JSON file in a separate local database. Check storage, voice pack and local TV channel. |
 | Settle-up & cash box | Payments, costs and bounties per entry. The cash box and league use the same result. Transfers account for amounts already paid. |
 | Usability & accessibility | Wizard with "Start now", sound test + notice when audio is blocked, ±1 minute without pausing, ⋯ menu, 44 px touch targets, optional keyboard shortcuts, pause TV rotation (P), WCAG AA contrast |
 | Data safety | Validated JSON restore up to 32 MiB in one IndexedDB transaction, optional pre-export, separate fallback data and offline voice download. Custom recordings stay local. |
@@ -283,13 +287,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1592_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1605_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling (keine CSS-Dateien / no CSS files)
-- **Vitest 5** — 1592 Tests / Unit tests
+- **Vitest 5** — 1605 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -323,9 +327,9 @@ App: `http://localhost:5173/`
 
 ```bash
 npm run lint        # ESLint
-npm run test        # 1592 Tests
+npm run test        # 1605 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 58 × Chromium + 58 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 66 × Chromium + 66 × WebKit
 ```
 
 ---
@@ -335,6 +339,8 @@ npm run test:e2e:cross -- --workers=3 --retries=0   # 58 × Chromium + 58 × Web
 ```
 src/
   domain/
+    desk.ts              # Journal, Warteliste und Tischvorschau / ledger, queue and seating
+    rehearsal.ts         # Lokale Betriebsprobe / local readiness and restore rehearsal
     startPlan.ts         # Sitze, Kasse und Neustart / seats, cash box and new rounds
     directorLock.ts      # Hauptfenster / single writer
     types.ts            # TypeScript-Typen / Types
@@ -414,13 +420,24 @@ tests/
   start-plan.test.ts    # Startprüfung / start checks
   table-safety.test.ts  # Verteilung und Auflösung / seating and table breaks
   audit-storage.test.ts # Import, Abbruch, Speicherersatz / restore, rollback and fallback
+  desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1592 Tests (37 Testdateien / test files)
+                        # gesamt / total: 1605 Tests (38 Testdateien / test files)
 e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.11 / Changes in 7.11
+
+**Spieler → Turnierleitung** öffnet die Kasse. „Bezahlt“ verbucht den Restbetrag bar. Für unbare Zahlungen die Geldart in der Kasse wählen. Ein Storno behält den ursprünglichen Beleg. Buchungen und bestätigtes Nachrücken setzen die Rückgängig-Liste zurück. Die vollständige Sicherung enthält private Daten im Klartext und gehört an einen geschützten Ort.
+
+Die Einrichtung unterstützt weiter 20 Startplätze. Bei mehr Namen lässt sich der Rest für die Nachmeldung vormerken. Unter **Datensicherung** gibt es eine getrennte Wiederherstellungsprobe. [Abnahme und offene Schritte](docs/ausbauplan-7.10.md)
+
+**Players → Tournament director** opens the ledger. “Paid” records the outstanding amount as cash. Select the payment method for digital payments. A reversal keeps the original receipt. Recording payments and confirming admissions reset undo history. Full backups contain private data in plain text. Store them securely.
+
+Setup supports 20 starting seats. Extra names can join a waiting list for late registration. Use **Data safety** for a separate restore rehearsal.
 
 ## Änderungen in 7.10 / Changes in 7.10
 

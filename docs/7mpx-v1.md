@@ -221,6 +221,7 @@ Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 ### Web 7.9.0
 
 - Hülle weiterhin v1. Die Herkunft nennt die gebaute App-Version. Geteilte Resultate können zusätzlich `totalCost`, `entryCount` und `addOnCount` enthalten.
+- Seit 7.11 entfernt der öffentliche Export zusätzlich `desk`, `waitingNames` und `ledgerId`. Die private Einstiegs-ID ist Teil von `entryPayments`. Buchungen, Notizen und Warteliste bleiben lokal. Das Austauschformat bleibt bei Version 1.
 - `paidAmount` und `entryPayments` bleiben in der lokalen Sicherung. Der 7MPX-Export entfernt sie auch aus Vorlagen und Konfigurationskopien. Fehlende Zahlungen sind unbekannt.
 - Höchstens 65.536 Byte unkomprimiertes UTF-8. Die App begrenzt die kodierte Eingabe vor dem Entpacken und den Ausgabepuffer während des Entpackens.
 - Eine Vorlage erscheint zuerst als Vorschau. „Als Kopie speichern“ behält den aktuellen Entwurf und schließt die Vorschau erst, wenn die Kopie gespeichert ist. Bei einem Abbruch lässt sich das Speichern wiederholen. „Entwurf ersetzen“ übernimmt die Vorlage.

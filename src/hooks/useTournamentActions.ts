@@ -2,6 +2,7 @@ import { useCallback, useRef, useEffect } from 'react';
 import type { TournamentConfig, TableMove, TournamentEvent } from '../domain/types';
 import {
   canReEntry,
+  MAX_SETUP_PLAYERS,
   canReinstate,
   isLateRegistrationOpen,
   isPlayerNameTaken,
@@ -28,7 +29,7 @@ import {
   announceMysteryBounty,
 } from '../domain/speech';
 import type { TranslationKey } from '../i18n/translations';
-import { cents, fromCents, togglePlayerPaid as togglePaid } from '../domain/settlement';
+import { cents, fromCents } from '../domain/settlement';
 
 type TranslationFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
@@ -156,15 +157,6 @@ export function useTournamentActions({
     }
   }, [config.players, setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
 
-  // --- Payment tracking: mark the open amount as paid / reset ---
-  const togglePlayerPaid = useCallback((playerId: string) => {
-    pushUndo('undo.actions.payment');
-    setConfig((prev) => ({
-      ...prev,
-      players: prev.players.map((p) => (p.id === playerId ? togglePaid(p, prev) : p)),
-    }));
-  }, [setConfig, pushUndo]);
-
   // --- Advance dealer ---
   const handleAdvanceDealer = useCallback(() => {
     pushUndo('undo.actions.advanceDealer');
@@ -181,6 +173,7 @@ export function useTournamentActions({
     players: TournamentConfig['players'], playerId: string, action: string, event: TournamentEvent,
   ) => {
     let tables = config.tables;
+    if (!tables?.length && players.filter(p => p.status === 'active').length > MAX_SETUP_PLAYERS) return;
     if (tables?.length) {
       const result = seatPlayerAtSmallestTable(tables, players, playerId);
       if (!result) return;
@@ -200,7 +193,8 @@ export function useTournamentActions({
     const name = inputName === undefined
       ? t('playerManager.playerN', { n: config.players.length + 1 })
       : inputName.trim().slice(0, 50);
-    if (!name || isPlayerNameTaken(name, config.players)) return;
+    if (!name || isPlayerNameTaken(name, config.players) ||
+        config.desk?.queue.some(q => q.name.toLowerCase() === name.toLowerCase())) return;
     const id = generatePlayerId();
     const players = [...shiftEliminationPlaces(config.players), {
       id, name, rebuys: 0, addOn: false, status: 'active' as const,
@@ -291,36 +285,38 @@ export function useTournamentActions({
     if (updatedTables && updatedTables.length > 0) {
       updatedTables = removePlayerFromTable(updatedTables, playerId);
 
-      const threshold = prev.multiTable?.dissolveThreshold ?? 3;
+      if (!prev.desk?.manualTables) {
+        const threshold = prev.multiTable?.dissolveThreshold ?? 3;
 
-      // Check dissolution: dissolve tables below threshold
-      let tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
-      while (tableToDissolve && !shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
-        pendingDissolutionRef.current = tableToDissolve.name;
-        const dissResult = dissolveTable(updatedTables, updatedPlayers, tableToDissolve.id);
-        if (dissResult.skipped.length) break;
-        updatedTables = dissResult.tables;
-        allMoves.push(...dissResult.moves);
-        tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
+        // Check dissolution: dissolve tables below threshold
+        let tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
+        while (tableToDissolve && !shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
+          pendingDissolutionRef.current = tableToDissolve.name;
+          const dissResult = dissolveTable(updatedTables, updatedPlayers, tableToDissolve.id);
+          if (dissResult.skipped.length) break;
+          updatedTables = dissResult.tables;
+          allMoves.push(...dissResult.moves);
+          tableToDissolve = findTableToDissolve(updatedTables, updatedPlayers, threshold);
+        }
+
+        // Check for final table merge
+        const activeTables = updatedTables.filter(t => t.status === 'active');
+        if (activeTables.length > 1 && shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
+          const mergeResult = mergeToFinalTable(updatedTables, updatedPlayers, {
+            redraw: prev.multiTable?.finalTableRedraw !== false,
+          });
+          updatedTables = mergeResult.tables;
+          allMoves.push(...mergeResult.moves);
+        }
+
+        // Auto-balance if enabled
+        if (prev.multiTable?.autoBalanceOnElimination !== false) {
+          const balResult = balanceTables(updatedTables, updatedPlayers);
+          updatedTables = balResult.tables;
+          allMoves.push(...balResult.moves);
+        }
+
       }
-
-      // Check for final table merge
-      const activeTables = updatedTables.filter(t => t.status === 'active');
-      if (activeTables.length > 1 && shouldMergeToFinalTable(updatedTables, updatedPlayers)) {
-        const mergeResult = mergeToFinalTable(updatedTables, updatedPlayers, {
-          redraw: prev.multiTable?.finalTableRedraw !== false,
-        });
-        updatedTables = mergeResult.tables;
-        allMoves.push(...mergeResult.moves);
-      }
-
-      // Auto-balance if enabled
-      if (prev.multiTable?.autoBalanceOnElimination !== false) {
-        const balResult = balanceTables(updatedTables, updatedPlayers);
-        updatedTables = balResult.tables;
-        allMoves.push(...balResult.moves);
-      }
-
       if (allMoves.length > 0) {
         pendingTableMovesRef.current = allMoves;
       }
@@ -401,7 +397,6 @@ export function useTournamentActions({
     clearStacks,
     updatePlayerRebuys,
     updatePlayerAddOn,
-    togglePlayerPaid,
     handleAdvanceDealer,
     addLatePlayer,
     handleReEntry,

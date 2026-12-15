@@ -12,7 +12,7 @@ import {
   fallbackUpdatedAt,
   loadAudioBytes,
   storageMode,
-  finalizeTournament,
+  markPaid, readyForNextHand,
   isTournamentFinished,
   saveTemplate,
   saveAtomically,
@@ -61,7 +61,7 @@ import { useAppHeaderCallbacks } from './hooks/useAppHeaderCallbacks';
 import { ToastContainer } from './components/Toast';
 import { useRemoteHostBridge } from './hooks/useRemoteHostBridge';
 import { collectStartErrors } from './domain/startValidation';
-import { requestPersistentStorage } from './domain/dataSafety';
+import { useTournamentFinish } from './hooks/useTournamentFinish';
 import { generatePlayerId } from './domain/helpers';
 import { shouldShowWhatsNew, markVersionSeen, getUnseenReleases } from './domain/whatsNew';
 import type { WhatsNewRelease } from './domain/whatsNew';
@@ -245,7 +245,22 @@ function App() {
     return nextIdx;
   }, [config.addOn.enabled, lastRebuyLevelIndex, config.levels]);
 
-  const timer = useTimer(config.levels, settings, addOnPauseLevelIndex);
+  const clock = useTimer(config.levels, settings, addOnPauseLevelIndex);
+  const startHand = useCallback(() => {
+    if (!readyForNextHand(config)) {
+      showToast(t('desk.wait'));
+      return;
+    }
+    if (config.desk?.hand && clock.timerState.status !== 'running') {
+      setConfig(prev => !prev.desk?.hand ? prev : { ...prev, desk: { ...prev.desk,
+        hand: { round: prev.desk.hand.round + 1, ready: [] } } });
+    }
+    clock.start();
+  }, [config, clock, t]);
+  const timer = useMemo(() => config.desk?.hand ? { ...clock, start: startHand,
+    nextLevel: () => { clock.nextLevel(); if (clock.timerState.status !== 'running') clock.pause(); },
+    previousLevel: () => { clock.previousLevel(); if (clock.timerState.status !== 'running') clock.pause(); },
+    toggleStartPause: clock.timerState.status === 'running' ? clock.pause : startHand } : clock, [clock, config.desk?.hand, startHand]);
 
   // Tournament event log (state + timer/mode/finish event effects)
   const {
@@ -272,14 +287,10 @@ function App() {
     t,
   });
 
-  // Clear undo stack when entering game mode (fresh start)
-  const prevModeForUndo = useRef(mode);
+  // A restart creates a new ledger even when the mode stays unchanged.
   useEffect(() => {
-    if (prevModeForUndo.current !== 'game' && mode === 'game') {
-      setUndoStack(new UndoStack());
-    }
-    prevModeForUndo.current = mode;
-  }, [mode, setUndoStack]);
+    if (mode === 'game') setUndoStack(new UndoStack());
+  }, [mode, session.id, setUndoStack]);
 
   // Cleanup wizard-to-tour timeout on unmount
   const wizardTourTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -290,7 +301,7 @@ function App() {
   }, []);
 
   // Auto-save checkpoint in game mode (debounced + periodic)
-  useCheckpointManager({
+  const checkpoint = useCheckpointManager({
     tournamentId: session.id,
     mode,
     config,
@@ -393,13 +404,28 @@ function App() {
 
   // Hand-for-Hand toggle
   const handleHandForHand = useCallback(() => {
-    setHandForHandActive((prev) => {
-      if (prev) return false;
+    const active = !handForHandActive;
+    if (active) {
       timer.pause();
       if (settings.voiceEnabled) announceHandForHand(t);
-      return true;
-    });
-  }, [timer, settings.voiceEnabled, t, setHandForHandActive]);
+    }
+    setHandForHandActive(active);
+    setConfig(prev => !prev.desk ? prev : { ...prev, desk: { ...prev.desk,
+      hand: active ? { round: 1, ready: [] } : undefined } });
+  }, [timer, settings.voiceEnabled, t, handForHandActive, setHandForHandActive]);
+
+  const changeDesk = useCallback((next: TournamentConfig) => {
+    if (next === config || next.desk?.tournament !== config.desk?.tournament) return;
+    // Snapshots only contain players and tables. Never let undo erase a receipt.
+    if (next.desk?.rows !== config.desk?.rows || next.players !== config.players) setUndoStack(new UndoStack());
+    if (next.players.length > config.players.length) {
+      const player = next.players[next.players.length - 1]!;
+      handleAppendEvent(createEvent('late_registration', timer.timerState.currentLevelIndex,
+        { playerId: player.id, playerName: player.name }));
+    }
+    setConfig(prev => prev === config ? next : prev);
+  }, [config, handleAppendEvent, setUndoStack, timer.timerState.currentLevelIndex]);
+  const togglePlayerPaid = useCallback((id: string) => changeDesk(markPaid(config, id)), [changeDesk, config]);
 
   const handleNextHand = useCallback(() => {
     timer.start();
@@ -412,7 +438,6 @@ function App() {
     clearStacks,
     updatePlayerRebuys,
     updatePlayerAddOn,
-    togglePlayerPaid,
     handleAdvanceDealer,
     addLatePlayer,
     handleReEntry,
@@ -547,6 +572,7 @@ function App() {
   useEffect(() => {
     if (prevBubbleForHfH.current && !bubbleActive) {
       setHandForHandActive(false);
+      setConfig(prev => !prev.desk?.hand ? prev : { ...prev, desk: { ...prev.desk, hand: undefined } });
     }
     prevBubbleForHfH.current = bubbleActive;
   }, [bubbleActive, setHandForHandActive]);
@@ -660,24 +686,7 @@ function App() {
     onRedo: handleRedo,
   });
 
-  const savedResult = useRef<typeof finishedResult>(null);
-  const [written, setWritten] = useState<typeof finishedResult>(null);
-  const [failed, setFailed] = useState<typeof finishedResult>(null);
-  const finishPending = mode === 'game' && tournamentFinished && (!finishedResult || finishedResult !== written);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (mode !== 'game' || !tournamentFinished || !finishedResult ||
-        finishedResult.id !== session.id || savedResult.current === finishedResult) return;
-    savedResult.current = finishedResult;
-    void finalizeTournament(finishedResult, config, n => t('league.editor.gameDayLabel', { n }))
-      .then(() => {
-        if (savedResult.current === finishedResult) setWritten(finishedResult);
-        void requestPersistentStorage();
-      })
-      .catch(() => {
-        if (savedResult.current === finishedResult) setFailed(finishedResult);
-      });
-  }, [mode, tournamentFinished, finishedResult, session.id, config, t, attempt]);
+  const { finishPending, onRetry } = useTournamentFinish(mode, tournamentFinished, finishedResult, session.id, config);
 
   // Keep the recovery point protected until the whole result transaction commits.
   useEffect(() => {
@@ -733,8 +742,9 @@ function App() {
   }, [config.tables?.length, mode, settings.voiceEnabled, t]);
 
   const handleUpdateTables = useCallback((tables: Table[]) => {
-    setConfig((prev) => ({ ...prev, tables }));
-  }, []);
+    pushUndoSnapshot('desk.seats');
+    setConfig(prev => ({ ...prev, tables, desk: prev.desk?.hand ? { ...prev.desk, hand: { ...prev.desk.hand, ready: [] } } : prev.desk }));
+  }, [pushUndoSnapshot]);
 
   const handleTableMoves = useCallback((moves: TableMove[]) => {
     setRecentTableMoves(prev => [...prev, ...moves]);
@@ -996,7 +1006,7 @@ function App() {
                 ...(leaguePlayers ? { players: leaguePlayers } : {}),
               }));
               if (options?.quickStart) {
-                const quickConfig = { ...config, leagueId, ...(leaguePlayers ? { players: leaguePlayers } : {}) };
+                const quickConfig = { ...config, waitingNames: undefined, leagueId, ...(leaguePlayers ? { players: leaguePlayers } : {}) };
                 const quickStartErrors = collectStartErrors(quickConfig, t);
                 if (quickStartErrors.length === 0) {
                   switchToGame(quickConfig);
@@ -1038,17 +1048,15 @@ function App() {
             tournamentResult={finishedResult}
             onBackToSetup={switchToSetup}
             saving={finishPending}
-            onRetry={failed && failed === finishedResult ? () => {
-              savedResult.current = null;
-              setFailed(null);
-              setAttempt(n => n + 1);
-            } : undefined}
+            onRetry={onRetry}
             currency={config.currency}
             events={tournamentEvents}
           /></Suspense>
         ) : (
           /* Game Mode */
           <GameModeContainer
+            onDeskChange={changeDesk}
+            checkpoint={checkpoint}
             config={config}
             settings={settings}
             timer={timer}

@@ -1,3 +1,4 @@
+import { validDesk, publicFields } from './desk';
 import type {
   TournamentConfig,
   TournamentCheckpoint,
@@ -246,6 +247,9 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
   return {
     name: typeof parsed.name === 'string' ? parsed.name : 'Tournament',
     levels: validatedLevels,
+    waitingNames: Array.isArray(parsed.waitingNames) && parsed.waitingNames.length <= 500 &&
+      parsed.waitingNames.every(name => typeof name === 'string' && name.trim() && name.length <= 50)
+      ? parsed.waitingNames as string[] : undefined,
     anteEnabled: (parsed.anteEnabled as boolean) ?? false,
     anteMode: (parsed.anteMode === 'bigBlindAnte' ? 'bigBlindAnte' : 'standard'),
     players: Array.isArray(parsed.players)
@@ -371,7 +375,7 @@ import { getCached, setCached } from './storage';
 
 /** Persist tournament config to storage. */
 export function saveConfig(config: TournamentConfig): void {
-  setCached('config', config);
+  setCached('config', { ...config, desk: undefined });
 }
 
 /** Load tournament config from storage. Returns null if absent. */
@@ -415,6 +419,10 @@ export function loadCheckpoint(): TournamentCheckpoint | null {
     }
     const config = raw.config ? parseConfigObject(raw.config as Record<string, unknown>) : null;
     if (!config) return null;
+    if (parsed.config?.desk !== undefined) {
+      if (!validDesk(parsed.config.desk, raw.tournamentId, config.players)) return null;
+      config.desk = parsed.config.desk;
+    }
     // Guard: empty levels array would cause downstream crashes (index -1)
     if (config.levels.length === 0) return null;
     const timer = raw.timer ? { ...(raw.timer as Record<string, unknown>) } : undefined;
@@ -449,7 +457,7 @@ export function clearCheckpoint(): void {
 // ---------------------------------------------------------------------------
 
 export function exportConfigJSON(config: TournamentConfig): string {
-  return JSON.stringify(config, null, 2);
+  return JSON.stringify(config, publicFields, 2);
 }
 
 export function importConfigJSON(json: string): TournamentConfig | null {

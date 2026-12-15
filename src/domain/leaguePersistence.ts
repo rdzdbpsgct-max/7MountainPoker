@@ -1,3 +1,4 @@
+import { publicFields } from './desk';
 import type {
   TournamentConfig,
   TournamentResult,
@@ -88,7 +89,7 @@ export function exportLeagueToJSON(league: League): string {
     gameDays: gameDays.length > 0 ? gameDays : undefined,
     exportedAt: new Date().toISOString(),
   };
-  return JSON.stringify(payload, null, 2);
+  return JSON.stringify(payload, publicFields, 2);
 }
 
 /** Parse a JSON string into a LeagueExport, or null if invalid. */
@@ -99,7 +100,7 @@ export function parseLeagueFile(json: string): LeagueExport | null {
     if (!parsed.league || typeof parsed.league.id !== 'string' || typeof parsed.league.name !== 'string') return null;
     if (parsed.version !== 1 && parsed.version !== 2) return null;
     if (!validCompetition([parsed.league], parsed.results, parsed.gameDays ?? [])) return null;
-    if (parsed.results.some(r => r.leagueId !== undefined && r.leagueId !== parsed.league.id)) return null;
+    if (parsed.results.some(r => r.desk !== undefined || (r.leagueId !== undefined && r.leagueId !== parsed.league.id))) return null;
     // Normalize defaultConfig if present (backward compat)
     if (parsed.league.defaultConfig && typeof parsed.league.defaultConfig === 'object') {
       const normalized = parseConfigObject(parsed.league.defaultConfig as Record<string, unknown>);

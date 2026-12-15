@@ -5,6 +5,16 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.11.0 — 15.12.2026 · Lokale Turnierleitung
+
+- In der Spielerliste öffnet **Turnierleitung** die Kasse mit Teilzahlungen, Geldart, Rückgaben, verknüpften Stornos, nummerierten Druckbelegen und Bargeldvergleich. Auszahlungen lassen sich in der Abrechnung bestätigen und stornieren.
+- Bei langen Listen können die ersten 20 Personen starten und weitere auf der Warteliste bleiben. CSV und eingefügte Namen lassen sich prüfen. Erst ein bestätigter Platz zählt zum Turnier.
+- Die Tischleitung zeigt Wege vor Auflösung und Finaltisch, druckt Sitzkarten und unterstützt manuelle Wechsel. Hausregeln, Kontrollliste, Handbestätigungen und private Entscheidungen bleiben lokal.
+- Eine getrennte Wiederherstellungsprobe prüft die Sicherungsdatei. Bei einem fehlgeschlagenen Schreibvorgang sind Wiederholung und Export des Spielstands möglich.
+- Ein automatischer Probelauf mit 48 Personen prüft das größere Feld. Die Freigabe auf echten Geräten steht aus.
+
+---
+
 ## 7.10.0 — 14.12.2026 · Turnierleitung auf Laptop und Handy
 
 - Der Schnellstart mit Platzhaltern beginnt eine eigene Runde ohne Liga. Wer mit der eigenen Spielerliste spielen möchte, wählt den Namen der Vorlage. Vor dem Ersetzen eines fortsetzbaren Spielstands fragt die App nach.

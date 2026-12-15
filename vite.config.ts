@@ -132,7 +132,7 @@ export default defineConfig({
       },
       workbox: {
         // Voice MP3s are cached per language at runtime (see voiceCache.ts), not precached.
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,png}', 'audio-index.json'],
         runtimeCaching: [
           {
             urlPattern: /\.mp3$/,

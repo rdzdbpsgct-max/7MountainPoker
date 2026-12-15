@@ -111,13 +111,19 @@ export function SetupTabPlayers({
         <p className="text-xs text-gray-600 dark:text-gray-400">{playersSummary}</p>
       )}
 
+      {!!config.waitingNames?.length && <div className="text-sm break-words text-gray-800 dark:text-gray-100">
+        <p>{t('desk.queue')} · {config.waitingNames.join(', ')}</p>
+        <button type="button" className="desk-btn" onClick={() => setConfig(prev => ({ ...prev, waitingNames: undefined }))}>{t('desk.clearQueue')}</button>
+      </div>}
       <PlayerManager
         players={config.players}
         dealerIndex={config.dealerIndex}
-        onChange={(players, dealerIndex) =>
+        onChange={(players, dealerIndex, waiting) =>
           setConfig((prev) => ({
             ...prev,
             players,
+            waitingNames: waiting ?? prev.waitingNames,
+            lateRegistration: waiting?.length ? { enabled: true, levelLimit: prev.lateRegistration?.levelLimit ?? 4 } : prev.lateRegistration,
             tables: reconcileSeats(prev.tables, players),
             dealerIndex,
             payout: payoutAfterRosterChange(prev.payout, prev.players.length, players.length),

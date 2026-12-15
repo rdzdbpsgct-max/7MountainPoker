@@ -3,6 +3,7 @@ import { generateId } from './helpers';
 import { parseImportJSON, validCompetition } from './importValidation';
 import { saveTournamentResults } from './historyPersistence';
 import { saveAtomically, getCached, setCachedItem, deleteCachedItem } from './storage';
+import { publicFields } from './desk';
 import { csvSafe } from './tournament';
 import { cents, fromCents } from './settlement';
 
@@ -272,7 +273,7 @@ export function exportSeriesToJSON(series: TournamentSeries, allResults: Tournam
     results,
     exportedAt: new Date().toISOString(),
   };
-  return JSON.stringify(data, null, 2);
+  return JSON.stringify(data, publicFields, 2);
 }
 
 export function parseSeriesFile(json: string): SeriesExport | null {
@@ -289,7 +290,7 @@ export function parseSeriesFile(json: string): SeriesExport | null {
         !e || typeof e !== 'object' || typeof (e as Record<string, unknown>).place !== 'number' || typeof (e as Record<string, unknown>).points !== 'number',
       )) return null;
     }
-    if (!validCompetition([], data.results, [])) return null;
+    if (!validCompetition([], data.results, []) || data.results.some(r => r.desk !== undefined)) return null;
     const ids = new Set(data.results.map(r => r.id));
     if (ids.size !== data.series.tournamentIds.length || new Set(data.series.tournamentIds).size !== ids.size ||
       data.series.tournamentIds.some(id => !ids.has(id))) return null;

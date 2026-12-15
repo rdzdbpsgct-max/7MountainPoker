@@ -31,6 +31,12 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
     else if (names.has(key)) add('players', t('app.duplicateName', { name }));
     names.add(key);
   }
+  if (config.waitingNames?.length && !config.lateRegistration?.enabled) add('players', t('desk.needsLate'));
+  for (const name of config.waitingNames ?? []) {
+    const key = name.trim().toLowerCase();
+    if (names.has(key)) add('players', t('app.duplicateName', { name }));
+    names.add(key);
+  }
   if (config.tables?.length && plan.seats !== undefined && plan.seats < plan.count) {
     add('tables', t('app.seatsMissing', { seats: plan.seats, players: plan.count }));
   }
