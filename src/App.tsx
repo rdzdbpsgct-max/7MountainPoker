@@ -1332,18 +1332,18 @@ function App() {
       {confirmAction && (
         <div className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div ref={confirmDialogRef} role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in">
-            <h3 id="confirm-title" className="text-lg font-bold text-gray-900 dark:text-white">{confirmAction.title}</h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">{confirmAction.message}</p>
+            <h3 id="confirm-title" className="wrap-anywhere text-lg font-bold text-gray-900 dark:text-white">{confirmAction.title}</h3>
+            <p className="wrap-anywhere text-gray-600 dark:text-gray-300 text-sm">{confirmAction.message}</p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={dismissConfirm}
-                className="px-4 py-2 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40"
+                className="min-h-11 px-4 py-2 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40"
               >
                 {t('app.cancel')}
               </button>
               <button
                 onClick={executeConfirm}
-                className="px-4 py-2 bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-lg shadow-red-900/40 border border-red-700/30 active:scale-[0.97]"
+                className="min-h-11 px-4 py-2 bg-gradient-to-b from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-lg shadow-red-900/40 border border-red-700/30 active:scale-[0.97]"
               >
                 {confirmAction.confirmLabel}
               </button>

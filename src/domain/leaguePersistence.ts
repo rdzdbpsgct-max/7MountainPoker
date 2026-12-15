@@ -61,7 +61,7 @@ export function deleteLeague(id: string): void {
  */
 export function extractLeagueConfig(config: TournamentConfig): Partial<TournamentConfig> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { players: _p, dealerIndex: _d, tables: _t, leagueId: _l, ...leagueConfig } = config;
+  const { players: _p, dealerIndex: _d, tables: _t, leagueId: _l, desk: _desk, waitingNames: _queue, seriesId: _series, ...leagueConfig } = config;
   return leagueConfig;
 }
 
