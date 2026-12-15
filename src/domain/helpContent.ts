@@ -675,6 +675,8 @@ export const helpSections: HelpSection[] = [
 ];
 
 export const faqEntries: FaqEntry[] = [
+  { question: { de: "Wie nutze ich Saisonfinale und Meisterhistorie?", en: "How do I use season finals and champions?" },
+    answer: { de: "Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte.", en: "Select a season and at least two qualifying places, then open the final in the league standings. Set a chip bonus per rank and an optional contribution per attendance across one or all seasons. Check prior spending before creating a standalone draft without league points." } },
   {
     question: { de: 'Wie richte ich ein großes Turnier ein?', en: 'How do I set up a large tournament?' },
     answer: {

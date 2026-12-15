@@ -17,6 +17,7 @@ export interface Player {
   placement: number | null;
   eliminatedBy: string | null;
   knockouts: number;
+  rankBonus?: number | undefined;
   chips?: number | undefined;
   /** Last tracked stack, for correcting an accidental elimination. */
   chipsBeforeElimination?: number | undefined;

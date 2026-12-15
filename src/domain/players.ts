@@ -183,7 +183,7 @@ export function computeAverageStack(
   const totalRebuys = players.reduce((sum, p) => sum + (p.rebuys || 0), 0);
   const totalAddOns = players.filter((p) => p.addOn).length;
   const totalChips =
-    players.length * safeStarting +
+    players.reduce((sum, p) => sum + safeStarting + (p.rankBonus ?? 0), 0) +
     totalRebuys * safeRebuy +
     totalAddOns * safeAddOn;
   return Math.round(totalChips / activePlayers);
@@ -212,7 +212,7 @@ export function initializePlayerStacks(
   return players.map((p) => ({
     ...p,
     chips: p.status === 'active'
-      ? safeStarting + (p.rebuys || 0) * safeRebuy + (p.addOn ? safeAddOn : 0)
+      ? safeStarting + (p.rankBonus ?? 0) + (p.rebuys || 0) * safeRebuy + (p.addOn ? safeAddOn : 0)
       : 0,
   }));
 }

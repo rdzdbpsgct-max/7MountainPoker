@@ -271,6 +271,8 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
           eliminatedBy: typeof p.eliminatedBy === 'string' ? p.eliminatedBy : null,
           eliminatedAt: typeof p.eliminatedAt === 'number' ? p.eliminatedAt : undefined,
           knockouts: typeof p.knockouts === 'number' ? p.knockouts : 0,
+          rankBonus: typeof p.rankBonus === 'number' && Number.isSafeInteger(p.rankBonus) &&
+            p.rankBonus > 0 && p.rankBonus <= 9500000 ? p.rankBonus : undefined,
           chips: typeof p.chips === 'number' ? p.chips : undefined,
           chipsBeforeElimination: p.status === 'eliminated' && validMoney(p.chipsBeforeElimination) ? p.chipsBeforeElimination : undefined,
           bountyEarned: validMoney(p.bountyEarned) ? p.bountyEarned : 0,

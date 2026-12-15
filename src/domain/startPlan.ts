@@ -63,6 +63,8 @@ export function payoutAfterRosterChange(payout: PayoutConfig, before: number, af
 export function freshTournament(prev: TournamentConfig): TournamentConfig {
   prev = { ...prev, waitingNames: undefined, desk: undefined };
   const players = prev.players.filter(p => !p.originalPlayerId).map(p => ({
+    ...(p.rankBonus ? { rankBonus: p.rankBonus } : {}),
+    ...(prev.players.some(entry => entry.rankBonus) ? { chips: prev.startingChips + (p.rankBonus ?? 0) } : {}),
     id: p.id, name: p.name.trim(), rebuys: 0, addOn: false, status: 'active' as const,
     placement: null, eliminatedBy: null, knockouts: 0,
   }));
