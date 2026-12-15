@@ -71,7 +71,8 @@ export function minimizeTransfers(balances: SettlementBalance[]): SettlementTran
 
 /** Credit payments once. Only untracked games need a manual cash-box assumption. */
 export function computeSettlement(result: TournamentResult, mode: SettlementMode = 'direct'): Settlement {
-  const hasPayments = result.players.some((p) => cents(p.paidAmount ?? 0) > 0);
+  const hasPayments = result.players.some((p) => cents(p.paidAmount ?? 0) > 0) ||
+    !!result.desk?.rows.some(row => row.kind === 'prize');
   const known = result.players.every((p) => p.paidAmount !== undefined && Number.isFinite(p.paidAmount) && p.paidAmount >= 0);
   const useCashBox = !hasPayments && mode === 'cashBox';
   let paid = 0;
@@ -84,7 +85,9 @@ export function computeSettlement(result: TournamentResult, mode: SettlementMode
     const credited = Math.max(0, cents(p.paidAmount ?? 0));
     paid += credited;
     open += p.entryPayments?.reduce((sum, entry) => sum + entry.open, 0) ?? Math.max(0, cost - credited);
-    const remaining = useCashBox ? income : net + credited;
+    const disbursed = result.desk?.rows.reduce((sum, row) =>
+      !row.entry && row.person && row.person === p.ledgerId ? sum - row.amount : sum, 0) ?? 0;
+    const remaining = (useCashBox ? income : net + credited) - disbursed;
     bankCents -= remaining;
     return { name: p.name, net: fromCents(remaining) };
   });

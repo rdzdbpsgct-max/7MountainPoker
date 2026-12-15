@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { Currency, TournamentResult } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
+import { BookingList } from './BookingList';
+import { getCached, saveAtomically, setCachedItem, generateId, recordPrize, cents, type Booking } from '../domain/logic';
 import { BANK_ID, computeSettlement, formatSettlementAsText, type SettlementMode } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
@@ -11,7 +13,25 @@ interface Props {
 }
 
 /** "Who pays whom" — minimal transfers or cash-box payouts for a finished tournament. */
-export function SettlementPanel({ result, currency }: Props) {
+export function SettlementPanel({ result: initial, currency }: Props) {
+  const [result, setResult] = useState(() => initial.desk ? getCached('history').find(r => r.id === initial.id) ?? initial : initial);
+  const [method, setMethod] = useState<'cash' | 'digital'>('cash');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const persist = async (row: Booking) => {
+    const next = recordPrize(result, row);
+    if (busy || next === result) return;
+    setBusy(true);
+    setError(false);
+    try {
+      await saveAtomically(() => {
+        if (getCached('history').find(r => r.id === result.id) !== result) throw new Error('Stale result');
+        setCachedItem('history', next, false);
+      });
+      setResult(next);
+    } catch { setError(true); }
+    finally { setBusy(false); }
+  };
   const { t } = useTranslation();
   const [choice, setChoice] = useState<SettlementMode>();
   const sym = CURRENCY_SYMBOLS[currency ?? result.currency ?? 'EUR'];
@@ -39,7 +59,25 @@ export function SettlementPanel({ result, currency }: Props) {
   const sortedBalances = result.players.map((p) => ({ name: p.name, net: p.netBalance })).sort((a, b) => b.net - a.net);
 
   return (
-    <div className="space-y-4" data-testid="settlement-panel">
+    <div className="space-y-4 print:hidden" data-private="" data-testid="settlement-panel">
+      {result.desk && <details>
+        <summary className="min-h-11 cursor-pointer font-semibold">{t('desk.journal')} · {t('desk.prize')}</summary>
+        <fieldset disabled={busy} className="space-y-2 min-w-0">
+          <label>{t('desk.method')}<select className="desk-field" value={method} onChange={e => setMethod(e.target.value as typeof method)}>
+            <option value="cash">{t('desk.cash')}</option><option value="digital">{t('desk.digital')}</option>
+          </select></label>
+          {settlement.balances.map((balance, i) => {
+            const id = result.players[i]?.ledgerId;
+            if (!id || balance.net <= 0 || mode === 'cashBox') return null;
+            return <button key={id} className="desk-primary" onClick={() => void persist({
+              id: generateId(), at: Date.now(), kind: 'prize', method, entry: '', person: id,
+              name: balance.name, amount: -cents(balance.net),
+            })}>{t('desk.pay')} · {balance.name} · {money(balance.net)}</button>;
+          })}
+          {error && <p role="alert">{t('desk.retry')}</p>}
+          <BookingList finished desk={result.desk} symbol={sym} onReverse={row => void persist(row)} />
+        </fieldset>
+      </details>}
       {!payments && (
         <p className="text-sm text-amber-800 dark:text-amber-300" data-testid="settle-unknown">
           {t(mode === 'recorded' ? 'settle.incomplete' : 'settle.unknown')}

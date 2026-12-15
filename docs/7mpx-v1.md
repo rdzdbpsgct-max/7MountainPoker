@@ -118,6 +118,7 @@ Entspricht der `TournamentConfig`.
 - Seit 7.10 kann `payout.manualSplit` die individuelle Auswahl festhalten. Bei `true` bleibt sie auch dann erhalten, wenn sie bei der aktuellen Personenzahl dem Standard entspricht. Ohne Kennzeichen wird nur der exakte Standard beim Ändern der Anzahl angepasst. Die Ergänzung ist optional, `v` bleibt 1.
 - `players` ist **optional** — eine Vorlage kann ohne konkrete Namen geteilt
   werden. Empfänger erzeugt sonst Default-Namen in seiner UI-Sprache.
+- Seit 7.12 kann eine Vorlage mit `fieldLimit` die Startgrenze 20, 48 oder 96 festlegen. Ohne Angabe gilt für die normale Einrichtung 48. Bereits größere Listen bis 96 werden erhalten. Ungültige Grenzwerte und mehr als 96 gleichzeitig aktive Personen werden abgewiesen. Das optionale Feld ist mit Version 1 kompatibel.
 - Beim Import können IDs der Level und Personen vorhanden sein. Fehlende IDs ergänzt die App. Zahlungsfelder `paidAmount` und `entryPayments` werden beim Teilen und Einlesen von Vorlagen entfernt.
 
 ### 4.2 `kind: "result"` — Turnier-Ergebnis
@@ -221,6 +222,7 @@ Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 ### Web 7.9.0
 
 - Hülle weiterhin v1. Die Herkunft nennt die gebaute App-Version. Geteilte Resultate können zusätzlich `totalCost`, `entryCount` und `addOnCount` enthalten.
+- Seit 7.11 entfernt der öffentliche Export zusätzlich `desk`, `waitingNames` und `ledgerId`. Die private Einstiegs-ID ist Teil von `entryPayments`. Buchungen, Notizen und Warteliste bleiben lokal. Das Austauschformat bleibt bei Version 1.
 - `paidAmount` und `entryPayments` bleiben in der lokalen Sicherung. Der 7MPX-Export entfernt sie auch aus Vorlagen und Konfigurationskopien. Fehlende Zahlungen sind unbekannt.
 - Höchstens 65.536 Byte unkomprimiertes UTF-8. Die App begrenzt die kodierte Eingabe vor dem Entpacken und den Ausgabepuffer während des Entpackens.
 - Eine Vorlage erscheint zuerst als Vorschau. „Als Kopie speichern“ behält den aktuellen Entwurf und schließt die Vorschau erst, wenn die Kopie gespeichert ist. Bei einem Abbruch lässt sich das Speichern wiederholen. „Entwurf ersetzen“ übernimmt die Vorlage.

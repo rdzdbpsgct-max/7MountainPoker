@@ -1,3 +1,4 @@
+import { validDesk, validResultDesk } from './desk';
 import { CHECKPOINT_SCHEMA_VERSION, parseConfigObject } from './configPersistence';
 
 export const MAX_IMPORT_BYTES = 32 * 1024 * 1024;
@@ -33,6 +34,8 @@ function validConfig(value: unknown) {
       || !amounts(value, ['buyIn', 'startingChips']) ||
       !collection(value.levels, level => amount(level.durationSeconds) && level.durationSeconds > 0) ||
       !collection(value.players, p => typeof p.name === 'string' && (p.status === 'active' || p.status === 'eliminated') && amounts(p, ['paidAmount', 'dealPayout', 'bountyEarned', 'mysteryBountyAward', 'chipsBeforeElimination', 'rebuys']))) return false;
+  if (value.waitingNames !== undefined && (!Array.isArray(value.waitingNames) || value.waitingNames.length > 500 ||
+      !value.waitingNames.every(n => text(n) && n.length <= 50))) return false;
   if (value.tables !== undefined && !collection(value.tables, table => typeof table.name === 'string' && Array.isArray(table.seats))) return false;
   const parsed = parseConfigObject(value);
   return parsed !== null && parsed.levels.length === value.levels.length;
@@ -49,6 +52,7 @@ function validCheckpoint(c: unknown) {
   const index = c.timer.currentLevelIndex;
   return amount(index) && Number.isInteger(index) && amount(c.timer.remainingSeconds) &&
     validConfig(c.config) && record(c.config) && Array.isArray(c.config.levels) && index < c.config.levels.length &&
+    (c.config.desk === undefined || validDesk(c.config.desk, c.tournamentId, c.config.players as import('./types').Player[])) &&
     (c.events === undefined || collection(c.events, validEvent));
 }
 
@@ -66,7 +70,8 @@ function validPoints(p: unknown) {
 export function validCompetition(leagues: unknown, history: unknown, days: unknown) {
   if (!collection(leagues, l => text(l.name) && validPoints(l.pointSystem)) ||
       !collection(history, r => typeof r.name === 'string' && date(r.date) && amount(r.buyIn) && amount(r.prizePool)
-        && rows(r.players, validPlayer) && amounts(r, ['rebuyCost', 'addOnCost', 'bountyAmount', 'rake', 'addedMoney', 'guaranteeTopUp'])
+        && rows(r.players, validPlayer)
+        && (r.desk === undefined || validResultDesk(r.desk, r.id, r.players as import('./types').PlayerResult[])) && amounts(r, ['rebuyCost', 'addOnCost', 'bountyAmount', 'rake', 'addedMoney', 'guaranteeTopUp'])
         && (r.events === undefined || collection(r.events, validEvent)))) return false;
   const leagueIds = new Set(leagues.map(l => l.id));
   const results = new Map(history.map(r => [r.id, r]));

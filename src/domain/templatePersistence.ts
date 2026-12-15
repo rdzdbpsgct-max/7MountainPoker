@@ -1,4 +1,5 @@
 import type { TournamentConfig } from './types';
+import { publicFields } from './desk';
 import { parseConfigObject } from './configPersistence';
 import { getCached, setCachedItem, deleteCachedItem } from './storage';
 
@@ -24,7 +25,7 @@ export function saveTemplate(name: string, config: TournamentConfig): Tournament
     id: `tmpl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     name,
     createdAt: new Date().toISOString(),
-    config,
+    config: { ...config, desk: undefined, waitingNames: undefined },
   };
   setCachedItem('templates', template);
   return template;
@@ -39,7 +40,7 @@ export function deleteTemplate(id: string): void {
  * Serialize a tournament config to JSON for file export.
  */
 export function exportTemplateToJSON(name: string, config: TournamentConfig): string {
-  return JSON.stringify({ name, createdAt: new Date().toISOString(), config }, null, 2);
+  return JSON.stringify({ name, createdAt: new Date().toISOString(), config }, publicFields, 2);
 }
 
 /**
@@ -51,7 +52,7 @@ export function exportTemplateToJSON(name: string, config: TournamentConfig): st
  */
 export function parseTemplateFile(json: string): { name: string; config: TournamentConfig } | null {
   try {
-    const parsed = JSON.parse(json);
+    const parsed = JSON.parse(json, publicFields);
     if (!parsed || typeof parsed !== 'object') return null;
 
     // Template format: { name, config: { ... } }

@@ -151,6 +151,9 @@ export interface MultiTableConfig {
 }
 
 export interface TournamentConfig {
+  fieldLimit?: 20 | 48 | 96 | undefined;
+  waitingNames?: string[] | undefined;
+  desk?: import('./desk').Desk | undefined;
   name: string;
   levels: Level[];
   anteEnabled: boolean;
@@ -264,6 +267,7 @@ export interface RegisteredPlayer {
 
 /** Local cash ledger for one entry. All amounts are integer cents. */
 export interface EntryPaymentCents {
+  entryId?: string | undefined;
   buyIn: number;
   rebuys: number;
   addOn: number;
@@ -287,6 +291,7 @@ export interface PlayerResult {
   /** Recorded cash payments. Missing means unknown, including shared results. */
   paidAmount?: number | undefined;
   /** Local payments per entry. Never included in shared links. */
+  ledgerId?: string | undefined;
   entryPayments?: EntryPaymentCents[] | undefined;
   /** First entry plus any re-entries. */
   entryCount?: number | undefined;
@@ -297,6 +302,7 @@ export interface PlayerResult {
 }
 
 export interface TournamentResult {
+  desk?: import('./desk').Desk | undefined;
   id: string;
   name: string;
   date: string; // ISO timestamp

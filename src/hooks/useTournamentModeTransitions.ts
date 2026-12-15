@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { SetStateAction } from 'react';
 import type { Settings, TableMove, TournamentCheckpoint, TournamentConfig, TournamentEvent } from '../domain/types';
-import { generateId, clearCheckpoint, computeResumedPosition, freshTournament, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
+import { register, startDesk, prepareField, generateId, clearCheckpoint, computeResumedPosition, freshTournament, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
 import { announceTournamentStart, cancelSpeech, initSpeech } from '../domain/speech';
 import { collectStartErrors } from '../domain/startValidation';
 import { showToast } from '../domain/toast';
@@ -97,12 +97,14 @@ export function useTournamentModeTransitions({
   const [showSeatingOverlay, setShowSeatingOverlay] = useState(false);
 
   const beginTournament = useCallback((candidate: TournamentConfig) => {
-    setSession({ id: generateId(), restored: false });
+    const id = generateId();
+    setSession({ id, restored: false });
     // Starting a fresh tournament supersedes any stale recoverable checkpoint.
     clearCheckpoint();
     setPendingCheckpoint(null);
 
-    setConfig(freshTournament(candidate));
+    const current = { ...freshTournament(prepareField(candidate, t)), desk: startDesk(id, []) };
+    setConfig(register(current, candidate.waitingNames ?? [], 'waiting'));
 
     setAddOnEndLevelIndex(null);
     setRecentTableMoves([]);
@@ -113,7 +115,7 @@ export function useTournamentModeTransitions({
     setMode('game');
     initSpeech();
 
-    if (candidate.tables?.length) {
+    if (current.tables?.length) {
       setShowSeatingOverlay(true);
       return;
     }
@@ -205,8 +207,10 @@ export function useTournamentModeTransitions({
       showToast(t('checkpoint.seriesMissing'));
     }
 
-    setSession({ id: pendingCheckpoint.tournamentId ?? generateId(), restored: true });
-    setConfig(sanitizedConfig);
+    const id = pendingCheckpoint.tournamentId ?? generateId();
+    setSession({ id, restored: true });
+    setConfig({ ...sanitizedConfig, desk: sanitizedConfig.desk ?? startDesk(id, sanitizedConfig.players) });
+    setHandForHandActive(!!sanitizedConfig.desk?.hand);
     setSettings(pendingCheckpoint.settings);
     const resumeRunning = continueClock && pendingCheckpoint.timer.wasRunning === true;
     if (resumeRunning) {
@@ -242,6 +246,7 @@ export function useTournamentModeTransitions({
     pendingCheckpoint,
     setSession,
     setConfig,
+    setHandForHandActive,
     setSettings,
     timer,
     setPendingCheckpoint,
@@ -274,12 +279,13 @@ export function useTournamentModeTransitions({
       t('confirm.restartTournament.message'),
       t('confirm.restartTournament.confirm'),
       () => {
-        setSession({ id: generateId(), restored: false });
+        const id = generateId();
+        setSession({ id, restored: false });
         setTournamentEvents([]);
         clearCheckpoint();
         setPendingCheckpoint(null);
         timer.restart();
-        setConfig(freshTournament);
+        setConfig(prev => ({ ...freshTournament(prev), desk: startDesk(id, []) }));
         setAddOnEndLevelIndex(null);
         setHandForHandActive(false);
         setShowSeatingOverlay(false);

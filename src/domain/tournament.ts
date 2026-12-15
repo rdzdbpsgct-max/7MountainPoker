@@ -428,7 +428,7 @@ export function defaultPayoutForPlayerCount(playerCount: number): PayoutConfig {
 
 /** One economic result per person, including all of their paid and unpaid entries. */
 export function computePlayerResults(
-  config: Pick<TournamentConfig, 'players' | 'buyIn' | 'rebuy' | 'addOn' | 'bounty' | 'payout'>,
+  config: Pick<TournamentConfig, 'players' | 'buyIn' | 'rebuy' | 'addOn' | 'bounty' | 'payout' | 'desk'>,
   prizePool: number,
 ): PlayerResult[] {
   const payouts = computePayouts(config.payout, prizePool);
@@ -453,9 +453,12 @@ export function computePlayerResults(
     const isActive = !!active;
     // Active players get sequential places later in the sorted map — use 0 as sentinel
     const bestPlace = isActive ? 0 : (bestInstance.placement ?? 999);
-    const entryPayments = group.map((entry) => computeEntryPaymentCents(entry, config));
+    const entryPayments = group.map(entry => ({
+      ...computeEntryPaymentCents(entry, config), ...(config.desk ? { entryId: entry.id } : {}),
+    }));
     return {
       name: bestInstance.name,
+      ledgerId: bestInstance.originalPlayerId ?? bestInstance.id,
       bestPlace,
       bestChips: bestInstance.chips,
       isActive,
@@ -502,6 +505,7 @@ export function computePlayerResults(
       addOnCount: p.addOnCount,
       entryCount: p.entryPayments.length,
       entryPayments: p.entryPayments,
+      ledgerId: config.desk ? p.ledgerId : undefined,
       totalCost: fromCents(p.totalCost),
       paidAmount: fromCents(p.paid),
       knockouts: p.totalKnockouts,
@@ -530,7 +534,7 @@ export function buildTournamentResult(
   const players = computePlayerResults(config, prizePool);
 
   return {
-    id: crypto.randomUUID(),
+    id: config.desk?.tournament ?? crypto.randomUUID(),
     name: config.name,
     date: new Date().toISOString(),
     playerCount: config.players.length,
@@ -558,8 +562,10 @@ export function buildTournamentResult(
     ...(breakdown.addedMoney > 0 ? { addedMoney: breakdown.addedMoney } : {}),
     ...(breakdown.guaranteeTopUp > 0 ? { guaranteeTopUp: breakdown.guaranteeTopUp } : {}),
     // Store config snapshot for tournament cloning (without players — those are in result.players)
+    desk: config.desk ? { ...config.desk, queue: [], hand: undefined } : undefined,
     configSnapshot: {
       ...config,
+      desk: undefined,
       players: [], // Players reconstructed from result on clone
     },
   };

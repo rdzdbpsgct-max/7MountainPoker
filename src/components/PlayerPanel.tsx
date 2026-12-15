@@ -1,9 +1,9 @@
-import { useState, lazy, Suspense, memo } from 'react';
+import { useState, useRef, lazy, Suspense, memo } from 'react';
 import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, Table, PotResult, PlayerPayout, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
-import { availableSeatCount, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
+import { freeSeats, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
 import { NumberStepper } from './NumberStepper';
@@ -37,6 +37,7 @@ interface Props {
   onAddLatePlayer?: ((name?: string) => void) | undefined;
   onReEntryPlayer?: ((playerId: string) => void) | undefined;
   tables?: Table[] | undefined;
+  fieldLimit?: 20 | 48 | 96 | undefined;
   onSidePotResultChange?: ((data: { pots: PotResult[]; total: number; payouts?: PlayerPayout[] | undefined } | null) => void) | undefined;
   onShowPayoutOverlay?: (() => void) | undefined;
   currency?: Currency | undefined;
@@ -71,6 +72,7 @@ export const PlayerPanel = memo(function PlayerPanel({
   onAddLatePlayer,
   onReEntryPlayer,
   tables,
+  fieldLimit,
   onSidePotResultChange,
   onShowPayoutOverlay,
   currency,
@@ -103,7 +105,7 @@ export const PlayerPanel = memo(function PlayerPanel({
   const chipLeaderId = findChipLeader(players);
   const hasAnyStacks = players.some((p) => p.chips !== undefined);
   const multiTableActive = !!tables?.length;
-  const hasSeat = !multiTableActive || tables.some(table => availableSeatCount(table) > 0);
+  const hasSeat = freeSeats({ players, tables, fieldLimit }) > 0;
 
   const allActivePlayers = players.filter((p) => p.status === 'active');
   // Earlier entries still show their KO and prize, but only the last entry
@@ -121,15 +123,21 @@ export const PlayerPanel = memo(function PlayerPanel({
     .sort((a, b) => (a.placement ?? 0) - (b.placement ?? 0));
 
   // Player search filter (shown when 10+ total players)
+  const searchRef = useRef<HTMLInputElement>(null);
   const [playerFilter, setPlayerFilter] = useState('');
+  const [scope, setScope] = useState('');
   const showFilter = players.length >= 10;
   const filterLower = showFilter ? playerFilter.trim().toLowerCase() : '';
-  const activePlayers = filterLower
-    ? allActivePlayers.filter(p => p.name.toLowerCase().includes(filterLower))
-    : allActivePlayers;
-  const eliminatedPlayers = filterLower
-    ? allEliminatedPlayers.filter(p => p.name.toLowerCase().includes(filterLower))
-    : allEliminatedPlayers;
+  const tableFilter = tables?.find(table => table.status === 'active' && 'table-' + table.id === scope);
+  const matches = (p: Player) => {
+    if (!showFilter) return true;
+    if (filterLower && !p.name.toLowerCase().includes(filterLower)) return false;
+    if (scope === 'open') return computePlayerOpen(p, paymentConfig) > 0;
+    if (scope === 'active' || scope === 'eliminated') return p.status === scope;
+    return !tableFilter || tableFilter.seats.some(seat => seat.playerId === p.id);
+  };
+  const activePlayers = allActivePlayers.filter(matches);
+  const eliminatedPlayers = allEliminatedPlayers.filter(matches);
 
   const handleEliminate = (playerId: string) => {
     if (bountyConfig.enabled) {
@@ -153,7 +161,24 @@ export const PlayerPanel = memo(function PlayerPanel({
 
   return (
     <>
-    <div className="space-y-4">
+    <div className="space-y-4" onKeyDown={e => {
+      if (!showFilter || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement;
+      const fromSearch = target === searchRef.current;
+      if (!fromSearch && !target.hasAttribute('data-roster-row')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        searchRef.current?.focus();
+        setPlayerFilter('');
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp'].includes(e.key) && !(fromSearch && e.key === 'Enter')) return;
+      e.preventDefault();
+      const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-roster-row]'));
+      const i = items.indexOf(target);
+      const next = e.key === 'ArrowUp' ? (fromSearch ? items.length - 1 : i - 1) : i + 1;
+      (items[next] ?? searchRef.current)?.focus();
+    }}>
       {/* Add-On info banner (shown after rebuy phase ends) */}
       {addOnWindowOpen && allActivePlayers.some(p => !p.addOn) && (
         <div className="px-3 py-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700/40 rounded-lg">
@@ -192,16 +217,30 @@ export const PlayerPanel = memo(function PlayerPanel({
         </div>
       )}
 
+      {showFilter && <p id="roster-keys" className="sr-only">{t('desk.keys')}</p>}
       {/* Player search filter */}
       {showFilter && (
         <input
           type="text"
+          ref={searchRef}
+          aria-describedby="roster-keys"
           value={playerFilter}
           onChange={(e) => setPlayerFilter(e.target.value)}
           placeholder={t('playerPanel.searchPlayers')}
           aria-label={t('playerPanel.searchPlayers')}
           className="w-full min-h-11 px-2 py-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] mb-2"
         />
+      )}
+
+      {showFilter && (
+        <select className="desk-field mb-2 dark:text-gray-100" aria-label={t('desk.filter')} value={scope} onChange={e => setScope(e.target.value)}>
+          <option value="">{t('desk.all')}</option>
+          <option value="active">{t('desk.seated')}</option>
+          <option value="eliminated">{t('desk.out')}</option>
+          {onTogglePaid && <option value="open">{t('desk.open')}</option>}
+          {tables?.filter(table => table.status === 'active').map(table =>
+            <option key={table.id} value={'table-' + table.id}>{table.name}</option>)}
+        </select>
       )}
 
       {/* Payment tracking (cash box) */}
@@ -218,7 +257,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             </span>
           </div>
           <ul className="space-y-1" role="list">
-            {players.map(player => {
+            {players.filter(matches).map(player => {
               const name = player.originalPlayerId || player.reEntryCount
                 ? t('settle.entry', { name: player.name, n: entryNumbers.get(player.id) ?? 1 }) : player.name;
               const open = computePlayerOpen(player, paymentConfig);
@@ -257,7 +296,7 @@ export const PlayerPanel = memo(function PlayerPanel({
       <div>
         <div className="space-y-1">
           <h3 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
-            {t('playerPanel.activePlayers')} ({filterLower ? `${activePlayers.length} / ` : ''}{allActivePlayers.length})
+            {t('playerPanel.activePlayers')} ({filterLower || (showFilter && scope) ? `${activePlayers.length} / ` : ''}{allActivePlayers.length})
           </h3>
           <div className="flex flex-wrap items-center gap-1">
             {lateRegOpen && onAddLatePlayer && (
@@ -405,6 +444,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             return (
             <li
               key={player.id}
+              data-roster-row="" tabIndex={-1}
               className="px-2.5 py-1.5 bg-gray-100/60 dark:bg-gray-800/30 rounded-xl border border-gray-200/40 dark:border-gray-700/15 transition-all duration-200 hover:bg-gray-100/90 dark:hover:bg-gray-800/50 hover:border-gray-300/60 dark:hover:border-gray-600/30 hover:shadow-sm"
             >
               {/* Name row — full width */}
@@ -567,6 +607,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             {eliminatedPlayers.map((player) => (
                 <li
                   key={player.id}
+                  data-roster-row="" tabIndex={-1}
                   className="px-3 py-1.5 bg-gray-100/50 dark:bg-gray-800/20 rounded-lg space-y-0.5"
                 >
                   <div className="flex items-center gap-2 min-w-0">

@@ -3,6 +3,23 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.12.0
+
+- `players.ts` definiert die Stufen 20, 48 und 96 für `TournamentConfig.fieldLimit`. Schnellstart und Assistent erlauben 48, die Spielerliste optional 96. `startValidation.ts` prüft die neuen Startplätze. Im Spiel begrenzt `freeSeats` die Nachmeldung anhand aktiver Plätze und freier, ungesperrter Sitze. `configPersistence.ts` erhält historische Einstiege auch bei mehr als 96 Datensätzen.
+- `prepareField` in `startPlan.ts` ergänzt fehlende Tischpläne vor dem Start. Für 21 bis 96 Personen entstehen drei bis zwölf Achtertische. Die Vorschau und der Start verwenden dieselbe Anzahl. Vorhandene Tische behalten die bisherige Platzprüfung.
+- `SeatingOverlay` sucht Namen, Tisch oder Platz. `PlayerPanel` unterstützt Pfeiltasten, Tab und Escape. `SetupPage` bevorzugt beim Laden mit Spielstand die Wiederaufnahme vor der gespeicherten Registerkarte.
+- `resetSeatChecks` verwirft nach Änderungen der Sitzordnung die Handfreigaben und Positionsprüfungen. Chipwechsel bleiben abgehakt. `releaseHand` protokolliert die betroffenen Tische, Handnummer und Begründung privat. Die Freigabe startet keine Uhr. `rehearsal.ts` verwendet eine separate Schreibtransaktion mit anschließendem Lesen und Löschen der Testdatenbank.
+- `tests/desk.test.ts` prüft die Grenzwerte, Austausch, Wiederaufnahme und Ausnahmen. `e2e/desk.spec.ts` misst Start und Suche bei 48 und 96 Personen und prüft Tastatur und Wiederanlauf. Die Zeiten stehen nur in den Playwright-Anmerkungen.
+
+## Stand 7.11.0
+
+- `domain/desk.ts` verbindet die Turnier-ID mit der Person des ersten Einstiegs, der jeweiligen Einstiegs-ID und der Buchungs-ID. Eine Gegenbuchung erhält die Geldart. `EntryPaymentCents.entryId` und `PlayerResult.ledgerId` erlauben die Gegenprüfung im gespeicherten Ergebnis. `recordPrize` begrenzt Auszahlungen auf den offenen positiven Saldo. Die wirtschaftliche Bilanz bleibt erhalten.
+- `useCheckpointManager.ts` speichert Änderungen der Leitung sofort über `saveAtomically`. Die Belege erscheinen erst nach Bestätigung. Beim Speicherfehler erstellt der Export einen aktuellen Spielstand aus dem Arbeitsspeicher. `useTournamentFinish.ts` verwaltet Abschluss, Fehlversuch und Wiederholung. Die Abrechnung aktualisiert danach gezielt den vorhandenen Verlaufseintrag.
+- `DirectorPanel.tsx` lädt bei Bedarf `CashDesk`, `BookingList`, `RegistrationDesk`, `SeatingDesk` und `RulesDesk`. `printTicket.ts` schreibt nur die benötigten Textzeilen in ein Druckfenster. `waitingNames` gehört zum Entwurf. Beim Start entstehen lokale IDs für die Warteliste. Ein Neustart entfernt den alten Leitungsstand. Die Wiederaufnahme übernimmt ihn nach Prüfung.
+- Tischvorschauen gelten für die zugrunde liegende Konfiguration und prüfen die Menge aktiver IDs vor und nach dem Wechsel. Die Bestätigung übernimmt die gezeigte Verteilung. Spieler-Rücknahme speichert keine Kassendaten. Neue Zahlungen und Aufnahmen über die Warteliste bilden deshalb eine Grenze für die Rücknahme.
+- `rehearsal.ts` prüft Nachrichten zwischen zwei lokalen BroadcastChannel-Instanzen und vergleicht den Sprachcache mit dem vorab geladenen Audioindex. Für die Dateiprobe schreibt die App die geprüften Bereiche in eine temporäre IndexedDB, liest sie zurück, vergleicht die Inhalte und löscht die Testdatenbank. Nur der letzte erfolgreiche Prüfzeitpunkt wird separat gespeichert.
+- `tests/desk.test.ts` prüft unter anderem die Referenzen, 1.000 Verteilungen und den Ablauf mit 48 Personen. `e2e/desk.spec.ts` prüft Nachrücken, Speicherung, Schreibabbruch und Auszahlungen. `e2e/data-safety.spec.ts` prüft Testdatenbank und Handfreigabe nach dem Rückspiel eines Felds mit sechs Tischen.
+
 ## Stand 7.10.0
 
 [Prüfergebnisse, Bildschirmmessungen und Ausbauplan](ausbauplan-7.10.md) · [Produktvergleich mit fünf Referenzen](produktvergleich-7.10.md)
@@ -279,7 +296,7 @@ public/
   - `storage.ts` (IndexedDB cache layer, migration), `helpers.ts` (ID generators, spinner rounding), `format.ts` (time/level formatting), `timer.ts` (level navigation, elapsed time), `blinds.ts` (blind generation, ante calculation), `players.ts` (player management, stacks, bubble), `chips.ts` (chip denominations, color-up), `validation.ts` (config validation, rebuy/late-reg checks), `tournament.ts` (results, payouts, stats, export, league standings, mystery bounty), `persistence.ts` (config parsing, templates, player database, league management, wizard), `tables.ts` (multi-table management, balancing, final table merge), `undoStack.ts` (undo/redo snapshots), `icm.ts` (ICM equity calculation), `cloudExport.ts` (unified export), `audioService.ts` (audio facade)
 - Importe der Fachlogik laufen bevorzugt über `domain/logic.ts`. Die Speicher- und Protokollmodule haben auch direkte Nutzer.
 
-### Speicherarchitektur (7.10.0)
+### Speicherarchitektur (7.12.0)
 - **Cache-First**: In-memory cache populated from IndexedDB on app start (~50ms)
 - **Reads**: Synchronous from cache — `getCached('history')`, `getCached('config')`, etc.
 - **Writes** Eine gemeinsame Warteschlange serialisiert normale Schreibvorgänge und Transaktionen. Änderungen an Sammlungen werden bei einem Abschluss anhand stabiler IDs geschrieben.
@@ -430,7 +447,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1592 tests** across 37 test files + 1 setup file (+ 58 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1611 tests** across 38 test files + 1 setup file (+ 68 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

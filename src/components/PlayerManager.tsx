@@ -1,13 +1,14 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { Player } from '../domain/types';
-import { MAX_SETUP_PLAYERS, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, previewPlayerNames, applyPlayerNameList } from '../domain/logic';
+import { DEFAULT_FIELD_LIMIT, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, previewPlayerNames, applyPlayerNameList } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 
 interface Props {
+  limit?: number | undefined;
   players: Player[];
   dealerIndex: number;
-  onChange: (players: Player[], dealerIndex: number) => void;
+  onChange: (players: Player[], dealerIndex: number, waiting?: string[]) => void;
   multiTableEnabled?: boolean | undefined;
   onShuffleToTables?: (() => void) | undefined;
 }
@@ -16,10 +17,11 @@ interface Props {
  * Inner component that owns drag state.
  * Re-keyed externally when players.length changes.
  */
-function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled, onShuffleToTables }: Props) {
+function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled, onShuffleToTables, limit = DEFAULT_FIELD_LIMIT }: Props) {
   const { t } = useTranslation();
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [showPaste, setShowPaste] = useState(false);
+  const [find, setFind] = useState('');
   const [pasteText, setPasteText] = useState('');
   const { names: pastedNames, duplicates } = useMemo(() => previewPlayerNames(pasteText), [pasteText]);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -34,7 +36,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
   }, []);
 
   // Opening a larger existing tournament must never silently discard seats.
-  const maxPlayers = Math.max(MAX_SETUP_PLAYERS, players.length);
+  const maxPlayers = Math.max(limit, players.length);
   const setPlayerCount = (count: number) => {
     const clamped = Math.max(2, Math.min(maxPlayers, Math.round(count)));
     if (clamped > players.length) {
@@ -154,21 +156,29 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
       {/* Paste a name list (WhatsApp, spreadsheet, CSV) */}
       {showPaste && (
         <div className="space-y-2 p-3 rounded-xl border border-gray-200 dark:border-gray-700/40 bg-gray-50 dark:bg-gray-800/40 animate-fade-in">
-          <label className="block text-xs text-gray-600 dark:text-gray-400" htmlFor="player-paste-input">{t('playerManager.pasteHint', { max: MAX_SETUP_PLAYERS })}</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-400" htmlFor="player-paste-input">{t('playerManager.pasteHint', { max: limit })}</label>
           <textarea
             id="player-paste-input"
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
             rows={4}
-            maxLength={4000}
+            maxLength={32000}
             placeholder={t('playerManager.pastePlaceholder')}
             data-testid="player-paste-input"
             className="w-full px-3 py-2 text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
           />
-          {pastedNames.length > MAX_SETUP_PLAYERS && (
+          {pastedNames.length > limit && (
             <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-              {t('playerManager.cannotFit', { n: pastedNames.length, max: MAX_SETUP_PLAYERS })}
+              {t('playerManager.cannotFit', { n: pastedNames.length, max: limit })}
             </p>
+          )}
+          {pastedNames.length > limit && pastedNames.length <= limit + 500 && (
+            <button type="button" className="desk-primary" data-testid="split-queue" onClick={() => {
+              onChange(applyPlayerNameList(players, pastedNames.slice(0, limit)), 0,
+                pastedNames.slice(limit));
+              setPasteText('');
+              setShowPaste(false);
+            }}>{t('desk.split', { n: limit, count: pastedNames.length - limit })}</button>
           )}
           {duplicates.length > 0 && (
             <p className="text-sm text-amber-800 dark:text-amber-300 wrap-anywhere">
@@ -189,10 +199,10 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
             </span>
             <button
               type="button"
-              disabled={pastedNames.length < 2 || pastedNames.length > MAX_SETUP_PLAYERS}
+              disabled={pastedNames.length < 2 || pastedNames.length > limit}
               data-testid="player-paste-apply"
               onClick={() => {
-                onChange(applyPlayerNameList(players, pastedNames), 0);
+                onChange(applyPlayerNameList(players, pastedNames), 0, []);
                 setPasteText('');
                 setShowPaste(false);
               }}
@@ -205,12 +215,21 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
         </div>
       )}
 
+      {players.length > 10 && <input type="search" className="desk-field dark:text-white" aria-label={t('desk.byName')}
+        placeholder={t('desk.byName')} value={find} onChange={e => setFind(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            e.currentTarget.parentElement?.querySelector<HTMLInputElement>('li:not([hidden]) input[list]')?.focus();
+          }
+        }} />}
       {/* Player list with seating controls */}
       {players.length > 0 && (
         <ul className="space-y-1" role="list">
           {players.map((player, i) => (
             <li
               key={player.id}
+              hidden={!!find.trim() && !player.name.toLowerCase().includes(find.trim().toLowerCase())}
               draggable
               onDragStart={(e) => handleDragStart(e, i)}
               onDragOver={(e) => handleDragOver(e, i)}
@@ -354,10 +373,11 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
 /**
  * Wrapper that re-keys the inner component when players.length changes.
  */
-export function PlayerManager({ players, dealerIndex, onChange, multiTableEnabled, onShuffleToTables }: Props) {
+export function PlayerManager({ players, dealerIndex, onChange, multiTableEnabled, onShuffleToTables, limit = DEFAULT_FIELD_LIMIT }: Props) {
   return (
     <PlayerManagerInner
       key={players.length}
+      limit={limit}
       players={players}
       dealerIndex={dealerIndex}
       onChange={onChange}

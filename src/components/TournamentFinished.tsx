@@ -122,6 +122,7 @@ export function TournamentFinished({
     try {
       const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(resultsRef.current, {
+        filter: node => !(node instanceof HTMLElement && node.hasAttribute('data-private')),
         backgroundColor: theme === 'dark' ? '#111827' : '#f9fafb',
         pixelRatio: 2,
       });
@@ -264,7 +265,7 @@ export function TournamentFinished({
           </div>
         )}
 
-        {activeTab === 'settle' && tournamentResult && (
+        {activeTab === 'settle' && tournamentResult && !saving && (
           <SettlementPanel result={tournamentResult} currency={currency} />
         )}
 

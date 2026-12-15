@@ -3,6 +3,7 @@ import type { TournamentConfig, Table, MultiTableConfig } from '../domain/types'
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
 import {
+  FIELD_LIMITS, fieldLimit, SINGLE_TABLE_LIMIT, suggestedTableCount, prepareField,
   createTable,
   reconcileSeats,
   distributePlayersToTables,
@@ -55,6 +56,7 @@ export function SetupTabPlayers({
       if (prev.tables && prev.tables.length > 0) {
         return { ...prev, tables: undefined, multiTable: undefined };
       }
+      if (prev.players.length > SINGLE_TABLE_LIMIT) return prepareField(prev, t);
       const seatsPerTable = 10;
       const tables: Table[] = [
         createTable(t('multiTable.tableName', { n: 1 }), seatsPerTable),
@@ -111,13 +113,31 @@ export function SetupTabPlayers({
         <p className="text-xs text-gray-600 dark:text-gray-400">{playersSummary}</p>
       )}
 
+      <div className="flex flex-wrap gap-2 items-center text-sm text-gray-800 dark:text-gray-100">
+        <label htmlFor="field-limit">{t('desk.fieldLimit')}</label>
+        <select className="desk-btn" id="field-limit" data-testid="field-limit" value={fieldLimit(config)} onChange={e => {
+          const limit = FIELD_LIMITS.find(n => n === Number(e.target.value));
+          if (limit) setConfig(prev => ({ ...prev, fieldLimit: limit }));
+        }}>
+          {FIELD_LIMITS.map(n => <option key={n} value={n} disabled={n < config.players.length}>{n}</option>)}
+        </select>
+        {config.players.length > SINGLE_TABLE_LIMIT && !config.tables?.length &&
+          <span>{t('desk.autoTables', { n: suggestedTableCount(config.players.length) })}</span>}
+      </div>
+      {!!config.waitingNames?.length && <div className="text-sm break-words text-gray-800 dark:text-gray-100">
+        <p>{t('desk.queue')} · {config.waitingNames.join(', ')}</p>
+        <button type="button" className="desk-btn" onClick={() => setConfig(prev => ({ ...prev, waitingNames: undefined }))}>{t('desk.clearQueue')}</button>
+      </div>}
       <PlayerManager
+        limit={fieldLimit(config)}
         players={config.players}
         dealerIndex={config.dealerIndex}
-        onChange={(players, dealerIndex) =>
+        onChange={(players, dealerIndex, waiting) =>
           setConfig((prev) => ({
             ...prev,
             players,
+            waitingNames: waiting ?? prev.waitingNames,
+            lateRegistration: waiting?.length ? { enabled: true, levelLimit: prev.lateRegistration?.levelLimit ?? 4 } : prev.lateRegistration,
             tables: reconcileSeats(prev.tables, players),
             dealerIndex,
             payout: payoutAfterRosterChange(prev.payout, prev.players.length, players.length),
@@ -178,7 +198,7 @@ export function SetupTabPlayers({
                       value={config.tables.length}
                       onChange={handleSetTableCount}
                       min={2}
-                      max={10}
+                      max={12}
                       step={1}
                       inputClassName="w-16"
                     />

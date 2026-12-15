@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from '../i18n';
+import { lastTrial, probeLocalServices, rehearseRestore } from '../domain/logic';
 import { OfflineVoiceButton } from './OfflineVoiceButton';
 import { BottomSheet } from './BottomSheet';
 import { exportFullBackup, parseFullBackup, restoreFullBackup, requestBackupDownload, type FullBackup } from '../domain/cloudExport';
@@ -25,7 +26,22 @@ type Download = ReturnType<typeof requestBackupDownload> & { purpose: DownloadPu
 
 /** Central place for everything that protects the user's data. */
 export function DataBackupModal({ onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const [trial, setTrial] = useState(lastTrial);
+  const [verified, setVerified] = useState<boolean>();
+  const [checks, setChecks] = useState<Awaited<ReturnType<typeof probeLocalServices>>>();
+  const checkTrial = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    setVerified(undefined);
+    try {
+      setVerified(file.size <= MAX_IMPORT_BYTES && await rehearseRestore(await file.text()));
+      setTrial(lastTrial());
+    } catch { setVerified(false); }
+    finally { setBusy(false); }
+  };
   const [status, setStatus] = useState<StorageStatus | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
   const [pending, setPending] = useState<FullBackup | null>(null);
@@ -169,6 +185,26 @@ export function DataBackupModal({ onClose }: Props) {
           {download?.purpose === 'recovery' && downloadNotice}
         </aside>}
         <OfflineVoiceButton />
+        <section className="space-y-2 text-sm text-gray-800 dark:text-gray-100">
+          <button className="desk-btn" disabled={busy} onClick={async () => {
+            setBusy(true);
+            try { setChecks(await probeLocalServices(language)); }
+            finally { setBusy(false); }
+          }}>{t('desk.probe')}</button>
+          {checks && <div role="status">
+            <p>{t('desk.storage')} · {t(checks.storage && storageMode() === 'ready' ? 'desk.yes' : 'desk.no')}</p>
+            <p>{t('desk.tv')} · {t(checks.tv ? 'desk.yes' : 'desk.no')}</p>
+            <p>{t('desk.voice')} · {t(checks.voice ? 'desk.yes' : 'desk.no')}</p>
+          </div>}
+          <details>
+            <summary className="cursor-pointer min-h-11 py-3 font-medium">{t('desk.trial')}</summary>
+            <p>{t('desk.trialHint')}</p>
+            <input className="desk-field" type="file" accept=".json,application/json" aria-label={t('desk.trial')}
+              data-testid="trial-input" disabled={busy} onChange={checkTrial} />
+            {verified !== undefined && <p role="status" data-testid="trial-status">{t(verified ? 'desk.trialOk' : 'desk.trialFail')}</p>}
+            {trial && <p>{t('desk.lastTrial')} · {new Date(trial).toLocaleString()}</p>}
+          </details>
+        </section>
         {/* Status */}
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700/40 p-3">
           <dt className="text-gray-500 dark:text-gray-400">{t('backup.lastConfirmed')}</dt>

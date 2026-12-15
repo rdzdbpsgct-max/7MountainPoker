@@ -87,6 +87,7 @@ test('mobile menu, list preview and navigation work without a mouse', async ({ p
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByTestId('setup-tab-1').click();
+  await page.getByTestId('field-limit').selectOption('20');
   await page.getByTestId('player-paste-toggle').click();
   const paste = page.getByTestId('player-paste-input');
   await paste.fill(Array.from({ length: 21 }, (_, i) => 'P' + i).join(', '));

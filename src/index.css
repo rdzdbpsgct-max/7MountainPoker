@@ -369,3 +369,15 @@ input[type="number"] {
   .game-status { grid-area: 3 / 3; font-size: 0.75rem; }
   .game-color-up { grid-column: 1 / -1; }
 }
+
+@utility desk-field {
+  @apply block w-full min-w-0 min-h-11 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-base px-3 py-2 mt-1;
+}
+@utility desk-btn {
+  @apply min-h-11 min-w-11 px-3 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-700 font-medium disabled:opacity-50;
+  &[aria-pressed="true"] { background: var(--accent-700); color: white; }
+}
+@utility desk-primary {
+  @apply min-h-11 px-4 py-2 w-full rounded-lg font-semibold text-white disabled:opacity-50;
+  background: var(--accent-700);
+}
