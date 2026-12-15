@@ -18,6 +18,7 @@ import { LoadingFallback } from './LoadingFallback';
 import { SectionErrorBoundary } from './ErrorBoundary';
 import { LeagueCreationModal } from './LeagueCreationModal';
 
+const Championship = lazy(() => import('./Championship').then(m => ({ default: m.Championship })));
 const LeagueStandingsTable = lazy(() => import('./LeagueStandingsTable').then((m) => ({ default: m.LeagueStandingsTable })));
 const LeagueGameDays = lazy(() => import('./LeagueGameDays').then((m) => ({ default: m.LeagueGameDays })));
 const LeagueFinances = lazy(() => import('./LeagueFinances').then((m) => ({ default: m.LeagueFinances })));
@@ -29,7 +30,7 @@ const LeagueCharts = lazy(() => import('./LeagueCharts').then((m) => ({ default:
 type Tab = 'standings' | 'gameDays' | 'finances' | 'h2h' | 'charts';
 
 interface Props {
-  onStartTournament: (leagueId: string, options?: { quickStart?: boolean | undefined; playerNames?: string[] | undefined }) => void;
+  onStartTournament: (leagueId: string, options?: { finalDraft?: import('../domain/types').TournamentConfig | undefined; quickStart?: boolean | undefined; playerNames?: string[] | undefined }) => void;
 }
 
 export function LeagueView({ onStartTournament }: Props) {
@@ -369,6 +370,10 @@ export function LeagueView({ onStartTournament }: Props) {
             {/* Tab Content */}
             <Suspense fallback={<LoadingFallback />}>
               {activeTab === 'standings' && (
+                <>
+                {gameDays.length > 0 && <Championship key={selectedLeague.id + ':' + seasonFilter}
+                  league={selectedLeague} days={gameDays} all={loadGameDaysForLeague(selectedLeague.id)}
+                  onDraft={finalDraft => onStartTournament(selectedLeague.id, { finalDraft })} />}
                 <LeagueStandingsTable
                   league={selectedLeague}
                   standings={standings}
@@ -377,6 +382,7 @@ export function LeagueView({ onStartTournament }: Props) {
                   onAddCorrection={() => setShowCorrectionModal(true)}
                   currencySymbol={currencySymbol}
                 />
+                </>
               )}
               {activeTab === 'gameDays' && (
                 <LeagueGameDays

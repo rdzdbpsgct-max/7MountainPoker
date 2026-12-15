@@ -128,7 +128,12 @@ export function SetupTabPlayers({
         <p>{t('desk.queue')} · {config.waitingNames.join(', ')}</p>
         <button type="button" className="desk-btn" onClick={() => setConfig(prev => ({ ...prev, waitingNames: undefined }))}>{t('desk.clearQueue')}</button>
       </div>}
-      <PlayerManager
+       {config.players.some(p => p.rankBonus) && <div className="mb-3 text-sm text-gray-800 dark:text-gray-100">
+          {config.players.map(p => <p key={p.id}>{p.name} · {config.startingChips + (p.rankBonus ?? 0)}</p>)}
+          <button className="desk-btn" onClick={() => setConfig(prev => ({ ...prev,
+            players: prev.players.map(p => ({ ...p, rankBonus: undefined })) }))}>{t('final.clear')}</button>
+        </div>}
+        <PlayerManager
         limit={fieldLimit(config)}
         players={config.players}
         dealerIndex={config.dealerIndex}

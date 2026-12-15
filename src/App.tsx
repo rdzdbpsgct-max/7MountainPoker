@@ -987,6 +987,11 @@ function App() {
           /* League Mode */
           <Suspense fallback={<LoadingFallback />}><LeagueModeContainer
             onStartTournament={(leagueId, options) => {
+              if (options?.finalDraft) {
+                setConfig(options.finalDraft);
+                setMode('setup');
+                return;
+              }
               // Pre-fill players from league game days if available
               const leaguePlayers = options?.playerNames?.length
                 ? options.playerNames.map((name) => ({

@@ -5,6 +5,12 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.13.0 — 15.12.2026 · Saisonfinale und Meisterhistorie
+
+Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte.
+
+---
+
 ## 7.12.0 — 15.12.2026 · Große Turniere und Wiederanlauf
 
 - Schnellstart und Assistent erlauben 48 Personen. In der Spielerliste stehen Grenzen von 20, 48 und 96 zur Wahl. Überzählige Namen lassen sich für die Nachmeldung vormerken.

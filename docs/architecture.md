@@ -3,6 +3,10 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.13.0
+
+`championship.ts` berechnet die Meister abgeschlossener Saisons nach aktuellen Ligaregeln, das Sieg-Szenario und den Finaltopf in Cent. `Championship.tsx` übergibt einen unabhängigen Entwurf. `rankBonus` zählt je Ersteintritt in `startPlan`, `players` und `configPersistence`. `tests/home.test.ts` und `e2e/home.spec.ts` prüfen die neuen Abläufe.
+
 ## Stand 7.12.0
 
 - `players.ts` definiert die Stufen 20, 48 und 96 für `TournamentConfig.fieldLimit`. Schnellstart und Assistent erlauben 48, die Spielerliste optional 96. `startValidation.ts` prüft die neuen Startplätze. Im Spiel begrenzt `freeSeats` die Nachmeldung anhand aktiver Plätze und freier, ungesperrter Sitze. `configPersistence.ts` erhält historische Einstiege auch bei mehr als 96 Datensätzen.
@@ -447,7 +451,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1611 tests** across 38 test files + 1 setup file (+ 68 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1617 tests** across 39 test files + 1 setup file (+ 69 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

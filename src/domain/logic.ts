@@ -36,3 +36,4 @@ export * from './cloudExport';
 export * from './license';
 export * from './dealMaking';
 export * from './interchange';
+export * from './championship';
