@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { TournamentConfig } from '../domain/types';
 import type { TournamentTemplate } from '../domain/logic';
-import { loadTemplates, saveTemplate, deleteTemplate, exportTemplateToJSON, parseTemplateFile, exportConfigJSON, importConfigJSON, encodeTemplate7mpx, to7mpxHash } from '../domain/logic';
+import { starTemplate, saveAtomically, loadTemplates, saveTemplate, deleteTemplate, exportTemplateToJSON, parseTemplateFile, exportConfigJSON, importConfigJSON, encodeTemplate7mpx, to7mpxHash } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
 import { ChevronIcon } from './ChevronIcon';
@@ -42,19 +42,34 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
     return typeof w.showSaveFilePicker === 'function';
   }, []);
 
-  const handleSave = () => {
-    if (!newName.trim()) return;
-    saveTemplate(newName.trim(), config);
+  const [busy, setBusy] = useState(false);
+  const refresh = () => {
     setTemplates(loadTemplates());
-    setNewName('');
-    showToast(t('toast.templateSaved'));
+    window.dispatchEvent(new Event('poker-timer-templates'));
+  };
+  const handleSave = async () => {
+    if (!newName.trim()) return;
+    if (busy) return;
+    setBusy(true);
+    try {
+      await saveAtomically(() => saveTemplate(newName.trim(), config));
+      refresh();
+      setNewName('');
+      showToast(t('toast.templateSaved'));
+    } catch { showToast(t('home.failed')); }
+    finally { setBusy(false); }
   };
 
-  const handleDelete = (id: string) => {
-    deleteTemplate(id);
-    setTemplates(loadTemplates());
-    setConfirmDeleteId(null);
-    showToast(t('toast.deleted'));
+  const handleDelete = async (id: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await saveAtomically(() => deleteTemplate(id));
+      refresh();
+      setConfirmDeleteId(null);
+      showToast(t('toast.deleted'));
+    } catch { showToast(t('home.failed')); }
+    finally { setBusy(false); }
   };
 
   const handleLoad = (template: TournamentTemplate) => {
@@ -193,12 +208,12 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSave()}
               placeholder={t('templates.namePlaceholder')}
-              className="flex-1 px-3 py-2 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
+              className="min-w-0 flex-1 px-3 py-2 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
             />
             <button
               onClick={handleSave}
-              disabled={!newName.trim()}
-              className="px-4 py-2 bg-accent-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-40"
+              disabled={busy || !newName.trim()}
+              className="min-h-11 px-4 py-2 bg-accent-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-40"
             >
               {t('templates.save')}
             </button>
@@ -223,7 +238,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
           </label>
           <button
             onClick={handleLoadFromFile}
-            className="px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700/40 hover:border-gray-300 dark:hover:border-gray-600/50 text-gray-700 dark:text-gray-300 rounded text-xs font-medium transition-colors flex items-center gap-1"
+            className="min-h-11 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700/40 hover:border-gray-300 dark:hover:border-gray-600/50 text-gray-700 dark:text-gray-300 rounded text-xs font-medium transition-colors flex items-center gap-1"
           >
             <span>↑</span> {t('templates.loadFromFile')}
           </button>
@@ -246,9 +261,9 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
             templates.map((tmpl) => (
               <div
                 key={tmpl.id}
-                className="flex items-center gap-2 px-3 py-2.5 bg-gray-100/80 dark:bg-gray-800/40 rounded-lg border border-gray-200 dark:border-gray-700/20 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60"
+                className="flex flex-wrap items-center gap-2 px-3 py-2.5 bg-gray-100/80 dark:bg-gray-800/40 rounded-lg border border-gray-200 dark:border-gray-700/20 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800/60"
               >
-                <div className="flex-1 min-w-0">
+                <div className="w-full sm:flex-1 min-w-0">
                   <p className="text-gray-900 dark:text-white text-sm font-medium truncate">{tmpl.name}</p>
                   <p className="text-gray-500 dark:text-gray-400 text-xs">
                     {formatDate(tmpl.createdAt)}
@@ -258,9 +273,16 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
                     {t('templates.levels', { n: tmpl.config.levels.filter((l) => l.type === 'level').length })}
                   </p>
                 </div>
+                <button className="desk-btn" aria-label={t('home.favorite') + ' ' + tmpl.name}
+                  disabled={busy} aria-pressed={!!tmpl.favorite} onClick={async () => {
+                    setBusy(true);
+                    try { await starTemplate(tmpl.id); refresh(); }
+                    catch { showToast(t('home.failed')); }
+                    finally { setBusy(false); }
+                  }}>{tmpl.favorite ? '★' : '☆'}</button>
                 <button
                   onClick={() => handleLoad(tmpl)}
-                  className="px-3 py-1.5 rounded text-xs font-medium transition-colors text-white"
+                  className="min-h-11 px-3 py-1.5 rounded text-xs font-medium transition-colors text-white"
                   style={{ backgroundColor: 'var(--accent-700)' }}
                 >
                   {t('templates.load')}
@@ -268,14 +290,14 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
                 {confirmDeleteId === tmpl.id ? (
                   <button
                     onClick={() => handleDelete(tmpl.id)}
-                    className="px-3 py-1.5 bg-red-700 hover:bg-red-600 text-white rounded text-xs font-medium transition-colors"
+                    className="min-h-11 px-3 py-1.5 bg-red-700 hover:bg-red-600 text-white rounded text-xs font-medium transition-colors"
                   >
                     {t('templates.yes')}
                   </button>
                 ) : (
                   <button
                     onClick={() => setConfirmDeleteId(tmpl.id)}
-                    className="px-3 py-1.5 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 rounded text-xs font-medium transition-colors"
+                    className="min-h-11 px-3 py-1.5 bg-red-100 dark:bg-red-900/50 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 rounded text-xs font-medium transition-colors"
                   >
                     {t('templates.delete')}
                   </button>
@@ -307,19 +329,19 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
               <div className="flex gap-2">
                 <button
                   onClick={handleJsonCopy}
-                  className="px-3 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded text-xs font-medium transition-colors"
+                  className="min-h-11 px-3 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded text-xs font-medium transition-colors"
                 >
                   {t('templates.jsonCopy')}
                 </button>
                 <button
                   onClick={handleJsonImport}
-                  className="px-3 py-1.5 bg-accent-700 text-white rounded text-xs font-medium transition-colors"
+                  className="min-h-11 px-3 py-1.5 bg-accent-700 text-white rounded text-xs font-medium transition-colors"
                 >
                   {t('templates.jsonImport')}
                 </button>
                 <button
                   onClick={handleCopy7mpxLink}
-                  className="px-3 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded text-xs font-medium transition-colors"
+                  className="min-h-11 px-3 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded text-xs font-medium transition-colors"
                   title={t('interchange.linkHint')}
                 >
                   {t('interchange.copyLink')}

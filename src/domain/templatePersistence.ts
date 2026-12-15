@@ -1,13 +1,14 @@
 import type { TournamentConfig } from './types';
 import { publicFields } from './desk';
 import { parseConfigObject } from './configPersistence';
-import { getCached, setCachedItem, deleteCachedItem } from './storage';
+import { saveAtomically, getCached, setCachedItem, deleteCachedItem } from './storage';
 
 // ---------------------------------------------------------------------------
 // Tournament Templates (backed by IndexedDB cache layer)
 // ---------------------------------------------------------------------------
 
 export interface TournamentTemplate {
+  favorite?: boolean | undefined;
   id: string;
   name: string;
   createdAt: string;
@@ -78,4 +79,10 @@ export function parseTemplateFile(json: string): { name: string; config: Tournam
   } catch {
     return null;
   }
+}
+
+export async function starTemplate(id: string) {
+  const current = loadTemplates().find(row => row.id === id);
+  if (!current) return;
+  await saveAtomically(() => setCachedItem('templates', { ...current, favorite: !current.favorite }));
 }

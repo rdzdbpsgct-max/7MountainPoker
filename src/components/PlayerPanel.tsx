@@ -81,7 +81,7 @@ export const PlayerPanel = memo(function PlayerPanel({
   onAcceptDeal,
   onTogglePaid,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
   const [eliminatingId, setEliminatingId] = useState<string | null>(null);
   const [lateName, setLateName] = useState<string | null>(null);
@@ -243,6 +243,14 @@ export const PlayerPanel = memo(function PlayerPanel({
         </select>
       )}
 
+      {!showPayments && paymentSummary && paymentSummary.openCount > 0 &&
+        <button className="desk-btn w-full mb-2 text-xs" data-testid="open-reminder"
+          title={t('home.payments')} onClick={() => { setPlayerFilter(''); setScope(''); setShowPayments(true); }}>
+          {t(paymentSummary.openCount === 1 ? 'home.single' : 'home.balance', {
+            amount: paymentSummary.open.toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + sym,
+            n: paymentSummary.openCount,
+          })}
+        </button>}
       {/* Payment tracking (cash box) */}
       {showPayments && onTogglePaid && paymentSummary && (
         <section className="space-y-1.5" aria-label={t('payments.title')} data-testid="payments-panel">
@@ -250,6 +258,8 @@ export const PlayerPanel = memo(function PlayerPanel({
             <h3 className="text-2xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
               💶 {t('payments.title')}
             </h3>
+            <button type="button" className="desk-btn order-last shrink-0" aria-label={t('common.close')}
+              onClick={() => setShowPayments(false)}>×</button>
             <span className="text-xs tabular-nums text-gray-700 dark:text-gray-300">
               {paymentSummary.open > 0
                 ? t('payments.openSummary', { amount: `${paymentSummary.open.toFixed(2)} ${sym}`, n: paymentSummary.openCount })

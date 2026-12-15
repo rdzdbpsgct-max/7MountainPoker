@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { Player } from '../domain/types';
-import { DEFAULT_FIELD_LIMIT, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, previewPlayerNames, applyPlayerNameList } from '../domain/logic';
+import { rosterSelection, regularNames, isPlayerNameTaken, DEFAULT_FIELD_LIMIT, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, previewPlayerNames, applyPlayerNameList } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 
@@ -21,6 +21,8 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
   const { t } = useTranslation();
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [showPaste, setShowPaste] = useState(false);
+  const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState<string[]>([]);
   const [find, setFind] = useState('');
   const [pasteText, setPasteText] = useState('');
   const { names: pastedNames, duplicates } = useMemo(() => previewPlayerNames(pasteText), [pasteText]);
@@ -30,10 +32,20 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
   // Load registered player names for autocomplete (sorted by most recently played)
   const registeredNames = useMemo(() => {
     const db = loadPlayerDatabase();
-    return db
+    return regularNames([...db]
       .sort((a, b) => b.lastPlayedAt.localeCompare(a.lastPlayedAt))
-      .map((p) => p.name);
+      .map((p) => p.name));
   }, []);
+
+  const additional = chosen.filter(name => !isPlayerNameTaken(name, players));
+  const pick = (append: boolean) => {
+    const next = rosterSelection(players, chosen, limit, append);
+    if (!next) return;
+    const dealer = next.findIndex(p => p.id === players[dealerIndex]?.id);
+    onChange(next, Math.max(0, dealer));
+    setChosen([]);
+    setQuery('');
+  };
 
   // Opening a larger existing tournament must never silently discard seats.
   const maxPlayers = Math.max(limit, players.length);
@@ -131,6 +143,23 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
 
   return (
     <div className="space-y-3">
+      {registeredNames.length > 0 && <details className="text-sm text-gray-800 dark:text-gray-100">
+        <summary className="cursor-pointer min-h-11 py-3">{t('home.regulars')}</summary>
+        {registeredNames.length > 10 && <input type="search" value={query} className="desk-field mb-2"
+          aria-label={t('home.regulars')} placeholder={t('desk.byName')} onChange={e => setQuery(e.target.value)} />}
+        <div className="flex flex-wrap gap-1 max-h-52 overflow-auto sm:max-h-64">
+          {registeredNames.filter(name => name.toLowerCase().includes(query.trim().toLowerCase())).map(name =>
+            <button key={name} className="desk-btn max-w-full wrap-anywhere"
+              aria-pressed={chosen.includes(name)} disabled={!chosen.includes(name) && chosen.length >= limit}
+              onClick={() => setChosen(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name])}>{name}</button>)}
+        </div>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <button className="desk-primary" disabled={chosen.length < 2 || chosen.length > limit}
+            onClick={() => pick(false)}>{t('home.replace')} · {chosen.length}</button>
+          <button className="desk-btn" disabled={!additional.length || players.length + additional.length > limit ||
+            players.length + additional.length < 2} onClick={() => pick(true)}>{t('home.append')} · {additional.length}</button>
+        </div>
+      </details>}
       {/* Player count */}
       <div id="setup-player-count" className="flex flex-wrap items-center gap-3">
         <label className="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wider">{t('playerManager.count')}</label>

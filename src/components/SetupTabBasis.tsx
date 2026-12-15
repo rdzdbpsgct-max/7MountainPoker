@@ -1,10 +1,11 @@
 import { showToast } from '../domain/toast';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
-import { useCallback, useState } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import type { TournamentConfig, TournamentCheckpoint, League, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
   DEFAULT_FIELD_LIMIT, SINGLE_TABLE_LIMIT, suggestedTableCount,
+  loadTemplates, nextGame, latestDay, loadGameDays, freshTournament, saveAtomically, saveLeague, extractLeagueConfig,
   snapSpinnerValue,
   defaultPayoutForPlayerCount,
   loadLeagues,
@@ -51,6 +52,30 @@ export function SetupTabBasis({
   // Load leagues for the dropdown (refresh when component mounts)
   const [leagues, setLeagues] = useState<League[]>(() => loadLeagues());
 
+  const [templates, setTemplates] = useState(loadTemplates);
+  useEffect(() => {
+    const refresh = () => setTemplates(loadTemplates());
+    window.addEventListener('poker-timer-templates', refresh);
+    return () => window.removeEventListener('poker-timer-templates', refresh);
+  }, []);
+  const days = loadGameDays();
+  const recent = leagues.flatMap(league => {
+    const day = latestDay(league, days);
+    return day && day.participants.length >= 2 ? [{ league, day }] : [];
+  }).sort((a, b) => b.day.date.localeCompare(a.day.date));
+  const [picked, setPicked] = useState('');
+  const target = recent.find(r => r.league.id === (picked || config.leagueId)) ?? recent[0];
+  const assigned = leagues.find(l => l.id === config.leagueId);
+  const saveDefaults = async (league: League) => {
+    try {
+      await saveAtomically(() => saveLeague({ ...league, defaultConfig: extractLeagueConfig(config) }));
+      setLeagues(loadLeagues());
+      showToast(t('home.saved'));
+    } catch { showToast(t('home.failed')); }
+  };
+  const loadDraft = (draft: TournamentConfig, fallback = false) => onConfirm(t('home.load'),
+    t('home.ask') + (fallback ? ' ' + t('home.defaults') : ''), t('home.load'),
+    () => setConfig(freshTournament(draft)));
   // Backup reminder: league game days or a few tournaments, no real backup for 14 days.
   // "Later" only snoozes — it never counts as a backup.
   const [showBackupReminder, setShowBackupReminder] = useState(() =>
@@ -160,6 +185,20 @@ export function SetupTabBasis({
         </div>
       )}
 
+      {!pendingCheckpoint && <div className="grid gap-2 sm:grid-cols-2 empty:hidden">
+        {templates.filter(template => template.favorite).map(template =>
+          <button key={template.id} className="desk-btn min-w-0 wrap-anywhere text-left" onClick={() => loadDraft(template.config)}>★ {template.name}</button>)}
+        {recent.length > 1 && <select className="desk-field max-w-full text-gray-800 dark:text-gray-100 sm:max-w-60" aria-label={t('home.pick')}
+          value={target?.league.id} onChange={e => setPicked(e.target.value)}>
+          {recent.map(({ league }) => <option key={league.id} value={league.id}>{league.name}</option>)}
+        </select>}
+        {target && <button className="desk-btn min-w-0 wrap-anywhere text-left" data-testid="next-game"
+          onClick={() => {
+            const draft = nextGame(target.league, days);
+            if (draft) loadDraft(draft, !target.league.defaultConfig);
+            else showToast(t('home.badRoster'));
+          }}>{t('home.next')} · {target.league.name}</button>}
+      </div>}
       {/* Quick Start Presets */}
       <div className="space-y-2" data-tour="presets">
         <h2 className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('preset.title')}</h2>
@@ -335,6 +374,7 @@ export function SetupTabBasis({
               value={config.leagueId ?? ''}
               onChange={(e) => {
                 const leagueId = e.target.value || undefined;
+                setPicked('');
                 setConfig((prev) => {
                   if (!leagueId) return { ...prev, leagueId: undefined };
                   const selectedLeague = leagues.find(l => l.id === leagueId);
@@ -365,6 +405,9 @@ export function SetupTabBasis({
               {t('league.importFile')}
             </button>
           </div>
+          {assigned && <button className="desk-btn text-sm max-w-full wrap-anywhere" onClick={() =>
+            onConfirm(t('home.saveDefaults'), t('home.confirmDefaults', { name: assigned.name }), t('templates.save'),
+              () => { void saveDefaults(assigned); })}>{t('home.saveDefaults')}</button>}
         </div>
       </CollapsibleSection>
     </div>

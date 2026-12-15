@@ -282,16 +282,20 @@ export const GameModeContainer = memo(function GameModeContainer({ checkpoint, o
         </div>
 
         {!ui.cleanView && (
-          <nav aria-label={t('game.navigation')} className="sticky top-0 z-20 w-full flex justify-center items-center gap-1 px-2 py-1 bg-white dark:bg-gray-900 border-y border-gray-200 dark:border-gray-700 xl:hidden">
+          <nav aria-label={t('game.navigation')} className="sticky top-0 z-20 w-full flex justify-center items-center gap-1 px-1 sm:px-2 py-1 bg-white dark:bg-gray-900 border-y border-gray-200 dark:border-gray-700 xl:hidden">
             <button type="button" className="min-h-11 px-2 text-sm font-bold tabular-nums text-[var(--accent-text)]" onClick={() => jumpToPanel('game-timer')}>
               <span aria-hidden="true">↑ </span><span className="sr-only">{t('game.backClock')} </span>{formatTime(timer.timerState.remainingSeconds)}
             </button>
+            <button type="button" className="desk-btn shrink-0 text-sm" aria-label={t('home.clock')}
+              aria-pressed={timer.timerState.status === 'running'} data-testid="mobile-clock"
+              disabled={timer.timerState.status !== 'running' && !readyForNextHand(config)}
+              onClick={timer.toggleStartPause}>{timer.timerState.status === 'running' ? 'Ⅱ' : '▶'}</button>
             {config.players.length > 0 && (
-              <button type="button" className="min-h-11 px-3 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100" onClick={() => jumpToPanel('game-players')}>
+              <button type="button" className="min-h-11 min-w-11 px-1.5 sm:px-3 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100" onClick={() => jumpToPanel('game-players')}>
                 {t('app.players')}
               </button>
             )}
-            <button type="button" className="min-h-11 px-3 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100" onClick={() => jumpToPanel('game-info')}>
+            <button type="button" className="min-h-11 min-w-11 px-1.5 sm:px-3 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100" onClick={() => jumpToPanel('game-info')}>
               {t('game.info')}
             </button>
           </nav>

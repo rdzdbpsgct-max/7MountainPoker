@@ -37,3 +37,4 @@ export * from './license';
 export * from './dealMaking';
 export * from './interchange';
 export * from './championship';
+export * from './homeGame';
