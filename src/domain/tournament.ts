@@ -1,4 +1,4 @@
-import { moneyDigits } from './format';
+import { calendarDate, moneyDigits } from './format';
 import type {
   TournamentConfig,
   BountyConfig,
@@ -18,7 +18,7 @@ import type {
   PlayerPayout,
   SidePotPayoutResult,
 } from './types';
-import { CURRENCY_SYMBOLS } from './types';
+import { CURRENCY_SYMBOLS, parseCurrency, type Currency } from './types';
 import { generatePlayerId } from './helpers';
 import { cents, computeEntryPaymentCents, fromCents } from './settlement';
 import { t as moduleT } from '../i18n/translations';
@@ -650,6 +650,25 @@ export function formatResultAsCSV(result: TournamentResult): string {
 // Player Statistics (cross-tournament aggregation)
 // ---------------------------------------------------------------------------
 
+export function historyByCurrency(history: TournamentResult[]) {
+  const groups = new Map<Currency, TournamentResult[]>();
+  for (const result of history) {
+    const currency = parseCurrency(result.currency);
+    const group = groups.get(currency) ?? [];
+    group.push(result);
+    groups.set(currency, group);
+  }
+  return groups;
+}
+
+// A saved result already accounts for all entries, add-ons, bounties and deals.
+function resultCents(player: PlayerResult) {
+  const income = cents(player.payout) + cents(player.bountyEarned ?? 0);
+  const net = cents(player.netBalance);
+  const cost = player.totalCost === undefined ? income - net : cents(player.totalCost);
+  return { income, net, cost };
+}
+
 export function computePlayerStats(history: TournamentResult[]): import('./types').PlayerStat[] {
   const map = new Map<string, import('./types').PlayerStat>();
 
@@ -675,17 +694,21 @@ export function computePlayerStats(history: TournamentResult[]): import('./types
       stat.tournaments++;
       if (p.place === 1) stat.wins++;
       if (p.payout > 0) stat.cashes++;
-      stat.totalPayout += p.payout + p.bountyEarned;
-      stat.totalCost += p.payout + p.bountyEarned - p.netBalance; // totalCost = payout + bounty - netBalance
-      stat.netBalance += p.netBalance;
+      const { income, net, cost } = resultCents(p);
+      stat.totalPayout += income;
+      stat.totalCost += cost;
+      stat.netBalance += net;
       stat.avgPlace += p.place;
       if (p.place < stat.bestPlace) stat.bestPlace = p.place;
-      stat.knockouts += p.knockouts;
+      stat.knockouts += p.knockouts ?? 0;
     }
   }
 
   const stats = [...map.values()];
   for (const s of stats) {
+    s.totalCost = fromCents(s.totalCost);
+    s.totalPayout = fromCents(s.totalPayout);
+    s.netBalance = fromCents(s.netBalance);
     s.avgPlace = Math.round((s.avgPlace / s.tournaments) * 10) / 10;
     if (s.bestPlace === Infinity) s.bestPlace = 0;
   }
@@ -698,6 +721,7 @@ export function computePlayerStats(history: TournamentResult[]): import('./types
 // ---------------------------------------------------------------------------
 
 export interface PlayerTrendPoint {
+  tournamentId: string;
   date: string;
   profit: number;
   cumulativeProfit: number;
@@ -714,20 +738,17 @@ export function computePlayerTrends(
 
   return history
     .filter(t => t.players.some(s => s.name.trim().toLowerCase() === normalized))
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .sort((a, b) => calendarDate(a.date).getTime() - calendarDate(b.date).getTime())
     .map(t => {
       const player = t.players.find(s => s.name.trim().toLowerCase() === normalized)!;
-      const rebuyCost = t.rebuyCost ?? t.buyIn;
-      const addOnCost = t.addOnCost ?? t.buyIn;
-      const cost = (t.buyIn || 0) + (player.rebuys || 0) * (rebuyCost || 0) + (player.addOn ? (addOnCost || 0) : 0);
-      const profit = (player.payout || 0) + (player.bountyEarned || 0) - cost;
-      cumulative += profit;
-      const roi = cost > 0 ? Math.round((profit / cost) * 100) : 0;
+      const { net, cost } = resultCents(player);
+      cumulative += net;
       return {
+        tournamentId: t.id,
         date: t.date,
-        profit,
-        cumulativeProfit: cumulative,
-        roi,
+        profit: fromCents(net),
+        cumulativeProfit: fromCents(cumulative),
+        roi: cost > 0 ? Math.round((net / cost) * 100) : 0,
         cashed: (player.payout || 0) > 0,
       };
     });

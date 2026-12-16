@@ -1,6 +1,7 @@
 import { EveningRecap } from './EveningRecap';
-import { moneyDigits } from '../domain/logic';
-import { useState, useCallback } from 'react';
+import { StatsCurrency } from './StatsCurrency';
+import { historyByCurrency, moneyDigits } from '../domain/logic';
+import { useState, useCallback, useMemo } from 'react';
 import { SettlementPanel } from './SettlementPanel';
 import type { TournamentResult, PlayerStat, Currency } from '../domain/types';
 import type { TournamentConfig } from '../domain/types';
@@ -70,7 +71,12 @@ export function TournamentHistory({ onClose, onCloneConfig }: Props) {
     URL.revokeObjectURL(url);
   }, []);
 
-  const stats = tab === 'stats' ? computePlayerStats(history) : [];
+  const [chosenCurrency, setChosenCurrency] = useState<Currency>();
+  const groups = useMemo(() => historyByCurrency(history), [history]);
+  const currencies = [...groups.keys()];
+  const currency = chosenCurrency && groups.has(chosenCurrency) ? chosenCurrency : currencies[0] ?? 'EUR';
+  const scope = groups.get(currency) ?? [];
+  const stats = tab === 'stats' ? computePlayerStats(scope) : [];
 
   return (
     <BottomSheet onClose={onClose} ariaLabelledBy="history-title">
@@ -79,7 +85,7 @@ export function TournamentHistory({ onClose, onCloneConfig }: Props) {
           <h2 id="history-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('history.title')}</h2>
           <button
             onClick={onClose}
-            className="px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+            className="min-h-11 px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
           >
             {t('history.close')}
           </button>
@@ -89,7 +95,7 @@ export function TournamentHistory({ onClose, onCloneConfig }: Props) {
         <div className="flex border-b border-gray-200 dark:border-gray-700/40 px-5">
           <button
             onClick={() => setTab('history')}
-            className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
+            className={`min-h-11 flex-1 px-2 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
               tab === 'history'
                 ? ''
                 : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -99,8 +105,8 @@ export function TournamentHistory({ onClose, onCloneConfig }: Props) {
             {t('history.title')}
           </button>
           <button
-            onClick={() => setTab('stats')}
-            className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
+            data-testid="history-stats-tab" onClick={() => setTab('stats')}
+            className={`min-h-11 flex-1 px-2 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
               tab === 'stats'
                 ? ''
                 : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -142,7 +148,10 @@ export function TournamentHistory({ onClose, onCloneConfig }: Props) {
               ))
             )
           ) : (
-            <StatsTable stats={stats} history={history} />
+            <div className="space-y-3">
+              <StatsCurrency options={currencies} currency={currency} onChange={setChosenCurrency} />
+              <StatsTable stats={stats} currency={currency} />
+            </div>
           )}
         </div>
 
@@ -348,16 +357,16 @@ function HistoryEntry({
 }
 
 // --- Player Stats Table ---
-function StatsTable({ stats, history }: { stats: PlayerStat[]; history: TournamentResult[] }) {
+function StatsTable({ stats, currency }: { stats: PlayerStat[]; currency: Currency }) {
   const { t, language } = useTranslation();
-  const sym = CURRENCY_SYMBOLS[(history[0]?.currency ?? 'EUR') as Currency];
+  const sym = CURRENCY_SYMBOLS[currency];
 
   if (stats.length === 0) {
     return <p className="text-gray-500 dark:text-gray-400 text-center py-8">{t('history.noEntries')}</p>;
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" data-testid="history-stats">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-gray-500 dark:text-gray-400 text-left text-xs uppercase tracking-wider">

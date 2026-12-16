@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.16.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.16.1 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
@@ -25,8 +25,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1661 Tests, 42 Dateien)
-npx playwright test  # 84 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1674 Tests, 43 Dateien)
+npx playwright test  # 86 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -61,6 +61,8 @@ CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, d
 Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/Tests, Feature-Tabelle DE+EN, Testzahl), **CLAUDE.md** (Version, Testzahl, Gotchas — kurz halten, < 100 Zeilen), **docs/architecture.md** (neue Dateien, Module, Tests, Feature-Details). 7MPX-Änderungen zusätzlich in `docs/7mpx-v1.md`.
 
 ## Gotchas
+
+- Geldstatistik vor der Berechnung mit `historyByCurrency` trennen. Bei alten Sicherungen ohne Serienliste `retainedSeriesImpact` prüfen und fehlende Verknüpfungen nur mit Zustimmung lösen.
 
 - `transfer.ts` trennt bestätigte Sicherung, Probe und Import. Im Spiel den aktuellen Snapshot exportieren. Vor dem Ersetzen die Testdatenbank prüfen. `offline.ts` prüft `offline-index.json` im Cache der laufenden Version, auch unter dem Pages-Basispfad.
 

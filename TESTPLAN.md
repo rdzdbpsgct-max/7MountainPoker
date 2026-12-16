@@ -1,6 +1,6 @@
 # Testplan — 7Mountain Poker Timer
 
-## Abnahme 7.16.0
+## Abnahme 7.16.1
 
 Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
 
@@ -11,8 +11,9 @@ npm run build
 npm run test:e2e:cross -- --workers=3 --retries=0
 ```
 
-- 1.661 Tests in 42 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
-- 84 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- 1.674 Tests in 43 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 86 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- [Statistik und Import](tests/quality.test.ts) prüfen Centbeträge, Wiedereinstiege, Sitzplätze und alte Sicherungen. [Browserprüfung](e2e/quality.spec.ts) vergleicht EUR und USD bei 390 Pixel Breite, sortiert per Tastatur und prüft nach dem Neuladen die erhaltenen Serienverknüpfungen.
 - [Profiltests](tests/career.test.ts) prüfen u. a. Pausen, geteilte Rekorde, direkte K. o., private Felder und die TV-Auswahl. [Browserabläufe](e2e/career.spec.ts) vergleichen Saison und Liga bei 390 Pixel Breite, zeigen die TV-Ansicht und vergleichen die Vorschau mit der simulierten Systemfreigabe. Danach öffnen sie das englische Profil ohne Liga.
 - Auf dem eigenen Handy bei Bedarf den Rückblick öffnen, die Namen prüfen, das Teilen-Menü aufrufen und abbrechen. Bei fehlender Freigabe die Kopierfunktion prüfen.
 - [Übergabe und Offline-Status](tests/transfer.test.ts) prüfen u. a. gespeicherte Anzahlen, getrennte Zeitstempel, App-Dateien, Basispfad und alte Sicherungen. [Browserprüfung](e2e/transfer.spec.ts) exportiert aus einer pausierten Handyrunde, prüft falschen und richtigen Code und setzt in einem eigenen englischen Browserprofil fort. Weitere Tests simulieren eine fehlgeschlagene Probe und fehlende Sprach- und CSS-Dateien.

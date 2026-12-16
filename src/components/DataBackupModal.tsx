@@ -5,7 +5,7 @@ import type { TournamentCheckpoint } from '../domain/types';
 import { OfflineCheck } from './OfflineCheck';
 import { RestorePreview } from './RestorePreview';
 import { BottomSheet } from './BottomSheet';
-import { exportFullBackup, parseFullBackup, restoreFullBackup, requestBackupDownload, type FullBackup } from '../domain/cloudExport';
+import { exportFullBackup, parseFullBackup, restoreFullBackup, retainedSeriesImpact, requestBackupDownload, type FullBackup } from '../domain/cloudExport';
 import {
   formatBytes,
   getLastBackupAt,
@@ -48,7 +48,8 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
   };
   const [status, setStatus] = useState<StorageStatus | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => getLastBackupAt());
-  const [pending, setPending] = useState<{ backup: FullBackup; code: string } | null>(null);
+  const [pending, setPending] = useState<{ backup: FullBackup; code: string; links: number } | null>(null);
+  const [allowUnlink, setAllowUnlink] = useState(false);
   const [saveCurrentFirst, setSaveCurrentFirst] = useState(true);
   const [download, setDownload] = useState<Download | null>(null);
   const [recovery, setRecovery] = useState(fallbackUpdatedAt);
@@ -115,6 +116,7 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
     setPending(null);
     setInput('');
     setDownload(null);
+    setAllowUnlink(false);
     setSaveCurrentFirst(true);
     setError('');
     if (file.size > MAX_IMPORT_BYTES) { setError(t('backup.tooLarge')); return; }
@@ -125,12 +127,12 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
       if (!backup) { setError(t('backup.invalidFile')); return; }
       if (!await rehearseRestore(text).catch(() => false)) { setError(t('desk.trialFail')); return; }
       setTrial(lastTrial());
-      setPending({ backup, code: await transferCode(text) });
+      setPending({ backup, links: retainedSeriesImpact(backup)?.count ?? 0, code: await transferCode(text) });
     } catch { setError(t('backup.invalidFile')); }
     finally { setBusy(false); }
   };
 
-  const matches = !!pending && codeMatches(pending.code, input);
+  const matches = !!pending && (!pending.links || allowUnlink) && codeMatches(pending.code, input);
   const backupReady = download?.purpose === 'beforeRestore' && download.exportedAt !== null;
   const confirmRestore = async () => {
     if (inGame || !pending || !matches || busy || storageMode() !== 'ready' || (saveCurrentFirst && !backupReady)) return;
@@ -138,7 +140,7 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
     setError('');
     try {
       if (saveCurrentFirst) confirmDownload();
-      await restoreFullBackup(pending.backup, pending.code);
+      await restoreFullBackup(pending.backup, pending.code, allowUnlink);
       try { sessionStorage.setItem('poker-timer-restored', '1'); } catch { /* optional confirmation */ }
       window.location.reload();
     } catch {
@@ -286,8 +288,15 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
 
         {pending && (
           <div role="alertdialog" aria-labelledby="restore-title" className="rounded-xl border-2 border-gray-300 dark:border-gray-600 p-3 space-y-3 text-sm text-gray-900 dark:text-gray-100">
-            <RestorePreview backup={pending.backup} code={pending.code} input={input} disabled={busy} onInput={setInput} />
+            <RestorePreview unlink={pending.links > 0} backup={pending.backup} code={pending.code} input={input} disabled={busy} onInput={setInput} />
             <h3 className="font-bold">{t('transfer.safeguard')}</h3>
+            {pending.links > 0 && (
+              <label className="flex min-h-11 items-center gap-2 text-amber-900 dark:text-amber-200">
+                <input type="checkbox" className="w-5 h-5 shrink-0" disabled={busy} data-testid="allow-unlink"
+                  checked={allowUnlink} onChange={e => setAllowUnlink(e.target.checked)} />
+                {t('quality.unlink', { n: pending.links })}
+              </label>
+            )}
             <label className="flex min-h-11 items-center gap-2 text-sm text-gray-800 dark:text-gray-100">
               <input disabled={busy} type="checkbox" checked={saveCurrentFirst} onChange={(e) => {
                 setDownload(null);

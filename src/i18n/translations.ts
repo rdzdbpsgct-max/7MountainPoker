@@ -618,6 +618,10 @@ const de = {
 
   // --- Logic / Validation ---
   'logic.defaultBreakLabel': 'Pause',
+  'quality.news': "Statistiken trennen Währungen und berücksichtigen alle Einstiege. Die Wiederherstellung prüft Zahlungen, Sitzplätze und Serienverknüpfungen.",
+  'quality.currency': "Währung der Auswertung",
+  'quality.allProfiles': "Die Profile zählen Teilnahmen in allen Währungen.",
+  'quality.unlink': "Die Serien bleiben erhalten. Ich möchte die Verknüpfungen zu fehlenden Turnieren entfernen (Anzahl {n}).",
   'transfer.news': "Gerätewechsel mit Vergleichscode, Sicherungsübersicht, automatischer Wiederherstellungsprobe und Offline-Prüfung.",
   'transfer.guide': "Gerät wechseln",
   'transfer.source': "1. Altes Gerät",
@@ -2697,6 +2701,10 @@ const en: Record<TranslationKey, string> = {
 
   // --- Logic / Validation ---
   'logic.defaultBreakLabel': 'Break',
+  'quality.news': "Statistics separate currencies and include every entry. Restoring a backup checks payments, seats and series links.",
+  'quality.currency': "Currency for statistics",
+  'quality.allProfiles': "Profiles include appearances across all currencies.",
+  'quality.unlink': "Keep my series and remove links to tournaments missing from this file ({n} links).",
   'transfer.news': "Move between devices with a comparison code, backup summary, automatic restore trial and offline check.",
   'transfer.guide': "Move to another device",
   'transfer.source': "1. Old device",

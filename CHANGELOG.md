@@ -5,6 +5,15 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.16.1 — 16.12.2026 · Statistik und Wiederherstellung / Statistics and restore
+
+- Die [Statistik](docs/handbuch.de.md#career) trennt Währungen. Gewinn und ROI berücksichtigen die gespeicherte Bilanz und alle Einstiege. Das Diagramm passt sich der Bildschirmbreite an und ordnet Punkte nach Turnier zu. Die Tabelle lässt sich mit der Tastatur sortieren.
+- Beim [Einspielen](docs/handbuch.de.md#device-transfer) prüft die App Zahlungszeilen, Spieler, Sitzplätze, Timer und Anzeigeeinstellungen. Bei älteren Dateien ohne Serienliste bleiben lokale Serien erhalten. Verweise auf fehlende Turniere werden nur nach Bestätigung entfernt.
+
+**English** · [Statistics](docs/manual.en.md#career) separate currencies and use saved balances and all entry costs. The responsive chart aligns players by tournament. Table sorting supports the keyboard. [Restore](docs/manual.en.md#device-transfer) checks payments, players, seats, timer and display settings. Older files without series keep local series and require consent before removing links to missing tournaments.
+
+---
+
 ## 7.16.0 — 16.12.2026 · Datensicherheit und Offline-Komfort / Data safety and offline readiness
 
 - [Gerätewechsel](docs/handbuch.de.md#device-transfer) mit aktuellem Timer beim Export während des Spiels, lokalem Vergleichscode und getrennter Übersicht für bestätigte Sicherung, erfolgreiche Probe und letzte Wiederherstellung.

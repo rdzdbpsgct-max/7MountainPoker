@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.16.0 · Handbuch
+# 7Mountain Poker 7.16.1 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -148,7 +148,7 @@ Vergleiche zwei Spieler, zeige Saisonhighlights auf dem TV und teile den Abend p
 
 ### 1. Ein Profil öffnen
 
-Öffne im Menü Statistiken und wähle Profile oder tippe in der Tabelle auf einen Namen. Der Zeitraum gilt für die lokal gespeicherten Turniere, auch ohne Liga. In der Ligatabelle öffnet ein Name das Profil der gewählten Saison. Aktiviere dort Gesamte Liga für alle Spieltage. Verwende eindeutige Namen. Großschreibung und Leerzeichen am Rand spielen beim Vergleich keine Rolle.
+Öffne im Menü Statistiken und wähle Profile oder tippe in der Tabelle auf einen Namen. Der Zeitraum gilt für die lokal gespeicherten Turniere, auch ohne Liga. Bei mehreren Währungen kannst du in der Tabelle, im Diagramm und in der Historienstatistik eine Währung wählen. Die App rechnet Beträge nicht um. Profile zählen alle Teilnahmen im Zeitraum. In der Ligatabelle öffnet ein Name das Profil der gewählten Saison. Aktiviere dort Gesamte Liga für alle Spieltage. Verwende eindeutige Namen. Großschreibung und Leerzeichen am Rand spielen beim Vergleich keine Rolle.
 
 ### 2. Verlauf und Duelle lesen
 
@@ -182,7 +182,7 @@ Backup bestätigt zeigt die Erstellungszeit der zuletzt als gespeichert bestäti
 
 ### 4. Sichern, ersetzen und kontrollieren
 
-Lass die Vorab-Sicherung aktiviert und lade die bisherigen Daten des Zielgeräts herunter. Prüfe den Download. Erst die letzte Bestätigung ersetzt die Daten. Kontrolliere nach dem Neuladen die eingespielte Datei, die Liga und die Uhr. Lade das Sprachpaket am Ziel und prüfe den lokalen Betrieb. Setze das Turnier nur auf dem Zielgerät fort. Die Geräte synchronisieren sich nicht.
+Lass die Vorab-Sicherung aktiviert und lade die bisherigen Daten des Zielgeräts herunter. Prüfe den Download. Fehlen in einer älteren Datei die Serien, bleiben deine lokalen Serien erhalten. Die App zeigt an, wie viele Verknüpfungen zu Turnieren in der neuen Historie fehlen würden. Nur mit deiner Zustimmung löst sie diese Verknüpfungen. Brich bei Unklarheiten ab. Erst die letzte Bestätigung ersetzt die Daten. Kontrolliere nach dem Neuladen die eingespielte Datei, die Liga und die Uhr. Lade das Sprachpaket am Ziel und prüfe den lokalen Betrieb. Setze das Turnier nur auf dem Zielgerät fort. Die Geräte synchronisieren sich nicht.
 
 <a id="offline-check"></a>
 
@@ -535,6 +535,10 @@ Wähle „Backup exportieren“ und suche die angezeigte JSON-Datei in deinen Do
 Öffne die App vor dem Spiel einmal online und warte, bis sie vollständig geladen ist. Teste danach den Start ohne Netz im selben Browser. Timer, Kasse und lokales TV laufen ohne Konto. Lade die Ansagen vorab unter „Datensicherung“.
 
 ## FAQ
+
+### Wie lese ich Gewinnverlauf und ROI?
+
+Wähle unter Statistiken einen Zeitraum und bei Bedarf die Währung. Der Gewinnverlauf addiert die gespeicherten Bilanzen. Jeder Punkt steht für ein gespieltes Turnier. Wer aussetzt, hat dort keinen Punkt. Der ROI zeigt die Bilanz eines Turniers im Verhältnis zum gesamten Einsatz einschließlich Wiedereinstiegen, Rebuys, Add-ons und Kopfgeld. Bei 20 € Einsatz und 25 € Einnahmen sind das 5 € Gewinn und 25 % ROI.
 
 ### Was sagt der Dateicode aus?
 

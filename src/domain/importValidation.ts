@@ -1,3 +1,5 @@
+import { cents } from './settlement';
+import type { EntryPaymentCents, Player, Table } from './types';
 import { validDesk, validResultDesk } from './desk';
 import { CHECKPOINT_SCHEMA_VERSION, parseConfigObject } from './configPersistence';
 
@@ -23,7 +25,22 @@ function collection(items: unknown, check: (item: Row) => boolean): items is Row
   });
 }
 
-function validConfig(value: unknown) {
+function validTable(table: Row) {
+  const { seats, maxSeats } = table;
+  return typeof table.name === 'string' && Array.isArray(seats) && seats.length > 0 &&
+    (maxSeats === undefined || maxSeats === seats.length) &&
+    seats.every((seat, i) => record(seat) && seat.seatNumber === i + 1 &&
+      (seat.playerId === null || text(seat.playerId)) &&
+      (seat.locked === undefined || typeof seat.locked === 'boolean'));
+}
+
+function validSettings(settings: unknown) {
+  return record(settings) && amounts(settings, ['volume']) &&
+    (settings.displayScreens === undefined || rows(settings.displayScreens, screen =>
+      text(screen.id) && typeof screen.enabled === 'boolean'));
+}
+
+function validConfig(value: unknown, checkpoint = false) {
   if (!record(value) || typeof value.name !== 'string' || !record(value.chips)
       || !rows(value.chips.denominations, chip => amount(chip.value) && typeof chip.color === 'string')
       || !record(value.payout) || !Array.isArray(value.payout.entries)
@@ -36,7 +53,22 @@ function validConfig(value: unknown) {
       !collection(value.players, p => typeof p.name === 'string' && (p.status === 'active' || p.status === 'eliminated') && amounts(p, ['paidAmount', 'dealPayout', 'bountyEarned', 'mysteryBountyAward', 'chipsBeforeElimination', 'rebuys']))) return false;
   if (value.waitingNames !== undefined && (!Array.isArray(value.waitingNames) || value.waitingNames.length > 500 ||
       !value.waitingNames.every(n => text(n) && n.length <= 50))) return false;
-  if (value.tables !== undefined && !collection(value.tables, table => typeof table.name === 'string' && Array.isArray(table.seats))) return false;
+  if (value.tables !== undefined && !collection(value.tables, validTable)) return false;
+  // Drafts can still contain blank names. Resuming must preserve every entry.
+  if (checkpoint) {
+    const roots = new Set(value.players.filter(p => p.originalPlayerId === undefined).map(p => p.id));
+    if (value.players.some(p => !text(p.name) || (p.originalPlayerId !== undefined && !roots.has(p.originalPlayerId)))) return false;
+    const ids = new Set(value.players.map(p => p.id));
+    const seated = new Set<string>();
+    for (const table of (value.tables as Table[] | undefined) ?? []) {
+      if (table.status === 'dissolved') continue;
+      for (const { playerId } of table.seats) {
+        if (playerId === null) continue;
+        if (!ids.has(playerId) || seated.has(playerId)) return false;
+        seated.add(playerId);
+      }
+    }
+  }
   const parsed = parseConfigObject(value);
   return parsed !== null && parsed.levels.length === value.levels.length;
 }
@@ -46,21 +78,41 @@ function validEvent(e: Row) {
 }
 
 function validCheckpoint(c: unknown) {
-  if (!record(c) || c.version !== 1 || !date(c.savedAt) || !record(c.timer) || !record(c.settings) ||
+  if (!record(c) || c.version !== 1 || !date(c.savedAt) || !record(c.timer) || !validSettings(c.settings) ||
+    (c.timer.wasRunning !== undefined && typeof c.timer.wasRunning !== 'boolean') ||
     (c.tournamentId !== undefined && !text(c.tournamentId)) ||
     (c.schemaVersion !== undefined && c.schemaVersion !== CHECKPOINT_SCHEMA_VERSION)) return false;
   const index = c.timer.currentLevelIndex;
   return amount(index) && Number.isInteger(index) && amount(c.timer.remainingSeconds) &&
-    validConfig(c.config) && record(c.config) && Array.isArray(c.config.levels) && index < c.config.levels.length &&
-    (c.config.desk === undefined || validDesk(c.config.desk, c.tournamentId, c.config.players as import('./types').Player[])) &&
+    validConfig(c.config, true) && record(c.config) && Array.isArray(c.config.levels) && index < c.config.levels.length &&
+    (c.config.desk === undefined || validDesk(c.config.desk, c.tournamentId, c.config.players as Player[])) &&
     (c.events === undefined || collection(c.events, validEvent));
+}
+
+function validPayments(p: Row) {
+  if (p.entryPayments === undefined) return true;
+  if (!Array.isArray(p.entryPayments) || !p.entryPayments.length ||
+      (p.entryCount !== undefined && p.entryCount !== p.entryPayments.length)) return false;
+  let due = 0;
+  let paid = 0;
+  for (const entry of p.entryPayments as EntryPaymentCents[]) {
+    if (!record(entry) || ![entry.buyIn, entry.rebuys, entry.addOn, entry.bounty, entry.due, entry.paid, entry.open]
+      .every(n => Number.isSafeInteger(n) && n >= 0)) return false;
+    if (entry.due !== entry.buyIn + entry.rebuys + entry.addOn + entry.bounty ||
+        entry.open !== Math.max(0, entry.due - entry.paid)) return false;
+    due += entry.due;
+    paid += entry.paid;
+  }
+  return Number.isSafeInteger(due) && Number.isSafeInteger(paid) &&
+    (p.totalCost === undefined || cents(p.totalCost as number) === due) &&
+    (p.paidAmount === undefined || cents(p.paidAmount as number) === paid) &&
+    cents(p.netBalance as number) === cents(p.payout as number) + cents(Number(p.bountyEarned ?? 0)) - due;
 }
 
 function validPlayer(p: Row) {
   return text(p.name) && amount(p.place) && amount(p.payout) && Number.isFinite(p.netBalance) &&
     amounts(p, ['buyIn', 'addOnCost', 'rebuys', 'knockouts', 'bountyEarned', 'totalCost', 'paidAmount']) &&
-    (p.entryPayments === undefined || rows(p.entryPayments, e =>
-      ['buyIn', 'rebuys', 'addOn', 'bounty', 'due', 'paid', 'open'].every(k => amount(e[k]))));
+    validPayments(p);
 }
 
 function validPoints(p: unknown) {
@@ -87,10 +139,8 @@ export function validBackupStores(s: Row) {
   if (Object.keys(s).some(k => !(BACKUP_STORES as readonly string[]).includes(k))) return false;
   // v1 files predating the event, series and mapping stores retain their original scope.
   if (!BACKUP_STORES.slice(0, 8).every(k => Object.prototype.hasOwnProperty.call(s, k))) return false;
-  if ((s.config !== null && !validConfig(s.config)) || (s.settings !== null && !record(s.settings)) ||
+  if ((s.config !== null && !validConfig(s.config)) || (s.settings !== null && !validSettings(s.settings)) ||
       (s.checkpoint !== null && !validCheckpoint(s.checkpoint))) return false;
-  if (record(s.settings) && (('volume' in s.settings && !amount(s.settings.volume))
-      || ('displayScreens' in s.settings && !Array.isArray(s.settings.displayScreens)))) return false;
   if (!collection(s.templates, t => text(t.name) && validConfig(t.config)) ||
       !collection(s.players, p => text(p.name)) || !validCompetition(s.leagues, s.history, s.gameDays)) return false;
   if (record(s.config) && (!Array.isArray(s.config.levels) || !s.config.levels.length)) return false;

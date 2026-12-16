@@ -268,8 +268,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Ein Profil öffnen", en: "1. Open a profile" },
         body: {
-          de: "Öffne im Menü Statistiken und wähle Profile oder tippe in der Tabelle auf einen Namen. Der Zeitraum gilt für die lokal gespeicherten Turniere, auch ohne Liga. In der Ligatabelle öffnet ein Name das Profil der gewählten Saison. Aktiviere dort Gesamte Liga für alle Spieltage. Verwende eindeutige Namen. Großschreibung und Leerzeichen am Rand spielen beim Vergleich keine Rolle.",
-          en: "Open Statistics in the menu and choose Profiles or tap a name in the table. The selected period covers locally saved tournaments, including games outside a league. In league standings, tap a name to open the selected season. Enable All league games to include every game day. Use distinct names. Comparisons ignore letter case and surrounding spaces.",
+          de: "Öffne im Menü Statistiken und wähle Profile oder tippe in der Tabelle auf einen Namen. Der Zeitraum gilt für die lokal gespeicherten Turniere, auch ohne Liga. Bei mehreren Währungen kannst du in der Tabelle, im Diagramm und in der Historienstatistik eine Währung wählen. Die App rechnet Beträge nicht um. Profile zählen alle Teilnahmen im Zeitraum. In der Ligatabelle öffnet ein Name das Profil der gewählten Saison. Aktiviere dort Gesamte Liga für alle Spieltage. Verwende eindeutige Namen. Großschreibung und Leerzeichen am Rand spielen beim Vergleich keine Rolle.",
+          en: "Open Statistics in the menu and choose Profiles or tap a name in the table. The selected period covers locally saved tournaments, including games outside a league. If you play in multiple currencies, choose one in the table, chart or history statistics. No conversion takes place. Profiles include all appearances in the period. In league standings, tap a name to open the selected season. Enable All league games to include every game day. Use distinct names. Comparisons ignore letter case and surrounding spaces.",
         },
       },
       {
@@ -325,8 +325,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "4. Sichern, ersetzen und kontrollieren", en: "4. Back up, replace and verify" },
         body: {
-          de: "Lass die Vorab-Sicherung aktiviert und lade die bisherigen Daten des Zielgeräts herunter. Prüfe den Download. Erst die letzte Bestätigung ersetzt die Daten. Kontrolliere nach dem Neuladen die eingespielte Datei, die Liga und die Uhr. Lade das Sprachpaket am Ziel und prüfe den lokalen Betrieb. Setze das Turnier nur auf dem Zielgerät fort. Die Geräte synchronisieren sich nicht.",
-          en: "Keep the safety copy enabled and download the existing data on the destination device. Check the download. Only the final confirmation replaces data. After reload, check the restored file, league and timer. Download the voice pack on the new device and check local services. Resume the tournament only on the destination device. Devices do not sync.",
+          de: "Lass die Vorab-Sicherung aktiviert und lade die bisherigen Daten des Zielgeräts herunter. Prüfe den Download. Fehlen in einer älteren Datei die Serien, bleiben deine lokalen Serien erhalten. Die App zeigt an, wie viele Verknüpfungen zu Turnieren in der neuen Historie fehlen würden. Nur mit deiner Zustimmung löst sie diese Verknüpfungen. Brich bei Unklarheiten ab. Erst die letzte Bestätigung ersetzt die Daten. Kontrolliere nach dem Neuladen die eingespielte Datei, die Liga und die Uhr. Lade das Sprachpaket am Ziel und prüfe den lokalen Betrieb. Setze das Turnier nur auf dem Zielgerät fort. Die Geräte synchronisieren sich nicht.",
+          en: "Keep the safety copy enabled and download the existing data on the destination device. Check the download. If an older file omits series, your local series stay in place. The app counts links to tournaments missing from the new history and asks before removing those links. Cancel if unsure. Only the final confirmation replaces data. After reload, check the restored file, league and timer. Download the voice pack on the new device and check local services. Resume the tournament only on the destination device. Devices do not sync.",
         },
       },
     ],
@@ -919,6 +919,13 @@ export const helpSections: HelpSection[] = [
 ];
 
 export const faqEntries: FaqEntry[] = [
+  {
+    question: { de: 'Wie lese ich Gewinnverlauf und ROI?', en: 'How do I read the profit chart and ROI?' },
+    answer: {
+      de: 'Wähle unter Statistiken einen Zeitraum und bei Bedarf die Währung. Der Gewinnverlauf addiert die gespeicherten Bilanzen. Jeder Punkt steht für ein gespieltes Turnier. Wer aussetzt, hat dort keinen Punkt. Der ROI zeigt die Bilanz eines Turniers im Verhältnis zum gesamten Einsatz einschließlich Wiedereinstiegen, Rebuys, Add-ons und Kopfgeld. Bei 20 € Einsatz und 25 € Einnahmen sind das 5 € Gewinn und 25 % ROI.',
+      en: 'In Statistics, choose a period and a currency if needed. The profit chart adds up recorded balances. Each point marks a tournament played. There is no point for a missed game. ROI compares the balance for one tournament with the full cost, including re-entries, rebuys, add-ons and bounties. Spending €20 and receiving €25 gives a €5 profit and 25% ROI.',
+    },
+  },
   {
     question: { de: 'Was sagt der Dateicode aus?', en: 'What does the file code mean?' },
     answer: {

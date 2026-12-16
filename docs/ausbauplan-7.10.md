@@ -1,8 +1,8 @@
 # 7Mountain Poker · Prüfung und Ausbauplan
 
-**Stand 16. Dezember 2026 · 7.16.0** · Ausgangspunkt [7.9.0 bei eac07d9](https://github.com/rdzdbpsgct-max/7MountainPoker/tree/eac07d91f4efeeffddb5efcaa9a9fe9e13dd2b99) · ursprünglicher Prüfstand 7.10.0
+**Stand 16. Dezember 2026 · 7.16.1** · Ausgangspunkt [7.9.0 bei eac07d9](https://github.com/rdzdbpsgct-max/7MountainPoker/tree/eac07d91f4efeeffddb5efcaa9a9fe9e13dd2b99) · ursprünglicher Prüfstand 7.10.0
 
-## Umsetzungsstand 7.16.0 · 16. Dezember 2026
+## Umsetzungsstand 7.16.1 · 16. Dezember 2026
 
 | Version | Geliefert | Zum Nachlesen |
 | --- | --- | --- |
@@ -11,6 +11,7 @@
 | 7.14.1 | Gemeinsame Quelle für Hilfe und zwei Handbücher, lokalisierte Ausgaben und automatische Sprachprüfungen | [Handbuch](handbuch.de.md) · [English guide](manual.en.md) |
 | 7.15.0 | Spielerprofile, direkte Duelle, Saison- und Ligarekorde, Rückblick zum Teilen und optionale TV-Highlights | [Spielerprofile](handbuch.de.md#career) |
 | 7.16.0 | Gerätewechsel mit aktuellem Spielstand, Sicherungsübersicht, geführtes Einspielen und vier Offline-Prüfungen | [Gerätewechsel](handbuch.de.md#device-transfer) · [Offline-Probe](handbuch.de.md#offline-check) |
+| 7.16.1 | Getrennte Währungen, Gewinnverlauf nach Turnier und zusätzliche Kontrollen für Sicherungen | [Statistik](handbuch.de.md#career) · [Import](handbuch.de.md#device-transfer) |
 
 Die vier Ausbauprioritäten für Heimrunden sind umgesetzt. P3 mit mehreren Starttagen bleibt optional. Die Übergabe zwischen getrennten Browserprofilen ist automatisiert geprüft. Eine echte Geräteübergabe und ein längerer Test im Flugmodus bleiben Teil der Vor-Ort-Probe.
 

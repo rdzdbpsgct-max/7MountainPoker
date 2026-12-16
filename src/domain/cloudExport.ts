@@ -159,14 +159,25 @@ export function requestBackupDownload(file: ExportResult) {
   return { filename: file.filename, exportedAt: backup ? Date.parse(backup._exportedAt) : null };
 }
 
-/**
- * Restore all stores from a full backup.
- * Overwrites all existing data.
- */
-export async function restoreFullBackup(backup: FullBackup, code = ''): Promise<void> {
+// Older backups replace history but omit series. Preserve all matching links.
+export function retainedSeriesImpact(backup: FullBackup) {
+  if (backup.stores.series !== undefined) return null;
+  const ids = new Set((backup.stores.history as TournamentResult[]).map(r => r.id));
+  let count = 0;
+  const series = getCached('series').map(item => {
+    const tournamentIds = item.tournamentIds.filter(id => ids.has(id));
+    count += item.tournamentIds.length - tournamentIds.length;
+    return { ...item, tournamentIds };
+  });
+  return count ? { count, series } : null;
+}
+
+export async function restoreFullBackup(backup: FullBackup, code = '', allowUnlink = false): Promise<void> {
   const checked = parseFullBackup(JSON.stringify(backup));
   if (!checked) throw new Error('Invalid backup');
-  await replaceStores(checked.stores);
+  const impact = retainedSeriesImpact(checked);
+  if (impact && !allowUnlink) throw new Error('Series links require confirmation');
+  await replaceStores(impact ? { ...checked.stores, series: impact.series } : checked.stores);
   recordRestore(code);
 }
 
