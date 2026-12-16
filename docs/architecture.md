@@ -3,6 +3,13 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.16.2
+
+- `directorLock.ts` sendet beim Verlassen des Hauptfensters synchron `BEFORE_DIRECTOR_RETIRE`. `useCheckpointManager` stößt die letzte Speicherung an, bevor die App ihre Listener entfernt. `closeStorageForNavigation` wartet weiter auf die bestehende Schreibwarteschlange. Die Sichtbarkeitsprüfung bleibt für Wechsel zwischen Apps erhalten.
+- `useCheckpointManager` unterscheidet laufende Sekunden und manuelle Korrekturen. Nur laufende Sekunden verwenden das Fünf-Sekunden-Intervall. Eine bereits unmittelbar gespeicherte Kassenänderung löst für denselben Renderdurchlauf keine weitere verzögerte Speicherung aus.
+- `storage.ts` merkt sich im Ersatzbetrieb die ursprünglichen Zeichenfolgen veränderter Schlüssel einschließlich Zeitmarke und schreibt den Spielstand zuletzt. Bei einem Fehler versucht es die vorigen Werte in umgekehrter Reihenfolge wiederherzustellen. Bei Prozessabbruch oder komplett gesperrtem Speicher ist dies keine Transaktionsgarantie. Das Datenformat und die IndexedDB-Transaktionen bleiben unverändert.
+- `tests/hardening.test.tsx`, `tests/directorLock.test.ts` und `tests/audit-lifecycle.test.ts` prüfen Uhr, Übergabe und Speicherausfälle. `e2e/league-live.spec.ts` und `e2e/transfer.spec.ts` prüfen Wiederholung, Zweitfenster und Import. `scripts/check-memory.mjs` misst mit Playwright und Chromium die Heap-Größe des Hauptfensters sowie aktive Intervalle, Fenster und Broadcast-Kanäle. [Prüfbericht](pruefbericht-7.16.2.md)
+
 ## Stand 7.16.1
 
 - `StatsDashboard` und `TournamentHistory` verwenden `StatsCurrency` und gruppieren Ergebnisse mit `historyByCurrency` in `tournament.ts`. Ohne Währungsfeld gilt EUR. Die Profile umfassen alle Teilnahmen im Zeitraum. Für den ROI gelten die gespeicherten Kosten oder bei älteren Ergebnissen die Differenz aus Einnahmen und Bilanz. Die gemeinsame Zeitachse verwendet Turnier-IDs. Ein `ResizeObserver` passt die Breite und die Zahl der Datumsangaben an.
@@ -485,7 +492,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1674 tests** across 43 test files + 1 setup file (+ 86 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1679 tests** across 43 test files + 1 setup file (+ 89 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

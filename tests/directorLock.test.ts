@@ -1,4 +1,4 @@
-import { runDirector } from '../src/domain/directorLock';
+import { BEFORE_DIRECTOR_RETIRE, runDirector } from '../src/domain/directorLock';
 import { closeStorageForNavigation, getCached, initStorage, resetStorage, setCached } from '../src/domain/storage';
 import { defaultConfig } from '../src/domain/logic';
 
@@ -46,9 +46,9 @@ it('flushes before releasing the lock and fences a back-forward cached director 
   });
   const session = runDirector(app);
   expect(app.start).toHaveBeenCalledWith(true);
-  window.addEventListener('pagehide', () => {
+  window.addEventListener(BEFORE_DIRECTOR_RETIRE, () => {
     setCached('config', { ...defaultConfig(), name: 'Final checkpoint' });
-  }, { once: true, capture: true });
+  }, { once: true });
   window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
   expect(release).not.toHaveBeenCalled();
   await session;

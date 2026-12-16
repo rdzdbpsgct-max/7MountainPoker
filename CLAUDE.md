@@ -2,9 +2,11 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.16.1 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.16.2 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
+
+- [Qualitätsplan 7.16.2 bis 7.22.0](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md) · [Prüfbericht](docs/pruefbericht-7.16.2.md)
 
 - [Handbuch](docs/handbuch.de.md) und [User guide](docs/manual.en.md) werden aus `src/domain/helpContent.ts` erzeugt.
 
@@ -25,8 +27,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1674 Tests, 43 Dateien)
-npx playwright test  # 86 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1679 Tests, 43 Dateien)
+npx playwright test  # 89 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -80,7 +82,8 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 - Playwright nutzt `npm run preview` (= `dist/`) und einen laufenden Server weiter — vor E2E immer `npm run build`.
 - Node 22.22.2+ (22.x), 24.15+ (24.x) oder 26+ nötig (jsdom 31, Vitest 5, `@rolldown/plugin-babel`).
 - Dependabot bündelt Vite-/Test- und ESLint-Pakete (`vite-stack`, `eslint-stack`); TypeScript- und Babel-Hauptversionen kommen nicht automatisch — TypeScript erst, wenn `typescript-eslint` sie unterstützt (`npm view typescript-eslint peerDependencies`); Babel 8 lässt im React Compiler still Komponenten aus (Prüfung: `grep -l memo_cache_sentinel dist/assets/*.js | wc -l` darf nicht sinken).
-- `minimatch`-Override auf `^10` lassen — minimatch 11 bricht die Workbox-Globs.
+- `minimatch` nur für `workbox-build → glob` bei 10.x halten. Die Linter nutzen ihre eigene Version. `npm run lighthouse` und `npm run test:memory` nach dem Standardbuild lokal ausführen.
+- Vor der Demontage der App löst `directorLock.ts` die letzte Speicherung aus. Die Reihenfolge separater `pagehide`-Listener ist browserabhängig. Beim Ersatzspeicher frühere Werte rückwärts wiederherstellen und den Spielstand zuletzt ändern.
 - Backup und Abschluss über `replaceStores` bzw. `finalizeTournament`. Vorlagenkopien erst nach Abschluss von `saveAtomically` bestätigen. Keine zeitgesteuerten Reloads. Finale Spielstände nie als laufendes Turnier anbieten.
 - Sprach-MP3s sind **nicht** im Precache: `audio-index.json` (Vite-Plugin `audioIndexPlugin`) + `useVoiceCacheWarmup` laden nach dem ersten manuellen Download nur die aktive Sprache in `audio-cache`. Neue MP3s unter `public/audio/<lang>/` werden automatisch erfasst.
 - Branch-Schutz auf `main` verlangt den Check `quality` (Jobname in `deploy.yml`) und einen aktuellen Branch.

@@ -1,7 +1,7 @@
 {
   "name": "7mountain-poker",
   "private": true,
-  "version": "7.16.1",
+  "version": "7.16.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:cross": "env -u NO_COLOR PW_INCLUDE_WEBKIT=1 playwright test",
-    "lighthouse": "lhci autorun",
+    "lighthouse": "lhci autorun && lhci assert --no-lighthouserc --budgetsFile=./budget.json",
+    "test:memory": "node scripts/check-memory.mjs",
     "prepare": "husky"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.19",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "^1.58.2",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.2.0",
@@ -65,7 +67,11 @@
     "vitest-axe": "^0.1.0"
   },
   "overrides": {
-    "minimatch": "^10.2.4",
+    "workbox-build": {
+      "glob": {
+        "minimatch": "^10.2.6"
+      }
+    },
     "serialize-javascript": ">=7.0.4",
     "eslint-plugin-react-hooks": {
       "zod": "^4.6.6",

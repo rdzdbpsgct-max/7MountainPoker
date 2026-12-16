@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BEFORE_DIRECTOR_RETIRE } from '../domain/directorLock';
 import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint } from '../domain/types';
 import { CHECKPOINT_SCHEMA_VERSION, createFullBackup, requestBackupDownload, saveAtomically, saveCheckpoint, isTournamentFinished } from '../domain/logic';
 
@@ -22,8 +23,8 @@ interface UseCheckpointManagerParams {
  * - Periodic saves every 5s while timer is running (instead of every tick).
  * - Flushes immediately when the page is hidden or closed (tab switch, app switch,
  *   browser close) so a crash or eviction loses at most a few seconds.
- * - `remainingSeconds` is intentionally excluded from the dependency array; the periodic
- *   interval handles timer-progress saves.
+ * - Running ticks use the periodic save. Manual changes while paused or stopped
+ *   are saved even when the rest of the configuration stays the same.
  */
 export function useCheckpointManager({
   mode,
@@ -37,12 +38,12 @@ export function useCheckpointManager({
 }: UseCheckpointManagerParams) {
   const enabled = mode === 'game' && !isTournamentFinished(config.players);
   const checkpointIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const checkpointDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const manualSeconds = timerStatus === 'running' ? undefined : remainingSeconds;
 
   // Keep refs for values that change frequently so saves always read fresh data
-  const latestRef = useRef({ tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents });
+  const latestRef = useRef({ tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents, savedImmediately: false });
   useEffect(() => {
-    latestRef.current = { tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents };
+    latestRef.current = { tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents, savedImmediately: false };
   });
 
   const buildSnapshotRef = useRef((): TournamentCheckpoint => {
@@ -68,6 +69,8 @@ export function useCheckpointManager({
   useEffect(() => {
     if (!enabled || !config.desk) return;
     let active = true;
+    // This commit already includes all changes from the current render.
+    latestRef.current.savedImmediately = true;
     const snapshot = buildSnapshotRef.current();
     const update = (failed: boolean) => {
       if (active) setReceipt({ desk: snapshot.config.desk, at: snapshot.savedAt, failed });
@@ -76,21 +79,12 @@ export function useCheckpointManager({
     return () => { active = false; };
   }, [enabled, config.desk, attempt, timerStatus, tournamentId]);
 
-  // Debounced save on state changes (config, settings, level, events, status)
+  // The desk effect handles new bookings, status changes and explicit retries.
   useEffect(() => {
-    if (!enabled) return;
-    if (checkpointDebounceRef.current) clearTimeout(checkpointDebounceRef.current);
-    checkpointDebounceRef.current = setTimeout(() => {
-      saveCheckpoint(buildSnapshotRef.current());
-    }, 500);
-    return () => {
-      if (checkpointDebounceRef.current) {
-        clearTimeout(checkpointDebounceRef.current);
-        checkpointDebounceRef.current = null;
-      }
-    };
-  // remainingSeconds intentionally excluded — read via ref to avoid debounce reset on every tick
-  }, [enabled, tournamentId, config, settings, currentLevelIndex, tournamentEvents, timerStatus]);
+    if (!enabled || latestRef.current.savedImmediately) return;
+    const timeout = setTimeout(() => saveCheckpoint(buildSnapshotRef.current()), 500);
+    return () => clearTimeout(timeout);
+  }, [enabled, tournamentId, config, settings, currentLevelIndex, tournamentEvents, timerStatus, manualSeconds]);
 
   // Periodic save every 5s while timer is running
   useEffect(() => {
@@ -113,11 +107,10 @@ export function useCheckpointManager({
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flush();
     };
-    // Run before the director's pagehide handler retires the app and closes storage.
-    window.addEventListener('pagehide', flush, true);
+    window.addEventListener(BEFORE_DIRECTOR_RETIRE, flush);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('pagehide', flush, true);
+      window.removeEventListener(BEFORE_DIRECTOR_RETIRE, flush);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [enabled]);

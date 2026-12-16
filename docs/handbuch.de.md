@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.16.1 · Handbuch
+# 7Mountain Poker 7.16.2 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -170,7 +170,7 @@ Eine laufende Runde vom Handy auf einen Laptop übernehmen. Du brauchst weder ei
 
 ### 1. Den aktuellen Stand mitnehmen
 
-Pausiere die Uhr. Öffne Datensicherung auf dem Handy über das Menü oder auf dem Laptop in der Kopfzeile. Wähle Backup exportieren. Der Export während des Spiels erfasst auch den aktuellen Timer. Prüfe, ob die JSON-Datei im Downloadordner liegt, und bestätige das Speichern. Lass das alte Gerät pausiert.
+Pausiere die Uhr. Die App speichert auch Korrekturen der Restzeit bei pausierter Uhr nach einer halben Sekunde. Öffne Datensicherung auf dem Handy über das Menü oder auf dem Laptop in der Kopfzeile. Wähle Backup exportieren. Der Export während des Spiels erfasst auch den aktuellen Timer. Prüfe, ob die JSON-Datei im Downloadordner liegt, und bestätige das Speichern. Lass das alte Gerät pausiert. Falls beim Abschluss ein Speicherfehler auftritt, lass das Ergebnisfenster offen, sichere die Daten, schaffe Platz und wähle Erneut versuchen. Prüfe danach Ergebnis und Ligaspieltag.
 
 ### 2. Die Anzeigen unterscheiden
 

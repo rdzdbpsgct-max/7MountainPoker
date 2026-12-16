@@ -7,6 +7,7 @@ interface DirectorLifecycle {
 
 // The same origin shares one IndexedDB, even across different installation paths.
 const LOCK_NAME = 'poker-timer-director';
+export const BEFORE_DIRECTOR_RETIRE = 'poker-timer-before-retire';
 
 export async function runDirector({ start, blocked, retire, reload }: DirectorLifecycle): Promise<void> {
   let retired = false;
@@ -17,6 +18,9 @@ export async function runDirector({ start, blocked, retire, reload }: DirectorLi
         // A restored document must acquire a new lock and read a fresh cache.
         window.addEventListener('pageshow', reload, { once: true, capture: true });
       }
+      // At the window target, native pagehide handlers may run in registration
+      // order. Flush synchronously before unmount removes the checkpoint hook.
+      window.dispatchEvent(new Event(BEFORE_DIRECTOR_RETIRE));
       resolve(retire());
     }, { once: true });
   });

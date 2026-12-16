@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { Level, Settings, TimerState, TournamentResult } from '../src/domain/types';
 import { advanceCarryingOverflow, computeResumedPosition } from '../src/domain/timer';
 import { useTimer } from '../src/hooks/useTimer';
+import { runDirector } from '../src/domain/directorLock';
 import { useCheckpointManager } from '../src/hooks/useCheckpointManager';
 import { useAppHeaderCallbacks } from '../src/hooks/useAppHeaderCallbacks';
 import {
@@ -19,7 +20,7 @@ import {
 import { createFullBackup } from '../src/domain/cloudExport';
 import { saveTournamentResult, loadTournamentHistory, MAX_HISTORY } from '../src/domain/historyPersistence';
 import { initStorage, resetStorage } from '../src/domain/storage';
-import { loadCheckpoint, defaultConfig } from '../src/domain/logic';
+import { loadCheckpoint, defaultConfig, getCached, startDesk } from '../src/domain/logic';
 import { configureAudioSession } from '../src/domain/audioContext';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -244,13 +245,49 @@ describe('history retention', () => {
 describe('useCheckpointManager', () => {
   beforeEach(async () => { await resetStorage(); await initStorage(); });
 
-  it('flushes a checkpoint with wasRunning when the page is hidden', () => {
+  it('saves a manual time correction while paused without another config change', () => {
+    vi.useFakeTimers();
+    try {
+      const props = { mode: 'game', config: defaultConfig(), settings, currentLevelIndex: 0,
+        timerStatus: 'paused' } as const;
+      const events: never[] = [];
+      const { rerender } = renderHook((remainingSeconds: number) =>
+        useCheckpointManager({ ...props, tournamentEvents: events, remainingSeconds }), { initialProps: 300 });
+      act(() => vi.advanceTimersByTime(600));
+      expect(loadCheckpoint()?.timer.remainingSeconds).toBe(300);
+      rerender(95);
+      act(() => vi.advanceTimersByTime(600));
+      expect(loadCheckpoint()?.timer.remainingSeconds).toBe(95);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('does not replace a freshly saved desk snapshot again after 500ms', () => {
+    vi.useFakeTimers();
+    try {
+      const config = defaultConfig();
+      config.desk = startDesk('round', config.players);
+      const events: never[] = [];
+      const { unmount } = renderHook(() => useCheckpointManager({
+        mode: 'game', config, settings, tournamentId: 'round', currentLevelIndex: 0,
+        remainingSeconds: 42, timerStatus: 'paused', tournamentEvents: events,
+      }));
+      const snapshot = getCached('checkpoint');
+      expect(snapshot?.timer.remainingSeconds).toBe(42);
+      act(() => vi.advanceTimersByTime(600));
+      expect(getCached('checkpoint')).toBe(snapshot);
+      unmount();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('flushes a checkpoint with wasRunning when the page is hidden', async () => {
+    const session = runDirector({ start: vi.fn(), blocked: vi.fn(), retire: async () => {}, reload: vi.fn() });
     const config = defaultConfig();
     renderHook(() => useCheckpointManager({
       mode: 'game', config, settings, currentLevelIndex: 2, remainingSeconds: 42,
       timerStatus: 'running', tournamentEvents: [],
     }));
     act(() => { window.dispatchEvent(new Event('pagehide')); });
+    await session;
     const cp = loadCheckpoint();
     expect(cp).not.toBeNull();
     expect(cp!.timer.currentLevelIndex).toBe(2);

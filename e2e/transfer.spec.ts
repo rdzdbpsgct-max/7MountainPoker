@@ -115,3 +115,40 @@ test('offline readiness checks the actual app files and current language without
   await expect(state).toHaveText('Offline-Start nicht bestätigt');
   await context.setOffline(false);
 });
+
+test('an incomplete backup cannot replace an existing paused checkpoint', async ({ page }) => {
+  await startTournamentFast(page);
+  await page.getByTestId('play-pause').click();
+  await page.getByTestId('play-pause').click();
+  await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(page.getByText('Turnier fortsetzen', { exact: true })).toBeVisible();
+  await page.getByTestId('header-backup').click();
+  const original = JSON.parse((await downloadFile(page)).file.buffer.toString());
+  const partial = { ...original, stores: { ...original.stores, checkpoint: null } };
+  delete partial.stores.history;
+  await page.getByTestId('backup-import-input').setInputFiles({
+    name: 'incomplete.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(partial)),
+  });
+  await expect(page.getByText('Ungültige Backup-Datei.')).toBeVisible();
+  await expect(page.getByTestId('backup-restore-confirm')).toHaveCount(0);
+  await page.reload();
+  await page.getByTestId('header-backup').click();
+  const after = JSON.parse((await downloadFile(page)).file.buffer.toString());
+  expect(after.stores.checkpoint).toEqual(original.stores.checkpoint);
+  expect(after.stores.history).toEqual(original.stores.history);
+});
+
+test('blocked IndexedDB preserves the paused game through fallback storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true });
+  });
+  await startTournamentFast(page);
+  await expect(page.getByText(/Eingeschränkter Speicher/).first()).toBeVisible();
+  await page.getByText('Raus', { exact: true }).first().click();
+  await expect(page.getByText('Raus', { exact: true })).toHaveCount(7);
+  await page.reload();
+  await page.getByText('Turnier fortsetzen', { exact: true }).click();
+  await expect(page.getByText('Raus', { exact: true })).toHaveCount(7);
+  await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
+});

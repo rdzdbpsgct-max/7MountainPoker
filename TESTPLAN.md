@@ -1,6 +1,6 @@
 # Testplan — 7Mountain Poker Timer
 
-## Abnahme 7.16.1
+## Abnahme 7.16.2
 
 Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
 
@@ -11,14 +11,22 @@ npm run build
 npm run test:e2e:cross -- --workers=3 --retries=0
 ```
 
-- 1.674 Tests in 43 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
-- 86 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- 1.679 Tests in 43 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 89 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- [Wiederanlauf](docs/pruefbericht-7.16.2.md) umfasst den Abbruch eines Ligaabschlusses bei geöffnetem Zweitfenster, zwei Neustarts, die Rücknahme unvollständiger Schreibvorgänge im Ersatzspeicher und die letzte Spieleraktion vor dem Neuladen.
 - [Statistik und Import](tests/quality.test.ts) prüfen Centbeträge, Wiedereinstiege, Sitzplätze und alte Sicherungen. [Browserprüfung](e2e/quality.spec.ts) vergleicht EUR und USD bei 390 Pixel Breite, sortiert per Tastatur und prüft nach dem Neuladen die erhaltenen Serienverknüpfungen.
 - [Profiltests](tests/career.test.ts) prüfen u. a. Pausen, geteilte Rekorde, direkte K. o., private Felder und die TV-Auswahl. [Browserabläufe](e2e/career.spec.ts) vergleichen Saison und Liga bei 390 Pixel Breite, zeigen die TV-Ansicht und vergleichen die Vorschau mit der simulierten Systemfreigabe. Danach öffnen sie das englische Profil ohne Liga.
 - Auf dem eigenen Handy bei Bedarf den Rückblick öffnen, die Namen prüfen, das Teilen-Menü aufrufen und abbrechen. Bei fehlender Freigabe die Kopierfunktion prüfen.
 - [Übergabe und Offline-Status](tests/transfer.test.ts) prüfen u. a. gespeicherte Anzahlen, getrennte Zeitstempel, App-Dateien, Basispfad und alte Sicherungen. [Browserprüfung](e2e/transfer.spec.ts) exportiert aus einer pausierten Handyrunde, prüft falschen und richtigen Code und setzt in einem eigenen englischen Browserprofil fort. Weitere Tests simulieren eine fehlgeschlagene Probe und fehlende Sprach- und CSS-Dateien.
 - Für die Geräteprobe mit Testdaten den Timer pausieren, die Sicherung auf ein zweites Gerät übertragen und vor dem Ersetzen den bisherigen Stand sichern. Danach Uhr, Spieler, Zahlungen und Ligatabelle vergleichen. Das alte Gerät bis zur Kontrolle unverändert lassen.
 - Vor Ort offen bleiben reale Geräte, Druckausgabe, Ton und externe Kopplung. [Checkliste](docs/ausbauplan-7.10.md#manuelle-checkliste-vor-einem-wichtigen-turnier).
+
+Nach dem Standardbuild mit lokal installiertem Chrome und Playwright Chromium die Messungen nacheinander ausführen. Die Berichte bleiben lokal.
+
+```bash
+npm run lighthouse
+npm run test:memory
+```
 
 ## Historischer Testplan für 6.9.2
 

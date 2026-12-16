@@ -146,3 +146,56 @@ it('accepts a signed P-256 license and rejects changed or obsolete licenses', as
     vi.unstubAllGlobals();
   }
 });
+
+describe('fallback writes when IndexedDB is unavailable', () => {
+  beforeEach(async () => {
+    await resetStorage();
+    localStorage.clear();
+    vi.stubGlobal('indexedDB', undefined);
+    await initStorage();
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    await resetStorage();
+    localStorage.clear();
+  });
+
+  it.each(['poker-timer-gamedays', 'poker-timer-fallback-updated', 'poker-timer-checkpoint'])(
+    'keeps the previous data on disk if writing %s fails, then saves once on retry',
+    async blocked => {
+      const config = configFor(3);
+      config.leagueId = saveLeague({ id: 'club', name: 'League', pointSystem: defaultPointSystem(), createdAt: new Date().toISOString() }).id;
+      const previous = buildTournamentResult(configFor(2), 90, 1);
+      await finalizeTournament(previous, configFor(2), String);
+      const result = buildTournamentResult(config, 180, 1);
+      saveCheckpoint({ version: 1, tournamentId: result.id, config: freshTournament(config), settings: defaultSettings(),
+        timer: { currentLevelIndex: 0, remainingSeconds: 234 }, savedAt: new Date().toISOString() });
+      // Force a distinct recovery timestamp even within the same millisecond.
+      localStorage.setItem('poker-timer-fallback-updated', '123');
+      const snapshot = { ...localStorage };
+      const target = blocked === 'poker-timer-checkpoint' ? 'removeItem' : 'setItem';
+      const original = Storage.prototype[target];
+      const spy = vi.spyOn(Storage.prototype, target).mockImplementation(function(this: Storage, key: string, value?: string) {
+        if (key === blocked) throw new DOMException('Full', 'QuotaExceededError');
+        original.call(this, key, value!);
+      });
+      try {
+        await expect(finalizeTournament(result, config, String)).rejects.toThrow();
+      } finally { spy.mockRestore(); }
+      await resetStorage();
+      await initStorage();
+      expect(getCached('history').map(r => r.id)).toEqual([previous.id]);
+      expect(getCached('checkpoint')?.tournamentId).toBe(result.id);
+      expect(getCached('gameDays')).toHaveLength(0);
+      expect({ ...localStorage }).toEqual(snapshot);
+      await finalizeTournament(result, config, String);
+      await resetStorage();
+      await initStorage();
+      expect(getCached('history').map(r => r.id)).toEqual([result.id, previous.id]);
+      expect(getCached('gameDays').map(d => d.tournamentResultId)).toEqual([result.id]);
+      expect(getCached('checkpoint')).toBeNull();
+    },
+  );
+});
