@@ -13,6 +13,8 @@ export * from './settlement';
 export * from './desk';
 export * from './printTicket';
 export * from './rehearsal';
+export * from './transfer';
+export * from './offline';
 export * from './branding';
 export * from './achievements';
 export * from './persistence';

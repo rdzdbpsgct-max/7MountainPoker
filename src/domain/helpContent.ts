@@ -296,6 +296,42 @@ export const helpSections: HelpSection[] = [
     ],
   },
   {
+    id: 'device-transfer',
+    icon: '📁',
+    title: { de: "Gerätewechsel und Sicherungsstand", en: "Moving devices and backup status" },
+    description: { de: "Eine laufende Runde vom Handy auf einen Laptop übernehmen. Du brauchst weder ein Konto noch einen Server.", en: "Move a running game from a phone to a laptop without an account or server." },
+    items: [
+      {
+        title: { de: "1. Den aktuellen Stand mitnehmen", en: "1. Take a current snapshot" },
+        body: {
+          de: "Pausiere die Uhr. Öffne Datensicherung auf dem Handy über das Menü oder auf dem Laptop in der Kopfzeile. Wähle Backup exportieren. Der Export während des Spiels erfasst auch den aktuellen Timer. Prüfe, ob die JSON-Datei im Downloadordner liegt, und bestätige das Speichern. Lass das alte Gerät pausiert.",
+          en: "Pause the clock. Open Data backup from the phone menu or laptop header. Select Export backup. Exporting during play includes the current timer. Check that the JSON file is in Downloads, then confirm that you saved it. Leave the old device paused.",
+        },
+      },
+      {
+        title: { de: "2. Die Anzeigen unterscheiden", en: "2. Read the status" },
+        body: {
+          de: "Backup bestätigt zeigt die Erstellungszeit der zuletzt als gespeichert bestätigten Datei. Ab Version 7.16 siehst du dazu Turniere, Ligen, Spieltage, das Vorhandensein eines Spielstands und nach Möglichkeit den Dateicode. Die letzte erfolgreiche Probe und das letzte Einspielen haben eigene Zeitangaben. Eine Probe kann sich auf eine andere Datei beziehen. Bestätigst du vor dem Ersetzen eine Vorab-Sicherung, gehört sie zum vorherigen Stand.",
+          en: "The confirmed backup shows when the last file you confirmed saving was created. From version 7.16 the summary includes tournament, league and game day counts, whether a game snapshot is present and the file code when available. The last successful trial and last restore have separate timestamps. A trial may refer to a different file. A safety copy confirmed before restoring covers the previous data.",
+        },
+      },
+      {
+        title: { de: "3. Datei am Ziel prüfen", en: "3. Check the file on the destination" },
+        body: {
+          de: "Übertrage die JSON-Datei privat. Sie enthält Namen und Zahlungen im Klartext. Eigene Tonaufnahmen bleiben auf dem alten Gerät. Öffne im gewünschten Browserprofil unter Datensicherung den Import im Setup. Die App prüft die Datei zuerst in einer getrennten Datenbank. Vergleiche Datum, Version und die Spalten Hier und Datei. Gib bei Bedarf den zwölfstelligen Code vom alten Gerät ein. Wenn er abweicht, prüfe die Datei vor dem Ersetzen.",
+          en: "Transfer the JSON file privately. It contains names and payments in plain text. Custom recordings stay on the old device. Open Data backup in setup in the intended browser profile and import the file. The app tests it in a separate database first. Check the date, version and the Here and File columns. Optionally enter the twelve-character code from the old device. If it differs, check the file before replacing data.",
+        },
+      },
+      {
+        title: { de: "4. Sichern, ersetzen und kontrollieren", en: "4. Back up, replace and verify" },
+        body: {
+          de: "Lass die Vorab-Sicherung aktiviert und lade die bisherigen Daten des Zielgeräts herunter. Prüfe den Download. Erst die letzte Bestätigung ersetzt die Daten. Kontrolliere nach dem Neuladen die eingespielte Datei, die Liga und die Uhr. Lade das Sprachpaket am Ziel und prüfe den lokalen Betrieb. Setze das Turnier nur auf dem Zielgerät fort. Die Geräte synchronisieren sich nicht.",
+          en: "Keep the safety copy enabled and download the existing data on the destination device. Check the download. Only the final confirmation replaces data. After reload, check the restored file, league and timer. Download the voice pack on the new device and check local services. Resume the tournament only on the destination device. Devices do not sync.",
+        },
+      },
+    ],
+  },
+  {
     id: 'offline-check',
     icon: '💾',
     title: { de: "Offline-Probe und Wiederanlauf", en: "Offline rehearsal and recovery" },
@@ -304,8 +340,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Vor dem Abend", en: "1. Before the game" },
         body: {
-          de: "Lade die App online vollständig. Wähle DE oder EN und lade unter Datensicherung die Ansagen für diese Sprache. Prüfe den lokalen Speicher und teste den Start ohne Netz. Öffne für einen angeschlossenen Monitor ein zweites Anzeigefenster. Ein weiteres Hauptfenster kann wegen der Schreibsperre blockiert sein.",
-          en: "Let the app finish loading online. Select DE or EN and download that voice pack under Data backup. Check local storage and test an offline launch. Open a second display window for a connected monitor. A second host window may be blocked by the write lock.",
+          de: "Lade die App online vollständig. Wähle DE oder EN und lade unter Datensicherung die Ansagen für diese Sprache. Wähle „Lokalen Betrieb prüfen“. „Turnier offline bereit“ bestätigt App-Dateien und einen erfolgreichen Speichertest. „Vollständig offline bereit“ erfordert zusätzlich das Sprachpaket und den lokalen TV-Kanal. Falls die Installation noch läuft, lade das Setup nach Abschluss neu und prüfe erneut. Teste anschließend den Start ohne Netz. Öffne für einen angeschlossenen Monitor ein zweites Anzeigefenster. Ein weiteres Hauptfenster kann wegen der Schreibsperre blockiert sein.",
+          en: "Let the app finish loading online. Select DE or EN and download that voice pack under Data backup. Select “Check local services”. “Ready for offline play” confirms the app files and a successful storage test. “Fully ready offline” also requires the voice pack and local TV channel. If installation is still in progress, reload setup after it finishes and check again. Then test an offline launch. Open a second display window for a connected monitor. A second host window may be blocked by the write lock.",
         },
       },
       {
@@ -884,6 +920,20 @@ export const helpSections: HelpSection[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
+    question: { de: 'Was sagt der Dateicode aus?', en: 'What does the file code mean?' },
+    answer: {
+      de: 'Der Kurzcode wird lokal aus dem Dateiinhalt berechnet. Er hilft beim Vergleich der Geräte. Auch eine neu erzeugte Sicherung kann einen anderen Code haben. Der Code schützt die Datei weder vor Einsicht noch vor Manipulation. Öffne nur eigene Sicherungen. Fehlt der Code, prüfe Datum, Version und Umfang.',
+      en: 'The short code is calculated locally from the file contents to help compare files on two devices. A fresh export can have a different code. The code provides no encryption or proof of authenticity. Only open your own backups. If no code is available, check the date, version and contents.',
+    },
+  },
+  {
+    question: { de: 'Wie lange gilt die Offline-Prüfung?', en: 'How long is the offline check valid?' },
+    answer: {
+      de: 'Die Anzeige gilt zum Prüfzeitpunkt für diese Webadresse, dieses Browserprofil und die gewählte Sprache. Prüfe nach einem Update, nach dem Löschen von Browserdaten und vor dem Spiel erneut. Teste Ton und TV am echten Gerät. Die Kopplung weiterer Geräte benötigt Internet.',
+      en: 'The result applies at the time of the check to this site, browser profile and selected language. Check again after updates, after clearing browser data and before play. Test sound and TV on your actual devices. Pairing additional devices requires internet access.',
+    },
+  },
+  {
     question: { de: 'Was zählt bei Serien und Rekorden?', en: 'What counts towards streaks and records?' },
     answer: {
       de: 'Serien zählen aufeinanderfolgende eigene Teilnahmen im gewählten Zeitraum. Wer gewinnt, einmal aussetzt und wieder gewinnt, hat zwei Siege in Folge. Für eine Serie im Geld zählt eine Platzprämie. Für Rekorde zählen auch Gäste und Streichergebnisse. Die Ligapunkte bleiben unverändert.',
@@ -933,7 +983,7 @@ export const faqEntries: FaqEntry[] = [
     question: { de: 'Wie prüfe ich die Sicherung vor dem Spiel?', en: 'How do I test a backup before playing?' },
     answer: {
       de: 'Wähle unter Datensicherung „Wiederherstellung testen“ und öffne deine JSON-Datei. Die Probe prüft eine getrennte Datenbank. Die Datei enthält private Angaben. Bewahre sie geschützt auf und prüfe vor einem Gerätewechsel die Übernahme im Zielprofil.',
-      en: 'Choose Test a restore under Data safety and open the JSON file. The trial uses a separate database. The file contains private data. Store it securely and verify the import in the target profile before switching devices.',
+      en: 'Choose Test a restore under Data backup and open the JSON file. The trial uses a separate database. The file contains private data. Store it securely and verify the import in the target profile before switching devices.',
     },
   },
   {
@@ -953,8 +1003,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie spiele ich ein Backup sicher ein?', en: 'How do I restore a backup safely?' },
     answer: {
-      de: 'Öffne „Backup importieren“ und prüfe Datum und Umfang. Lass die Vorab-Sicherung aktiviert und wähle „Aktuelle Daten herunterladen“. Prüfe, ob die Datei vorliegt, bevor du das Ersetzen bestätigst. Ohne Vorab-Sicherung kannst du die bisherigen Daten verlieren.',
-      en: 'Choose “Import backup” and check the date and contents. Keep the option to save current data enabled and choose “Download current data”. Find the file before confirming the replacement. Skipping this step risks losing the current data.',
+      de: 'Öffne „Backup importieren“ im Setup und prüfe nach der automatischen Probe Datum, Umfang und Dateicode. Lass die Vorab-Sicherung aktiviert und wähle „Aktuelle Daten herunterladen“. Prüfe, ob die Datei vorliegt, bevor du das Ersetzen bestätigst. Ohne Vorab-Sicherung kannst du die bisherigen Daten verlieren.',
+      en: 'Choose “Import backup” in setup and check the date, contents and file code after the automatic trial. Keep the option to save current data enabled and choose “Download current data”. Find the file before confirming the replacement. Skipping this step risks losing the current data.',
     },
   },
   {

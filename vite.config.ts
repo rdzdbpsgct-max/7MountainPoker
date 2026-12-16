@@ -89,6 +89,18 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     audioIndexPlugin(),
+    {
+      name: 'offline-index',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle: {
+        order: 'post',
+        handler(_, bundle) {
+          const files = Object.keys(bundle).filter(f => /\.(js|css)$/.test(f)).sort()
+          this.emitFile({ type: 'asset', fileName: 'offline-index.json', source: JSON.stringify({ files }) })
+        },
+      },
+    },
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg'],
@@ -132,7 +144,7 @@ export default defineConfig({
       },
       workbox: {
         // Voice MP3s are cached per language at runtime (see voiceCache.ts), not precached.
-        globPatterns: ['**/*.{js,css,html,svg,png}', 'audio-index.json'],
+        globPatterns: ['**/*.{js,css,html,svg,png}', 'audio-index.json', 'offline-index.json'],
         runtimeCaching: [
           {
             urlPattern: /\.mp3$/,

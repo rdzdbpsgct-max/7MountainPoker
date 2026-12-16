@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint } from '../domain/types';
-import { createFullBackup, requestBackupDownload, saveAtomically, saveCheckpoint, isTournamentFinished } from '../domain/logic';
+import { CHECKPOINT_SCHEMA_VERSION, createFullBackup, requestBackupDownload, saveAtomically, saveCheckpoint, isTournamentFinished } from '../domain/logic';
 
 type Mode = 'setup' | 'game' | 'league';
 
@@ -49,6 +49,7 @@ export function useCheckpointManager({
     const l = latestRef.current;
     return {
       version: 1,
+      schemaVersion: CHECKPOINT_SCHEMA_VERSION,
       tournamentId: l.tournamentId,
       config: l.config,
       settings: l.settings,
@@ -122,7 +123,8 @@ export function useCheckpointManager({
   }, [enabled]);
 
   const current = receipt && receipt.desk === config.desk ? receipt : undefined;
-  return { saved: current && !current.failed ? current.at : '', failed: !!current?.failed,
+  return { snapshot: enabled ? () => buildSnapshotRef.current() : undefined,
+    saved: current && !current.failed ? current.at : '', failed: !!current?.failed,
     retry: () => setAttempt(n => n + 1),
     rescue: () => {
       const backup = createFullBackup(__APP_VERSION__);
