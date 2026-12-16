@@ -23,7 +23,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
   bountyConfig,
   currency,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
 
   const activePlayers = players.filter(p => p.status === 'active').length;
@@ -60,14 +60,14 @@ export const TournamentSidebar = memo(function TournamentSidebar({
         <div className="flex items-center justify-between">
           <span className="text-2xs text-gray-600 dark:text-gray-400 uppercase">{t('sidebar.prizePool')}</span>
           <span className="text-sm font-bold text-gray-900 dark:text-white font-mono tabular-nums">
-            {prizePool.toLocaleString()} {sym}
+            {prizePool.toLocaleString(language)} {sym}
           </span>
         </div>
         {rebuyConfig.separatePot && rebuyPot > 0 && (
           <div className="flex items-center justify-between mt-0.5">
             <span className="text-2xs text-gray-600 dark:text-gray-400">{t('sidebar.rebuyPot')}</span>
             <span className="text-xs text-gray-600 dark:text-gray-400 font-mono tabular-nums">
-              + {rebuyPot.toLocaleString()} {sym}
+              + {rebuyPot.toLocaleString(language)} {sym}
             </span>
           </div>
         )}
@@ -75,7 +75,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
           <div className="flex items-center justify-between mt-0.5">
             <span className="text-2xs text-gray-600 dark:text-gray-400">{bountyConfig.type === 'mystery' ? t('bountyEditor.remaining') : t('sidebar.bountyPool')}</span>
             <span className="text-xs text-amber-800 dark:text-amber-400 font-mono tabular-nums">
-              {bountyPool.toLocaleString()} {sym}
+              {bountyPool.toLocaleString(language)} {sym}
             </span>
           </div>
         )}
@@ -93,7 +93,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
                 </span>
                 {rebuyConfig.rebuyCost != null && totalRebuys > 0 && (
                   <span className="text-2xs text-gray-600 dark:text-gray-400">
-                    ({(totalRebuys * (rebuyConfig.rebuyCost ?? buyIn)).toLocaleString()} {sym})
+                    ({(totalRebuys * (rebuyConfig.rebuyCost ?? buyIn)).toLocaleString(language)} {sym})
                   </span>
                 )}
               </div>
@@ -139,7 +139,7 @@ export const TournamentSidebar = memo(function TournamentSidebar({
                     <span>{place}.</span>
                   </span>
                   <span className="font-mono tabular-nums">
-                    {amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })} {sym}
+                    {amount.toLocaleString(language, { minimumFractionDigits: 0, maximumFractionDigits: 2 })} {sym}
                   </span>
                 </div>
               );

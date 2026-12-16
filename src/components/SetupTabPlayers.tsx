@@ -32,7 +32,7 @@ export function SetupTabPlayers({
   canUseMultiTable,
   onOpenFeatureGate,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   // --- Summaries ---
   const playersSummary = useMemo(() => {
@@ -129,7 +129,7 @@ export function SetupTabPlayers({
         <button type="button" className="desk-btn" onClick={() => setConfig(prev => ({ ...prev, waitingNames: undefined }))}>{t('desk.clearQueue')}</button>
       </div>}
        {config.players.some(p => p.rankBonus) && <div className="mb-3 text-sm text-gray-800 dark:text-gray-100">
-          {config.players.map(p => <p key={p.id}>{p.name} · {config.startingChips + (p.rankBonus ?? 0)}</p>)}
+          {config.players.map(p => <p key={p.id}>{p.name} · {(config.startingChips + (p.rankBonus ?? 0)).toLocaleString(language)}</p>)}
           <button className="desk-btn" onClick={() => setConfig(prev => ({ ...prev,
             players: prev.players.map(p => ({ ...p, rankBonus: undefined })) }))}>{t('final.clear')}</button>
         </div>}

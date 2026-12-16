@@ -29,7 +29,7 @@ export function formatElapsedTime(totalSeconds: number): string {
 /** Returns the display label for a level — break name or sequential play-level number (e.g. "Level 3"). */
 export function getLevelLabel(level: Level, index: number, levels: Level[], t = moduleT): string {
   if (level.type === 'break') {
-    return level.label || t('logic.defaultBreakLabel');
+    return breakLabel(level.label, t);
   }
   const playLevels = levels.slice(0, index + 1).filter(l => l.type === 'level');
   return t('logic.levelN', { n: playLevels.length });
@@ -69,4 +69,15 @@ export function formatDuration(seconds: number): string {
   const m = Math.floor((seconds % 3600) / 60);
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
+}
+
+export const moneyDigits = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
+
+export function breakLabel(label: string | undefined, t = moduleT): string {
+  return !label || label === 'Pause' || label === 'Break' ? t('logic.defaultBreakLabel') : label;
+}
+
+/** A date-only league entry refers to the same calendar day in every time zone. */
+export function calendarDate(value: string): Date {
+  return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value);
 }

@@ -560,7 +560,7 @@ describe('getLevelLabel', () => {
   });
 
   it('labels breaks', () => {
-    expect(getLevelLabel(levels[1], 1, levels)).toBe('Break');
+    expect(getLevelLabel(levels[1], 1, levels)).toBe('Pause');
   });
 });
 
@@ -3003,10 +3003,10 @@ describe('formatResultAsText', () => {
     };
     const text = formatResultAsText(result);
     expect(text).toContain('♠♥ Friday Night ♦♣');
-    expect(text).toContain('🏆 Alice → 21.00 €');
-    expect(text).toContain('🥈 Carol → 9.00 €');
+    expect(text).toContain('🏆 Alice → 21,00 €');
+    expect(text).toContain('🥈 Carol → 9,00 €');
     expect(text).toContain('🥉 Bob');
-    expect(text).toContain('Prizepool: 30.00 €');
+    expect(text).toContain('Preispool: 30,00 €');
   });
 
   it('uses English labels when locale is en-US', () => {

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { GameDay } from '../domain/types';
 import type { LeaguePlayerStats } from '../domain/league';
-import { computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
+import { calendarDate, computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
 
   const stats: LeaguePlayerStats = useMemo(
@@ -213,7 +213,7 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
                   <tbody>
                     {stats.pointsHistory.map((ph) => (
                       <tr key={ph.gameDayId} className="border-b border-gray-100 dark:border-gray-800/30 last:border-b-0">
-                        <td className="px-3 py-1.5 text-gray-600 dark:text-gray-300">{new Date(ph.date).toLocaleDateString()}</td>
+                        <td className="px-3 py-1.5 text-gray-600 dark:text-gray-300">{calendarDate(ph.date).toLocaleDateString(language)}</td>
                         <td className="px-3 py-1.5 text-right font-medium" style={{ color: 'var(--accent-text)' }}>{ph.points}</td>
                         <td className="px-3 py-1.5 text-right font-bold text-gray-900 dark:text-white">{ph.cumulative}</td>
                       </tr>

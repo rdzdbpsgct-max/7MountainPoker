@@ -27,7 +27,7 @@ interface Props {
 }
 
 export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [templates, setTemplates] = useState<TournamentTemplate[]>(() => loadTemplates());
   const [newName, setNewName] = useState(config.name || '');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -174,7 +174,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
 
   const formatDate = (iso: string) => {
     try {
-      return new Date(iso).toLocaleDateString();
+      return new Date(iso).toLocaleDateString(language);
     } catch {
       return '';
     }

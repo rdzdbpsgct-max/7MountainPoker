@@ -1,6 +1,6 @@
 import { useState, memo } from 'react';
 import type { ChipConfig, ChipDenomination, Level } from '../domain/types';
-import { getRemovedDenomIds, getNextColorUpLevel } from '../domain/logic';
+import { chipLabel, getRemovedDenomIds, getNextColorUpLevel } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { ChevronIcon } from './ChevronIcon';
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export const ChipSidebar = memo(function ChipSidebar({ chipConfig, colorUpMap, currentLevelIndex, levels }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const hasUpcomingColorUp = (() => {
     for (let i = currentLevelIndex; i <= currentLevelIndex + 3; i++) {
       if (colorUpMap.has(i)) return true;
@@ -59,14 +59,14 @@ export const ChipSidebar = memo(function ChipSidebar({ chipConfig, colorUpMap, c
                     isRemoved ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'
                   }`}
                 >
-                  {denom.label}
+                  {chipLabel(denom, language)}
                 </span>
                 <span
                   className={`font-mono text-xs tabular-nums ${
                     isRemoved ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-500 dark:text-gray-400'
                   }`}
                 >
-                  {denom.value.toLocaleString()}
+                  {denom.value.toLocaleString(language)}
                 </span>
               </div>
             );
@@ -91,7 +91,7 @@ export const ChipSidebar = memo(function ChipSidebar({ chipConfig, colorUpMap, c
                           ? t('chipSidebar.atBreak', { level: playLevelNumber })
                           : t('chipSidebar.atLevel', { level: playLevelNumber })}
                         {' ('}
-                        {denoms.map((d) => d.label).join(', ')}
+                        {denoms.map((d) => chipLabel(d, language)).join(', ')}
                         {')'}
                       </span>
                     );

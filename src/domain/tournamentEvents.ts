@@ -87,13 +87,12 @@ export function getRebuyEvents(
 // ---------------------------------------------------------------------------
 
 /** Formats a timestamp as HH:MM:SS in de-DE locale. */
-export function formatEventTimestamp(timestamp: number): string {
+export function formatEventTimestamp(timestamp: number, locale = 'de-DE'): string {
   const date = new Date(timestamp);
-  return date.toLocaleTimeString('de-DE', {
+  return date.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
-    hour12: false,
   });
 }
 
@@ -109,8 +108,9 @@ export function formatEventAsText(
   event: TournamentEvent,
   playerNameMap: Record<string, string>,
   t?: TranslateFn,
+  locale = 'de-DE',
 ): string {
-  const time = formatEventTimestamp(event.timestamp);
+  const time = formatEventTimestamp(event.timestamp, locale);
   const playerName = (id: unknown) =>
     typeof id === 'string' ? (playerNameMap[id] ?? id) : String(id ?? '');
 

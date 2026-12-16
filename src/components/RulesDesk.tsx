@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function RulesDesk({ paused, config, index, onChange }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [reason, setReason] = useState('');
   const [text, setText] = useState('');
   const desk = config.desk!;
@@ -55,7 +55,7 @@ export function RulesDesk({ paused, config, index, onChange }: Props) {
       setText('');
     }}>{t('desk.note')}</button>
     {[...notes].reverse().map(n => <div key={n.id} className="space-y-1">
-      <small>{new Date(n.at).toLocaleString()}</small>
+      <small>{new Date(n.at).toLocaleString(language)}</small>
       <p className={n.cancelled ? 'line-through break-words' : 'break-words'}>{n.text}</p>
       {!n.cancelled && <button className="desk-btn" onClick={() => onChange({ ...config, desk: { ...desk,
         notes: notes.map(item => item === n ? { ...n, cancelled: true } : item) } })}>{t('desk.retract')}</button>}

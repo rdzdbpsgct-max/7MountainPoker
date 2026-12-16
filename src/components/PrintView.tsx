@@ -1,6 +1,6 @@
 import type { TournamentConfig, TournamentResult, ExtendedLeagueStanding } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { getLevelLabel, formatTime } from '../domain/logic';
+import { moneyDigits, chipLabel, breakLabel, getLevelLabel, formatTime } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -11,8 +11,8 @@ interface Props {
 }
 
 export function PrintView({ config, result, leagueStandings, leagueName }: Props) {
-  const { t } = useTranslation();
-  const currencySymbol = CURRENCY_SYMBOLS[config.currency ?? 'EUR'];
+  const { t, language } = useTranslation();
+  const currencySymbol = CURRENCY_SYMBOLS[result?.currency ?? config.currency ?? 'EUR'];
 
   const tournamentName = config.name || t('app.title');
 
@@ -39,12 +39,12 @@ export function PrintView({ config, result, leagueStandings, leagueName }: Props
               return (
                 <tr key={level.id || idx} className="bg-gray-100 border-b border-gray-300">
                   <td colSpan={config.anteEnabled ? 5 : 4} className="py-1 px-2 font-medium text-gray-600 italic">
-                    {level.label || t('config.break')} — {formatTime(level.durationSeconds)}
+                    {breakLabel(level.label, t)} — {formatTime(level.durationSeconds)}
                   </td>
                 </tr>
               );
             }
-            const label = getLevelLabel(level, idx, config.levels);
+            const label = getLevelLabel(level, idx, config.levels, t);
             return (
               <tr key={level.id || idx} className="border-b border-gray-200">
                 <td className="py-1 px-2">{label}</td>
@@ -75,7 +75,7 @@ export function PrintView({ config, result, leagueStandings, leagueName }: Props
                         className="inline-block w-4 h-4 rounded-full border border-gray-400 mr-2 align-middle"
                         style={{ backgroundColor: chip.color }}
                       />
-                      {chip.label}
+                      {chipLabel(chip, language)}
                     </td>
                     <td className="py-1 px-2 text-right font-mono">{chip.value}</td>
                   </tr>
@@ -95,7 +95,7 @@ export function PrintView({ config, result, leagueStandings, leagueName }: Props
                 <tr key={entry.place} className="border-b border-gray-200">
                   <td className="py-1 px-2">{t('payoutEditor.placeN', { n: entry.place })}</td>
                   <td className="py-1 px-2 text-right font-mono">
-                    {config.payout.mode === 'percent' ? `${entry.value}%` : `${entry.value} ${currencySymbol}`}
+                    {config.payout.mode === 'percent' ? `${entry.value.toLocaleString(language)}%` : `${entry.value.toLocaleString(language)} ${currencySymbol}`}
                   </td>
                 </tr>
               ))}
@@ -123,17 +123,17 @@ export function PrintView({ config, result, leagueStandings, leagueName }: Props
                   <td className="py-1 px-2">{p.place}.</td>
                   <td className="py-1 px-2">{p.name}</td>
                   <td className="text-right py-1 px-2 font-mono">
-                    {p.payout > 0 ? `${p.payout.toFixed(2)} ${currencySymbol}` : '—'}
+                    {p.payout > 0 ? `${p.payout.toLocaleString(language, moneyDigits)} ${currencySymbol}` : '—'}
                   </td>
                   <td className={`text-right py-1 px-2 font-mono ${p.netBalance > 0 ? 'text-green-700' : p.netBalance < 0 ? 'text-red-700' : ''}`}>
-                    {p.netBalance >= 0 ? '+' : ''}{p.netBalance.toFixed(2)} {currencySymbol}
+                    {p.netBalance >= 0 ? '+' : ''}{p.netBalance.toLocaleString(language, moneyDigits)} {currencySymbol}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
           <div className="mt-2 text-xs text-gray-500">
-            {t('print.prizepool')}: {result.prizePool.toFixed(2)} {currencySymbol} &middot; {result.playerCount} {t('finished.players')}
+            {t('print.prizepool')}: {result.prizePool.toLocaleString(language, moneyDigits)} {currencySymbol} &middot; {result.playerCount} {t('finished.players')}
             {result.totalRebuys > 0 && ` \u00b7 ${result.totalRebuys} ${t('app.rebuy')}`}
             {result.totalAddOns > 0 && ` \u00b7 ${result.totalAddOns} ${t('app.addOn')}`}
           </div>
@@ -171,10 +171,10 @@ export function PrintView({ config, result, leagueStandings, leagueName }: Props
                   <td className="text-right py-1 px-2">{s.wins}</td>
                   <td className="text-right py-1 px-2">{s.cashes}</td>
                   <td className="text-right py-1 px-2">{s.avgPlace}</td>
-                  <td className="text-right py-1 px-2 font-mono">{s.totalCost.toFixed(2)}</td>
-                  <td className="text-right py-1 px-2 font-mono">{s.totalPayout.toFixed(2)}</td>
+                  <td className="text-right py-1 px-2 font-mono">{s.totalCost.toLocaleString(language, moneyDigits)}</td>
+                  <td className="text-right py-1 px-2 font-mono">{s.totalPayout.toLocaleString(language, moneyDigits)}</td>
                   <td className={`text-right py-1 px-2 font-mono ${s.netBalance > 0 ? 'text-green-700' : s.netBalance < 0 ? 'text-red-700' : ''}`}>
-                    {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toFixed(2)} {currencySymbol}
+                    {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)} {currencySymbol}
                   </td>
                 </tr>
               ))}
@@ -185,10 +185,10 @@ export function PrintView({ config, result, leagueStandings, leagueName }: Props
 
       {/* Footer info */}
       <div className="text-xs text-gray-500 dark:text-gray-400 text-center mt-8">
-        {t('app.buyIn')}: {config.buyIn} {currencySymbol} &middot; {t('app.startingChips')}: {config.startingChips.toLocaleString()}
+        {t('app.buyIn')}: {config.buyIn.toLocaleString(language)} {currencySymbol} &middot; {t('app.startingChips')}: {config.startingChips.toLocaleString(language)}
         {config.rebuy.enabled && ` \u00b7 ${t('app.rebuy')}`}
         {config.addOn.enabled && ` \u00b7 ${t('app.addOn')}`}
-        {config.bounty.enabled && ` \u00b7 ${t('app.bounty')}: ${config.bounty.amount} ${currencySymbol}`}
+        {config.bounty.enabled && ` \u00b7 ${t('app.bounty')}: ${config.bounty.amount.toLocaleString(language)} ${currencySymbol}`}
       </div>
     </div>
   );

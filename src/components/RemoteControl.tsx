@@ -1,3 +1,4 @@
+import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { RemoteAccess } from '../domain/remote';
 import { OnlinePairing } from './OnlinePairing';
@@ -9,7 +10,7 @@ import type { RemoteRole } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useTheme } from '../theme';
-import { formatTime, formatElapsedTime } from '../domain/logic';
+import { moneyDigits, formatTime, formatElapsedTime } from '../domain/logic';
 import { ChevronIcon } from './ChevronIcon';
 
 // ---------------------------------------------------------------------------
@@ -121,7 +122,7 @@ interface ControllerProps {
 }
 
 export function RemoteControllerView({ hostPeerId, secret, role, onClose }: ControllerProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [code, setCode] = useState('');
   const [status, setStatus] = useState<ControllerStatus>('connecting');
   const [state, setState] = useState<RemoteState['data'] | null>(null);
@@ -391,7 +392,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                 <div className="flex justify-center gap-3 mt-2 pt-2 border-t border-gray-800/60">
                   {state.prizePool != null && state.prizePool > 0 && (
                     <span className="text-xs text-gray-500">
-                      {String.fromCodePoint(0x1F4B0)} {state.prizePool}{String.fromCodePoint(0x20AC)}
+                      {String.fromCodePoint(0x1F4B0)} {state.prizePool.toLocaleString(language, moneyDigits)} {state.currency && CURRENCY_SYMBOLS[state.currency]}
                     </span>
                   )}
                   {state.avgStackBB != null && state.avgStackBB > 0 && !state.isBreak && (
@@ -418,7 +419,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                   onClick={() => sendCmd('togglePaid', { playerId: entry.id })}
                   className="flex w-full min-h-11 items-center justify-between gap-2 rounded-lg bg-gray-800 p-3 text-white">
                   <span>{entry.n} · {t('remote.entry', { n: i + 1 })}</span>
-                  <span>{entry.o > 0 ? t('remote.markPaid', { amount: entry.o.toFixed(2) }) : t('remote.paid')}</span>
+                  <span>{entry.o > 0 ? t('remote.markPaid', { amount: entry.o.toLocaleString(language, moneyDigits) + (state.currency ? ' ' + CURRENCY_SYMBOLS[state.currency] : '') }) : t('remote.paid')}</span>
                 </button>
               ))}
             </section>

@@ -3,6 +3,7 @@ export function printTicket(lines: string[]) {
   const page = window.open('', '_blank');
   if (!page) return false;
   page.opener = null;
+  page.document.documentElement.lang = document.documentElement.lang;
   const ticket = page.document.createElement('pre');
   ticket.style.whiteSpace = 'pre-wrap';
   ticket.style.overflowWrap = 'anywhere';

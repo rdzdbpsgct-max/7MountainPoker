@@ -1,3 +1,4 @@
+import { breakLabel } from '../domain/logic';
 import { useLayoutEffect } from 'react';
 import type { SetStateAction } from 'react';
 import type { RemoteCommand, RemotePlayerInfo } from '../domain/remote';
@@ -52,7 +53,7 @@ function buildNextLevelLabel(levels: Level[], currentIndex: number, t: (key: str
   if (!next) return undefined;
   if (next.type === 'break') {
     const mins = Math.round(next.durationSeconds / 60);
-    return `${next.label || t('config.break')} ${mins} Min`;
+    return `${breakLabel(next.label, t)} ${mins} min`;
   }
   const nextPlayNumber = levels.slice(0, currentIndex + 2).filter((l) => l.type === 'level').length;
   return `Level ${nextPlayNumber}: ${next.smallBlind}/${next.bigBlind}${next.ante ? ` (${next.ante})` : ''}`;
@@ -189,7 +190,7 @@ export function useRemoteHostBridge({
     if (!host || mode !== 'game') return;
     const currentLevel = config.levels[timerState.currentLevelIndex];
     const levelLabel = currentLevel?.type === 'break'
-      ? (currentLevel.label || t('config.break'))
+      ? (breakLabel(currentLevel.label, t))
       : `Level ${config.levels.slice(0, timerState.currentLevelIndex + 1).filter((level) => level.type === 'level').length}`;
 
     const smallBlind = currentLevel?.type === 'level' ? currentLevel.smallBlind : 0;
@@ -226,6 +227,7 @@ export function useRemoteHostBridge({
       rebuyActive,
       addOnWindowOpen,
       prizePool,
+      currency: config.currency,
       avgStackBB,
       elapsedSeconds: tournamentElapsed,
       nextLevelLabel: buildNextLevelLabel(config.levels, timerState.currentLevelIndex, t as (key: string) => string),

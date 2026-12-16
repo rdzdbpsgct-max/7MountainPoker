@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Currency, TournamentResult } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { BookingList } from './BookingList';
-import { getCached, saveAtomically, setCachedItem, generateId, recordPrize, cents, type Booking } from '../domain/logic';
+import { moneyDigits, getCached, saveAtomically, setCachedItem, generateId, recordPrize, cents, type Booking } from '../domain/logic';
 import { BANK_ID, computeSettlement, formatSettlementAsText, type SettlementMode } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
@@ -32,7 +32,7 @@ export function SettlementPanel({ result: initial, currency }: Props) {
     } catch { setError(true); }
     finally { setBusy(false); }
   };
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [choice, setChoice] = useState<SettlementMode>();
   const sym = CURRENCY_SYMBOLS[currency ?? result.currency ?? 'EUR'];
   const settlement = useMemo(() => computeSettlement(result, choice), [result, choice]);
@@ -40,13 +40,13 @@ export function SettlementPanel({ result: initial, currency }: Props) {
   const confirmed = payments !== null || (choice !== undefined && mode !== 'recorded');
   const bankLabel = t('settle.bank');
   const label = (name: string) => (name === BANK_ID ? bankLabel : name);
-  const money = (n: number) => `${n.toFixed(2)} ${sym}`;
+  const money = (n: number) => `${n.toLocaleString(language, moneyDigits)} ${sym}`;
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(formatSettlementAsText(settlement, {
         title: `${t('settle.title')} – ${result.name || t('app.title')}`,
-        currencySymbol: sym,
+        currencySymbol: sym, locale: language,
         bankLabel,
         noTransfers: t('settle.none'),
       }));

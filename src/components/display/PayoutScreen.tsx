@@ -22,7 +22,7 @@ export function PayoutScreen({
   isBubble,
   currency,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
 
   const prizePool = computePrizePool(
@@ -40,10 +40,10 @@ export function PayoutScreen({
   return (
     <div className="w-full max-w-2xl mx-auto h-full flex flex-col">
       <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2 text-center">
-        {t('display.payout')} — {prizePool.toLocaleString()} {sym}
+        {t('display.payout')} — {prizePool.toLocaleString(language)} {sym}
         {rebuyPotAmount > 0 && (
           <span className="text-amber-400 ml-2 text-xs font-normal">
-            + {rebuyPotAmount.toLocaleString()} {sym} {t('rebuy.separatePotLabel')}
+            + {rebuyPotAmount.toLocaleString(language)} {sym} {t('rebuy.separatePotLabel')}
           </span>
         )}
       </h2>
@@ -89,7 +89,7 @@ export function PayoutScreen({
                     )}
                   </span>
                   <span className="font-mono font-bold tabular-nums">
-                    {p.amount.toLocaleString()} {sym}
+                    {p.amount.toLocaleString(language)} {sym}
                   </span>
                 </td>
               </tr>

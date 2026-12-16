@@ -17,7 +17,7 @@ const MYSTERY_PRESETS: number[][] = [
 ];
 
 export function BountyEditor({ bounty, onChange, currency }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
 
   const toggle = () => {
@@ -155,7 +155,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
               {/* Pool total */}
               {(bounty.mysteryPool ?? []).length > 0 && (
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {t('bountyEditor.prizeTotal', { total: poolTotal, symbol: sym })}
+                  {t('bountyEditor.prizeTotal', { total: poolTotal.toLocaleString(language), symbol: sym })}
                 </p>
               )}
 

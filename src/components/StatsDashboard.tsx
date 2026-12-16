@@ -1,5 +1,6 @@
+import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useState, useMemo } from 'react';
-import { computePlayerStats, computePlayerTrends } from '../domain/logic';
+import { moneyDigits, computePlayerStats, computePlayerTrends } from '../domain/logic';
 import { getCached } from '../domain/storage';
 import type { TournamentResult, PlayerStat } from '../domain/types';
 import { useTranslation } from '../i18n';
@@ -61,7 +62,7 @@ function compareStats(a: PlayerStat, b: PlayerStat, key: SortKey, asc: boolean):
 // ---------------------------------------------------------------------------
 
 export function StatsDashboard({ onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const history = useMemo(() => {
     const h = getCached('history') as TournamentResult[] | null;
@@ -104,6 +105,8 @@ export function StatsDashboard({ onClose }: Props) {
 
   // Aggregate metrics
   const totalTournaments = filteredHistory.length;
+  const currencies = new Set(filteredHistory.map(r => r.currency ?? 'EUR'));
+  const symbol = currencies.size === 1 ? CURRENCY_SYMBOLS[filteredHistory[0]?.currency ?? 'EUR'] : '';
   const totalProfit = sortedStats.reduce((sum, s) => sum + s.netBalance, 0);
   const avgRoi = sortedStats.length > 0
     ? Math.round(sortedStats.reduce((sum, s) => sum + (s.totalCost > 0 ? ((s.totalPayout - s.totalCost) / s.totalCost) * 100 : 0), 0) / sortedStats.length)
@@ -295,7 +298,7 @@ export function StatsDashboard({ onClose }: Props) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { label: t('dashboard.tournaments' as Parameters<typeof t>[0]), value: String(totalTournaments) },
-                  { label: t('dashboard.profit' as Parameters<typeof t>[0]), value: `${totalProfit >= 0 ? '+' : ''}${totalProfit} \u20AC` },
+                  { label: t('dashboard.profit' as Parameters<typeof t>[0]), value: `${totalProfit >= 0 ? '+' : ''}${totalProfit.toLocaleString(language, moneyDigits)} ${symbol}` },
                   { label: t('dashboard.roi' as Parameters<typeof t>[0]), value: `${avgRoi}%` },
                   { label: t('dashboard.cashRate' as Parameters<typeof t>[0]), value: `${avgCashRate}%` },
                 ].map(card => (
@@ -337,12 +340,12 @@ export function StatsDashboard({ onClose }: Props) {
                     <thead>
                       <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700/40">
                         {([
-                          ['name', t('history.player' as Parameters<typeof t>[0])],
+                          ['name', t('pdf.playerName')],
                           ['tournaments', '#'],
                           ['wins', t('history.wins' as Parameters<typeof t>[0])],
                           ['cashes', t('history.cashes' as Parameters<typeof t>[0])],
-                          ['totalPayout', t('history.payout' as Parameters<typeof t>[0])],
-                          ['totalCost', t('history.cost' as Parameters<typeof t>[0])],
+                          ['totalPayout', t('league.standings.payout')],
+                          ['totalCost', t('league.standings.cost')],
                           ['netBalance', t('history.balance' as Parameters<typeof t>[0])],
                           ['avgPlace', t('history.avgPlace' as Parameters<typeof t>[0])],
                           ['knockouts', 'KO'],
@@ -371,12 +374,12 @@ export function StatsDashboard({ onClose }: Props) {
                           <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.tournaments}</td>
                           <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.wins}</td>
                           <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.cashes}</td>
-                          <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalPayout}</td>
-                          <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalCost}</td>
+                          <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalPayout.toLocaleString(language, moneyDigits)}</td>
+                          <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalCost.toLocaleString(language, moneyDigits)}</td>
                           <td className={`px-2 py-2 font-medium ${s.netBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                            {s.netBalance >= 0 ? '+' : ''}{s.netBalance}
+                            {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)}
                           </td>
-                          <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.avgPlace}</td>
+                          <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.avgPlace.toLocaleString(language)}</td>
                           <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.knockouts}</td>
                         </tr>
                       ))}

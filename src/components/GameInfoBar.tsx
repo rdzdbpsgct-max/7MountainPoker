@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { Player, RebuyConfig, AddOnConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { computePrizePool, formatElapsedTime, type PrizePoolAdjustments } from '../domain/logic';
+import { moneyDigits, computePrizePool, formatElapsedTime, type PrizePoolAdjustments } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -30,7 +30,7 @@ export const GameInfoBar = memo(function GameInfoBar({
   onShowPayoutOverlay,
   prizePoolAdjust,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
 
   const activePlayers = players.filter(p => p.status === 'active').length;
@@ -56,18 +56,18 @@ export const GameInfoBar = memo(function GameInfoBar({
           title={t('info.payoutDetails')}
         >
           <span aria-hidden="true">{String.fromCodePoint(0x1F4B0)}</span>
-          <span className="font-mono tabular-nums">{prizePool.toFixed(0)} {sym}</span>
+          <span className="font-mono tabular-nums">{prizePool.toLocaleString(language, moneyDigits)} {sym}</span>
         </button>
       ) : (
         <span className="flex items-center gap-1" title={t('info.prizepool')}>
           <span aria-hidden="true">{String.fromCodePoint(0x1F4B0)}</span>
-          <span className="font-mono tabular-nums">{prizePool.toFixed(0)} {sym}</span>
+          <span className="font-mono tabular-nums">{prizePool.toLocaleString(language, moneyDigits)} {sym}</span>
         </span>
       )}
 
       <span className="flex items-center gap-1" title={t('info.avgStack')}>
         <span className="text-2xs font-medium">{t('info.avgStack')}</span>
-        <span className="font-mono tabular-nums">{averageStack.toLocaleString()}</span>
+        <span className="font-mono tabular-nums">{averageStack.toLocaleString(language)}</span>
       </span>
 
       <span className="flex items-center gap-1" title={t('info.elapsed')}>

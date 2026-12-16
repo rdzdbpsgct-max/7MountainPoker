@@ -1,12 +1,14 @@
 {
   "name": "7mountain-poker",
   "private": true,
-  "version": "7.14.0",
+  "version": "7.14.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run docs:check",
+    "docs:generate": "node --experimental-strip-types scripts/manuals.mjs",
+    "docs:check": "node --experimental-strip-types scripts/manuals.mjs --check && node --experimental-strip-types scripts/check-translations.mjs",
     "preview": "vite preview",
     "test": "NODE_NO_WARNINGS=1 vitest run",
     "test:watch": "NODE_NO_WARNINGS=1 vitest",

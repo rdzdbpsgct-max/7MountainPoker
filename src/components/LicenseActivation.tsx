@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function LicenseActivation({ onClose, onActivated }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [input, setInput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -90,7 +90,7 @@ export function LicenseActivation({ onClose, onActivated }: Props) {
                   </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                     {storedInfo.expiresAt
-                      ? t('license.expires', { date: storedInfo.expiresAt.toLocaleDateString() })
+                      ? t('license.expires', { date: storedInfo.expiresAt.toLocaleDateString(language) })
                       : t('license.expiresNever')}
                   </p>
                 </div>

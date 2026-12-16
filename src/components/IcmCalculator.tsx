@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { computeIcmDeal } from '../domain/logic';
+import { moneyDigits, computeIcmDeal } from '../domain/logic';
 import type { IcmResult } from '../domain/logic';
 import type { Player, PayoutConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
@@ -21,7 +21,7 @@ interface Props {
 }
 
 export function IcmCalculator({ onClose, players, payout, prizePool, currency }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
   const dialogRef = useDialogA11y(onClose);
 
@@ -102,12 +102,12 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
           <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/60 text-sm">
             <span className="text-gray-500 dark:text-gray-400">{t('icm.prizePool')}:</span>
             <span className="font-semibold text-gray-900 dark:text-gray-100">
-              {totalPayout > 0 ? `${sym}${totalPayout.toLocaleString()}` : '—'}
+              {totalPayout > 0 ? `${sym}${totalPayout.toLocaleString(language)}` : '—'}
             </span>
             <span className="text-gray-500 dark:text-gray-400">|</span>
             <span className="text-gray-500 dark:text-gray-400">{t('icm.totalChips')}:</span>
             <span className="font-semibold text-gray-900 dark:text-gray-100">
-              {totalChips > 0 ? totalChips.toLocaleString() : '—'}
+              {totalChips > 0 ? totalChips.toLocaleString(language) : '—'}
             </span>
           </div>
 
@@ -188,16 +188,16 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
                             {activePlayers[r.playerIndex]?.name ?? `#${r.playerIndex + 1}`}
                           </td>
                           <td className="px-3 py-2 text-right font-mono text-gray-700 dark:text-gray-300">
-                            {r.stack.toLocaleString()}
+                            {r.stack.toLocaleString(language)}
                           </td>
                           <td className="px-3 py-2 text-right text-gray-500 dark:text-gray-400">
-                            {r.stackPercent.toFixed(1)}%
+                            {r.stackPercent.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
                           </td>
                           <td className="px-3 py-2 text-right font-semibold text-gray-900 dark:text-gray-100">
-                            {sym}{r.equity.toFixed(0)}
+                            {sym}{r.equity.toLocaleString(language, moneyDigits)}
                           </td>
                           <td className="px-3 py-2 text-right text-gray-500 dark:text-gray-400">
-                            {r.equityPercent.toFixed(1)}%
+                            {r.equityPercent.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
                           </td>
                         </tr>
                       ))}

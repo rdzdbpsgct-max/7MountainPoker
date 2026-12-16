@@ -1,3 +1,4 @@
+import { chipLabel } from '../domain/logic';
 import { useState, useMemo } from 'react';
 import type { ChipConfig, ChipDenomination, Level, ColorUpEntry } from '../domain/types';
 import { NumberStepper } from './NumberStepper';
@@ -167,15 +168,15 @@ export function ChipEditor({ chips, onChange, levels }: Props) {
                       isDuplicate ? 'border-amber-500' : 'border-gray-300 dark:border-gray-600'
                     }`}
                     style={{ backgroundColor: denom.color }}
-                    title={denom.label}
+                    title={chipLabel(denom, language)}
                   />
 
                   {/* Label */}
-                  <span className="text-xs text-gray-500 dark:text-gray-400 w-14 truncate">{denom.label}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 w-14 truncate">{chipLabel(denom, language)}</span>
 
                   {/* Value input */}
                   <NumberStepper
-                    label={denom.label}
+                    label={chipLabel(denom, language)}
                     value={denom.value}
                     onChange={(v) =>
                       updateDenomination(denom.id, { value: Math.max(1, v) })
@@ -285,7 +286,7 @@ function ColorUpScheduleEditor({
   chips: ChipConfig;
   onChange: (config: ChipConfig) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const schedule = chips.colorUpSchedule;
 
   // Build level options for the dropdown
@@ -377,8 +378,8 @@ function ColorUpScheduleEditor({
                       className="w-4 h-4 rounded-full shrink-0 border border-gray-300 dark:border-gray-600"
                       style={{ backgroundColor: denom.color }}
                     />
-                    <span className="text-gray-700 dark:text-gray-300 w-12 truncate">{denom.label}</span>
-                    <span className="text-gray-500 dark:text-gray-400 font-mono">{denom.value.toLocaleString()}</span>
+                    <span className="text-gray-700 dark:text-gray-300 w-12 truncate">{chipLabel(denom, language)}</span>
+                    <span className="text-gray-500 dark:text-gray-400 font-mono">{denom.value.toLocaleString(language)}</span>
                     <span className="text-gray-500 dark:text-gray-400 mx-1">→</span>
                     <select
                       value={levelIdx}
@@ -430,7 +431,7 @@ function AddColorUpRow({
   defaultLevelIndex: number;
   onAdd: (denomId: string, levelIndex: number) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sorted = useMemo(
     () => [...denominations].sort((a, b) => a.value - b.value),
     [denominations],
@@ -458,7 +459,7 @@ function AddColorUpRow({
       >
         {sorted.map((d) => (
           <option key={d.id} value={d.id}>
-            {d.label} ({d.value.toLocaleString()})
+            {chipLabel(d, language)} ({d.value.toLocaleString(language)})
           </option>
         ))}
       </select>

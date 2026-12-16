@@ -1,5 +1,7 @@
 # Feature-Inventur & Testbarkeitsanalyse — 7Mountain Poker
 
+Die Inventur unten dokumentiert 6.9.2. Für 7.14.1 gelten die [Funktionsübersicht](README.md#features), das [Handbuch](docs/handbuch.de.md) und der [English user guide](docs/manual.en.md).
+
 **Erstellt**: 2026-03-09
 **Aktualisiert**: 2026-03-16
 **Basis**: v6.9.2, 1199 Tests, 23 Domain-Module, ~350+ exportierte Funktionen

@@ -35,7 +35,7 @@ export function TournamentStats({
   rebuyPot,
   currency,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
   const activePlayers = players.filter((p) => p.status === 'active').length;
   const totalPlayers = players.length;
@@ -73,9 +73,9 @@ export function TournamentStats({
   return (
     <div className="w-full max-w-xl flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-3 py-2 bg-gray-100/80 dark:bg-gray-800/40 backdrop-blur-sm rounded-xl text-xs border border-gray-200 dark:border-gray-700/30 shadow-md shadow-gray-200/30 dark:shadow-black/10">
       <StatItem label={t('stats.players')} value={`${activePlayers}/${totalPlayers}`} />
-      <StatItem label={t('stats.prizePool')} value={`${prizePool} ${sym}`} />
+      <StatItem label={t('stats.prizePool')} value={`${prizePool.toLocaleString(language)} ${sym}`} />
       {rebuyPot != null && rebuyPot > 0 && (
-        <StatItem label={t('rebuy.separatePotLabel')} value={`${rebuyPot} ${sym}`} />
+        <StatItem label={t('rebuy.separatePotLabel')} value={`${rebuyPot.toLocaleString(language)} ${sym}`} />
       )}
       {currentBB > 0 && (
         <StatItem

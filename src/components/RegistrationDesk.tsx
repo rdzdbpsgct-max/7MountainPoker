@@ -1,3 +1,4 @@
+import { moneyDigits } from '../domain/logic';
 import { useState } from 'react';
 import { admission, computeEntryPaymentCents, findPlayerSeat, freeSeats, isLateRegistrationOpen,
   isPlayerNameTaken, previewPlayerNames, register, type Registration } from '../domain/logic';
@@ -14,7 +15,7 @@ interface Props {
 const statuses = ['registered','present','waiting'] as const;
 
 export function RegistrationDesk({ config, index, symbol, onChange }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [input, setInput] = useState('');
   const [id, setId] = useState('');
   const [paid, setPaid] = useState(false);
@@ -72,7 +73,7 @@ export function RegistrationDesk({ config, index, symbol, onChange }: Props) {
         <button className="desk-btn" onClick={() => update(desk.queue.filter(item => item !== q))}>{t('desk.remove')}</button>
       </div>
       {q.id === id && player && <div className="rounded-lg p-3 bg-gray-100 dark:bg-gray-800">
-        <p>{place ? place.table.name + ' · #' + place.seat.seatNumber : t('desk.single')} · {config.startingChips} {t('desk.chips')} · {(computeEntryPaymentCents(player, config).due / 100).toFixed(2)} {symbol}</p>
+        <p>{place ? place.table.name + ' · #' + place.seat.seatNumber : t('desk.single')} · {config.startingChips} {t('desk.chips')} · {(computeEntryPaymentCents(player, config).due / 100).toLocaleString(language, moneyDigits)} {symbol}</p>
         <label className="flex items-center gap-2 min-h-11"><input type="checkbox" checked={paid} onChange={e => setPaid(e.target.checked)} />{t('desk.cashPaid')}</label>
         <button className="desk-primary" onClick={() => {
           onChange(paid ? admission(config, id, index, true) : candidate);

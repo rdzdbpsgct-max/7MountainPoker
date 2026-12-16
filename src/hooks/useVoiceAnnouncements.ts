@@ -1,3 +1,4 @@
+import { chipLabel, breakLabel } from '../domain/logic';
 import { useEffect, useRef, useCallback } from 'react';
 import { useRefSync } from './useRefSync';
 import type { TournamentConfig, Settings, TimerState, ChipDenomination, AlertConfig } from '../domain/types';
@@ -31,6 +32,7 @@ interface Params {
   settings: Settings;
   config: TournamentConfig;
   timerState: TimerState;
+  language: "de" | "en";
   colorUpMap: Map<number, ChipDenomination[]>;
   activePlayerCount: number;
   paidPlaces: number;
@@ -48,6 +50,7 @@ export function useVoiceAnnouncements({
   settings,
   config,
   timerState,
+  language,
   colorUpMap,
   activePlayerCount,
   paidPlaces,
@@ -83,7 +86,7 @@ export function useVoiceAnnouncements({
 
     if (level.type === 'break') {
       const minutes = Math.round(level.durationSeconds / 60);
-      announceBreakStart(minutes, t, level.label);
+      announceBreakStart(minutes, t, level.label ? breakLabel(level.label, t) : undefined);
     } else {
       const prevLevel = config.levels[prevIdx];
       if (prevLevel?.type === 'break') {
@@ -109,11 +112,11 @@ export function useVoiceAnnouncements({
     if (config.chips.enabled && config.chips.colorUpEnabled) {
       const colorUpChips = colorUpMap.get(idx);
       if (colorUpChips && colorUpChips.length > 0) {
-        const labels = colorUpChips.map((d: { label: string }) => d.label).join(', ');
+        const labels = colorUpChips.map(d => chipLabel(d, language)).join(', ');
         announceColorUp(labels, t);
       }
     }
-  }, [mode, timerState.currentLevelIndex, config.levels, config.chips, colorUpMap, settings.voiceEnabled, onLevelChange, t]);
+  }, [mode, timerState.currentLevelIndex, config.levels, config.chips, colorUpMap, settings.voiceEnabled, onLevelChange, t, language]);
 
   // Voice: Break warning (30 seconds remaining in break)
   const breakWarningRef = useRef(false);

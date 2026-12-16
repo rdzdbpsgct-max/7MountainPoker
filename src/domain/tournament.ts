@@ -1,3 +1,4 @@
+import { moneyDigits } from './format';
 import type {
   TournamentConfig,
   BountyConfig,
@@ -607,19 +608,19 @@ export function formatResultAsText(result: TournamentResult, locale: string = 'd
   const isEn = locale.startsWith('en');
   const sym = CURRENCY_SYMBOLS[result.currency ?? 'EUR'];
   const lines: string[] = [];
-  lines.push(`\u2660\u2665 ${result.name || 'Poker Tournament'} \u2666\u2663`);
+  lines.push(`\u2660\u2665 ${result.name || (isEn ? 'Poker Tournament' : 'Pokerturnier')} \u2666\u2663`);
   lines.push(new Date(result.date).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }));
   lines.push('');
   for (const p of result.players) {
     const emoji = PLACE_EMOJI[p.place - 1] ?? `${p.place}.`;
-    const payoutStr = p.payout > 0 ? ` \u2192 ${p.payout.toFixed(2)} ${sym}` : '';
+    const payoutStr = p.payout > 0 ? ` \u2192 ${p.payout.toLocaleString(locale, moneyDigits)} ${sym}` : '';
     lines.push(`${emoji} ${p.name}${payoutStr}`);
   }
   lines.push('');
   const playersLabel = isEn ? 'Players' : 'Spieler';
-  lines.push(`Prizepool: ${result.prizePool.toFixed(2)} ${sym} | ${result.playerCount} ${playersLabel}`);
+  lines.push(`${isEn ? 'Prize pool' : 'Preispool'}: ${result.prizePool.toLocaleString(locale, moneyDigits)} ${sym} | ${result.playerCount} ${playersLabel}`);
   if (result.rebuyPot && result.rebuyPot > 0) {
-    lines.push(`Rebuy-Topf: ${result.rebuyPot.toFixed(2)} ${sym}`);
+    lines.push(`${isEn ? 'Rebuy pot' : 'Rebuy-Topf'}: ${result.rebuyPot.toLocaleString(locale, moneyDigits)} ${sym}`);
   }
   if (result.totalRebuys > 0) lines.push(`Rebuys: ${result.totalRebuys}`);
   return lines.join('\n');
@@ -929,7 +930,7 @@ export function formatSidePotsAsText(
   if (pots.length === 0) return '';
   return pots.map((pot) => {
     const label = pot.type === 'main' ? 'Main Pot' : `Side Pot ${pot.index}`;
-    const amount = `${currencySymbol}${pot.amount.toLocaleString()}`;
+    const amount = `${currencySymbol}${pot.amount.toLocaleString('en')}`;
     const names = pot.eligiblePlayerNames.length > 0
       ? pot.eligiblePlayerNames.join(', ')
       : '—';

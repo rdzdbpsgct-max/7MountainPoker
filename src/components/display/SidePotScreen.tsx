@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function SidePotScreen({ data }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   return (
     <div className="w-full max-w-3xl mx-auto h-full flex flex-col">
@@ -36,7 +36,7 @@ export function SidePotScreen({ data }: Props) {
               {pot.type === 'main' ? t('sidePot.mainPot') : t('sidePot.sidePot', { n: pot.index })}
             </div>
             <div className="text-2xl font-bold text-white tabular-nums">
-              {pot.amount.toLocaleString()}
+              {pot.amount.toLocaleString(language)}
             </div>
             <div className="text-xs mt-0.5" style={{ color: 'var(--accent-400)' }}>
               {pot.eligiblePlayerNames.join(', ')}
@@ -47,7 +47,7 @@ export function SidePotScreen({ data }: Props) {
 
       {/* Total */}
       <div className="text-center text-sm text-gray-400 mb-3">
-        {t('sidePot.total')}: <span className="font-bold text-white">{data.total.toLocaleString()}</span>
+        {t('sidePot.total')}: <span className="font-bold text-white">{data.total.toLocaleString(language)}</span>
       </div>
 
       {/* Payout table (if winners resolved) */}
@@ -70,10 +70,10 @@ export function SidePotScreen({ data }: Props) {
                     <span className="font-medium text-white text-sm">{p.playerName}</span>
                     <div className="flex items-center gap-3 text-sm tabular-nums">
                       <span className="text-gray-400">
-                        {t('sidePot.payoutLabel')}: {p.payout.toLocaleString()}
+                        {t('sidePot.payoutLabel')}: {p.payout.toLocaleString(language)}
                       </span>
                       <span className={`font-bold ${isPositive ? 'text-green-400' : isNegative ? 'text-red-400' : 'text-gray-400'}`}>
-                        {p.net >= 0 ? '+' : ''}{p.net.toLocaleString()}
+                        {p.net >= 0 ? '+' : ''}{p.net.toLocaleString(language)}
                       </span>
                     </div>
                   </div>

@@ -1,3 +1,4 @@
+import { moneyDigits } from '../domain/logic';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useState, useCallback, useMemo } from 'react';
 import type { TournamentSeries, SeriesStanding, TournamentConfig } from '../domain/types';
@@ -526,7 +527,7 @@ function SeriesEntry({
 type SortColumn = 'points' | 'tournaments' | 'wins' | 'cashes' | 'avgPlace' | 'bestPlace' | 'netBalance' | 'knockouts';
 
 function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [sortCol, setSortCol] = useState<SortColumn>('points');
   const [sortAsc, setSortAsc] = useState(false);
 
@@ -591,7 +592,7 @@ function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.cashes}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.avgPlace}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.bestPlace || '-'}</td>
-              <td className="py-1.5 pr-2 text-center tabular-nums">{s.netBalance >= 0 ? '+' : ''}{s.netBalance.toFixed(0)}</td>
+              <td className="py-1.5 pr-2 text-center tabular-nums">{s.netBalance >= 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.knockouts}</td>
             </tr>
           ))}

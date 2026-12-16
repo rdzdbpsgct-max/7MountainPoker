@@ -220,6 +220,7 @@ export const GameModeContainer = memo(function GameModeContainer({ checkpoint, o
               showItmFlash={state.showItmFlash}
               addOnWindowOpen={state.addOnWindowOpen}
               addOnCost={config.addOn.cost}
+              currency={config.currency}
               addOnChips={config.addOn.chips}
               lastHandActive={state.lastHandActive}
               handForHandActive={state.handForHandActive}

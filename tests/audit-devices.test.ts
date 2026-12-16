@@ -45,6 +45,15 @@ const snapshot: RemoteState['data'] = {
   players: [{ id: 'a', n: 'Alice', s: 'a', r: 0, ao: false, o: 5 }],
 };
 
+it('preserves the host currency, accepts older hosts and rejects unsupported codes', () => {
+  const { data } = stateForRole({ ...snapshot, currency: 'GBP', prizePool: 11.25 }, 'viewer');
+  expect(data.currency).toBe('GBP');
+  expect(isRemoteState(data, 'viewer')).toBe(true);
+  expect(isRemoteState({ ...data, currency: undefined }, 'viewer')).toBe(true);
+  expect(isRemoteState({ ...data, currency: 'other' }, 'viewer')).toBe(false);
+  expect(data.payments).toBeUndefined();
+});
+
 it('limits each role to the required fields and actions', () => {
   for (const role of ['viewer', 'admin', 'cashier'] as const) {
     const { data } = stateForRole(snapshot, role);
