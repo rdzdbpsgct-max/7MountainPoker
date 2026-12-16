@@ -1,3 +1,4 @@
+import { EveningRecap } from './EveningRecap';
 import { moneyDigits } from '../domain/logic';
 import { useState, useCallback } from 'react';
 import { SettlementPanel } from './SettlementPanel';
@@ -218,7 +219,7 @@ function HistoryEntry({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-medium text-gray-900 dark:text-white truncate">
-              {result.name || 'Tournament'}
+              {result.name || t('setup.reviewName')}
             </span>
             <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{dateStr}</span>
           </div>
@@ -297,6 +298,7 @@ function HistoryEntry({
             </table>
           </div>
 
+          <EveningRecap result={result} />
           {showSettle && <SettlementPanel result={result} />}
 
           {/* Actions */}

@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { loadLeagues, loadLeagueScopeGameDays, seasonHighlights } from '../domain/logic';
 import type { TournamentConfig, Settings, PotResult, PlayerPayout, TimerState } from '../domain/types';
 import type { DisplayStatePayload } from '../domain/displayChannel';
 import { serializeColorUpMap } from '../domain/displayChannel';
@@ -62,6 +63,15 @@ export function useDisplayBridge({
     timerStateForPayloadRef.current = timerState;
   });
 
+  const highlightsEnabled = settings.displayScreens?.some(s => s.id === 'highlights' && s.enabled === true);
+  const highlights = useMemo(() => {
+    if (mode !== 'game' || !highlightsEnabled || !config.leagueId) return undefined;
+    const league = loadLeagues().find(l => l.id === config.leagueId);
+    if (!league) return undefined;
+    const rows = seasonHighlights(loadLeagueScopeGameDays(league));
+    return rows.length ? rows : undefined;
+  }, [mode, highlightsEnabled, config.leagueId]);
+
   const buildFullStatePayload = useCallback((): DisplayStatePayload => ({
     timerState: timerStateForPayloadRef.current,
     levels: config.levels,
@@ -86,6 +96,7 @@ export function useDisplayBridge({
     tournamentElapsed: computed.tournamentElapsed,
     tables: config.tables,
     showDealerBadges,
+    highlights,
     leagueName: computed.leagueDisplayData?.name,
     leagueStandings: computed.leagueDisplayData?.standings.slice(0, 10).map(({
       rank, name, points, corrections, qualified, wins, tournaments, liveStatus, livePlace, livePoints, rankChange,
@@ -96,7 +107,7 @@ export function useDisplayBridge({
     displayLayout: settings.displayLayout,
     branding: sanitizeBranding(settings.displayBranding),
     currency: config.currency,
-  }), [config, computed.colorUpMap, computed.activePlayerCount, computed.bubbleActive, lastHandActive, handForHandActive, computed.averageStack, computed.tournamentElapsed, showDealerBadges, computed.leagueDisplayData, sidePotData, settings.displayScreens, settings.displayRotationInterval, settings.displayLayout, settings.displayBranding]);
+  }), [config, highlights, computed.colorUpMap, computed.activePlayerCount, computed.bubbleActive, lastHandActive, handForHandActive, computed.averageStack, computed.tournamentElapsed, showDealerBadges, computed.leagueDisplayData, sidePotData, settings.displayScreens, settings.displayRotationInterval, settings.displayLayout, settings.displayBranding]);
 
   // Local TV window via BroadcastChannel
   const { tvWindowActive, openTVWindow, closeTVWindow } = useTVDisplay({

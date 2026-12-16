@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.14.1 · Handbuch
+# 7Mountain Poker 7.15.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -8,6 +8,7 @@
 - [Heimrunde mit acht Personen](#home-night)
 - [Turnierleitung am Spielabend](#director-guide)
 - [Monatsliga und Saisonfinale](#monthly-league)
+- [Spielerprofile, Rekorde und Rückblick](#career)
 - [Offline-Probe und Wiederanlauf](#offline-check)
 - [Blind-Struktur](#blind-structure)
 - [Spielerverwaltung](#player-management)
@@ -137,6 +138,28 @@ Bei zwei Qualifizierten und 500 Chips Bonus je Rang startet Platz eins mit 20.50
 ### 6. Den Rückblick öffnen
 
 Wähle im Rückblick das Jahr für Siege und Knockouts. Die Meisterhistorie berücksichtigt abgeschlossene Saisons und die Mindestteilnahme. Prüfe bei einem fehlenden Meister zuerst das Saisonende.
+
+<a id="career"></a>
+
+## 🏅 Spielerprofile, Rekorde und Rückblick
+
+Vergleiche zwei Spieler, zeige Saisonhighlights auf dem TV und teile den Abend per WhatsApp.
+
+### 1. Ein Profil öffnen
+
+Öffne im Menü Statistiken und wähle Profile oder tippe in der Tabelle auf einen Namen. Der Zeitraum gilt für die lokal gespeicherten Turniere, auch ohne Liga. In der Ligatabelle öffnet ein Name das Profil der gewählten Saison. Aktiviere dort Gesamte Liga für alle Spieltage. Verwende eindeutige Namen. Großschreibung und Leerzeichen am Rand spielen beim Vergleich keine Rolle.
+
+### 2. Verlauf und Duelle lesen
+
+Die letzten zehn Plätze beginnen mit dem neuesten. Klappe den Karriereverlauf auf, um Datum, Feldgröße und K. o. zu sehen. Wähle im direkten Duell einen Gegner. Spielen Lea und Tom dreimal gemeinsam und landet Lea zweimal vor Tom und einmal hinter ihm, steht es aus Leas Sicht 2 zu 1. Gleiche Plätze und erfasste direkte K. o. siehst du getrennt.
+
+### 3. Rekorde vergleichen und auf dem TV zeigen
+
+Öffne Rekorde in der Ligatabelle und wechsle zwischen gewählter Saison und gesamter Liga. Bei Gleichstand siehst du alle Namen. Starte ein Ligaturnier. Aktiviere unter Einstellungen → TV / Display die Saisonhighlights und öffne die TV-Anzeige mit Zusatzansichten. Sie zeigt bis zu drei Rekorde abgeschlossener Spieltage der aktiven Saison. Ohne aktive Saison zählt die gesamte Liga. Bei Gleichstand erscheint ein Name mit der Anzahl weiterer Rekordhalter.
+
+### 4. Den Abend teilen
+
+Öffne nach dem Speichern im Ergebnis oder in der Turnier-Historie den Rückblick zum Teilen. Prüfe Turniername, Datum, Teilnehmerzahl, Dauer, Podium und gegebenenfalls K. o. und Deal. Wähle im Teilen-Menü WhatsApp und den Chat. Fehlt das Menü, kopiere den Text und füge ihn selbst ein. Beträge, Notizen und Kassenbuch bleiben aus dem Text heraus.
 
 <a id="offline-check"></a>
 
@@ -346,7 +369,7 @@ Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster
 
 ### Rotierende Screens
 
-Je nach Layout und Daten wechseln bis zu neun Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.
+Je nach Layout und Daten wechseln bis zu zehn Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, optionale Saisonhighlights, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.
 
 ### Anzeige auf einem anderen Gerät
 
@@ -489,6 +512,10 @@ Wähle „Backup exportieren“ und suche die angezeigte JSON-Datei in deinen Do
 Öffne die App vor dem Spiel einmal online und warte, bis sie vollständig geladen ist. Teste danach den Start ohne Netz im selben Browser. Timer, Kasse und lokales TV laufen ohne Konto. Lade die Ansagen vorab unter „Datensicherung“.
 
 ## FAQ
+
+### Was zählt bei Serien und Rekorden?
+
+Serien zählen aufeinanderfolgende eigene Teilnahmen im gewählten Zeitraum. Wer gewinnt, einmal aussetzt und wieder gewinnt, hat zwei Siege in Folge. Für eine Serie im Geld zählt eine Platzprämie. Für Rekorde zählen auch Gäste und Streichergebnisse. Die Ligapunkte bleiben unverändert.
 
 ### Warum ändert sich die Anzeige beim Sprachwechsel?
 

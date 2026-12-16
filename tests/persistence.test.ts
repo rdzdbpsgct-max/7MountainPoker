@@ -49,9 +49,9 @@ describe('Default configs', () => {
     expect(s.autoAdvance).toBe(true);
   });
 
-  it('DEFAULT_DISPLAY_SCREENS contains all 7 screen IDs', () => {
-    expect(DEFAULT_DISPLAY_SCREENS).toHaveLength(7);
-    expect(DEFAULT_DISPLAY_SCREENS.every(s => s.enabled)).toBe(true);
+  it('DEFAULT_DISPLAY_SCREENS keeps the seven existing defaults and opts out of highlights', () => {
+    expect(DEFAULT_DISPLAY_SCREENS).toHaveLength(8);
+    expect(DEFAULT_DISPLAY_SCREENS.filter(s => !s.enabled)).toEqual([{ id: 'highlights', enabled: false }]);
     const ids = DEFAULT_DISPLAY_SCREENS.map(s => s.id);
     expect(ids).toContain('players');
     expect(ids).toContain('stats');

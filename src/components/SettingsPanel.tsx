@@ -277,16 +277,16 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
             {(DEFAULT_DISPLAY_SCREENS).map((screen) => {
               const userScreens = settings.displayScreens ?? DEFAULT_DISPLAY_SCREENS;
               const screenCfg = userScreens.find((s) => s.id === screen.id);
-              const isEnabled = screenCfg ? screenCfg.enabled : true;
+              const isEnabled = screenCfg?.enabled ?? screen.enabled;
               return (
-                <label key={screen.id} className="flex items-center justify-between cursor-pointer">
+                <label key={screen.id} className="min-h-11 flex items-center justify-between cursor-pointer">
                   <span className="text-sm text-gray-700 dark:text-gray-300">
                     {t(`display.screen.${screen.id}` as Parameters<typeof t>[0])}
                   </span>
                   <CheckBox
                     checked={isEnabled}
                     onChange={() => {
-                      const current = settings.displayScreens ?? DEFAULT_DISPLAY_SCREENS.map((s) => ({ ...s }));
+                      const current = DEFAULT_DISPLAY_SCREENS.map(s => userScreens.find(u => u.id === s.id) ?? s);
                       const updated = current.map((s) =>
                         s.id === screen.id ? { ...s, enabled: !s.enabled } : s,
                       );

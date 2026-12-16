@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.14.1 · User guide
+# 7Mountain Poker 7.15.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -8,6 +8,7 @@ Open Help & Guide using the question mark or the menu. Search the guide or the F
 - [Home game for eight](#home-night)
 - [Running a tournament](#director-guide)
 - [Monthly league and season final](#monthly-league)
+- [Player profiles, records and recaps](#career)
 - [Offline rehearsal and recovery](#offline-check)
 - [Blind Structure](#blind-structure)
 - [Player Management](#player-management)
@@ -137,6 +138,28 @@ With two qualifiers, a 500-chip bonus per rank and a starting stack of 20,000, f
 ### 6. Review past seasons
 
 Select a year to review wins and knockouts. The champions list uses completed seasons and minimum participation. If a champion is missing, check the season end date first.
+
+<a id="career"></a>
+
+## 🏅 Player profiles, records and recaps
+
+Compare two players, show season highlights on TV and share a recap via WhatsApp.
+
+### 1. Open a profile
+
+Open Statistics in the menu and choose Profiles or tap a name in the table. The selected period covers locally saved tournaments, including games outside a league. In league standings, tap a name to open the selected season. Enable All league games to include every game day. Use distinct names. Comparisons ignore letter case and surrounding spaces.
+
+### 2. Review results and duels
+
+The last ten finishes start with the most recent. Expand career history for dates, field sizes and KOs. Select an opponent in the duel. If Lea plays Tom three times and finishes ahead twice and behind once, Lea leads 2 to 1. Ties and recorded direct eliminations appear separately.
+
+### 3. Compare records and show them on TV
+
+Open Records in league standings and switch between the selected season and all league games. Ties list every holder. Start a league game. Enable Season highlights under Settings → TV / Display and open a TV layout with secondary screens. It shows up to three records from completed games in the active season. Without an active season it uses all league games. Ties show one name and the number of other holders.
+
+### 4. Share a recap
+
+Once the result is saved, open Share a game recap in the results or Tournament History. Check the tournament name, date, player count, duration, podium and any KO leaders or deal. Choose WhatsApp and a chat from the share menu. If the menu is unavailable, copy and paste the text. Amounts, notes and the ledger stay out of the recap.
 
 <a id="offline-check"></a>
 
@@ -346,7 +369,7 @@ In the game, open 📡 “Share / Display” and choose “Open second window”
 
 ### Rotating Screens
 
-Depending on layout and available data, up to nine screens rotate through players, stats, payouts, blinds, chips, seating, league, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.
+Depending on layout and available data, up to ten screens rotate through players, stats, payouts, blinds, chips, seating, league, optional season highlights, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.
 
 ### Display on another device
 
@@ -489,6 +512,10 @@ Choose “Export backup” and locate the named JSON file in your downloads befo
 Open the app online before the game and let it finish loading. Test an offline launch in the same browser. The timer, cash box and local TV work without an account. Download voice announcements in advance under “Data backup”.
 
 ## FAQ
+
+### What counts towards streaks and records?
+
+Streaks count consecutive appearances in the selected period. Win, skip a game and win again for a two-game winning streak. A cash streak requires a placement payout. Records include guests and dropped results. League points stay unchanged.
 
 ### What changes when I switch language?
 

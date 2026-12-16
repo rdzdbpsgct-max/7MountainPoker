@@ -1,6 +1,6 @@
 # Testplan — 7Mountain Poker Timer
 
-## Abnahme 7.14.1
+## Abnahme 7.15.0
 
 Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
 
@@ -11,8 +11,10 @@ npm run build
 npm run test:e2e:cross -- --workers=3 --retries=0
 ```
 
-- 1.633 Tests in 40 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
-- 78 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- 1.646 Tests in 41 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 81 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- [Profiltests](tests/career.test.ts) prüfen u. a. Pausen, geteilte Rekorde, direkte K. o., private Felder und die TV-Auswahl. [Browserabläufe](e2e/career.spec.ts) vergleichen Saison und Liga bei 390 Pixel Breite, zeigen die TV-Ansicht und vergleichen die Vorschau mit der simulierten Systemfreigabe. Danach öffnen sie das englische Profil ohne Liga.
+- Auf dem eigenen Handy bei Bedarf den Rückblick öffnen, die Namen prüfen, das Teilen-Menü aufrufen und abbrechen. Bei fehlender Freigabe die Kopierfunktion prüfen.
 - Vor Ort offen bleiben reale Geräte, Druckausgabe, Ton und externe Kopplung. [Checkliste](docs/ausbauplan-7.10.md#manuelle-checkliste-vor-einem-wichtigen-turnier).
 
 ## Historischer Testplan für 6.9.2

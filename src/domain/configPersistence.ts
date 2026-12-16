@@ -74,6 +74,7 @@ export const DEFAULT_DISPLAY_SCREENS: DisplayScreenConfig[] = [
   { id: 'chips', enabled: true },
   { id: 'seating', enabled: true },
   { id: 'league', enabled: true },
+  { id: 'highlights', enabled: false },
 ];
 
 /** Default rotation interval for TV Display Mode in seconds. */

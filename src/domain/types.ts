@@ -183,7 +183,8 @@ export type DisplayScreenId =
   | 'schedule'
   | 'chips'
   | 'seating'
-  | 'league';
+  | 'league'
+  | 'highlights';
 
 export interface DisplayScreenConfig {
   id: DisplayScreenId;
