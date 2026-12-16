@@ -1,9 +1,10 @@
 import { CareerProfile } from './CareerProfile';
+import { StatsCurrency } from './StatsCurrency';
 import { RecordBook } from './RecordBook';
 import { useDialogA11y } from '../hooks/useDialogA11y';
-import { CURRENCY_SYMBOLS } from '../domain/types';
+import { CURRENCY_SYMBOLS, type Currency } from '../domain/types';
 import { useState, useMemo } from 'react';
-import { calendarDate, careerDays, moneyDigits, computePlayerStats, computePlayerTrends } from '../domain/logic';
+import { calendarDate, careerDays, cents, fromCents, historyByCurrency, moneyDigits, computePlayerStats, computePlayerTrends } from '../domain/logic';
 import { getCached } from '../domain/storage';
 import type { TournamentResult, PlayerStat } from '../domain/types';
 import { useTranslation } from '../i18n';
@@ -24,15 +25,14 @@ type ChartType = 'cumulative' | 'roi' | 'cash';
 // SVG chart primitives (matching LeagueCharts pattern)
 // ---------------------------------------------------------------------------
 
-const CHART_W = 800;
-const CHART_H = 300;
-const PAD = { top: 20, right: 20, bottom: 32, left: 56 };
-const INNER_W = CHART_W - PAD.left - PAD.right;
+const CHART_H = 244;
+const PAD = { top: 20, right: 24, bottom: 32, left: 78 };
 const INNER_H = CHART_H - PAD.top - PAD.bottom;
 
-function scaleX(i: number, count: number): number {
-  if (count <= 1) return PAD.left + INNER_W / 2;
-  return PAD.left + (i / (count - 1)) * INNER_W;
+function scaleX(i: number, count: number, width: number): number {
+  const innerWidth = width - PAD.left - PAD.right;
+  if (count <= 1) return PAD.left + innerWidth / 2;
+  return PAD.left + (i / (count - 1)) * innerWidth;
 }
 
 function scaleY(value: number, min: number, max: number): number {
@@ -71,13 +71,15 @@ export function StatsDashboard({ onClose }: Props) {
   const [profile, setProfile] = useState('');
   const [activeTab, setActiveTab] = useState<'table' | 'profiles' | 'trends'>('table');
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all');
-  const [selectedPlayers, setSelectedPlayers] = useState<Set<string>>(new Set());
+  const [selection, setSelection] = useState<Set<string>>();
+  const [chosenCurrency, setChosenCurrency] = useState<Currency>();
+  const [chartWidth, setChartWidth] = useState(340);
   const [chartType, setChartType] = useState<ChartType>('cumulative');
   const [sortKey, setSortKey] = useState<SortKey>('netBalance');
   const [sortAsc, setSortAsc] = useState(false);
 
   // Filter history by time
-  const filteredHistory = useMemo(() => {
+  const period = useMemo(() => {
     switch (timeFilter) {
       case 'last10': return history.slice(0, 10);
       case 'last20': return history.slice(0, 20);
@@ -89,31 +91,34 @@ export function StatsDashboard({ onClose }: Props) {
     }
   }, [history, timeFilter]);
 
+  const groups = useMemo(() => historyByCurrency(period), [period]);
+  const currencies = [...groups.keys()];
+  const currency = chosenCurrency && groups.has(chosenCurrency) ? chosenCurrency : currencies[0] ?? 'EUR';
+  const filteredHistory = useMemo(() => groups.get(currency) ?? [], [groups, currency]);
   const stats = useMemo(() => computePlayerStats(filteredHistory), [filteredHistory]);
 
-  const days = useMemo(() => careerDays(filteredHistory), [filteredHistory]);
-  const names = useMemo(() => stats.map(p => p.name).sort((a, b) => a.localeCompare(b, language)), [stats, language]);
-  const person = names.includes(profile) ? profile : names[0];
+  // Sporting records span all currencies in the selected time window.
+  const days = useMemo(() => careerDays(period), [period]);
+  const names = useMemo(() => {
+    const people = new Map<string, string>();
+    for (const result of period) for (const player of result.players) {
+      const key = player.name.trim().toLowerCase();
+      if (!people.has(key)) people.set(key, player.name.trim());
+    }
+    return [...people.values()].sort((a, b) => a.localeCompare(b, language));
+  }, [period, language]);
+  const person = names.find(name => name.toLowerCase() === profile.trim().toLowerCase()) ?? names[0];
 
   const sortedStats = useMemo(() =>
     [...stats].sort((a, b) => compareStats(a, b, sortKey, sortAsc)),
   [stats, sortKey, sortAsc]);
 
-  // Initialize selected players (top 5) once, as soon as stats are available.
-  // Render-phase state adjustment per https://react.dev/learn/you-might-not-need-an-effect
-  const [playersInitialized, setPlayersInitialized] = useState(false);
-  if (!playersInitialized && stats.length > 0) {
-    setPlayersInitialized(true);
-    setSelectedPlayers(new Set(stats.slice(0, 5).map(s => s.name)));
-  }
-
-  // Aggregate metrics
+  const selectedPlayers = useMemo(() => selection ?? new Set(stats.slice(0, 5).map(s => s.name)), [selection, stats]);
   const totalTournaments = filteredHistory.length;
-  const currencies = new Set(filteredHistory.map(r => r.currency ?? 'EUR'));
-  const symbol = currencies.size === 1 ? CURRENCY_SYMBOLS[filteredHistory[0]?.currency ?? 'EUR'] : '';
-  const totalProfit = sortedStats.reduce((sum, s) => sum + s.netBalance, 0);
+  const symbol = CURRENCY_SYMBOLS[currency];
+  const totalProfit = fromCents(stats.reduce((sum, s) => sum + cents(s.netBalance), 0));
   const avgRoi = sortedStats.length > 0
-    ? Math.round(sortedStats.reduce((sum, s) => sum + (s.totalCost > 0 ? ((s.totalPayout - s.totalCost) / s.totalCost) * 100 : 0), 0) / sortedStats.length)
+    ? Math.round(sortedStats.reduce((sum, s) => sum + (s.totalCost > 0 ? (s.netBalance / s.totalCost) * 100 : 0), 0) / sortedStats.length)
     : 0;
   const avgCashRate = sortedStats.length > 0
     ? Math.round(sortedStats.reduce((sum, s) => sum + (s.cashes / s.tournaments) * 100, 0) / sortedStats.length)
@@ -122,11 +127,12 @@ export function StatsDashboard({ onClose }: Props) {
   // Trend data for selected players
   const playerTrends = useMemo(() => {
     const map = new Map<string, ReturnType<typeof computePlayerTrends>>();
+    if (activeTab !== 'trends') return map;
     for (const name of selectedPlayers) {
       map.set(name, computePlayerTrends(filteredHistory, name));
     }
     return map;
-  }, [selectedPlayers, filteredHistory]);
+  }, [selectedPlayers, filteredHistory, activeTab]);
 
   // Player colors (stable by stats order)
   const playerColors = useMemo(() => {
@@ -135,71 +141,36 @@ export function StatsDashboard({ onClose }: Props) {
     return map;
   }, [stats]);
 
-  // Compute chart lines
-  const { lines, yMin, yMax, yLabel, formatY } = useMemo(() => {
+  // Every line shares the same tournament axis, including games on the same day.
+  const axis = useMemo(() => [...filteredHistory].sort((a, b) =>
+    calendarDate(a.date).getTime() - calendarDate(b.date).getTime()), [filteredHistory]);
+  const { lines, yMin, yMax } = useMemo(() => {
+    const positions = new Map(axis.map((r, i) => [r.id, i]));
     let min = 0;
-    let max = 1;
-    let label: string;
-    let fmt: (v: number) => string;
-
-    const allLines: { name: string; color: string; points: { x: number; y: number }[]; values: number[] }[] = [];
-
-    // Collect all data points to determine Y range
-    const allValues: number[] = [];
-    for (const [, trends] of playerTrends.entries()) {
-      const vals = trends.map(tp => {
-        if (chartType === 'cumulative') return tp.cumulativeProfit;
-        if (chartType === 'roi') return tp.roi;
-        return tp.cashed ? 1 : 0;
+    let max = chartType === 'cash' ? 1 : 0;
+    const series = [...playerTrends].map(([name, trends]) => {
+      let cashes = 0;
+      const data = trends.map((tp, index) => {
+        if (tp.cashed) cashes++;
+        const value = chartType === 'cash' ? cashes / (index + 1)
+          : chartType === 'roi' ? tp.roi : tp.cumulativeProfit;
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+        return { x: scaleX(positions.get(tp.tournamentId)!, axis.length, chartWidth), value, date: tp.date };
       });
-      allValues.push(...vals);
-    }
-
-    if (chartType === 'cumulative') {
-      label = t('dashboard.cumulativeProfit' as Parameters<typeof t>[0]);
-      fmt = (v: number) => `${v >= 0 ? '+' : ''}${v}`;
-    } else if (chartType === 'roi') {
-      label = t('dashboard.roiTrend' as Parameters<typeof t>[0]);
-      fmt = (v: number) => `${v}%`;
-    } else {
-      label = t('dashboard.cashTrend' as Parameters<typeof t>[0]);
-      fmt = (v: number) => `${Math.round(v * 100)}%`;
-    }
-
-    if (allValues.length > 0) {
-      min = Math.min(...allValues);
-      max = Math.max(...allValues);
-    }
-
-    // For cash rate, compute running average
-    const range = max - min || 1;
-    const yMinPad = min - range * 0.05;
-    const yMaxPad = max + range * 0.05;
-
-    for (const [name, trends] of playerTrends.entries()) {
-      const color = playerColors.get(name) ?? CHART_COLORS[0]!;
-      const count = trends.length;
-      const pts: { x: number; y: number }[] = [];
-      const vals: number[] = [];
-
-      for (let i = 0; i < count; i++) {
-        const tp = trends[i]!;
-        let val: number;
-        if (chartType === 'cumulative') val = tp.cumulativeProfit;
-        else if (chartType === 'roi') val = tp.roi;
-        else {
-          // Running cash rate
-          const cashedSoFar = trends.slice(0, i + 1).filter(t => t.cashed).length;
-          val = cashedSoFar / (i + 1);
-        }
-        vals.push(val);
-        pts.push({ x: scaleX(i, count), y: scaleY(val, yMinPad, yMaxPad) });
-      }
-      allLines.push({ name, color, points: pts, values: vals });
-    }
-
-    return { lines: allLines, yMin: yMinPad, yMax: yMaxPad, yLabel: label, formatY: fmt };
-  }, [playerTrends, chartType, playerColors, t]);
+      return { name, color: playerColors.get(name) ?? CHART_COLORS[0]!, data };
+    });
+    if (min === max) { min = -1; max = 1; }
+    const lines = series.map(({ name, color, data }) => ({ name, color,
+      points: data.map(point => ({ ...point, y: scaleY(point.value, min, max) })),
+    }));
+    return { lines, yMin: min, yMax: max };
+  }, [axis, playerTrends, chartType, playerColors, chartWidth]);
+  const yLabel = chartType === 'cumulative' ? t('dashboard.cumulativeProfit') + ' · ' + currency
+    : t(chartType === 'roi' ? 'dashboard.roiTrend' : 'dashboard.cashTrend');
+  const formatY = (value: number) => chartType === 'cumulative'
+    ? value.toLocaleString(language, { maximumFractionDigits: 2, signDisplay: 'exceptZero' })
+    : (value * (chartType === 'cash' ? 100 : 1)).toLocaleString(language, { maximumFractionDigits: 1 }) + '%';
 
   // Y-axis ticks
   const yTicks = useMemo(() => {
@@ -212,23 +183,20 @@ export function StatsDashboard({ onClose }: Props) {
     return ticks;
   }, [yMin, yMax]);
 
-  // All unique date labels from trends
   const dateLabels = useMemo(() => {
-    const dates = new Set<string>();
-    for (const trends of playerTrends.values()) {
-      for (const tp of trends) dates.add(tp.date);
-    }
     const format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'numeric' });
-    return [...dates].sort().map(d => format.format(calendarDate(d)));
-  }, [playerTrends, language]);
+    const count = Math.min(axis.length, Math.max(2, Math.floor((chartWidth - PAD.left - PAD.right) / 58) + 1));
+    return Array.from({ length: count }, (_, i) => {
+      const index = Math.round(i * (axis.length - 1) / Math.max(1, count - 1));
+      return { index, label: format.format(calendarDate(axis[index]!.date)) };
+    });
+  }, [axis, language, chartWidth]);
 
   const togglePlayer = (name: string) => {
-    setSelectedPlayers(prev => {
-      const next = new Set(prev);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
-      return next;
-    });
+    const next = new Set(selectedPlayers);
+    if (next.has(name)) next.delete(name);
+    else next.add(name);
+    setSelection(next);
   };
 
   const handleSort = (key: SortKey) => {
@@ -283,12 +251,13 @@ export function StatsDashboard({ onClose }: Props) {
           ) : (
             <>
               {/* Time filter */}
-              <div className="flex gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-lg p-0.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-lg p-0.5">
                 {timeFilters.map(f => (
                   <button
                     key={f.key}
-                    onClick={() => setTimeFilter(f.key)}
-                    className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
+                    aria-pressed={timeFilter === f.key}
+                    onClick={() => { setTimeFilter(f.key); setSelection(undefined); }}
+                    className={`min-h-11 px-1 py-1 rounded-md text-xs font-medium transition-colors ${
                       timeFilter === f.key
                         ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
                         : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -299,7 +268,13 @@ export function StatsDashboard({ onClose }: Props) {
                 ))}
               </div>
 
-              {/* Metric cards */}
+              {activeTab === 'profiles' && currencies.length > 1
+                ? <p className="text-sm text-gray-700 dark:text-gray-200">{t('quality.allProfiles')}</p>
+                : <StatsCurrency options={currencies} currency={currency} onChange={value => {
+                  setChosenCurrency(value);
+                  setSelection(undefined);
+                }} />}
+              {activeTab !== 'profiles' && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { label: t('dashboard.tournaments' as Parameters<typeof t>[0]), value: String(totalTournaments) },
@@ -308,11 +283,11 @@ export function StatsDashboard({ onClose }: Props) {
                   { label: t('dashboard.cashRate' as Parameters<typeof t>[0]), value: `${avgCashRate}%` },
                 ].map(card => (
                   <div key={card.label} className="bg-gray-100/80 dark:bg-gray-800/40 rounded-xl p-3 text-center">
-                    <div className="text-lg font-bold text-gray-900 dark:text-white">{card.value}</div>
+                    <div className="text-lg break-words font-bold text-gray-900 dark:text-white">{card.value}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">{card.label}</div>
                   </div>
                 ))}
-              </div>
+              </div>)}
 
               {/* Tab bar */}
               <div className="flex gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-lg p-0.5">
@@ -355,10 +330,11 @@ export function StatsDashboard({ onClose }: Props) {
                           <th
                             key={key}
                             className="px-2 py-2 font-medium cursor-pointer hover:text-gray-700 dark:hover:text-gray-200 select-none whitespace-nowrap"
-                            onClick={() => handleSort(key)}
                             aria-sort={sortKey === key ? (sortAsc ? 'ascending' : 'descending') : undefined}
                           >
-                            {label}{sortIndicator(key)}
+                            <button className="min-h-11 min-w-11" onClick={() => handleSort(key)}>
+                              {label}{sortIndicator(key)}
+                            </button>
                           </th>
                         ))}
                       </tr>
@@ -402,8 +378,8 @@ export function StatsDashboard({ onClose }: Props) {
                     {chartTabs.map(tab => (
                       <button
                         key={tab.key}
-                        onClick={() => setChartType(tab.key)}
-                        className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        aria-pressed={chartType === tab.key} onClick={() => setChartType(tab.key)}
+                        className={`flex-1 min-h-11 min-w-0 break-words px-1 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                           chartType === tab.key
                             ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
                             : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -416,24 +392,32 @@ export function StatsDashboard({ onClose }: Props) {
 
                   {/* SVG Chart */}
                   {selectedPlayers.size > 0 ? (
-                    <div className="overflow-x-auto">
+                    <div ref={node => {
+                      if (!node || typeof ResizeObserver === 'undefined') return;
+                      const observer = new ResizeObserver(([entry]) => {
+                        if (entry?.contentRect.width) setChartWidth(Math.round(entry.contentRect.width));
+                      });
+                      observer.observe(node);
+                      return () => observer.disconnect();
+                    }}>
+                      <p className="text-sm text-gray-700 dark:text-gray-200">{yLabel}</p>
                       <svg
-                        viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+                        role="img" aria-label={yLabel} data-testid="stats-chart"
+                        viewBox={`0 0 ${chartWidth} ${CHART_H}`}
                         className="w-full max-w-full"
-                        style={{ minWidth: 400 }}
                       >
                         {/* Grid lines */}
                         {yTicks.map((tick, i) => (
                           <g key={i}>
                             <line
                               x1={PAD.left} y1={tick.y}
-                              x2={CHART_W - PAD.right} y2={tick.y}
+                              x2={chartWidth - PAD.right} y2={tick.y}
                               stroke="currentColor" strokeOpacity={0.1} strokeDasharray="4 4"
                             />
                             <text
                               x={PAD.left - 6} y={tick.y + 3}
-                              textAnchor="end" fontSize={9}
-                              className="fill-gray-400 dark:fill-gray-500"
+                              textAnchor="end" fontSize={12}
+                              className="fill-gray-600 dark:fill-gray-300"
                             >
                               {formatY(tick.value)}
                             </text>
@@ -441,44 +425,25 @@ export function StatsDashboard({ onClose }: Props) {
                         ))}
 
                         {/* X-axis date labels */}
-                        {dateLabels.map((label, i) => {
-                          const step = Math.max(1, Math.ceil(dateLabels.length / 10));
-                          if (i % step !== 0 && i !== dateLabels.length - 1) return null;
-                          return (
-                            <text
-                              key={i}
-                              x={scaleX(i, dateLabels.length)}
-                              y={CHART_H - 6}
-                              textAnchor="middle" fontSize={8}
-                              className="fill-gray-400 dark:fill-gray-500"
-                            >
-                              {label}
-                            </text>
-                          );
-                        })}
-
-                        {/* Y-axis label */}
-                        <text
-                          x={12} y={PAD.top + INNER_H / 2}
-                          textAnchor="middle" fontSize={9}
-                          transform={`rotate(-90, 12, ${PAD.top + INNER_H / 2})`}
-                          className="fill-gray-400 dark:fill-gray-500"
-                        >
-                          {yLabel}
-                        </text>
+                        {dateLabels.map(({ label, index }) => (
+                          <text key={index} x={scaleX(index, axis.length, chartWidth)} y={CHART_H - 6}
+                            textAnchor="middle" fontSize={12} className="fill-gray-600 dark:fill-gray-300">
+                            {label}
+                          </text>
+                        ))}
 
                         {/* Zero line */}
                         {yMin < 0 && yMax > 0 && (
                           <line
                             x1={PAD.left} y1={scaleY(0, yMin, yMax)}
-                            x2={CHART_W - PAD.right} y2={scaleY(0, yMin, yMax)}
+                            x2={chartWidth - PAD.right} y2={scaleY(0, yMin, yMax)}
                             stroke="currentColor" strokeOpacity={0.3} strokeWidth={1}
                           />
                         )}
 
                         {/* Data lines */}
                         {lines.map(line => (
-                          <g key={line.name}>
+                          <g key={line.name} data-player={line.name}>
                             <polyline
                               points={buildPolyline(line.points)}
                               fill="none"
@@ -491,7 +456,9 @@ export function StatsDashboard({ onClose }: Props) {
                               <circle
                                 key={i} cx={pt.x} cy={pt.y} r={2.5}
                                 fill={line.color}
-                              />
+                              >
+                                <title>{line.name} · {calendarDate(pt.date).toLocaleDateString(language)} · {formatY(pt.value)}</title>
+                              </circle>
                             ))}
                           </g>
                         ))}
@@ -511,8 +478,8 @@ export function StatsDashboard({ onClose }: Props) {
                       return (
                         <button
                           key={s.name}
-                          onClick={() => togglePlayer(s.name)}
-                          className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-all border ${
+                          aria-pressed={active} onClick={() => togglePlayer(s.name)}
+                          className={`flex items-center min-h-11 max-w-full break-all gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-all border ${
                             active
                               ? 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 shadow-sm'
                               : 'bg-transparent border-gray-200 dark:border-gray-700/40 text-gray-500 dark:text-gray-400'

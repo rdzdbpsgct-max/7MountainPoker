@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.16.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.16.1-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1661%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1674%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -99,6 +99,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Saisonfinale und Meisterhistorie | Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte. |
 | Favoriten und mobile Turnierleitung | Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den nächsten Ligaspieltag mit der letzten Besetzung vorbereiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen. |
 | Turnierleitung | Lokales Kassenjournal mit Teilbeträgen, Storno, Belegen und Auszahlungen. Warteliste, Sitzkarten, Tischvorschau, Handfreigabe und private Entscheidungen. |
+| [Gewinnverlauf](docs/handbuch.de.md#career) | Statistik nach Währung filtern, Bilanz und ROI mit allen Einstiegen prüfen und mehrere Spieler je Turnier vergleichen. |
 | [Gerätewechsel](docs/handbuch.de.md#device-transfer) | Während des Spiels mit aktuellem Timer exportieren. Getrennte Anzeigen für bestätigte Sicherung, Probe und Import. Automatische Dateiprobe, optionaler Codevergleich und Gegenüberstellung von Gerät und Datei vor dem Ersetzen. |
 | [Offline-Prüfung](docs/handbuch.de.md#offline-check) | App-Dateien und lokalen Speicher prüfen. Für vollständige Bereitschaft auch das aktive Sprachpaket und den lokalen TV-Kanal testen. |
 | Abrechnung & Kasse | Zahlungen, Kosten und Bountys je Einstieg. Kasse und Ligaspieltag verwenden dasselbe Ergebnis. |
@@ -120,7 +121,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Liga-Erstellung | Neues Liga-Erstellungs-Modal: Name, flexibles Punktesystem (Plätze 1–N, Punkte frei konfigurierbar), Vorlagen (Standard, Einfach, Top 10), Ranking-Algorithmus direkt bei Erstellung wählbar |
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
 | Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
-| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 17 Kapiteln, 52 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
+| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 17 Kapiteln, 53 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
 | Sprache und Ausgabe | Standardfarben, Beträge, Kalenderdaten und PDF folgen der App-Sprache. Die gewählte Währung bleibt erhalten. Ergebnis-CSV mit Dezimalpunkt. |
 | Fernsteuerung | Einmalige Einladung für Steuerung, Kasse oder Zuschauer. Kurzcode am Hauptgerät bestätigen und Geräte einzeln trennen. |
 | Turnier-Serien | Serien-Management mit 3 Ranking-Modi (Punkte, Best-N, Durchschnitt), Standings, JSON Import/Export |
@@ -240,6 +241,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | League extras & TV branding | Drop results (best N count), qualification spots "Q", badges & nemesis, club logo/tagline/sponsor slide on TV, burn-in protection, paste player list, starting-stack split, final-table redraw |
 | Large fields | 48 starting seats, optionally 96. Automatic tables of eight for 21 or more players or a custom layout. Search, table filters and keyboard navigation. |
 | Tournament director | Local ledger with partial payments, linked reversals, receipts and payouts. Waiting list, seat cards, move previews, hand confirmations and private rulings. |
+| [Profit chart](docs/manual.en.md#career) | Filter statistics by currency, review balances and ROI including every entry and compare players by tournament. |
 | [Moving devices](docs/manual.en.md#device-transfer) | Export the current timer during play. Separate indicators for confirmed backup, trial and import. Automatic restore trial, optional code comparison and side-by-side review before replacing data. |
 | [Offline check](docs/manual.en.md#offline-check) | Verify app files and local storage. Full readiness also checks the active voice pack and local TV channel. |
 | Settle-up & cash box | Payments, costs and bounties per entry. The cash box and league use the same result. Transfers account for amounts already paid. |
@@ -262,7 +264,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | League Creation | New league creation modal: name, flexible point system (places 1–N, fully configurable), presets (Standard, Simple, Top 10), ranking algorithm selectable at creation |
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
 | Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
-| Help Center | [User guide](docs/manual.en.md) with 17 chapters, 52 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
+| Help Center | [User guide](docs/manual.en.md) with 17 chapters, 53 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
 | Language and exports | Stock colours, amounts, dates and PDF output follow the app language. The selected currency stays the same. Results CSV uses a decimal point. |
 | Remote Control | Single-use invitations for controller, cashier or viewer. Compare the short code on the host and revoke each device individually. |
 | Tournament Series | Series management with 3 ranking modes (points, best-N, average), standings, JSON import/export |
@@ -307,13 +309,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1661_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1674_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1661 Tests / Unit tests
+- **Vitest 5** — 1674 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -349,9 +351,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1661 Tests
+npm run test        # 1674 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 84 × Chromium + 84 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 86 × Chromium + 86 × WebKit
 ```
 
 ---
@@ -437,6 +439,7 @@ public/
   audio/de/             # 295 ElevenLabs MP3 Audiodateien (Deutsch, Stimme: Ava) — nicht im Precache, siehe voiceCache.ts
   audio/en/             # 295 ElevenLabs MP3 Audiodateien (Englisch)
 tests/
+  quality.test.ts       # Bilanz und Importprüfung / balances and import validation
   transfer.test.ts      # Gerätewechsel und Offline-Betrieb / device handover and offline checks
   career.test.ts        # Profile, Rekorde und Teilen / profiles, records and sharing
   logic.test.ts         # Domain-Logik / domain logic
@@ -450,13 +453,20 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1661 Tests (42 Testdateien / test files)
+                        # gesamt / total: 1674 Tests (43 Testdateien / test files)
 e2e/
+  quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
   career.spec.ts         # Ligazeiträume, TV und Teilen / league periods, TV and sharing
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.16.1 / Changes in 7.16.1
+
+Unter **Statistiken** kannst du die Währung wählen und die Tabelle per Tastatur sortieren. Im Diagramm steht jeder Punkt beim zugehörigen Turnier. Die Wiederherstellung prüft Zahlungen, Sitzplätze und Anzeigeeinstellungen. Bei älteren Sicherungen ohne Serienliste entscheidest du, ob Verknüpfungen zu fehlenden Turnieren entfernt werden dürfen.
+
+In **Statistics**, choose the currency and sort the table with the keyboard. Chart points line up by tournament. Restoring a backup checks payments, seats and display settings. If an older file omits series, you decide whether to unlink missing tournaments.
 
 ## Änderungen in 7.16.0 / Changes in 7.16.0
 

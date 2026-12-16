@@ -5,13 +5,14 @@ import { useTranslation } from '../i18n';
 
 interface Props {
   backup: FullBackup;
+  unlink: boolean;
   code: string;
   input: string;
   disabled: boolean;
   onInput: (value: string) => void;
 }
 
-export function RestorePreview({ backup, code, input, disabled, onInput }: Props) {
+export function RestorePreview({ backup, unlink, code, input, disabled, onInput }: Props) {
   const { t, language } = useTranslation();
   const local = createFullBackup(__APP_VERSION__);
   const here = summarizeBackup(local);
@@ -19,7 +20,7 @@ export function RestorePreview({ backup, code, input, disabled, onInput }: Props
   const missing = Array.isArray(backup.stores.audioMappings)
     ? backup.stores.audioMappings.filter(mapping => !hasAudioFile(mapping.audioFileId)).length : 0;
   const kept = ([['series', 'transfer.series'], ['events', 'transfer.events'], ['audioMappings', 'transfer.mappings']] as const)
-    .filter(([key]) => !(key in backup.stores)).map(([, label]) => t(label));
+    .filter(([key]) => !(key in backup.stores) && !(unlink && key === 'series')).map(([, label]) => t(label));
   return <>
     <h3 id="restore-title" tabIndex={-1} className="font-bold">{t('transfer.preview')}</h3>
     <p className="text-green-800 dark:text-green-300">{t('offline.trialPassed')}</p>

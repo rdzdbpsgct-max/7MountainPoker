@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.16.0 · User guide
+# 7Mountain Poker 7.16.1 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -148,7 +148,7 @@ Compare two players, show season highlights on TV and share a recap via WhatsApp
 
 ### 1. Open a profile
 
-Open Statistics in the menu and choose Profiles or tap a name in the table. The selected period covers locally saved tournaments, including games outside a league. In league standings, tap a name to open the selected season. Enable All league games to include every game day. Use distinct names. Comparisons ignore letter case and surrounding spaces.
+Open Statistics in the menu and choose Profiles or tap a name in the table. The selected period covers locally saved tournaments, including games outside a league. If you play in multiple currencies, choose one in the table, chart or history statistics. No conversion takes place. Profiles include all appearances in the period. In league standings, tap a name to open the selected season. Enable All league games to include every game day. Use distinct names. Comparisons ignore letter case and surrounding spaces.
 
 ### 2. Review results and duels
 
@@ -182,7 +182,7 @@ Transfer the JSON file privately. It contains names and payments in plain text. 
 
 ### 4. Back up, replace and verify
 
-Keep the safety copy enabled and download the existing data on the destination device. Check the download. Only the final confirmation replaces data. After reload, check the restored file, league and timer. Download the voice pack on the new device and check local services. Resume the tournament only on the destination device. Devices do not sync.
+Keep the safety copy enabled and download the existing data on the destination device. Check the download. If an older file omits series, your local series stay in place. The app counts links to tournaments missing from the new history and asks before removing those links. Cancel if unsure. Only the final confirmation replaces data. After reload, check the restored file, league and timer. Download the voice pack on the new device and check local services. Resume the tournament only on the destination device. Devices do not sync.
 
 <a id="offline-check"></a>
 
@@ -535,6 +535,10 @@ Choose “Export backup” and locate the named JSON file in your downloads befo
 Open the app online before the game and let it finish loading. Test an offline launch in the same browser. The timer, cash box and local TV work without an account. Download voice announcements in advance under “Data backup”.
 
 ## FAQ
+
+### How do I read the profit chart and ROI?
+
+In Statistics, choose a period and a currency if needed. The profit chart adds up recorded balances. Each point marks a tournament played. There is no point for a missed game. ROI compares the balance for one tournament with the full cost, including re-entries, rebuys, add-ons and bounties. Spending €20 and receiving €25 gives a €5 profit and 25% ROI.
 
 ### What does the file code mean?
 
