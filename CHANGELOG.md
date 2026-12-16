@@ -5,6 +5,15 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.16.0 — 16.12.2026 · Datensicherheit und Offline-Komfort / Data safety and offline readiness
+
+- [Gerätewechsel](docs/handbuch.de.md#device-transfer) mit aktuellem Timer beim Export während des Spiels, lokalem Vergleichscode und getrennter Übersicht für bestätigte Sicherung, erfolgreiche Probe und letzte Wiederherstellung.
+- Automatischer Test in einer separaten Datenbank vor der Importvorschau. Vergleich der lokalen Daten mit der Datei, optionale Vorab-Sicherung und abschließende Bestätigung. Bei abweichendem eingegebenem Code bleibt das Ersetzen gesperrt.
+- [Offline-Prüfung](docs/handbuch.de.md#offline-check) für App-Dateien, lokalen Speicher, Sprachpaket und TV-Kanal. Erneute Prüfung nach dem Sprachdownload.
+- Handbücher und App-Hilfe in beiden Sprachen aktualisiert. Bestehende Sicherungen im Format v1 bleiben lesbar.
+
+**English** · [Move to another device](docs/manual.en.md#device-transfer) with a current timer snapshot, a local comparison code and separate timestamps for confirmed backups, trials and restores. Imports run a test in a separate database before the side-by-side preview. A mismatched code blocks replacement. The [offline check](docs/manual.en.md#offline-check) checks the app files, storage, voice pack and local TV channel and runs again after a voice download. Both guides and in-app help are updated. Existing v1 backups remain supported.
+
 ## 7.15.0 — 16.12.2026 · Spielerprofile und Rekorde / Player profiles and records
 
 - [Spielerprofile](docs/handbuch.de.md#career) in Statistik und Liga mit Karriereverlauf, persönlichen Bestleistungen, Siegesserien, Geldserien und direkten Duellen.

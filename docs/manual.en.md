@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.15.0 · User guide
+# 7Mountain Poker 7.16.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -9,6 +9,7 @@ Open Help & Guide using the question mark or the menu. Search the guide or the F
 - [Running a tournament](#director-guide)
 - [Monthly league and season final](#monthly-league)
 - [Player profiles, records and recaps](#career)
+- [Moving devices and backup status](#device-transfer)
 - [Offline rehearsal and recovery](#offline-check)
 - [Blind Structure](#blind-structure)
 - [Player Management](#player-management)
@@ -161,6 +162,28 @@ Open Records in league standings and switch between the selected season and all 
 
 Once the result is saved, open Share a game recap in the results or Tournament History. Check the tournament name, date, player count, duration, podium and any KO leaders or deal. Choose WhatsApp and a chat from the share menu. If the menu is unavailable, copy and paste the text. Amounts, notes and the ledger stay out of the recap.
 
+<a id="device-transfer"></a>
+
+## 📁 Moving devices and backup status
+
+Move a running game from a phone to a laptop without an account or server.
+
+### 1. Take a current snapshot
+
+Pause the clock. Open Data backup from the phone menu or laptop header. Select Export backup. Exporting during play includes the current timer. Check that the JSON file is in Downloads, then confirm that you saved it. Leave the old device paused.
+
+### 2. Read the status
+
+The confirmed backup shows when the last file you confirmed saving was created. From version 7.16 the summary includes tournament, league and game day counts, whether a game snapshot is present and the file code when available. The last successful trial and last restore have separate timestamps. A trial may refer to a different file. A safety copy confirmed before restoring covers the previous data.
+
+### 3. Check the file on the destination
+
+Transfer the JSON file privately. It contains names and payments in plain text. Custom recordings stay on the old device. Open Data backup in setup in the intended browser profile and import the file. The app tests it in a separate database first. Check the date, version and the Here and File columns. Optionally enter the twelve-character code from the old device. If it differs, check the file before replacing data.
+
+### 4. Back up, replace and verify
+
+Keep the safety copy enabled and download the existing data on the destination device. Check the download. Only the final confirmation replaces data. After reload, check the restored file, league and timer. Download the voice pack on the new device and check local services. Resume the tournament only on the destination device. Devices do not sync.
+
 <a id="offline-check"></a>
 
 ## 💾 Offline rehearsal and recovery
@@ -169,7 +192,7 @@ Prepare the same browser and site address you will use at the table.
 
 ### 1. Before the game
 
-Let the app finish loading online. Select DE or EN and download that voice pack under Data backup. Check local storage and test an offline launch. Open a second display window for a connected monitor. A second host window may be blocked by the write lock.
+Let the app finish loading online. Select DE or EN and download that voice pack under Data backup. Select “Check local services”. “Ready for offline play” confirms the app files and a successful storage test. “Fully ready offline” also requires the voice pack and local TV channel. If installation is still in progress, reload setup after it finishes and check again. Then test an offline launch. Open a second display window for a connected monitor. A second host window may be blocked by the write lock.
 
 ### 2. Verify a backup
 
@@ -513,6 +536,14 @@ Open the app online before the game and let it finish loading. Test an offline l
 
 ## FAQ
 
+### What does the file code mean?
+
+The short code is calculated locally from the file contents to help compare files on two devices. A fresh export can have a different code. The code provides no encryption or proof of authenticity. Only open your own backups. If no code is available, check the date, version and contents.
+
+### How long is the offline check valid?
+
+The result applies at the time of the check to this site, browser profile and selected language. Check again after updates, after clearing browser data and before play. Test sound and TV on your actual devices. Pairing additional devices requires internet access.
+
 ### What counts towards streaks and records?
 
 Streaks count consecutive appearances in the selected period. Win, skip a game and win again for a two-game winning streak. A cash streak requires a placement payout. Records include guests and dropped results. League points stay unchanged.
@@ -547,7 +578,7 @@ Under Players, choose a limit of 20, 48 or 96 starting seats. You can put extra 
 
 ### How do I test a backup before playing?
 
-Choose Test a restore under Data safety and open the JSON file. The trial uses a separate database. The file contains private data. Store it securely and verify the import in the target profile before switching devices.
+Choose Test a restore under Data backup and open the JSON file. The trial uses a separate database. The file contains private data. Store it securely and verify the import in the target profile before switching devices.
 
 ### What does a backup contain?
 
@@ -559,7 +590,7 @@ The app checks the data and requests a download. Only your browser knows if it w
 
 ### How do I restore a backup safely?
 
-Choose “Import backup” and check the date and contents. Keep the option to save current data enabled and choose “Download current data”. Find the file before confirming the replacement. Skipping this step risks losing the current data.
+Choose “Import backup” in setup and check the date, contents and file code after the automatic trial. Keep the option to save current data enabled and choose “Download current data”. Find the file before confirming the replacement. Skipping this step risks losing the current data.
 
 ### What does the raw data warning mean?
 

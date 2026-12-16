@@ -220,6 +220,8 @@ export const AppHeader = memo(function AppHeader({
     } else {
       if (mode === 'setup') secondary.push({ key: 'templates', label: t('app.templates'), icon: '📄', onClick: onShowTemplates });
       secondary.push({ key: 'league', label: t('app.leagues'), icon: '🏆', onClick: toggleLeague });
+    }
+    if (mode !== 'game' || !tournamentFinished) {
       if (onShowBackup) secondary.push({ key: 'backup', label: t('backup.title'), icon: '💾', onClick: onShowBackup });
     }
     secondary.push({ key: 'help', label: t('help.title'), icon: '?', onClick: onShowHelp });
@@ -388,20 +390,20 @@ export const AppHeader = memo(function AppHeader({
               {t('app.leagues')} {!canUseLeagueMode ? ` ${String.fromCodePoint(0x1F512)}` : ''}
             </button>
 
-            {onShowBackup && (
-              <button
-                onClick={onShowBackup}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
-                aria-label={t('backup.title')}
-                title={t('backup.title')}
-                data-testid="header-backup"
-              data-tour="backup"
-              >
-                <span aria-hidden="true" className="block w-4 h-4 leading-4 text-sm">💾</span>
-              </button>
-            )}
-
           </>
+        )}
+
+        {!compact && onShowBackup && (mode !== 'game' || !tournamentFinished) && (
+          <button
+            onClick={onShowBackup}
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
+            aria-label={t('backup.title')}
+            title={t('backup.title')}
+            data-testid="header-backup"
+            data-tour="backup"
+          >
+            <span aria-hidden="true" className="block w-4 h-4 leading-4 text-sm">💾</span>
+          </button>
         )}
 
         {(compact || mode !== 'game') && (

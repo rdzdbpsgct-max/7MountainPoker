@@ -64,11 +64,18 @@ export function shouldRemindBackup(input: BackupReminderInput): boolean {
   return now - lastBackupAt >= BACKUP_REMINDER_DAYS * DAY_MS;
 }
 
+export function lastRestoreAt(): number | null {
+  const value = readNumber('poker-timer-last-restore');
+  return value !== null && value > 0 ? value : null;
+}
+
 export function shouldShowBackupReminder(historyCount: number, gameDayCount: number, now: number = Date.now()): boolean {
+  const restored = lastRestoreAt();
+  const saved = getLastBackupAt();
   return shouldRemindBackup({
     historyCount,
     gameDayCount,
-    lastBackupAt: getLastBackupAt(),
+    lastBackupAt: restored && saved && restored > saved ? null : saved,
     snoozedUntil: readNumber(BACKUP_SNOOZE_KEY),
     now,
   });

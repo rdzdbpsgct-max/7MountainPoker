@@ -2,11 +2,18 @@ import { useState } from 'react';
 import { warmVoiceCache } from '../domain/voiceCache';
 import { useTranslation } from '../i18n';
 
-export function OfflineVoiceButton() {
+interface Props {
+  disabled: boolean;
+  onStart: () => void;
+  onComplete: () => Promise<void>;
+}
+
+export function OfflineVoiceButton({ disabled, onStart, onComplete }: Props) {
   const { t, language } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   async function download() {
+    onStart();
     setBusy(true);
     setStatus(t('voice.loading'));
     try {
@@ -15,10 +22,10 @@ export function OfflineVoiceButton() {
       });
       if (!result || result.cached < result.total) setStatus(t('voice.failed'));
     } catch { setStatus(t('voice.failed')); }
-    finally { setBusy(false); }
+    finally { setBusy(false); await onComplete(); }
   }
   return <div className="text-sm text-gray-800 dark:text-gray-100">
-    <button className="min-h-11 underline" onClick={download} disabled={busy} data-testid="offline-voice">
+    <button className="min-h-11 underline" onClick={download} disabled={busy || disabled} data-testid="offline-voice">
       {t('voice.offline')}
     </button>
     <p role="status">{status}</p>

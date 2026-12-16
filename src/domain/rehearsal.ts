@@ -1,3 +1,4 @@
+import { probeApp } from './offline';
 import type { FullBackup } from './cloudExport';
 import { parseFullBackup } from './cloudExport';
 import { BACKUP_STORES } from './importValidation';
@@ -98,6 +99,9 @@ async function probeStorage() {
 }
 
 export async function probeLocalServices(language: Language) {
-  const [tv, voice, storage] = await Promise.all([probeChannel().catch(() => false), probeVoice(language).catch(() => false), probeStorage().catch(() => false)]);
-  return { tv, voice, storage };
+  const [app, tv, voice, storage] = await Promise.all([
+    probeApp().catch(() => false), probeChannel().catch(() => false),
+    probeVoice(language).catch(() => false), probeStorage().catch(() => false),
+  ]);
+  return { app, tv, voice, storage };
 }

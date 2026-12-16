@@ -1,9 +1,10 @@
+import { recordRestore } from './transfer';
 import { publicFields } from './desk';
 // Cloud Export — unified export module for tournament data.
 // Provides JSON, CSV, and share-ready formats for tournament results and league data.
 // All client-side — no server needed. Uses Web Share API or File System Access API.
 
-import type { TournamentResult, TournamentConfig } from './types';
+import type { TournamentResult, TournamentConfig, TournamentCheckpoint } from './types';
 import { formatResultAsCSV, formatResultAsText } from './tournament';
 import { getCached, replaceStores } from './storage';
 import { BACKUP_STORES, parseImportJSON, record, validBackupStores } from './importValidation';
@@ -120,8 +121,9 @@ export function createFullBackup(appVersion: string): FullBackup {
 /**
  * Export a full backup as a downloadable JSON file.
  */
-export function exportFullBackup(appVersion: string): ExportResult {
+export function exportFullBackup(appVersion: string, snapshot?: TournamentCheckpoint): ExportResult {
   const backup = createFullBackup(appVersion);
+  if (snapshot) backup.stores.checkpoint = snapshot;
   const date = backup._exportedAt.replace(/[:.]/g, '-');
   return {
     filename: `7mountain-poker-backup_${date}.json`,
@@ -161,11 +163,11 @@ export function requestBackupDownload(file: ExportResult) {
  * Restore all stores from a full backup.
  * Overwrites all existing data.
  */
-export async function restoreFullBackup(backup: FullBackup): Promise<void> {
+export async function restoreFullBackup(backup: FullBackup, code = ''): Promise<void> {
   const checked = parseFullBackup(JSON.stringify(backup));
   if (!checked) throw new Error('Invalid backup');
   await replaceStores(checked.stores);
-  try { localStorage.setItem('poker-timer-last-restore', String(Date.now())); } catch { /* optional metadata */ }
+  recordRestore(code);
 }
 
 /**

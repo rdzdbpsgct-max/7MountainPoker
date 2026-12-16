@@ -1295,7 +1295,7 @@ function App() {
       {/* Data backup & restore */}
       {modals.showDataBackup && (
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-          <DataBackupModal onClose={() => { modals.setShowDataBackup(false); setRecoveryDate(fallbackUpdatedAt()); }} />
+          <DataBackupModal inGame={mode === 'game'} snapshot={checkpoint.snapshot} onClose={() => { modals.setShowDataBackup(false); setRecoveryDate(fallbackUpdatedAt()); }} />
         </Suspense></SectionErrorBoundary>
       )}
 

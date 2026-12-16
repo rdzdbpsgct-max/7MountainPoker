@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.15.0 · Handbuch
+# 7Mountain Poker 7.16.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -9,6 +9,7 @@
 - [Turnierleitung am Spielabend](#director-guide)
 - [Monatsliga und Saisonfinale](#monthly-league)
 - [Spielerprofile, Rekorde und Rückblick](#career)
+- [Gerätewechsel und Sicherungsstand](#device-transfer)
 - [Offline-Probe und Wiederanlauf](#offline-check)
 - [Blind-Struktur](#blind-structure)
 - [Spielerverwaltung](#player-management)
@@ -161,6 +162,28 @@ Die letzten zehn Plätze beginnen mit dem neuesten. Klappe den Karriereverlauf a
 
 Öffne nach dem Speichern im Ergebnis oder in der Turnier-Historie den Rückblick zum Teilen. Prüfe Turniername, Datum, Teilnehmerzahl, Dauer, Podium und gegebenenfalls K. o. und Deal. Wähle im Teilen-Menü WhatsApp und den Chat. Fehlt das Menü, kopiere den Text und füge ihn selbst ein. Beträge, Notizen und Kassenbuch bleiben aus dem Text heraus.
 
+<a id="device-transfer"></a>
+
+## 📁 Gerätewechsel und Sicherungsstand
+
+Eine laufende Runde vom Handy auf einen Laptop übernehmen. Du brauchst weder ein Konto noch einen Server.
+
+### 1. Den aktuellen Stand mitnehmen
+
+Pausiere die Uhr. Öffne Datensicherung auf dem Handy über das Menü oder auf dem Laptop in der Kopfzeile. Wähle Backup exportieren. Der Export während des Spiels erfasst auch den aktuellen Timer. Prüfe, ob die JSON-Datei im Downloadordner liegt, und bestätige das Speichern. Lass das alte Gerät pausiert.
+
+### 2. Die Anzeigen unterscheiden
+
+Backup bestätigt zeigt die Erstellungszeit der zuletzt als gespeichert bestätigten Datei. Ab Version 7.16 siehst du dazu Turniere, Ligen, Spieltage, das Vorhandensein eines Spielstands und nach Möglichkeit den Dateicode. Die letzte erfolgreiche Probe und das letzte Einspielen haben eigene Zeitangaben. Eine Probe kann sich auf eine andere Datei beziehen. Bestätigst du vor dem Ersetzen eine Vorab-Sicherung, gehört sie zum vorherigen Stand.
+
+### 3. Datei am Ziel prüfen
+
+Übertrage die JSON-Datei privat. Sie enthält Namen und Zahlungen im Klartext. Eigene Tonaufnahmen bleiben auf dem alten Gerät. Öffne im gewünschten Browserprofil unter Datensicherung den Import im Setup. Die App prüft die Datei zuerst in einer getrennten Datenbank. Vergleiche Datum, Version und die Spalten Hier und Datei. Gib bei Bedarf den zwölfstelligen Code vom alten Gerät ein. Wenn er abweicht, prüfe die Datei vor dem Ersetzen.
+
+### 4. Sichern, ersetzen und kontrollieren
+
+Lass die Vorab-Sicherung aktiviert und lade die bisherigen Daten des Zielgeräts herunter. Prüfe den Download. Erst die letzte Bestätigung ersetzt die Daten. Kontrolliere nach dem Neuladen die eingespielte Datei, die Liga und die Uhr. Lade das Sprachpaket am Ziel und prüfe den lokalen Betrieb. Setze das Turnier nur auf dem Zielgerät fort. Die Geräte synchronisieren sich nicht.
+
 <a id="offline-check"></a>
 
 ## 💾 Offline-Probe und Wiederanlauf
@@ -169,7 +192,7 @@ Bereite genau den Browser und die Adresse vor, die du am Tisch nutzt.
 
 ### 1. Vor dem Abend
 
-Lade die App online vollständig. Wähle DE oder EN und lade unter Datensicherung die Ansagen für diese Sprache. Prüfe den lokalen Speicher und teste den Start ohne Netz. Öffne für einen angeschlossenen Monitor ein zweites Anzeigefenster. Ein weiteres Hauptfenster kann wegen der Schreibsperre blockiert sein.
+Lade die App online vollständig. Wähle DE oder EN und lade unter Datensicherung die Ansagen für diese Sprache. Wähle „Lokalen Betrieb prüfen“. „Turnier offline bereit“ bestätigt App-Dateien und einen erfolgreichen Speichertest. „Vollständig offline bereit“ erfordert zusätzlich das Sprachpaket und den lokalen TV-Kanal. Falls die Installation noch läuft, lade das Setup nach Abschluss neu und prüfe erneut. Teste anschließend den Start ohne Netz. Öffne für einen angeschlossenen Monitor ein zweites Anzeigefenster. Ein weiteres Hauptfenster kann wegen der Schreibsperre blockiert sein.
 
 ### 2. Die Sicherung prüfen
 
@@ -513,6 +536,14 @@ Wähle „Backup exportieren“ und suche die angezeigte JSON-Datei in deinen Do
 
 ## FAQ
 
+### Was sagt der Dateicode aus?
+
+Der Kurzcode wird lokal aus dem Dateiinhalt berechnet. Er hilft beim Vergleich der Geräte. Auch eine neu erzeugte Sicherung kann einen anderen Code haben. Der Code schützt die Datei weder vor Einsicht noch vor Manipulation. Öffne nur eigene Sicherungen. Fehlt der Code, prüfe Datum, Version und Umfang.
+
+### Wie lange gilt die Offline-Prüfung?
+
+Die Anzeige gilt zum Prüfzeitpunkt für diese Webadresse, dieses Browserprofil und die gewählte Sprache. Prüfe nach einem Update, nach dem Löschen von Browserdaten und vor dem Spiel erneut. Teste Ton und TV am echten Gerät. Die Kopplung weiterer Geräte benötigt Internet.
+
 ### Was zählt bei Serien und Rekorden?
 
 Serien zählen aufeinanderfolgende eigene Teilnahmen im gewählten Zeitraum. Wer gewinnt, einmal aussetzt und wieder gewinnt, hat zwei Siege in Folge. Für eine Serie im Geld zählt eine Platzprämie. Für Rekorde zählen auch Gäste und Streichergebnisse. Die Ligapunkte bleiben unverändert.
@@ -559,7 +590,7 @@ Die App kann den Download anfordern und die Daten prüfen. Ob die Datei gespeich
 
 ### Wie spiele ich ein Backup sicher ein?
 
-Öffne „Backup importieren“ und prüfe Datum und Umfang. Lass die Vorab-Sicherung aktiviert und wähle „Aktuelle Daten herunterladen“. Prüfe, ob die Datei vorliegt, bevor du das Ersetzen bestätigst. Ohne Vorab-Sicherung kannst du die bisherigen Daten verlieren.
+Öffne „Backup importieren“ im Setup und prüfe nach der automatischen Probe Datum, Umfang und Dateicode. Lass die Vorab-Sicherung aktiviert und wähle „Aktuelle Daten herunterladen“. Prüfe, ob die Datei vorliegt, bevor du das Ersetzen bestätigst. Ohne Vorab-Sicherung kannst du die bisherigen Daten verlieren.
 
 ### Was bedeutet der Hinweis auf Rohdaten?
 
