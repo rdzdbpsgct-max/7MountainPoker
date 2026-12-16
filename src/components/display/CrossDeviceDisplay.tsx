@@ -274,6 +274,7 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
         tables={state.tables}
         showDealerBadges={state.showDealerBadges}
         leagueName={state.leagueName}
+        highlights={state.highlights}
         leagueStandings={state.leagueStandings}
         sidePotData={state.sidePotData}
         displayScreens={state.displayScreens}

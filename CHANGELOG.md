@@ -5,6 +5,15 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.15.0 — 16.12.2026 · Spielerprofile und Rekorde / Player profiles and records
+
+- [Spielerprofile](docs/handbuch.de.md#career) in Statistik und Liga mit Karriereverlauf, persönlichen Bestleistungen, Siegesserien, Geldserien und direkten Duellen.
+- Rekorde für die gewählte Saison oder alle Ligaspiele mit allen Rekordhaltern. Die optionale TV-Ansicht zeigt bis zu drei sportliche Rekorde aus abgeschlossenen Spieltagen.
+- Rückblick im Ergebnis und in der Historie mit Vorschau, Textkopie und Systemfreigabe, etwa für WhatsApp. Beträge und Notizen bleiben privat.
+- Die Auswertungen nutzen vorhandene lokale Daten. Die Hilfe und beide Handbücher erklären Zählweise und Freigabe.
+
+**English** · [Player profiles](docs/manual.en.md#career) in Statistics and league standings show career history, personal bests, winning and cash streaks and direct duels. Compare season and all-time records, including ties. An optional TV screen shows up to three sporting records from completed games. Preview the recap in results or history and copy or share it through the system menu, including WhatsApp where available. Amounts and notes stay private. All calculations use existing local data.
+
 ## 7.14.1 — 16.12.2026 · Handbuch und Sprachen / User guide and languages
 
 - [Handbuch](docs/handbuch.de.md) und App-Hilfe mit 15 Kapiteln, 49 Fragen und 14 Tastenkürzeln. Neue Beispiele für Heimrunde, Turnierleitung, Monatsliga mit Finale und Offline-Probe.

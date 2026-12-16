@@ -18,6 +18,7 @@ import { LoadingFallback } from './LoadingFallback';
 import { SectionErrorBoundary } from './ErrorBoundary';
 import { LeagueCreationModal } from './LeagueCreationModal';
 
+const RecordBook = lazy(() => import('./RecordBook').then(m => ({ default: m.RecordBook })));
 const Championship = lazy(() => import('./Championship').then(m => ({ default: m.Championship })));
 const LeagueStandingsTable = lazy(() => import('./LeagueStandingsTable').then((m) => ({ default: m.LeagueStandingsTable })));
 const LeagueGameDays = lazy(() => import('./LeagueGameDays').then((m) => ({ default: m.LeagueGameDays })));
@@ -374,7 +375,12 @@ export function LeagueView({ onStartTournament }: Props) {
                 {gameDays.length > 0 && <Championship key={selectedLeague.id + ':' + seasonFilter}
                   league={selectedLeague} days={gameDays} all={loadGameDaysForLeague(selectedLeague.id)}
                   onDraft={finalDraft => onStartTournament(selectedLeague.id, { finalDraft })} />}
+                {(gameDays.length > 0 || seasonFilter !== 'all') && (
+                  <RecordBook key={selectedLeague.id + ':' + seasonFilter + ':records'} days={gameDays}
+                    all={seasonFilter === 'all' ? undefined : loadGameDaysForLeague(selectedLeague.id)} />
+                )}
                 <LeagueStandingsTable
+                  allDays={seasonFilter === 'all' ? undefined : loadGameDaysForLeague(selectedLeague.id)}
                   league={selectedLeague}
                   standings={standings}
                   gameDays={gameDays}

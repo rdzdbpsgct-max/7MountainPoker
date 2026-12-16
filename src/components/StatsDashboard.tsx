@@ -1,6 +1,9 @@
+import { CareerProfile } from './CareerProfile';
+import { RecordBook } from './RecordBook';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useState, useMemo } from 'react';
-import { moneyDigits, computePlayerStats, computePlayerTrends } from '../domain/logic';
+import { calendarDate, careerDays, moneyDigits, computePlayerStats, computePlayerTrends } from '../domain/logic';
 import { getCached } from '../domain/storage';
 import type { TournamentResult, PlayerStat } from '../domain/types';
 import { useTranslation } from '../i18n';
@@ -41,11 +44,6 @@ function buildPolyline(points: { x: number; y: number }[]): string {
   return points.map((p) => `${p.x},${p.y}`).join(' ');
 }
 
-function shortDate(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getDate()}.${d.getMonth() + 1}`;
-}
-
 // ---------------------------------------------------------------------------
 // Sort helpers
 // ---------------------------------------------------------------------------
@@ -66,10 +64,12 @@ export function StatsDashboard({ onClose }: Props) {
 
   const history = useMemo(() => {
     const h = getCached('history') as TournamentResult[] | null;
-    return (h || []).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return [...(h || [])].sort((a, b) => calendarDate(b.date).getTime() - calendarDate(a.date).getTime());
   }, []);
 
-  const [activeTab, setActiveTab] = useState<'table' | 'trends'>('table');
+  const dialogRef = useDialogA11y(onClose);
+  const [profile, setProfile] = useState('');
+  const [activeTab, setActiveTab] = useState<'table' | 'profiles' | 'trends'>('table');
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all');
   const [selectedPlayers, setSelectedPlayers] = useState<Set<string>>(new Set());
   const [chartType, setChartType] = useState<ChartType>('cumulative');
@@ -83,13 +83,17 @@ export function StatsDashboard({ onClose }: Props) {
       case 'last20': return history.slice(0, 20);
       case 'thisYear': {
         const year = new Date().getFullYear();
-        return history.filter(t => new Date(t.date).getFullYear() === year);
+        return history.filter(t => calendarDate(t.date).getFullYear() === year);
       }
       default: return history;
     }
   }, [history, timeFilter]);
 
   const stats = useMemo(() => computePlayerStats(filteredHistory), [filteredHistory]);
+
+  const days = useMemo(() => careerDays(filteredHistory), [filteredHistory]);
+  const names = useMemo(() => stats.map(p => p.name).sort((a, b) => a.localeCompare(b, language)), [stats, language]);
+  const person = names.includes(profile) ? profile : names[0];
 
   const sortedStats = useMemo(() =>
     [...stats].sort((a, b) => compareStats(a, b, sortKey, sortAsc)),
@@ -214,8 +218,9 @@ export function StatsDashboard({ onClose }: Props) {
     for (const trends of playerTrends.values()) {
       for (const tp of trends) dates.add(tp.date);
     }
-    return [...dates].sort().map(d => shortDate(d));
-  }, [playerTrends]);
+    const format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'numeric' });
+    return [...dates].sort().map(d => format.format(calendarDate(d)));
+  }, [playerTrends, language]);
 
   const togglePlayer = (name: string) => {
     setSelectedPlayers(prev => {
@@ -252,7 +257,7 @@ export function StatsDashboard({ onClose }: Props) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-labelledby="stats-dashboard-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden animate-scale-in flex flex-col">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="stats-dashboard-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden animate-scale-in flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700/40">
           <h2 id="stats-dashboard-title" className="text-lg font-bold text-gray-900 dark:text-white">
@@ -260,7 +265,7 @@ export function StatsDashboard({ onClose }: Props) {
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+            className="min-w-11 min-h-11 grid place-items-center text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
             aria-label={t('common.close')}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -311,27 +316,24 @@ export function StatsDashboard({ onClose }: Props) {
 
               {/* Tab bar */}
               <div className="flex gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-lg p-0.5">
-                <button
-                  onClick={() => setActiveTab('table')}
-                  className={`flex-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    activeTab === 'table'
-                      ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                  }`}
-                >
-                  {t('dashboard.tableTab' as Parameters<typeof t>[0])}
-                </button>
-                <button
-                  onClick={() => setActiveTab('trends')}
-                  className={`flex-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    activeTab === 'trends'
-                      ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                  }`}
-                >
-                  {t('dashboard.trendsTab' as Parameters<typeof t>[0])}
-                </button>
+                {([['table', 'dashboard.tableTab'], ['profiles', 'career.tab'], ['trends', 'dashboard.trendsTab']] as const).map(([id, label]) => (
+                  <button key={id} onClick={() => setActiveTab(id)}
+                    className="flex-1 min-h-11 rounded-md text-sm font-medium text-gray-700 dark:text-gray-200 aria-pressed:bg-white dark:aria-pressed:bg-gray-700 aria-pressed:shadow-sm"
+                    data-testid={'stats-' + id} aria-pressed={activeTab === id}>
+                    {t(label)}
+                  </button>
+                ))}
               </div>
+
+              {activeTab === 'profiles' && (person ? <>
+                <RecordBook days={days} />
+                <label className="block text-sm text-gray-900 dark:text-gray-100">{t('career.person')}
+                  <select className="desk-field mt-1" value={person} onChange={e => setProfile(e.target.value)}>
+                    {names.map(name => <option key={name}>{name}</option>)}
+                  </select>
+                </label>
+                <CareerProfile key={timeFilter + ':' + person} name={person} days={days} />
+              </> : <p>{t('career.empty')}</p>)}
 
               {/* Table tab */}
               {activeTab === 'table' && (
@@ -370,7 +372,11 @@ export function StatsDashboard({ onClose }: Props) {
                           }`}
                           style={i === 0 && sortKey === 'netBalance' && !sortAsc ? { borderLeftColor: 'var(--accent-500)' } : undefined}
                         >
-                          <td className="px-2 py-2 font-medium text-gray-900 dark:text-white whitespace-nowrap">{s.name}</td>
+                          <td className="px-2 py-2 font-medium text-gray-900 dark:text-white whitespace-nowrap">
+                            <button className="min-h-11 underline underline-offset-4" onClick={() => { setProfile(s.name); setActiveTab('profiles'); }}>
+                              {s.name}
+                            </button>
+                          </td>
                           <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.tournaments}</td>
                           <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.wins}</td>
                           <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.cashes}</td>

@@ -1,14 +1,17 @@
 # 7Mountain Poker · Prüfung und Ausbauplan
 
-**Stand 16. Dezember 2026 · 7.14.1** · Ausgangspunkt [7.9.0 bei eac07d9](https://github.com/rdzdbpsgct-max/7MountainPoker/tree/eac07d91f4efeeffddb5efcaa9a9fe9e13dd2b99) · ursprünglicher Prüfstand 7.10.0
+**Stand 16. Dezember 2026 · 7.15.0** · Ausgangspunkt [7.9.0 bei eac07d9](https://github.com/rdzdbpsgct-max/7MountainPoker/tree/eac07d91f4efeeffddb5efcaa9a9fe9e13dd2b99) · ursprünglicher Prüfstand 7.10.0
 
-## Umsetzungsstand 7.14.1 · 16. Dezember 2026
+## Umsetzungsstand 7.15.0 · 16. Dezember 2026
 
 | Version | Geliefert | Zum Nachlesen |
 | --- | --- | --- |
 | 7.13.0 | Saisonfinale mit Qualifikation, Rangbonus, Zuschuss, Sieg-Szenario und Meisterhistorie | [Monatsliga](handbuch.de.md#monthly-league) |
 | 7.14.0 | Favoriten, Stammgäste, Ligavorgaben, nächster Spieltag, mobile Uhr und Zahlungen | [Heimrunde](handbuch.de.md#home-night) |
 | 7.14.1 | Gemeinsame Quelle für Hilfe und zwei Handbücher, lokalisierte Ausgaben und automatische Sprachprüfungen | [Handbuch](handbuch.de.md) · [English guide](manual.en.md) |
+| 7.15.0 | Spielerprofile, direkte Duelle, Saison- und Ligarekorde, Rückblick zum Teilen und optionale TV-Highlights | [Spielerprofile](handbuch.de.md#career) |
+
+Als nächste eigenständige Version ist 7.16.0 für Datensicherheit und Offline-Komfort vorgesehen. P3 mit mehreren Starttagen bleibt optional.
 
 Die folgenden Messungen und Schätzungen bleiben dem damaligen Versionsstand zugeordnet. Reale Geräte, Drucker, Lautsprecher und die Kopplung über zwei getrennte Geräte erfordern weiterhin einen Praxistest. [Aktueller Prüfablauf](../TESTPLAN.md).
 

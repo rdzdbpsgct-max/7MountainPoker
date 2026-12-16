@@ -1,3 +1,4 @@
+import { EveningRecap } from './EveningRecap';
 import { useState, useRef, useCallback, useMemo } from 'react';
 import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, TournamentResult, TournamentEvent, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
@@ -565,6 +566,8 @@ export function TournamentFinished({
             {t('finished.qrApp')}
           </span>
         </div>
+
+        {tournamentResult && !saving && <EveningRecap result={tournamentResult} />}
 
         {/* Share / Screenshot / Export */}
         <div className="pt-2 space-y-2">

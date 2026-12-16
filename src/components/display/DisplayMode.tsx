@@ -1,3 +1,4 @@
+import { SeasonHighlights } from './SeasonHighlights';
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, memo } from 'react';
 import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Table, DisplayScreenConfig, DisplayLayout, Currency, DisplayBranding } from '../../domain/types';
 import { CURRENCY_SYMBOLS } from '../../domain/types';
@@ -15,7 +16,7 @@ import { LeagueScreen } from './LeagueScreen';
 import { SidePotScreen } from './SidePotScreen';
 import type { SidePotDisplayData } from './SidePotScreen';
 
-type SecondaryScreen = 'players' | 'stats' | 'payout' | 'schedule' | 'chips' | 'seating' | 'league' | 'sponsor' | 'sidepot';
+type SecondaryScreen = 'players' | 'stats' | 'payout' | 'schedule' | 'chips' | 'seating' | 'league' | 'highlights' | 'sponsor' | 'sidepot';
 
 interface Props {
   timerState: TimerState;
@@ -40,6 +41,7 @@ interface Props {
   tournamentElapsed: number;
   tables?: Table[] | undefined;
   showDealerBadges?: boolean | undefined;
+  highlights?: import('../../domain/career').SeasonHighlight[] | undefined;
   leagueName?: string | undefined;
   leagueStandings?: import('../../domain/displayChannel').DisplayStanding[] | undefined;
   sidePotData?: SidePotDisplayData | undefined;
@@ -176,6 +178,7 @@ export function DisplayMode({
   tournamentElapsed,
   tables,
   showDealerBadges,
+  highlights,
   leagueName,
   leagueStandings,
   sidePotData,
@@ -207,12 +210,12 @@ export function DisplayMode({
 
   const rotationIntervalMs = (displayRotationInterval ?? DEFAULT_ROTATION_INTERVAL) * 1000;
 
-  // Resolve which screens the user has enabled (default: all)
+  // Resolve which screens the user has enabled (highlights require opt-in)
   const enabledScreenIds = useMemo(() => {
     const cfg = displayScreens ?? DEFAULT_DISPLAY_SCREENS;
     const enabled = cfg.filter((s) => s.enabled).map((s) => s.id);
-    // Fallback: if none enabled, show all
-    return enabled.length > 0 ? new Set(enabled) : new Set(DEFAULT_DISPLAY_SCREENS.map((s) => s.id));
+    // Fallback: if none enabled, use the standard rotation
+    return enabled.length > 0 ? new Set(enabled) : new Set(DEFAULT_DISPLAY_SCREENS.filter(s => s.enabled).map((s) => s.id));
   }, [displayScreens]);
 
   // Build available secondary screens in order (memoized to avoid stale closures)
@@ -225,12 +228,13 @@ export function DisplayMode({
     if (enabledScreenIds.has('chips') && chipConfig?.enabled) screens.push('chips');
     if (enabledScreenIds.has('seating') && players.length > 0) screens.push('seating');
     if (enabledScreenIds.has('league') && leagueStandings && leagueStandings.length > 0) screens.push('league');
+    if (enabledScreenIds.has('highlights') && highlights?.length) screens.push('highlights');
     if (hasSponsorSlide(branding)) screens.push('sponsor');
     if (sidePotData && sidePotData.pots.length > 0) screens.push('sidepot');
     // Fallback: ensure at least one screen
     if (screens.length === 0) screens.push('players');
     return screens;
-  }, [enabledScreenIds, chipConfig?.enabled, players.length, leagueStandings, sidePotData, branding]);
+  }, [enabledScreenIds, chipConfig?.enabled, players.length, highlights, leagueStandings, sidePotData, branding]);
 
   // Burn-in protection: shift the whole display by a few pixels every couple of minutes
   const burnInEnabled = branding?.burnInShift !== false;
@@ -246,7 +250,8 @@ export function DisplayMode({
     screensRef.current = secondaryScreens;
   }, [secondaryScreens]);
 
-  const [activeSecondary, setActiveSecondary] = useState<SecondaryScreen>('players');
+  const [chosenScreen, setActiveSecondary] = useState<SecondaryScreen>('players');
+  const activeSecondary = secondaryScreens.includes(chosenScreen) ? chosenScreen : secondaryScreens[0]!;
   // Rotation can be paused / a screen pinned (WCAG 2.2.2), e.g. payouts during the bubble.
   const [rotationPaused, setRotationPaused] = useState(false);
 
@@ -256,12 +261,12 @@ export function DisplayMode({
     const id = setInterval(() => {
       setActiveSecondary((prev) => {
         const screens = screensRef.current;
-        const idx = screens.indexOf(prev);
+        const idx = Math.max(0, screens.indexOf(prev));
         return screens[(idx + 1) % screens.length]!;
       });
     }, rotationIntervalMs);
     return () => clearInterval(id);
-  }, [secondaryScreens, rotationIntervalMs, rotationPaused]);
+  }, [secondaryScreens.length, rotationIntervalMs, rotationPaused]);
 
   // Keyboard: Arrow keys for manual secondary navigation, T/Escape to exit
   const handleKeyDown = useCallback(
@@ -270,14 +275,14 @@ export function DisplayMode({
         e.preventDefault();
         setActiveSecondary((prev) => {
           const screens = screensRef.current;
-          const idx = screens.indexOf(prev);
+          const idx = Math.max(0, screens.indexOf(prev));
           return screens[(idx + 1) % screens.length]!;
         });
       } else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') {
         e.preventDefault();
         setActiveSecondary((prev) => {
           const screens = screensRef.current;
-          const idx = screens.indexOf(prev);
+          const idx = Math.max(0, screens.indexOf(prev));
           return screens[(idx - 1 + screens.length) % screens.length]!;
         });
       } else if (e.code === 'KeyP') {
@@ -392,6 +397,7 @@ export function DisplayMode({
                   schedule: t('display.screen.schedule'),
                   chips: t('display.screen.chips'),
                   seating: t('display.screen.seating'),
+                  highlights: t('display.screen.highlights'),
                   league: t('display.screen.league'),
                   sponsor: t('display.screen.sponsor'),
                   sidepot: t('display.screen.sidepot'),
@@ -565,6 +571,9 @@ export function DisplayMode({
             )}
             {activeSecondary === 'seating' && (
               <SeatingScreen players={players} dealerIndex={dealerIndex} tables={tables} showDealerBadges={showDealerBadges} />
+            )}
+            {activeSecondary === 'highlights' && highlights && (
+              <SeasonHighlights rows={highlights} leagueName={leagueName} />
             )}
             {activeSecondary === 'league' && leagueName && leagueStandings && (
               <LeagueScreen leagueName={leagueName} standings={leagueStandings} />

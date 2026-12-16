@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.14.1-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.15.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1633%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1646%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -85,7 +85,9 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | 7MPX-Links | Vorlagen, Ergebnisse & Liga-Tabellen als kompakten „7MPX"-Link teilen (`#7mpx=`, komprimiert, QR-tauglich) — öffnet direkt in der App auf jedem Gerät |
 | Sound | Countdown-Beeps, Level-Ende, Bubble-Spannung, ITM-Fanfare, Sieges-Melodie (Web Audio API) |
 | Sprachansagen | Professionelle ElevenLabs-MP3-Stimmen (Deutsch + Englisch) für Level-Wechsel, Pausen (1–30 Min), 5-Min-Warnung, Letzte Hand, Bubble, dynamische Spieleranzahl (basierend auf Auszahlungsplätzen), Heads-Up, ITM, Eliminierungen, Rebuys, Sieger, Turnierstart, Color-Up, Tischwechsel, Timer-Status. Dreistufiger Fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 Audio-Dateien (295 pro Sprache). Lade die aktive Sprache vor dem Spiel unter Datensicherung herunter. |
-| TV-Modus | Vier Layouts mit bis zu neun Zusatzansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, Sponsoren und Side-Pots. Das Wechselintervall ist einstellbar. |
+| [Spielerprofile und Rekorde](docs/handbuch.de.md#career) | Karriereverlauf und direkte Duelle mit oder ohne Liga. Vergleiche Siege, Serien, K. o., Feldgrößen und Teilnahmen nach Saison oder über die gesamte Liga. |
+| Rückblick | Vorschau mit Podium und K. o. im Ergebnis und in der Historie. Text kopieren oder über das System z. B. per WhatsApp teilen. Zahlungen und Notizen bleiben privat. |
+| TV-Modus | Vier Layouts mit bis zu zehn Zusatzansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, optionale Saisonhighlights, Sponsoren und Side-Pots. Das Wechselintervall ist einstellbar. |
 | Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — TV-Code scannen und am Hauptgerät bestätigen |
 | Share Hub | Zentrales „Teilen/Anzeigen"-Modal — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
 | PWA | Installierbar auf Mobile/Desktop, nach Erstinstallation offline nutzbar. Vorab-Cache rund 3 MiB ohne Sprachpakete |
@@ -117,7 +119,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Liga-Erstellung | Neues Liga-Erstellungs-Modal: Name, flexibles Punktesystem (Plätze 1–N, Punkte frei konfigurierbar), Vorlagen (Standard, Einfach, Top 10), Ranking-Algorithmus direkt bei Erstellung wählbar |
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
 | Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
-| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 15 Kapiteln, 49 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
+| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 16 Kapiteln, 50 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
 | Sprache und Ausgabe | Standardfarben, Beträge, Kalenderdaten und PDF folgen der App-Sprache. Die gewählte Währung bleibt erhalten. Ergebnis-CSV mit Dezimalpunkt. |
 | Fernsteuerung | Einmalige Einladung für Steuerung, Kasse oder Zuschauer. Kurzcode am Hauptgerät bestätigen und Geräte einzeln trennen. |
 | Turnier-Serien | Serien-Management mit 3 Ranking-Modi (Punkte, Best-N, Durchschnitt), Standings, JSON Import/Export |
@@ -224,7 +226,9 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Last Hand | Toggle button + keyboard shortcut (L) + amber banner + voice announcement (before break / end of level) |
 | Dealer rotation | One-click dealer button advance, skips eliminated players |
 | Error boundary | Catches React crashes with user-friendly reload page |
-| TV Display Mode | Four layouts with up to nine secondary screens for players, stats, payouts, blinds, chips, seating, league, sponsors and side pots. The rotation interval is adjustable. |
+| [Player profiles and records](docs/manual.en.md#career) | Career history and head-to-head results with or without a league. Compare wins, streaks, KOs, field sizes and appearances across one season or all league games. |
+| Game recap | Preview the podium and KO leaders in results and history. Copy the text or share via the system menu, including WhatsApp when available. Payments and notes stay private. |
+| TV Display Mode | Four layouts with up to ten secondary screens for players, stats, payouts, blinds, chips, seating, league, optional season highlights, sponsors and side pots. The rotation interval is adjustable. |
 | Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — scan the TV code and approve it on the host |
 | Share Hub | Central "Share/Display" modal — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
 | Fullscreen | Large timer mode for TV or projector display |
@@ -256,7 +260,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | League Creation | New league creation modal: name, flexible point system (places 1–N, fully configurable), presets (Standard, Simple, Top 10), ranking algorithm selectable at creation |
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
 | Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
-| Help Center | [User guide](docs/manual.en.md) with 15 chapters, 49 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
+| Help Center | [User guide](docs/manual.en.md) with 16 chapters, 50 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
 | Language and exports | Stock colours, amounts, dates and PDF output follow the app language. The selected currency stays the same. Results CSV uses a decimal point. |
 | Remote Control | Single-use invitations for controller, cashier or viewer. Compare the short code on the host and revoke each device individually. |
 | Tournament Series | Series management with 3 ranking modes (points, best-N, average), standings, JSON import/export |
@@ -301,13 +305,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1633_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1646_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1633 Tests / Unit tests
+- **Vitest 5** — 1646 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -343,9 +347,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1633 Tests
+npm run test        # 1646 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 78 × Chromium + 78 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 81 × Chromium + 81 × WebKit
 ```
 
 ---
@@ -391,7 +395,7 @@ src/
   components/
     TimerDisplay.tsx     # Timer-Anzeige / Timer display
     ConfigEditor.tsx     # Blindstruktur-Editor / Blind structure editor
-    DisplayMode.tsx      # TV-Display mit bis zu neun Zusatzansichten / TV display with up to nine secondary screens
+    DisplayMode.tsx      # TV-Display mit bis zu zehn Zusatzansichten / TV display with up to ten secondary screens
     CrossDeviceDisplay.tsx # PeerJS Display-Client / PeerJS display client
     ShareHub.tsx          # Zentrales Teilen-Modal / Central sharing modal
     TournamentHistory.tsx # Turnier-Historie mit Statistiken & Export / Tournament history with stats & export
@@ -429,6 +433,7 @@ public/
   audio/de/             # 295 ElevenLabs MP3 Audiodateien (Deutsch, Stimme: Ava) — nicht im Precache, siehe voiceCache.ts
   audio/en/             # 295 ElevenLabs MP3 Audiodateien (Englisch)
 tests/
+  career.test.ts        # Profile, Rekorde und Teilen / profiles, records and sharing
   logic.test.ts         # Domain-Logik / domain logic
   league-live.test.ts   # Liga live / live league table
   localization.test.ts # DE/EN, PDF, CSV, Hilfe / guide
@@ -440,11 +445,18 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1633 Tests (40 Testdateien / test files)
+                        # gesamt / total: 1646 Tests (41 Testdateien / test files)
 e2e/
+  career.spec.ts         # Ligazeiträume, TV und Teilen / league periods, TV and sharing
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.15.0 / Changes in 7.15.0
+
+Öffne unter **Statistiken → Profile** den [Karriereverlauf](docs/handbuch.de.md#career) oder wähle einen Namen in der Liga. Aktiviere bei Bedarf **Saisonhighlights** in den TV-Einstellungen. Nach dem Spiel kannst du den Rückblick prüfen und teilen.
+
+Open **Statistics → Profiles** for [career history](docs/manual.en.md#career) or select a name in the league standings. Enable **Season highlights** in TV settings if desired. After the game, review and share the recap.
 
 ## Änderungen in 7.14.1 / Changes in 7.14.1
 

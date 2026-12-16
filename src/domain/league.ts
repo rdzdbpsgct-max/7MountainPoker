@@ -792,7 +792,7 @@ export function computeLeaguePlayerStats(
 
   const pointsHistory: LeaguePlayerStats['pointsHistory'] = [];
   const placeDistribution: Record<number, number> = {};
-  const headToHead: Record<string, { wins: number; losses: number }> = {};
+  const headToHead: Record<string, { wins: number; losses: number }> = Object.create(null);
   let cumulative = 0;
   let currentWin = 0;
   let bestWin = 0;

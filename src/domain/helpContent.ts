@@ -260,6 +260,42 @@ export const helpSections: HelpSection[] = [
     ],
   },
   {
+    id: 'career',
+    icon: '🏅',
+    title: { de: "Spielerprofile, Rekorde und Rückblick", en: "Player profiles, records and recaps" },
+    description: { de: "Vergleiche zwei Spieler, zeige Saisonhighlights auf dem TV und teile den Abend per WhatsApp.", en: "Compare two players, show season highlights on TV and share a recap via WhatsApp." },
+    items: [
+      {
+        title: { de: "1. Ein Profil öffnen", en: "1. Open a profile" },
+        body: {
+          de: "Öffne im Menü Statistiken und wähle Profile oder tippe in der Tabelle auf einen Namen. Der Zeitraum gilt für die lokal gespeicherten Turniere, auch ohne Liga. In der Ligatabelle öffnet ein Name das Profil der gewählten Saison. Aktiviere dort Gesamte Liga für alle Spieltage. Verwende eindeutige Namen. Großschreibung und Leerzeichen am Rand spielen beim Vergleich keine Rolle.",
+          en: "Open Statistics in the menu and choose Profiles or tap a name in the table. The selected period covers locally saved tournaments, including games outside a league. In league standings, tap a name to open the selected season. Enable All league games to include every game day. Use distinct names. Comparisons ignore letter case and surrounding spaces.",
+        },
+      },
+      {
+        title: { de: "2. Verlauf und Duelle lesen", en: "2. Review results and duels" },
+        body: {
+          de: "Die letzten zehn Plätze beginnen mit dem neuesten. Klappe den Karriereverlauf auf, um Datum, Feldgröße und K. o. zu sehen. Wähle im direkten Duell einen Gegner. Spielen Lea und Tom dreimal gemeinsam und landet Lea zweimal vor Tom und einmal hinter ihm, steht es aus Leas Sicht 2 zu 1. Gleiche Plätze und erfasste direkte K. o. siehst du getrennt.",
+          en: "The last ten finishes start with the most recent. Expand career history for dates, field sizes and KOs. Select an opponent in the duel. If Lea plays Tom three times and finishes ahead twice and behind once, Lea leads 2 to 1. Ties and recorded direct eliminations appear separately.",
+        },
+      },
+      {
+        title: { de: "3. Rekorde vergleichen und auf dem TV zeigen", en: "3. Compare records and show them on TV" },
+        body: {
+          de: "Öffne Rekorde in der Ligatabelle und wechsle zwischen gewählter Saison und gesamter Liga. Bei Gleichstand siehst du alle Namen. Starte ein Ligaturnier. Aktiviere unter Einstellungen → TV / Display die Saisonhighlights und öffne die TV-Anzeige mit Zusatzansichten. Sie zeigt bis zu drei Rekorde abgeschlossener Spieltage der aktiven Saison. Ohne aktive Saison zählt die gesamte Liga. Bei Gleichstand erscheint ein Name mit der Anzahl weiterer Rekordhalter.",
+          en: "Open Records in league standings and switch between the selected season and all league games. Ties list every holder. Start a league game. Enable Season highlights under Settings → TV / Display and open a TV layout with secondary screens. It shows up to three records from completed games in the active season. Without an active season it uses all league games. Ties show one name and the number of other holders.",
+        },
+      },
+      {
+        title: { de: "4. Den Abend teilen", en: "4. Share a recap" },
+        body: {
+          de: "Öffne nach dem Speichern im Ergebnis oder in der Turnier-Historie den Rückblick zum Teilen. Prüfe Turniername, Datum, Teilnehmerzahl, Dauer, Podium und gegebenenfalls K. o. und Deal. Wähle im Teilen-Menü WhatsApp und den Chat. Fehlt das Menü, kopiere den Text und füge ihn selbst ein. Beträge, Notizen und Kassenbuch bleiben aus dem Text heraus.",
+          en: "Once the result is saved, open Share a game recap in the results or Tournament History. Check the tournament name, date, player count, duration, podium and any KO leaders or deal. Choose WhatsApp and a chat from the share menu. If the menu is unavailable, copy and paste the text. Amounts, notes and the ledger stay out of the recap.",
+        },
+      },
+    ],
+  },
+  {
     id: 'offline-check',
     icon: '💾',
     title: { de: "Offline-Probe und Wiederanlauf", en: "Offline rehearsal and recovery" },
@@ -603,8 +639,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Rotierende Screens', en: 'Rotating Screens' },
         body: {
-          de: "Je nach Layout und Daten wechseln bis zu neun Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.",
-          en: "Depending on layout and available data, up to nine screens rotate through players, stats, payouts, blinds, chips, seating, league, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.",
+          de: "Je nach Layout und Daten wechseln bis zu zehn Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, optionale Saisonhighlights, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.",
+          en: "Depending on layout and available data, up to ten screens rotate through players, stats, payouts, blinds, chips, seating, league, optional season highlights, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.",
         },
       },
       {
@@ -847,6 +883,13 @@ export const helpSections: HelpSection[] = [
 ];
 
 export const faqEntries: FaqEntry[] = [
+  {
+    question: { de: 'Was zählt bei Serien und Rekorden?', en: 'What counts towards streaks and records?' },
+    answer: {
+      de: 'Serien zählen aufeinanderfolgende eigene Teilnahmen im gewählten Zeitraum. Wer gewinnt, einmal aussetzt und wieder gewinnt, hat zwei Siege in Folge. Für eine Serie im Geld zählt eine Platzprämie. Für Rekorde zählen auch Gäste und Streichergebnisse. Die Ligapunkte bleiben unverändert.',
+      en: 'Streaks count consecutive appearances in the selected period. Win, skip a game and win again for a two-game winning streak. A cash streak requires a placement payout. Records include guests and dropped results. League points stay unchanged.',
+    },
+  },
   {
     question: { de: 'Warum ändert sich die Anzeige beim Sprachwechsel?', en: 'What changes when I switch language?' },
     answer: {

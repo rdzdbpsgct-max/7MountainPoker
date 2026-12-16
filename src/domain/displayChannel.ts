@@ -1,3 +1,4 @@
+import { validHighlights, type SeasonHighlight } from './career';
 import type {
   TimerState,
   Level,
@@ -49,6 +50,7 @@ export interface DisplayStatePayload {
   tables?: Table[] | undefined;
   showDealerBadges?: boolean | undefined;
   leagueName?: string | undefined;
+  highlights?: SeasonHighlight[] | undefined;
   leagueStandings?: DisplayStanding[] | undefined;
   /** Side pot calculator data for TV display (only present when calculator is active) */
   sidePotData?: { pots: PotResult[]; total: number; payouts?: PlayerPayout[] | undefined } | undefined;
@@ -111,6 +113,7 @@ function validFullState(v: unknown) {
     && [v.activePlayerCount, v.totalPlayerCount, v.averageStack, v.buyIn, v.tournamentElapsed, v.dealerIndex].every(nonnegative)
     && isRecord(v.payout) && Array.isArray(v.payout.entries) && isRecord(v.rebuy) && isRecord(v.addOn) && isRecord(v.bounty)
     && (v.tables === undefined || (Array.isArray(v.tables) && v.tables.every(t => isRecord(t) && Array.isArray(t.seats))))
+    && (v.highlights === undefined || validHighlights(v.highlights))
     && (v.leagueStandings === undefined || (Array.isArray(v.leagueStandings) && v.leagueStandings.every(s =>
       isRecord(s) && typeof s.name === 'string' && Number.isFinite(s.points) && s.netBalance === undefined)))
     && (v.colorUpSchedule === undefined || (Array.isArray(v.colorUpSchedule) && v.colorUpSchedule.every(e => isRecord(e) && Array.isArray(e.denoms))));

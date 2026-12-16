@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { CareerProfile } from './CareerProfile';
+import { useMemo, useState } from 'react';
 import type { GameDay } from '../domain/types';
 import type { LeaguePlayerStats } from '../domain/league';
 import { calendarDate, computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
@@ -8,10 +9,13 @@ import { useDialogA11y } from '../hooks/useDialogA11y';
 interface Props {
   playerName: string;
   gameDays: GameDay[];
+  allDays?: GameDay[] | undefined;
   onClose: () => void;
 }
 
-export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
+export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, onClose }: Props) {
+  const [across, setAcross] = useState(false);
+  const gameDays = across && allDays ? allDays : selected;
   const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
 
@@ -41,12 +45,6 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
       .sort((a, b) => a.place - b.place);
   }, [stats.placeDistribution]);
 
-  const formLabel = (f: 'W' | 'C' | 'X') => {
-    if (f === 'W') return { label: 'W', color: 'bg-amber-400 text-gray-900' };
-    if (f === 'C') return { label: 'C', color: 'bg-green-500 text-white' };
-    return { label: 'X', color: 'bg-gray-400 dark:bg-gray-600 text-white' };
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
@@ -56,7 +54,7 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
         {/* Header */}
         <div className="px-5 pt-5 pb-3 border-b border-gray-200 dark:border-gray-800/50 flex items-center justify-between">
           <div>
-            <h2 id="player-detail-title" className="text-lg font-bold text-gray-900 dark:text-white">
+            <h2 id="player-detail-title" className="text-lg break-all font-bold text-gray-900 dark:text-white">
               {playerName}
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -65,13 +63,18 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
+            aria-label={t('common.close')} className="min-h-11 min-w-11 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl transition-colors"
           >
             ✕
           </button>
         </div>
 
         <div className="px-5 py-4 space-y-4">
+          {allDays && <label className="flex items-center min-h-11 gap-2 text-sm text-gray-900 dark:text-gray-100">
+            <input type="checkbox" checked={across} onChange={e => setAcross(e.target.checked)} />
+            {t('career.all')}
+          </label>}
+          <CareerProfile days={gameDays} name={playerName} key={String(across)} />
           {/* Badges */}
           {badges.length > 0 && (
             <div data-testid="player-badges">
@@ -113,54 +116,6 @@ export function LeaguePlayerDetail({ playerName, gameDays, onClose }: Props) {
               )}
             </div>
           )}
-
-          {/* Form (last 5) */}
-          {stats.formLast5.length > 0 && (
-            <div>
-              <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
-                {t('league.playerDetail.form')}
-              </h3>
-              <div className="flex gap-1.5">
-                {stats.formLast5.map((f, i) => {
-                  const { label, color } = formLabel(f);
-                  return (
-                    <span
-                      key={i}
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${color}`}
-                      title={f === 'W' ? t('league.playerDetail.win') : f === 'C' ? t('league.playerDetail.cash') : t('league.playerDetail.out')}
-                    >
-                      {label}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Streaks */}
-          <div>
-            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
-              {t('league.playerDetail.streaks')}
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl px-3 py-2">
-                <div className="text-xs text-gray-500 dark:text-gray-400">{t('league.playerDetail.currentWinStreak')}</div>
-                <div className="text-lg font-bold text-gray-900 dark:text-white">{stats.streaks.currentWin}</div>
-              </div>
-              <div className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl px-3 py-2">
-                <div className="text-xs text-gray-500 dark:text-gray-400">{t('league.playerDetail.bestWinStreak')}</div>
-                <div className="text-lg font-bold text-gray-900 dark:text-white">{stats.streaks.bestWin}</div>
-              </div>
-              <div className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl px-3 py-2">
-                <div className="text-xs text-gray-500 dark:text-gray-400">{t('league.playerDetail.currentCashStreak')}</div>
-                <div className="text-lg font-bold text-gray-900 dark:text-white">{stats.streaks.currentCash}</div>
-              </div>
-              <div className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl px-3 py-2">
-                <div className="text-xs text-gray-500 dark:text-gray-400">{t('league.playerDetail.bestCashStreak')}</div>
-                <div className="text-lg font-bold text-gray-900 dark:text-white">{stats.streaks.bestCash}</div>
-              </div>
-            </div>
-          </div>
 
           {/* Place Distribution */}
           {placeDistSorted.length > 0 && (

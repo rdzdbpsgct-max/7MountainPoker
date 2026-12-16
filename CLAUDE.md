@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.14.1 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.15.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
@@ -25,8 +25,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1633 Tests, 40 Dateien)
-npx playwright test  # 78 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1646 Tests, 41 Dateien)
+npx playwright test  # 81 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -61,6 +61,8 @@ CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, d
 Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/Tests, Feature-Tabelle DE+EN, Testzahl), **CLAUDE.md** (Version, Testzahl, Gotchas — kurz halten, < 100 Zeilen), **docs/architecture.md** (neue Dateien, Module, Tests, Feature-Details). 7MPX-Änderungen zusätzlich in `docs/7mpx-v1.md`.
 
 ## Gotchas
+
+- `career.ts` berechnet Profile aus lokalen Ergebnissen oder Ligaspieltagen. Serien zählen Teilnahmen. TV-Highlights nur nach Aktivierung aus abgeschlossenen Spielen berechnen. Für Textfreigaben ausschließlich `eveningRecap` nutzen.
 
 - `desk.ts` führt Buchungen in Cent je Einstieg. Storno verweist auf das Original. Geldaktionen und Nachrücken leeren die Spieler-Rücknahme. Turnierdaten nur im Checkpoint und im privaten Ergebnis behalten. `publicFields` für öffentliche JSON-Dateien verwenden.
 - `rehearsal.ts` prüft eine eigene temporäre Datenbank. Startgrenzen über `fieldLimit` und `freeSeats`. Standard 48, optional 20 oder 96. `prepareField` erzeugt ab 21 automatisch Achtertische. Beim Laden nur aktive Plätze zählen und ältere Einstiege erhalten.

@@ -36,12 +36,13 @@ interface Props {
   league: League;
   standings: ExtendedLeagueStanding[];
   gameDays: GameDay[];
+  allDays?: GameDay[] | undefined;
   onUpdatePointSystem: (leagueId: string, place: number, points: number) => void;
   onAddCorrection?: () => void;
   currencySymbol: string;
 }
 
-export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePointSystem, onAddCorrection, currencySymbol }: Props) {
+export function LeagueStandingsTable({ league, standings, gameDays, allDays, onUpdatePointSystem, onAddCorrection, currencySymbol }: Props) {
   const { t, language } = useTranslation();
   const { resolved: theme } = useTheme();
   const [sortKey, setSortKey] = useState<SortKey>(() => loadPersistedSort().key);
@@ -346,7 +347,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
                       <td className="px-2 py-2 font-medium text-gray-900 dark:text-white sticky left-10 z-10 bg-inherit">
                         <button
                           onClick={() => setSelectedPlayer(s.name)}
-                          className="hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left"
+                          className="min-h-11 hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left"
                           title={t('league.playerDetail.viewDetails')}
                         >
                           {s.name}
@@ -423,6 +424,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <LeaguePlayerDetail
             playerName={selectedPlayer}
+            allDays={allDays}
             gameDays={gameDays}
             onClose={() => setSelectedPlayer(null)}
           />
