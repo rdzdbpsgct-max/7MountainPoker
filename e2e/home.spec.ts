@@ -21,11 +21,11 @@ test('standalone final at phone width', async ({ page }) => {
   await page.locator('summary').filter({ hasText: 'Saisonfinale' }).click();
   await page.getByLabel('Bonus je Rang in Chips').fill('500');
   await page.getByLabel('Beitrag je Teilnahme').fill('0,35');
-  await expect(page.getByText(/1.05 EUR/)).toBeVisible();
+  await expect(page.getByText(/1,05 EUR/)).toBeVisible();
   await page.getByText('Finale im Setup vorbereiten').click();
   await page.getByTestId('setup-tab-1').click();
-  await expect(page.getByText('Alpha · 20500')).toBeVisible();
-  await expect(page.getByText('Beta · 20000')).toBeVisible();
+  await expect(page.getByText('Alpha · 20.500')).toBeVisible();
+  await expect(page.getByText('Beta · 20.000')).toBeVisible();
 });
 
 test('favorite remains after restart', async ({ page }) => {

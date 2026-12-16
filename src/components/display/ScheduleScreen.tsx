@@ -33,7 +33,7 @@ export function ScheduleScreen({ levels, currentLevelIndex }: Props) {
             const i = start + vi;
             const isCurrent = i === currentLevelIndex;
             const isPast = i < currentLevelIndex;
-            const levelLabel = getLevelLabel(level, i, levels);
+            const levelLabel = getLevelLabel(level, i, levels, t);
 
             return (
               <tr
@@ -91,7 +91,7 @@ export function ScheduleScreen({ levels, currentLevelIndex }: Props) {
                   } : undefined}
                 >
                   {level.type === 'level' && (
-                    <span className={isCurrent ? 'text-gray-300' : 'text-gray-500'}>{getBlindsText(level)}</span>
+                    <span className={isCurrent ? 'text-gray-300' : 'text-gray-500'}>{getBlindsText(level, t)}</span>
                   )}
                 </td>
                 <td

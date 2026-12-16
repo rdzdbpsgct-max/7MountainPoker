@@ -39,7 +39,7 @@ const EXAMPLE_DATA: PlayerPotInput[] = [
 ];
 
 export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
 
   useEffect(() => {
@@ -295,17 +295,17 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
       const winnerNames = winners && winners.size > 0
         ? [...winners].map((id) => players.find((p) => p.id === id)?.name || id).join(', ')
         : '';
-      lines.push(`${label}: ${pot.amount.toLocaleString()} (${names})${winnerNames ? ` → ${winnerNames}` : ''}`);
+      lines.push(`${label}: ${pot.amount.toLocaleString(language)} (${names})${winnerNames ? ` → ${winnerNames}` : ''}`);
     }
     lines.push('─'.repeat(30));
-    lines.push(`${t('sidePot.total')}: ${result.total.toLocaleString()}`);
+    lines.push(`${t('sidePot.total')}: ${result.total.toLocaleString(language)}`);
     if (payoutResult) {
       lines.push('');
       lines.push(t('sidePot.payoutTitle'));
       lines.push('─'.repeat(30));
       for (const p of payoutResult.payouts) {
         const sign = p.net >= 0 ? '+' : '';
-        lines.push(`${p.playerName}: ${sign}${p.net.toLocaleString()} (${t('sidePot.headerInvested')}: ${p.invested.toLocaleString()}, ${t('sidePot.payoutLabel')}: ${p.payout.toLocaleString()})`);
+        lines.push(`${p.playerName}: ${sign}${p.net.toLocaleString(language)} (${t('sidePot.headerInvested')}: ${p.invested.toLocaleString(language)}, ${t('sidePot.payoutLabel')}: ${p.payout.toLocaleString(language)})`);
       }
     }
     try {
@@ -314,7 +314,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
     } catch {
       showToast(t('clipboard.copyFailed'));
     }
-  }, [result, players, validWinnerSelections, payoutResult, t]);
+  }, [result, players, validWinnerSelections, payoutResult, t, language]);
 
   // Player name lookup
   const playerNameById = useMemo(() => {
@@ -422,7 +422,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">{player.name}</span>
                     {hasStack && (
                       <span className="text-xs font-mono tabular-nums text-gray-500 dark:text-gray-400 shrink-0">
-                        {(player.chips ?? 0).toLocaleString()}
+                        {(player.chips ?? 0).toLocaleString(language)}
                       </span>
                     )}
                     {!hasStack && isInHand && (
@@ -466,7 +466,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     <div key={pot.index} className="text-sm text-gray-700 dark:text-gray-300">
                       <span className="font-semibold">{label}:</span>{' '}
                       <span className="font-mono tabular-nums font-bold" style={{ color: 'var(--accent-text)' }}>
-                        {pot.amount.toLocaleString()}
+                        {pot.amount.toLocaleString(language)}
                       </span>{' '}
                       <span className="text-gray-500 dark:text-gray-400">
                         {t('sidePot.quickResultBetween')} {pot.eligiblePlayerNames.join(', ')}
@@ -477,7 +477,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                 <div className="pt-1.5 border-t border-gray-200 dark:border-gray-700/40 flex items-center justify-between">
                   <span className="text-sm font-semibold text-gray-600 dark:text-gray-400">{t('sidePot.total')}</span>
                   <span className="text-sm font-bold font-mono tabular-nums text-gray-800 dark:text-gray-100">
-                    {quickResult.total.toLocaleString()}
+                    {quickResult.total.toLocaleString(language)}
                   </span>
                 </div>
               </div>
@@ -636,7 +636,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                       {isSplit && <span className="ml-1.5 text-2xs font-normal px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded">{t('sidePot.split')}</span>}
                     </span>
                     <span className="text-sm font-bold font-mono tabular-nums" style={{ color: 'var(--accent-text)' }}>
-                      {pot.amount.toLocaleString()}
+                      {pot.amount.toLocaleString(language)}
                     </span>
                   </div>
                   <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -688,7 +688,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
             <div className="flex items-center justify-between px-3 pt-2 border-t border-gray-200 dark:border-gray-700/40">
               <span className="text-sm font-semibold text-gray-600 dark:text-gray-400">{t('sidePot.total')}</span>
               <span className="text-sm font-bold font-mono tabular-nums text-gray-800 dark:text-gray-100">
-                {result.total.toLocaleString()}
+                {result.total.toLocaleString(language)}
               </span>
             </div>
 
@@ -732,17 +732,17 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     <span className={`text-sm font-bold font-mono tabular-nums ${
                       isPositive ? 'text-green-600 dark:text-green-400' : isNegative ? 'text-red-500 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'
                     }`}>
-                      {isPositive ? '+' : ''}{p.net.toLocaleString()}
+                      {isPositive ? '+' : ''}{p.net.toLocaleString(language)}
                     </span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
-                    <span>{t('sidePot.headerInvested')}: {p.invested.toLocaleString()}</span>
-                    <span>{t('sidePot.payoutLabel')}: {p.payout.toLocaleString()}</span>
+                    <span>{t('sidePot.headerInvested')}: {p.invested.toLocaleString(language)}</span>
+                    <span>{t('sidePot.payoutLabel')}: {p.payout.toLocaleString(language)}</span>
                     {p.perPot.length > 1 && (
                       <span className="text-gray-500 dark:text-gray-400">
                         ({p.perPot.map((pp) => {
                           const potLabel = pp.potIndex === 0 ? 'M' : `S${pp.potIndex}`;
-                          return `${potLabel}: ${pp.amount.toLocaleString()}`;
+                          return `${potLabel}: ${pp.amount.toLocaleString(language)}`;
                         }).join(', ')})
                       </span>
                     )}

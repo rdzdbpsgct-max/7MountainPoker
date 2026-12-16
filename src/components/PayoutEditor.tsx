@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { PayoutConfig, PayoutMode, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { validatePayoutConfig, defaultPayoutForPlayerCount } from '../domain/logic';
+import { moneyDigits, validatePayoutConfig, defaultPayoutForPlayerCount } from '../domain/logic';
 import { PAYOUT_TEMPLATES } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
@@ -22,7 +22,7 @@ interface Props {
 type MoneyField = 'rakePercent' | 'rakePerEntry' | 'addedMoney' | 'guarantee';
 
 export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, currency, playerCount, breakdown }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [errors, setErrors] = useState<string[]>([]);
 
   const currencySymbol = currency ? CURRENCY_SYMBOLS[currency] : '€';
@@ -105,7 +105,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
 
   const moneyActive = (payout.rakePercent ?? 0) > 0 || (payout.rakePerEntry ?? 0) > 0
     || (payout.addedMoney ?? 0) > 0 || (payout.guarantee ?? 0) > 0;
-  const fmt = (n: number) => `${n.toFixed(n % 1 === 0 ? 0 : 2)} ${currencySymbol}`;
+  const fmt = (n: number) => `${n.toLocaleString(language, n % 1 === 0 ? {} : moneyDigits)} ${currencySymbol}`;
 
   return (
     <div className="space-y-3">
@@ -190,7 +190,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
             {/* Live preview for percent mode */}
             {payout.mode === 'percent' && prizePool != null && prizePool > 0 && (
               <span className="text-gray-500 dark:text-gray-400 text-xs ml-1">
-                → {(entry.value / 100 * prizePool).toFixed(0)} {currencySymbol}
+                → {(entry.value / 100 * prizePool).toLocaleString(language, moneyDigits)} {currencySymbol}
               </span>
             )}
           </div>
@@ -271,7 +271,7 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
         <p className="text-xs text-gray-500 dark:text-gray-400">
           {t('payoutEditor.sum')} {payout.entries.reduce((s, e) => s + e.value, 0)}%
           {prizePool != null && prizePool > 0 && (
-            <span className="ml-3">{t('payout.total')}: {prizePool.toFixed(0)} {currencySymbol}</span>
+            <span className="ml-3">{t('payout.total')}: {prizePool.toLocaleString(language, moneyDigits)} {currencySymbol}</span>
           )}
         </p>
       )}

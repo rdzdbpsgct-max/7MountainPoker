@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, memo } from 'react';
 import type { Level, TimerState, ChipConfig, ChipDenomination, AnteMode } from '../domain/types';
-import { formatTime, getLevelLabel, getBlindsText } from '../domain/logic';
+import { chipLabel, formatTime, getLevelLabel, getBlindsText } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -21,7 +21,7 @@ function NextLevelInfo({ levels, currentLevelIndex, largeDisplay }: { levels: Le
   const nextIdx = currentLevelIndex + 1;
   const nextLvl = nextIdx < levels.length ? levels[nextIdx] : null;
   if (!nextLvl) return null;
-  const nextLabel = getLevelLabel(nextLvl, nextIdx, levels);
+  const nextLabel = getLevelLabel(nextLvl, nextIdx, levels, t);
   return (
     <div className="game-next text-center min-w-0 wrap-anywhere">
       <p className={`text-gray-600 dark:text-gray-400 ${largeDisplay ? 'text-sm' : 'text-xs'} uppercase tracking-wider`}>
@@ -33,7 +33,7 @@ function NextLevelInfo({ levels, currentLevelIndex, largeDisplay }: { levels: Le
         </p>
       ) : (
         <p className={`text-gray-600 dark:text-gray-400 font-medium mt-0.5 ${largeDisplay ? 'text-lg' : 'text-sm'}`}>
-          {getBlindsText(nextLvl)} ({formatTime(nextLvl.durationSeconds)})
+          {getBlindsText(nextLvl, t)} ({formatTime(nextLvl.durationSeconds)})
         </p>
       )}
     </div>
@@ -170,7 +170,7 @@ function ScrubSlider({
 }
 
 export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, largeDisplay, countdownEnabled, onScrub, onScrubEnd, chipConfig, colorUpMap, cleanView, anteMode }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [scrubbing, setScrubbing] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -178,7 +178,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
   // 5-minute and 1-minute marks, so the rest of the page stays usable.
   const displaySeconds = Math.floor(timerState.remainingSeconds);
   const currentLevel = levels[timerState.currentLevelIndex];
-  const srLabel = currentLevel ? getLevelLabel(currentLevel, timerState.currentLevelIndex, levels) : '';
+  const srLabel = currentLevel ? getLevelLabel(currentLevel, timerState.currentLevelIndex, levels, t) : '';
   const srBlinds = currentLevel?.type === 'level' ? ` — ${currentLevel.smallBlind ?? 0} / ${currentLevel.bigBlind ?? 0}` : '';
   const srMark = displaySeconds <= 60 ? 60 : displaySeconds <= 300 ? 300 : null;
   const srAnnouncement = currentLevel
@@ -278,7 +278,7 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
               ))}
               <span className="text-amber-700 dark:text-amber-300 text-sm font-bold">
                 {t('colorUp.banner', {
-                  chips: currentColorUp.map((d) => d.label).join(', '),
+                  chips: currentColorUp.map((d) => chipLabel(d, language)).join(', '),
                 })}
               </span>
             </div>

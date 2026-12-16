@@ -1,5 +1,22 @@
 # Testplan — 7Mountain Poker Timer
 
+## Abnahme 7.14.1
+
+Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
+
+```bash
+npm run lint
+npm run test
+npm run build
+npm run test:e2e:cross -- --workers=3 --retries=0
+```
+
+- 1.633 Tests in 40 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 78 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- Vor Ort offen bleiben reale Geräte, Druckausgabe, Ton und externe Kopplung. [Checkliste](docs/ausbauplan-7.10.md#manuelle-checkliste-vor-einem-wichtigen-turnier).
+
+## Historischer Testplan für 6.9.2
+
 **Version**: 3.1
 **Erstellt**: 2026-03-09
 **Aktualisiert**: 2026-03-16

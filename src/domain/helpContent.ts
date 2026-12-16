@@ -124,6 +124,178 @@ export const helpSections: HelpSection[] = [
     ],
   },
   {
+    id: 'home-night',
+    icon: '🏠',
+    title: { de: "Heimrunde mit acht Personen", en: "Home game for eight" },
+    description: { de: "Vom ersten Entwurf bis zur Abrechnung am Handy.", en: "From your first draft to settling up on a phone." },
+    items: [
+      {
+        title: { de: "1. Die Runde vorbereiten", en: "1. Prepare the game" },
+        body: {
+          de: "Wähle unter Basis den Namen der Standardvorlage und lass die Liga leer. Stelle 10 € Buy-in ein. Wähle unter Spieler acht Stammgäste oder füge acht verschiedene Namen ein. Prüfe vor dem Ersetzen der Liste, ob Gäste fehlen. Der Schnellstart mit Platzhaltern eignet sich für einen Probelauf.",
+          en: "Under Basics, tap the Standard preset name and leave the league empty. Set the buy-in to €10. Under Players, select eight regulars or paste eight distinct names. Check for missing guests before replacing the list. Use Quick Start with placeholder names for a practice run.",
+        },
+      },
+      {
+        title: { de: "2. Die Beträge prüfen", en: "2. Check the amounts" },
+        body: {
+          de: "Wähle unter Struktur drei Auszahlungen mit 50, 30 und 20 Prozent. Ohne Gebühren, Zuschüsse, Bountys oder Nachkäufe ergeben acht Einsätze 80 € für die Kasse und den Preispool. Prüfe die Beträge von 40 €, 24 € und 16 € vor dem Start.",
+          en: "Under Structure, set three payouts of 50, 30 and 20 percent. With no fees, added money, bounties or rebuys, eight entries bring in €80 and fund an €80 prize pool. Check the three payouts of €40, €24 and €16 before starting.",
+        },
+      },
+      {
+        title: { de: "3. Die Vorlage merken", en: "3. Save a favourite" },
+        body: {
+          de: "Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Beim nächsten Mal erscheint die Vorlage unter Basis. Prüfe die Vorschau und bestätige erst dann das Laden des Entwurfs.",
+          en: "Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favourite under Basics, review the preview and confirm loading the draft.",
+        },
+      },
+      {
+        title: { de: "4. Am Handy spielen", en: "4. Run the game on a phone" },
+        body: {
+          de: "Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Erfasse beim Ausscheiden die richtige Person und prüfe die Platzierung.",
+          en: "Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. When someone goes out, select the correct player and check their place.",
+        },
+      },
+      {
+        title: { de: "5. Den Abend abschließen", en: "5. Settle up" },
+        body: {
+          de: "Prüfe am Ende die Zahlungen. Bei vollständiger Einzahlung zahlt die Kasse die drei Gewinne aus. Ohne vorherige Zahlungen kannst du die direkten Überweisungen verwenden. Bestätige nur tatsächlich gezahlte Gewinne. Teile das Ergebnis und sichere die Daten.",
+          en: "Review payments at the end. If everyone has paid in full, pay the three prizes from the cash box. If nobody has paid, you can use direct transfers. Confirm prizes only after payment. Share the result and back up your data.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'director-guide',
+    icon: '🧾',
+    title: { de: "Turnierleitung am Spielabend", en: "Running a tournament" },
+    description: { de: "Kasse, Anmeldung, Tischwechsel und Hand für Hand findest du unter Spieler → Turnierleitung.", en: "Open Players → Tournament director for the ledger, registration, seating and hand-for-hand play." },
+    items: [
+      {
+        title: { de: "1. Plätze und Warteliste", en: "1. Seats and waiting list" },
+        body: {
+          de: "Wähle vor dem Start 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Für Nachrücker aktiviere die Nachmeldung. Übernimm unter Anmeldung Namen aus der ersten CSV-Spalte oder aus einer Liste. Prüfe freien Platz, Stack und Zahlung vor der Aufnahme.",
+          en: "Choose 20, 48 or 96 seats before starting. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration for new arrivals. Under Registration, import names from the first CSV column or paste a list. Check the seat, stack and payment before admission.",
+        },
+      },
+      {
+        title: { de: "2. Zahlungen buchen", en: "2. Record payments" },
+        body: {
+          de: "Wähle unter Kasse den Einstieg, die Einzahlung und die Geldart. Bei 10 € Buy-in und 6,50 € bar bleiben 3,50 € offen. Buche diese bei Eingang separat als unbar. Vergleiche den Bargeldbestand mit den Scheinen und Münzen. Drucke den Beleg nach dem Speichern.",
+          en: "In Ledger, choose the entry, deposit and payment method. A €6.50 cash deposit on a €10 entry leaves €3.50 outstanding. Record the remainder separately as digital when received. Compare the cash balance with the physical cash. Print the receipt after saving.",
+        },
+      },
+      {
+        title: { de: "3. Fehler korrigieren", en: "3. Fix a mistake" },
+        body: {
+          de: "Storniere eine falsche Buchung beim Original und erfasse den richtigen Betrag neu. Eine tatsächliche Rückzahlung erfasst du als Rückgabe. Nach Geldbuchungen und bestätigten Aufnahmen beginnt die Rückgängig-Liste neu. Ein Neustart der App ersetzt kein Storno.",
+          en: "Reverse an incorrect entry against the original and record the correct amount. Use a refund for money actually returned. Payments and confirmed admissions reset undo history. Restarting the app will not reverse a payment.",
+        },
+      },
+      {
+        title: { de: "4. Plätze wechseln", en: "4. Move players" },
+        body: {
+          de: "Pausiere die Uhr. Prüfe unter Tische vor einer Auflösung oder dem Finaltisch die Wege der Spieler. Drucke bei Bedarf Sitzkarten. Kontrolliere nach jedem Wechsel Button, Blinds und offene Handbestätigungen erneut.",
+          en: "Pause the timer. Under Tables, review player moves before breaking a table or forming the final table. Print seat cards as needed. Recheck the button, blinds and pending hand confirmations after each move.",
+        },
+      },
+      {
+        title: { de: "5. Hand für Hand", en: "5. Hand for hand" },
+        body: {
+          de: "Aktiviere bei mehreren belegten Tischen Hand für Hand. Bestätige unter Regeln die beendete Hand für jeden Tisch. Warte bei einer offenen Hand. Eine begründete Ausnahme gilt nur für diese Hand und bleibt im privaten Protokoll. Starte die Uhr anschließend selbst.",
+          en: "With several occupied tables, enable hand-for-hand play. Under Rules, confirm the completed hand at each table. Wait if one is still playing. A documented exception applies to this hand only and stays in the private log. Restart the timer yourself.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'monthly-league',
+    icon: '📅',
+    title: { de: "Monatsliga und Saisonfinale", en: "Monthly league and season final" },
+    description: { de: "Ein Beispiel mit zwölf Spieltagen, zwei Streichergebnissen und zwei Finalplätzen.", en: "An example with twelve game days, two dropped results and two finalists." },
+    items: [
+      {
+        title: { de: "1. Die Saison festlegen", en: "1. Set up the season" },
+        body: {
+          de: "Lege eine Liga und eine Saison an. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.",
+          en: "Create a league and a season. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.",
+        },
+      },
+      {
+        title: { de: "2. Den nächsten Spieltag starten", en: "2. Start the next game day" },
+        body: {
+          de: "Wähle im Setup die Liga, richte Blinds, Einsätze und Auszahlung ein und speichere die Einstellungen für diese Liga. Schließe das erste Turnier ab. Wähle danach unter Basis „Nächster Spieltag“. Prüfe die letzte Besetzung und ergänze Gäste. Der neue Entwurf startet ohne alte Zahlungen und Sitzplätze.",
+          en: "Select the league in setup, choose blinds, stakes and payouts, then save settings for this league. Finish the first tournament. Next time, select “Next game day” under Basics. Review the previous roster and add guests. The new draft starts without old payments or seat assignments.",
+        },
+      },
+      {
+        title: { de: "3. Die Qualifikation prüfen", en: "3. Check qualification" },
+        body: {
+          de: "Wähle in der Ligatabelle die Saison. Prüfe die mit Q markierten Personen. Das Sieg-Szenario zeigt einen zusätzlichen Sieg einer Person, während alle anderen aussetzen. Die gespeicherten Spieltage bleiben unverändert.",
+          en: "Select the season in the league standings. Check the players marked Q. The win scenario simulates an extra win for one player while everyone else sits out. Saved game days stay unchanged.",
+        },
+      },
+      {
+        title: { de: "4. Den Finaltopf berechnen", en: "4. Calculate the fund" },
+        body: {
+          de: "Öffne das Saisonfinale unter Tabelle. Drei Teilnahmen einschließlich Gästen zu je 0,35 € ergeben 1,05 € Zuschuss. Prüfe bei mehreren Saisons den Zeitraum und bereits ausgezahlte Beiträge. Alle gewählten Spieltage müssen dieselbe Währung haben. Setze den Beitrag bei Bedarf auf null.",
+          en: "Open Season final under Standings. Three appearances including guests at €0.35 each give €1.05 in added money. Check the period and any money already spent before including all seasons. Selected game days must use one currency. Set the contribution to zero if needed.",
+        },
+      },
+      {
+        title: { de: "5. Das Finale vorbereiten", en: "5. Prepare the final" },
+        body: {
+          de: "Bei zwei Qualifizierten und 500 Chips Bonus je Rang startet Platz eins mit 20.500 und Platz zwei mit 20.000 Chips, wenn der Grundstack 20.000 beträgt. Übernimm den separaten Entwurf und prüfe unter Spieler die Stacks sowie Buy-in und Auszahlung vor dem Start. Das Finale vergibt keine Ligapunkte.",
+          en: "With two qualifiers, a 500-chip bonus per rank and a starting stack of 20,000, first place gets 20,500 chips and second place gets 20,000. Create the separate draft. Check stacks under Players, then check the buy-in and payouts. The final awards no league points.",
+        },
+      },
+      {
+        title: { de: "6. Den Rückblick öffnen", en: "6. Review past seasons" },
+        body: {
+          de: "Wähle im Rückblick das Jahr für Siege und Knockouts. Die Meisterhistorie berücksichtigt abgeschlossene Saisons und die Mindestteilnahme. Prüfe bei einem fehlenden Meister zuerst das Saisonende.",
+          en: "Select a year to review wins and knockouts. The champions list uses completed seasons and minimum participation. If a champion is missing, check the season end date first.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'offline-check',
+    icon: '💾',
+    title: { de: "Offline-Probe und Wiederanlauf", en: "Offline rehearsal and recovery" },
+    description: { de: "Bereite genau den Browser und die Adresse vor, die du am Tisch nutzt.", en: "Prepare the same browser and site address you will use at the table." },
+    items: [
+      {
+        title: { de: "1. Vor dem Abend", en: "1. Before the game" },
+        body: {
+          de: "Lade die App online vollständig. Wähle DE oder EN und lade unter Datensicherung die Ansagen für diese Sprache. Prüfe den lokalen Speicher und teste den Start ohne Netz. Öffne für einen angeschlossenen Monitor ein zweites Anzeigefenster. Ein weiteres Hauptfenster kann wegen der Schreibsperre blockiert sein.",
+          en: "Let the app finish loading online. Select DE or EN and download that voice pack under Data backup. Check local storage and test an offline launch. Open a second display window for a connected monitor. A second host window may be blocked by the write lock.",
+        },
+      },
+      {
+        title: { de: "2. Die Sicherung prüfen", en: "2. Verify a backup" },
+        body: {
+          de: "Lade eine JSON-Sicherung herunter. Suche die Datei im Downloadordner und bestätige erst danach das Speichern. Wähle „Wiederherstellung testen“ und öffne die Datei. Die Probe schreibt und liest eine getrennte Testdatenbank. Die laufende Runde bleibt erhalten.",
+          en: "Download a JSON backup. Find it in Downloads before confirming that you saved it. Choose “Test a restore” and open the file. The trial writes and reads a separate test database. Your current game stays intact.",
+        },
+      },
+      {
+        title: { de: "3. Nach einer Unterbrechung", en: "3. After an interruption" },
+        body: {
+          de: "Öffne dieselbe Adresse im selben Browserprofil und setze den gespeicherten Stand fort. Entscheide bei zuvor laufender Uhr, ob die verstrichene Zeit mitzählt. Bei einem Speicherfehler versuche das Speichern erneut oder exportiere den Spielstand. Lass einen fehlgeschlagenen Abschluss zur Wiederholung geöffnet.",
+          en: "Return to the same address and browser profile and resume the saved game. If the clock was running, decide whether to count elapsed time. If saving fails, retry or export the game. Keep the results dialog open to retry a failed finish.",
+        },
+      },
+      {
+        title: { de: "4. Auf ein anderes Gerät wechseln", en: "4. Move to another device" },
+        body: {
+          de: "Vercel und GitHub Pages haben getrennte lokale Speicher. Übertrage die geprüfte Sicherung und sichere vor dem Import die bisherigen Daten des Zielgeräts. Bestätige das Ersetzen erst nach Prüfung der Vorschau. Ein 7MPX-Link teilt ausgewählte Inhalte und ersetzt keine Sicherung.",
+          en: "Vercel and GitHub Pages have separate local storage. Transfer the verified backup and save the destination’s current data before importing. Confirm replacement only after checking the preview. A 7MPX link shares selected content. Keep a separate backup.",
+        },
+      },
+    ],
+  },
+  {
     id: 'blind-structure',
     icon: '\uD83D\uDCCA',
     title: { de: 'Blind-Struktur', en: 'Blind Structure' },
@@ -146,8 +318,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Endzeit-Modus', en: 'End Time Mode' },
         body: {
-          de: 'Im Tab "Nach Endzeit" gibst du eine Ziel-Turnierdauer ein. Der Generator erstellt automatisch eine Blindstruktur, die in dieser Zeit zum Heads-Up führt.',
-          en: 'In the "By End Time" tab, enter a target tournament duration. The generator automatically creates a blind structure that leads to heads-up within that time.',
+          de: "Gib unter „Nach Endzeit“ die gewünschte Dauer ein. Der Generator schlägt passende Blinds vor. Das tatsächliche Ende hängt vom Spielverlauf ab.",
+          en: "Enter your target duration under “By End Time”. The generator suggests blinds for that duration. Actual finishing time depends on play.",
         },
       },
       {
@@ -189,8 +361,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Dealer-Rotation', en: 'Dealer Rotation' },
         body: {
-          de: 'Im Spielmodus dreht der Dealer-Button automatisch weiter. Eliminierte Spieler werden übersprungen. Du kannst auch manuell weiterdrücken.',
-          en: 'In game mode the dealer button rotates automatically. Eliminated players are skipped. You can also advance manually.',
+          de: "Gib den Dealer-Button nach jeder Hand weiter. Die App überspringt ausgeschiedene Spieler. Prüfe nach einem Tischwechsel die Positionen.",
+          en: "Advance the dealer button after each hand. The app skips eliminated players. Check positions after a table move.",
         },
       },
       {
@@ -260,8 +432,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Letzte Hand & Hand-for-Hand', en: 'Last Hand & Hand-for-Hand' },
         body: {
-          de: 'Letzte Hand (✋-Button oder Taste L) sagt die letzte Hand an (unterscheidet vor Pause / Ende des Levels). Hand-for-Hand (H4H-Button oder Taste H) pausiert nach jeder Hand — ideal während der Bubble-Phase. Deaktiviert sich automatisch wenn die Bubble platzt.',
-          en: 'Last Hand (✋ button or key L) announces last hand (distinguishes before break / end of level). Hand-for-Hand (H4H button or key H) pauses after each hand — ideal during bubble phase. Auto-deactivates when bubble bursts.',
+          de: "L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe bei mehreren Tischen unter Turnierleitung → Regeln die Bestätigungen vor der Freigabe und starte die Uhr danach wieder.",
+          en: "Press L to announce the last hand or H for hand-for-hand play. With multiple tables, review confirmations under Tournament director → Rules before releasing the hand. Restart the clock afterwards.",
         },
       },
       {
@@ -288,8 +460,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Undo / Redo', en: 'Undo / Redo' },
         body: {
-          de: 'Jede Turnieraktion (Elimination, Rebuy, Add-On, Dealer-Rotation, Stack-Änderung etc.) kann rückgängig gemacht werden. Cmd+Z für Undo, Cmd+Shift+Z für Redo. Die Buttons zeigen die letzte Aktion an. Bis zu 30 Schritte werden gespeichert.',
-          en: 'Every tournament action (elimination, rebuy, add-on, dealer rotation, stack change, etc.) can be undone. Cmd+Z for undo, Cmd+Shift+Z for redo. Buttons show the last action. Up to 30 steps are stored.',
+          de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.",
+          en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.",
         },
       },
       {
@@ -431,8 +603,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Rotierende Screens', en: 'Rotating Screens' },
         body: {
-          de: 'Obere Hälfte: Timer, Blinds, Countdown, Fortschrittsbalken — immer sichtbar. Untere Hälfte: 7 rotierende Screens (Spieler, Stats, Auszahlung, Blindstruktur, Chips, Sitzplan, Liga-Tabelle) alle 15 Sekunden.',
-          en: 'Top half: timer, blinds, countdown, progress bar — always visible. Bottom half: 7 rotating screens (players, stats, payout, blind schedule, chips, seating, league table) every 15 seconds.',
+          de: "Je nach Layout und Daten wechseln bis zu neun Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.",
+          en: "Depending on layout and available data, up to nine screens rotate through players, stats, payouts, blinds, chips, seating, league, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.",
         },
       },
       {
@@ -675,6 +847,13 @@ export const helpSections: HelpSection[] = [
 ];
 
 export const faqEntries: FaqEntry[] = [
+  {
+    question: { de: 'Warum ändert sich die Anzeige beim Sprachwechsel?', en: 'What changes when I switch language?' },
+    answer: {
+      de: 'DE und EN ändern die Anzeige von Datum, Beträgen und Standardfarben. Eigene Namen, individuelle Pausen und die gewählte Währung bleiben erhalten. Die Ergebnis-CSV verwendet feste Spalten und einen Dezimalpunkt. Die Sprache rechnet kein Geld um.',
+      en: 'DE and EN change how dates, amounts and standard colours appear. Your names, custom breaks and selected currency stay the same. Results CSV files use fixed columns and a decimal point. Changing language does not convert currency.',
+    },
+  },
   { question: { de: "Wie nutze ich Favoriten und mobile Turnierleitung?", en: "How do I use favorites and mobile controls?" },
     answer: { de: "Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den nächsten Ligaspieltag mit der letzten Besetzung vorbereiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.", en: "Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments." } },
   { question: { de: "Wie nutze ich Saisonfinale und Meisterhistorie?", en: "How do I use season finals and champions?" },
@@ -920,8 +1099,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Kann ich den Bildschirm während des Turniers anlassen?', en: 'Can I keep the screen on during the tournament?' },
     answer: {
-      de: 'Ja, die App nutzt die Wake Lock API — dein Bildschirm bleibt automatisch an, solange der Timer läuft. Kein manuelles Einstellen nötig.',
-      en: 'Yes, the app uses the Wake Lock API — your screen stays on automatically while the timer runs. No manual configuration needed.',
+      de: "Bei unterstützten Geräten fordert die App während der laufenden Uhr eine Bildschirmsperre gegen das Einschlafen an. Prüfe vor dem Spiel den Energiesparmodus und die automatische Sperre.",
+      en: "On supported devices the app requests a screen wake lock while the timer runs. Check power-saving and auto-lock settings before play.",
     },
   },
   {
@@ -934,8 +1113,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie funktioniert Undo/Redo?', en: 'How does undo/redo work?' },
     answer: {
-      de: 'Jede Turnieraktion (Elimination, Rebuy, Dealer-Rotation etc.) kann rückgängig gemacht werden. Drücke Cmd+Z (Mac) oder Strg+Z (Windows) für Undo, Cmd+Shift+Z / Strg+Shift+Z für Redo. Die Buttons in der Steuerungsleiste zeigen die letzte Aktion an. Bis zu 30 Schritte gespeichert.',
-      en: 'Every tournament action (elimination, rebuy, dealer rotation, etc.) can be undone. Press Cmd+Z (Mac) or Ctrl+Z (Windows) for undo, Cmd+Shift+Z / Ctrl+Shift+Z for redo. Buttons in the control bar show the last action. Up to 30 steps stored.',
+      de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.",
+      en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.",
     },
   },
   {
@@ -983,8 +1162,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Sind alle Features kostenlos verfügbar?', en: 'Are all features available for free?' },
     answer: {
-      de: 'Ja! Aktuell sind alle Features (TV-Modus, Fernsteuerung, Liga, Multi-Table, Side-Pot-Rechner) vollständig und ohne Einschränkungen nutzbar. Die App enthält eine Gate-Infrastruktur für zukünftige Tier-Modelle, aber der Standard-Tier ist „Premium" — alle Features sind freigeschaltet.',
-      en: 'Yes! Currently all features (TV mode, remote control, league, multi-table, side pot calculator) are fully available without restrictions. The app includes gate infrastructure for future tier models, but the default tier is "premium" — all features are unlocked.',
+      de: "Die Standardversion enthält alle Funktionen. Für Timer, Liga und lokale Anzeige benötigst du kein Konto. Die Kopplung weiterer Geräte benötigt Internet.",
+      en: "The standard version includes all features. You can run the timer, a league and the local display without an account. Pairing additional devices requires internet access.",
     },
   },
   {

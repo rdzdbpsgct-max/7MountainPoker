@@ -1,3 +1,4 @@
+import { moneyDigits } from './format';
 // Settle-up ("who pays whom") and payment tracking — pure functions, no React.
 
 import type { EntryPaymentCents, Player, TournamentConfig, TournamentResult } from './types';
@@ -105,10 +106,10 @@ export function computeSettlement(result: TournamentResult, mode: SettlementMode
 /** Plain-text settle-up (WhatsApp friendly). `bankLabel` replaces the cash-box id. */
 export function formatSettlementAsText(
   settlement: Settlement,
-  opts: { title: string; currencySymbol: string; bankLabel: string; noTransfers: string },
+  opts: { title: string; currencySymbol: string; bankLabel: string; noTransfers: string; locale?: string | undefined },
 ): string {
   const label = (name: string) => (name === BANK_ID ? opts.bankLabel : name);
-  const money = (n: number) => `${n.toFixed(2)} ${opts.currencySymbol}`;
+  const money = (n: number) => `${n.toLocaleString(opts.locale ?? 'en', moneyDigits)} ${opts.currencySymbol}`;
   const lines = [`💸 ${opts.title}`, ''];
   if (settlement.transfers.length === 0) {
     lines.push(opts.noTransfers);

@@ -305,7 +305,7 @@ const de = {
   'playerPanel.clearStacks': 'Stacks löschen',
   'playerPanel.addOnAvailable': 'Add-On jetzt verfügbar! (einmalig pro Spieler)',
   'addOn.announcement': 'Add-On jetzt verfügbar!',
-  'addOn.announcementDetail': '{cost} € → +{chips} Chips (einmalig pro Spieler)',
+  'addOn.announcementDetail': '{cost} {symbol} → +{chips} Chips (einmalig pro Spieler)',
 
   // --- Config Editor ---
   'config.allLevels': 'Alle Levels:',
@@ -487,7 +487,7 @@ const de = {
 
   // --- Payout Editor ---
   'payoutEditor.percent': '% Prozent',
-  'payoutEditor.euro': '€ Euro',
+  'payoutEditor.euro': 'EUR',
   'payoutEditor.paidPlaces': 'Bezahlte Plätze',
   'payoutEditor.placeN': 'Platz {n}',
   'payoutEditor.addPlace': '+ Platz',
@@ -618,6 +618,13 @@ const de = {
 
   // --- Logic / Validation ---
   'logic.defaultBreakLabel': 'Pause',
+  'errorBoundary.title': "Etwas ist schiefgelaufen",
+  'errorBoundary.failed': "Ein unerwarteter Fehler ist aufgetreten. Bitte lade die Seite neu.",
+  'errorBoundary.reload': "Neu laden",
+  'errorBoundary.sectionFailed': "Dieser Bereich konnte nicht geladen werden. Bitte lade die Seite neu.",
+  'errorBoundary.section': "Dieser Bereich konnte nicht geladen werden.",
+  'errorBoundary.retry': "Erneut versuchen",
+  'manual.news': 'Neue Schritt-für-Schritt-Anleitungen für Heimrunde, Liga und Finale. Chipfarben, Beträge und Exporte folgen deiner Sprache.',
   'logic.levelN': 'Level {n}',
   'logic.ante': 'Ante',
   'logic.durationMustBePositive': 'Level {n}: Dauer muss > 0 sein',
@@ -1099,7 +1106,7 @@ const de = {
   'bountyEditor.mystery': 'Mystery',
   'bountyEditor.pool': 'Bounty-Pool',
   'bountyEditor.addAmount': 'Betrag hinzufügen',
-  'bountyEditor.poolTotal': 'Gesamt: {total} €',
+  'bountyEditor.poolTotal': 'Gesamt: {total} {symbol}',
   'bountyEditor.poolPreset': 'Schnellauswahl',
 
   // --- Print ---
@@ -1464,7 +1471,7 @@ const de = {
   'voice.tableMove': '{player} wechselt zu {table}, Platz {seat}',
   'voice.tableDissolution': '{table} wird aufgelöst.',
   'voice.finalTable': 'Final Table! Alle Spieler an einem Tisch.',
-  'voice.mysteryBounty': 'Misteri Baunti: {amount} Euro!',
+  'voice.mysteryBounty': 'Misteri Baunti!',
   'voice.callTheClock': 'Call the Clock! {seconds} Sekunden.',
   'voice.callTheClockExpired': 'Zeit abgelaufen!',
   'voice.seconds': '{n} Sekunden',
@@ -2280,7 +2287,7 @@ const en: Record<TranslationKey, string> = {
   'playerPanel.clearStacks': 'Clear stacks',
   'playerPanel.addOnAvailable': 'Add-On now available! (once per player)',
   'addOn.announcement': 'Add-On now available!',
-  'addOn.announcementDetail': '{cost} € → +{chips} Chips (once per player)',
+  'addOn.announcementDetail': '{cost} {symbol} → +{chips} Chips (once per player)',
 
   // --- Config Editor ---
   'config.allLevels': 'All Levels:',
@@ -2462,7 +2469,7 @@ const en: Record<TranslationKey, string> = {
 
   // --- Payout Editor ---
   'payoutEditor.percent': '% Percent',
-  'payoutEditor.euro': '€ Euro',
+  'payoutEditor.euro': 'EUR',
   'payoutEditor.paidPlaces': 'Paid Places',
   'payoutEditor.placeN': 'Place {n}',
   'payoutEditor.addPlace': '+ Place',
@@ -2593,6 +2600,13 @@ const en: Record<TranslationKey, string> = {
 
   // --- Logic / Validation ---
   'logic.defaultBreakLabel': 'Break',
+  'errorBoundary.title': "Something went wrong",
+  'errorBoundary.failed': "An unexpected error occurred. Please reload the page.",
+  'errorBoundary.reload': "Reload",
+  'errorBoundary.sectionFailed': "This section could not be loaded. Please reload the page.",
+  'errorBoundary.section': "Failed to load this section.",
+  'errorBoundary.retry': "Retry",
+  'manual.news': 'New walkthroughs for home games, leagues and finals. Chip colours, amounts and exports follow your language.',
   'logic.levelN': 'Level {n}',
   'logic.ante': 'Ante',
   'logic.durationMustBePositive': 'Level {n}: Duration must be > 0',
@@ -3071,7 +3085,7 @@ const en: Record<TranslationKey, string> = {
   'bountyEditor.mystery': 'Mystery',
   'bountyEditor.pool': 'Bounty Pool',
   'bountyEditor.addAmount': 'Add Amount',
-  'bountyEditor.poolTotal': 'Total: {total} €',
+  'bountyEditor.poolTotal': 'Total: {total} {symbol}',
   'bountyEditor.poolPreset': 'Quick Select',
 
   // --- Print ---
@@ -3436,7 +3450,7 @@ const en: Record<TranslationKey, string> = {
   'voice.tableMove': '{player} moves to {table}, Seat {seat}',
   'voice.tableDissolution': '{table} is being dissolved.',
   'voice.finalTable': 'Final Table! All players at one table.',
-  'voice.mysteryBounty': 'Mystery Bounty: {amount}!',
+  'voice.mysteryBounty': 'Mystery Bounty!',
   'voice.callTheClock': 'Call the Clock! {seconds} seconds.',
   'voice.callTheClockExpired': 'Time is up!',
   'voice.seconds': '{n} seconds',

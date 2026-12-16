@@ -329,7 +329,7 @@ export function useTournamentActions({
       desk: resetSeatChecks(current.desk),
     }));
     if (mysteryBountyAward !== undefined && mode === 'game' && settings.voiceEnabled) {
-      announceMysteryBounty(mysteryBountyAward, t);
+      announceMysteryBounty(mysteryBountyAward, t, config.currency);
     }
   }, [config, setConfig, pushUndo, mode, settings.voiceEnabled, t]);
 

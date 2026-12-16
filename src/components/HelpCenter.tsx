@@ -62,7 +62,7 @@ export function HelpCenter({ onClose }: Props) {
         </h2>
         <button
           onClick={onClose}
-          className="px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+          className="min-h-11 px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
         >
           {t('help.close' as Parameters<typeof t>[0])}
         </button>
@@ -97,7 +97,7 @@ export function HelpCenter({ onClose }: Props) {
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200 dark:border-gray-700/40 px-5 mt-2">
+      <div className="flex border-b border-gray-200 dark:border-gray-700/40 px-2 sm:px-5 mt-2">
         {(['guide', 'faq', 'shortcuts'] as const).map((t_) => {
           const labelKey = t_ === 'guide' ? 'help.guideTab' : t_ === 'faq' ? 'help.faqTab' : 'help.shortcutsTab';
           const isActive = tab === t_;
@@ -105,7 +105,7 @@ export function HelpCenter({ onClose }: Props) {
             <button
               key={t_}
               onClick={() => { setTab(t_); setQuery(''); setExpandedSection(null); setExpandedFaq(null); }}
-              className={`px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
+              className={`min-h-11 flex-1 sm:flex-none px-1 sm:px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 isActive
                   ? ''
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -182,7 +182,7 @@ function SectionAccordion({
           <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">
             {section.title[language]}
           </span>
-          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
+          <span className="block text-xs text-gray-600 dark:text-gray-400 mt-1">
             {section.description[language]}
           </span>
         </div>
@@ -195,11 +195,11 @@ function SectionAccordion({
       {expanded && (
         <div className="px-4 pb-4 space-y-3 animate-fade-in">
           {section.items.map((item, i) => (
-            <div key={i} className="pl-9">
+            <div key={i} className="sm:pl-9">
               <h4 className="text-sm font-medium text-gray-800 dark:text-gray-200">
                 {item.title[language]}
               </h4>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
                 {item.body[language]}
               </p>
             </div>
@@ -240,7 +240,7 @@ function FaqAccordion({
 
       {expanded && (
         <div className="px-4 pb-4 animate-fade-in">
-          <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+          <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
             {entry.answer[language]}
           </p>
         </div>

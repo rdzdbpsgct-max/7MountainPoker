@@ -1,3 +1,4 @@
+import { moneyDigits } from './format';
 import type {
   GameDay,
   GameDayParticipant,
@@ -733,14 +734,17 @@ export function createSeason(name: string): Season {
 export function formatLeagueStandingsAsText(
   league: League,
   standings: ExtendedLeagueStanding[],
+  currencySymbol = '€',
+  locale = 'en',
 ): string {
   const lines: string[] = [];
   lines.push(`\u2660 ${league.name}`);
   lines.push('');
   for (const s of standings) {
     const medal = s.rank === 1 ? '\u{1F3C6}' : s.rank === 2 ? '\u{1F948}' : s.rank === 3 ? '\u{1F949}' : `${s.rank}.`;
-    const balance = s.netBalance >= 0 ? `+${s.netBalance.toFixed(2)}` : s.netBalance.toFixed(2);
-    lines.push(`${medal} ${s.name} — ${s.points} Pts (${s.tournaments} T, ${s.wins} W, ${balance} \u20AC)`);
+    const balance = s.netBalance.toLocaleString(locale, { ...moneyDigits, signDisplay: 'exceptZero' });
+    const de = locale.startsWith('de');
+    lines.push(`${medal} ${s.name} — ${s.points} ${de ? 'Pkt.' : 'Pts'} (${s.tournaments} T, ${s.wins} ${de ? 'S' : 'W'}, ${balance} ${currencySymbol})`);
   }
   return lines.join('\n');
 }

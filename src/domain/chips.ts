@@ -330,3 +330,9 @@ export function computeStartingStackSplit(
     .map((d) => ({ denomId: d.id, value: d.value, count: counts.get(d.id) ?? 0 }))
     .filter((e) => e.count > 0);
 }
+
+/** Translate stock colours at display time without overwriting custom or imported names. */
+export function chipLabel(chip: Pick<ChipDenomination, 'color' | 'label'>, language: 'de' | 'en'): string {
+  const match = CHIP_COLORS.find(c => c.hex === chip.color?.toUpperCase() && (chip.label === c.de || chip.label === c.en));
+  return match?.[language] ?? chip.label;
+}

@@ -1,3 +1,4 @@
+import { moneyDigits } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -17,7 +18,7 @@ interface Props {
 }
 
 export function SharedLeagueView({ leagueName, standings, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
 
   const medal = (rank: number) => {
@@ -86,7 +87,7 @@ export function SharedLeagueView({ leagueName, standings, onClose }: Props) {
                 <span className={`w-20 text-right text-sm font-medium ${
                   s.netBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                 }`}>
-                  {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toFixed(0)} €
+                  {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)}
                 </span>
               </div>
             ))}

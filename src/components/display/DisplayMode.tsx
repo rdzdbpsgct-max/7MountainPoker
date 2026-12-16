@@ -3,7 +3,7 @@ import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutCon
 import { CURRENCY_SYMBOLS } from '../../domain/types';
 import { getLayoutConfig } from '../../domain/displayLayouts';
 import { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL } from '../../domain/configPersistence';
-import { formatTime, getLevelLabel, getBlindsText, computePrizePool, computeAverageStackInBB, computeRebuyPot, isRebuyActive, hasSponsorSlide, computeBurnInOffset } from '../../domain/logic';
+import { breakLabel, formatTime, getLevelLabel, getBlindsText, computePrizePool, computeAverageStackInBB, computeRebuyPot, isRebuyActive, hasSponsorSlide, computeBurnInOffset } from '../../domain/logic';
 import { useTranslation } from '../../i18n';
 import { PlayersScreen } from './PlayersScreen';
 import { StatsScreen } from './StatsScreen';
@@ -186,7 +186,7 @@ export function DisplayMode({
   currency,
 }: Props) {
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const baseLayoutConfig = getLayoutConfig(displayLayout);
 
   // Detect portrait orientation — increase timer ratio for better use of vertical space
@@ -303,29 +303,29 @@ export function DisplayMode({
     if (tagline) items.push(tagline);
     items.push(`${activePlayerCount}/${totalPlayerCount} ${t('display.playersRemaining')}`);
     const pool = computePrizePool(players, buyIn, rebuy.rebuyCost, addOn.enabled ? addOn.cost : 0, rebuy.separatePot, payout);
-    items.push(`${t('stats.prizePool')}: ${pool} ${sym}`);
+    items.push(`${t('stats.prizePool')}: ${pool.toLocaleString(language)} ${sym}`);
     const rPot = rebuy.separatePot ? computeRebuyPot(players, rebuy.rebuyCost) : 0;
-    if (rPot > 0) items.push(`${t('rebuy.separatePotLabel')}: ${rPot} ${sym}`);
+    if (rPot > 0) items.push(`${t('rebuy.separatePotLabel')}: ${rPot.toLocaleString(language)} ${sym}`);
     const curLvl = levels[timerState.currentLevelIndex];
     const curBB = curLvl?.type === 'level' ? (curLvl.bigBlind ?? 0) : 0;
     if (curBB > 0) {
       const avgBB = computeAverageStackInBB(averageStack, curBB);
-      items.push(`${t('stats.avgStackBB')}: ${avgBB} BB`);
+      items.push(`${t('stats.avgStackBB')}: ${avgBB.toLocaleString(language)} BB`);
     }
     const nIdx = timerState.currentLevelIndex + 1;
     const nLvl = nIdx < levels.length ? levels[nIdx] : null;
     if (nLvl) {
       if (nLvl.type === 'break') {
-        items.push(`${t('display.nextLevel')}: ${nLvl.label || t('display.break')}`);
+        items.push(`${t('display.nextLevel')}: ${breakLabel(nLvl.label, t)}`);
       } else {
-        items.push(`${t('display.nextLevel')}: ${getBlindsText(nLvl)}`);
+        items.push(`${t('display.nextLevel')}: ${getBlindsText(nLvl, t)}`);
       }
     }
     if (rebuy.enabled && isRebuyActive(rebuy, timerState.currentLevelIndex, levels, tournamentElapsed)) {
       items.push(t('display.rebuyActive'));
     }
     return items;
-  }, [tagline, activePlayerCount, totalPlayerCount, players, buyIn, rebuy, addOn, payout, levels, timerState.currentLevelIndex, averageStack, tournamentElapsed, t, sym]);
+  }, [tagline, activePlayerCount, totalPlayerCount, players, buyIn, rebuy, addOn, payout, levels, timerState.currentLevelIndex, averageStack, tournamentElapsed, t, sym, language]);
 
   const currentLevel = levels[timerState.currentLevelIndex];
   if (!currentLevel) return null;
@@ -333,7 +333,7 @@ export function DisplayMode({
   const remaining = timerState.remainingSeconds;
   const isBreak = currentLevel.type === 'break';
   const isCountdown = remaining <= 10 && remaining > 0 && timerState.status === 'running';
-  const label = getLevelLabel(currentLevel, timerState.currentLevelIndex, levels);
+  const label = getLevelLabel(currentLevel, timerState.currentLevelIndex, levels, t);
   const progress = 1 - remaining / currentLevel.durationSeconds;
   const pct = Math.min(100, progress * 100);
   const nextIdx = timerState.currentLevelIndex + 1;
@@ -471,7 +471,7 @@ export function DisplayMode({
           </div>
         )}
         {isBreak && (
-          <p className="text-amber-300 font-semibold text-3xl sm:text-5xl">{currentLevel.label || t('display.break')}</p>
+          <p className="text-amber-300 font-semibold text-3xl sm:text-5xl">{breakLabel(currentLevel.label, t)}</p>
         )}
 
         {/* Timer */}
@@ -513,7 +513,7 @@ export function DisplayMode({
               <span className="text-amber-500/70 font-medium text-sm">{t('display.break')} ({formatTime(nextLevel.durationSeconds)})</span>
             ) : (
               <span className="text-gray-400 font-medium text-sm">
-                {getBlindsText(nextLevel)} ({formatTime(nextLevel.durationSeconds)})
+                {getBlindsText(nextLevel, t)} ({formatTime(nextLevel.durationSeconds)})
               </span>
             )}
           </div>

@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Player, PayoutConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { computeEvenChop, computeChipChop, computeIcmChop } from '../domain/logic';
+import { moneyDigits, computeEvenChop, computeChipChop, computeIcmChop } from '../domain/logic';
 import type { DealShare } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -20,7 +20,7 @@ interface Props {
 }
 
 export function DealMaker({ onClose, players, payout, prizePool, currency, onAcceptDeal }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
 
@@ -166,7 +166,7 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
           <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/60 text-sm">
             <span className="text-gray-500 dark:text-gray-400">{t('deal.remaining')}:</span>
             <span className="font-semibold text-gray-900 dark:text-gray-100">
-              {sym}{prizePool.toLocaleString()}
+              {sym}{prizePool.toLocaleString(language)}
             </span>
           </div>
 
@@ -196,7 +196,7 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
                       />
                     </div>
                     <span className="w-16 text-right text-sm font-mono text-gray-500 dark:text-gray-400">
-                      {sym}{amounts[i]!.toFixed(0)}
+                      {sym}{amounts[i]!.toLocaleString(language, moneyDigits)}
                     </span>
                   </div>
                 ))}
@@ -209,7 +209,7 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
                   : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 text-red-700 dark:text-red-300'
               }`}>
                 <span>{t('deal.total')}</span>
-                <span>{sym}{totalRounded.toLocaleString()}</span>
+                <span>{sym}{totalRounded.toLocaleString(language)}</span>
               </div>
               {!isValid && (
                 <p className="text-xs text-red-600 dark:text-red-400">

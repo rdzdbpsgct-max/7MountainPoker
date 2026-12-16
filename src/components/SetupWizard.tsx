@@ -29,7 +29,7 @@ interface Props {
 }
 
 export function SetupWizard({ onComplete, onSkip }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [step, setStep] = useState<WizardStep>('welcome');
   const [playerCount, setPlayerCount] = useState(6);
   const [buyIn, setBuyIn] = useState(10);
@@ -242,11 +242,11 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600 dark:text-gray-300">{t('app.buyIn')}</span>
-                  <span className="text-gray-900 dark:text-white font-medium">{buyIn} {CURRENCY_SYMBOLS[currency]}</span>
+                  <span className="text-gray-900 dark:text-white font-medium">{buyIn.toLocaleString(language)} {CURRENCY_SYMBOLS[currency]}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600 dark:text-gray-300">{t('app.startingChips')}</span>
-                  <span className="text-gray-900 dark:text-white font-medium">{startingChips.toLocaleString()}</span>
+                  <span className="text-gray-900 dark:text-white font-medium">{startingChips.toLocaleString(language)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600 dark:text-gray-300">{t('wizard.blindSpeed')}</span>

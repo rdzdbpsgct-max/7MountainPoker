@@ -30,12 +30,12 @@ describe('SettlementPanel', () => {
     expect(screen.queryByTestId('settle-transfer')).toBeNull();
     fireEvent.click(screen.getByTestId('settle-mode-direct'));
     expect(screen.getAllByTestId('settle-transfer')).toHaveLength(2);
-    expect(screen.getAllByTestId('settle-transfer')[0]!.textContent).toMatch(/Ben.*Anna.*20\.00/);
+    expect(screen.getAllByTestId('settle-transfer')[0]!.textContent).toMatch(/Ben.*Anna.*20,00/);
     fireEvent.click(screen.getByTestId('settle-mode-cashBox'));
     const rows = screen.getAllByTestId('settle-transfer');
     expect(rows).toHaveLength(1);
     expect(rows[0]!.textContent).toMatch(/Kasse|Cash box/);
-    expect(rows[0]!.textContent).toMatch(/60\.00/);
+    expect(rows[0]!.textContent).toMatch(/60,00/);
   });
 });
 
@@ -114,7 +114,7 @@ describe('PlayerPanel payment tracking', () => {
     const toggle = screen.getByTestId('payments-toggle');
     expect(toggle.textContent).toContain('1');
     fireEvent.click(toggle);
-    expect(screen.getByTestId('payments-panel').textContent).toMatch(/20\.00/);
+    expect(screen.getByTestId('payments-panel').textContent).toMatch(/20,00/);
     fireEvent.click(screen.getByTestId('pay-toggle-p2'));
     expect(onTogglePaid).toHaveBeenCalledWith('p2');
     expect(screen.getByTestId('pay-toggle-p1').getAttribute('aria-pressed')).toBe('true');

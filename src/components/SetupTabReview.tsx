@@ -51,7 +51,7 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
       {/* Summary card */}
       <div className="bg-gray-100/80 dark:bg-gray-800/40 backdrop-blur-sm border border-gray-200 dark:border-gray-700/40 rounded-xl p-4 space-y-1">
         <Row label={t('setup.reviewName' as Parameters<typeof t>[0])} value={config.name || '\u2014'} onClick={() => onTabChange(0)} />
-        <Row label={t('setup.reviewBuyIn' as Parameters<typeof t>[0])} value={`${config.buyIn} ${cs}`} onClick={() => onTabChange(0)} />
+        <Row label={t('setup.reviewBuyIn' as Parameters<typeof t>[0])} value={money(config.buyIn)} onClick={() => onTabChange(0)} />
         <Row label={t('setup.reviewPlayers' as Parameters<typeof t>[0])} value={String(plan.count)} onClick={() => onTabChange(1)} />
         <Row label={t('setup.reviewTables' as Parameters<typeof t>[0])} value={automatic ? t('desk.autoTables', { n: tables }) : config.tables?.length ? `${tables} · ${t('setup.places', { n: plan.seats ?? 0 })}` : String(tables)} onClick={() => onTabChange(1)} />
         <Row label={t('setup.reviewLevels' as Parameters<typeof t>[0])} value={blindSummary} onClick={() => onTabChange(2)} />

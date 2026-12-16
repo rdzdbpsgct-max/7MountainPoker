@@ -21,7 +21,7 @@ const FILTER_TYPES: { key: FilterType; translationKey: string; matchTypes: strin
 ];
 
 export function TournamentLog({ events, players, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [filter, setFilter] = useState<FilterType>('all');
   const [copied, setCopied] = useState(false);
 
@@ -48,7 +48,7 @@ export function TournamentLog({ events, players, onClose }: Props) {
     const text = filteredEvents
       .slice()
       .reverse() // Copy in chronological order
-      .map((e) => formatEventAsText(e, playerNameMap, t as never))
+      .map((e) => formatEventAsText(e, playerNameMap, t as never, language))
       .join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -57,7 +57,7 @@ export function TournamentLog({ events, players, onClose }: Props) {
     } catch {
       showToast(t('clipboard.copyFailed'));
     }
-  }, [filteredEvents, playerNameMap, t]);
+  }, [filteredEvents, playerNameMap, t, language]);
 
   return (
     <BottomSheet onClose={onClose} ariaLabelledBy="log-title" maxWidth="max-w-2xl">
@@ -107,7 +107,7 @@ export function TournamentLog({ events, players, onClose }: Props) {
               key={event.id}
               className="px-3 py-2 bg-gray-50/80 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/40 rounded-lg text-sm text-gray-700 dark:text-gray-300 font-mono"
             >
-              {formatEventAsText(event, playerNameMap, t as never)}
+              {formatEventAsText(event, playerNameMap, t as never, language)}
             </div>
           ))
         )}

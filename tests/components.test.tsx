@@ -483,8 +483,9 @@ describe('BubbleIndicator', () => {
   });
 
   it('renders add-on window banner', () => {
-    renderWithProviders(<BubbleIndicator {...defaultProps} addOnWindowOpen addOnCost={15} addOnChips={10000} />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    renderWithProviders(<BubbleIndicator {...defaultProps} addOnWindowOpen currency="USD" addOnCost={15.5} addOnChips={10000} />);
+    expect(screen.getByRole('status')).toHaveTextContent('15,5 $');
+    expect(screen.getByRole('status')).toHaveTextContent('10.000');
   });
 
   it('shows only highest-priority banner (bubble > lastHand)', () => {
@@ -1098,6 +1099,7 @@ describe('useVoiceAnnouncements', () => {
 
   const makeDefaultParams = (overrides?: Record<string, unknown>) => ({
     mode: 'game' as const,
+    language: 'de' as const,
     settings: { ...defaultSettings(), voiceEnabled: true },
     config: {
       ...defaultConfig(),

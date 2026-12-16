@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useMemo } from 'react';
 import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, TournamentResult, TournamentEvent, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { computeTotalRebuys, computeTotalAddOns, computePrizePool, computePlayerResults, computeRebuyPot, formatResultAsText, formatResultAsCSV, formatResultAsHendonMobCSV, formatEventAsText, formatTime, encodeResult7mpx, to7mpxHash } from '../domain/logic';
+import { moneyDigits, computeTotalRebuys, computeTotalAddOns, computePrizePool, computePlayerResults, computeRebuyPot, formatResultAsText, formatResultAsCSV, formatResultAsHendonMobCSV, formatEventAsText, formatTime, encodeResult7mpx, to7mpxHash } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useTheme } from '../theme';
@@ -95,14 +95,14 @@ export function TournamentFinished({
     setGeneratingPdf(true);
     try {
       const { exportTournamentResultAsPdf } = await import('../domain/pdfExport');
-      await exportTournamentResultAsPdf(tournamentResult, t);
+      await exportTournamentResultAsPdf(tournamentResult, t, language);
     } catch (err) {
       console.warn('PDF export failed:', err);
       showToast(t('finished.pdfFailed'));
     } finally {
       setGeneratingPdf(false);
     }
-  }, [tournamentResult, generatingPdf, t]);
+  }, [tournamentResult, generatingPdf, t, language]);
 
   const handleDownloadHendonMob = useCallback(() => {
     if (!tournamentResult) return;
@@ -216,7 +216,7 @@ export function TournamentFinished({
                 .sort((a, b) => (b.dealPayout ?? 0) - (a.dealPayout ?? 0))
                 .map((p) => (
                   <span key={p.id} className="px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-sm text-gray-900 dark:text-white">
-                    {p.name}: {p.dealPayout?.toFixed(2)} {sym}
+                    {p.name}: {p.dealPayout?.toLocaleString(language, moneyDigits)} {sym}
                   </span>
                 ))}
             </div>
@@ -305,7 +305,7 @@ export function TournamentFinished({
                         </div>
                         <div className="flex-1 min-w-0 pb-1">
                           <p className="text-sm text-gray-900 dark:text-gray-100">
-                            {formatEventAsText(event, playerNameMap, t as never)}
+                            {formatEventAsText(event, playerNameMap, t as never, language)}
                           </p>
                           <p className="text-xs text-gray-600 dark:text-gray-400">
                             {formatTime(elapsed)}
@@ -393,7 +393,7 @@ export function TournamentFinished({
                       </div>
                       {isPaid && (
                         <span className="text-sm font-bold shrink-0 ml-3" style={{ color: 'var(--accent-text)' }}>
-                          {amount.toFixed(2)} {sym}
+                          {amount.toLocaleString(language, moneyDigits)} {sym}
                         </span>
                       )}
                     </div>
@@ -403,34 +403,34 @@ export function TournamentFinished({
                         {/* Buy-In */}
                         <div className="flex justify-between text-xs">
                           <span className="text-gray-600 dark:text-gray-400">{t('finished.buyIn')}{entryCount > 1 && ` (${entryCount}×)`}</span>
-                          <span className="text-gray-600 dark:text-gray-400">{(entryCount * buyIn).toFixed(2)} {sym}</span>
+                          <span className="text-gray-600 dark:text-gray-400">{(entryCount * buyIn).toLocaleString(language, moneyDigits)} {sym}</span>
                         </div>
                         {/* Rebuys */}
                         {player.rebuys > 0 && (
                           <div className="flex justify-between text-xs">
                             <span className="text-gray-600 dark:text-gray-400">{t('finished.rebuys')} ({player.rebuys}×)</span>
-                            <span className="text-gray-600 dark:text-gray-400">{(player.rebuys * rebuyCost).toFixed(2)} {sym}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{(player.rebuys * rebuyCost).toLocaleString(language, moneyDigits)} {sym}</span>
                           </div>
                         )}
                         {/* Add-On */}
                         {addOn.enabled && player.addOn && (
                           <div className="flex justify-between text-xs">
                             <span className="text-gray-600 dark:text-gray-400">{t('finished.addOn')}{addOnCount > 1 && ` (${addOnCount}×)`}</span>
-                            <span className="text-gray-600 dark:text-gray-400">{(addOnCount * addOn.cost).toFixed(2)} {sym}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{(addOnCount * addOn.cost).toLocaleString(language, moneyDigits)} {sym}</span>
                           </div>
                         )}
                         {/* Bounty paid */}
                         {bounty.enabled && (
                           <div className="flex justify-between text-xs">
                             <span className="text-gray-600 dark:text-gray-400">{t('finished.bountyPaid')}</span>
-                            <span className="text-gray-600 dark:text-gray-400">{(entryCount * bounty.amount).toFixed(2)} {sym}</span>
+                            <span className="text-gray-600 dark:text-gray-400">{(entryCount * bounty.amount).toLocaleString(language, moneyDigits)} {sym}</span>
                           </div>
                         )}
                         {/* Bounty earned */}
                         {bounty.enabled && bountyEarnings > 0 && (
                           <div className="flex justify-between text-xs">
                             <span className="text-amber-800 dark:text-amber-300">{t('finished.bountyEarned')} ({player.knockouts} KO)</span>
-                            <span className="text-amber-800 dark:text-amber-300">+{bountyEarnings.toFixed(2)} {sym}</span>
+                            <span className="text-amber-800 dark:text-amber-300">+{bountyEarnings.toLocaleString(language, moneyDigits)} {sym}</span>
                           </div>
                         )}
                         {/* Divider + Balance */}
@@ -440,7 +440,7 @@ export function TournamentFinished({
                               {t('finished.balance')}
                             </span>
                             <span className={netBalance < 0 ? 'text-red-700 dark:text-red-300' : netBalance === 0 ? 'text-gray-600 dark:text-gray-400' : ''} style={netBalance > 0 ? { color: 'var(--accent-text)' } : undefined}>
-                              {netBalance >= 0 ? '+' : ''}{netBalance.toFixed(2)} {sym}
+                              {netBalance >= 0 ? '+' : ''}{netBalance.toLocaleString(language, moneyDigits)} {sym}
                             </span>
                           </div>
                         </div>
@@ -476,14 +476,14 @@ export function TournamentFinished({
                     </span>
                   </div>
                   <span className="text-amber-800 dark:text-amber-300 text-sm font-bold shrink-0 ml-3">
-                    {player.bountyEarned.toFixed(2)} {sym}
+                    {player.bountyEarned.toLocaleString(language, moneyDigits)} {sym}
                   </span>
                 </div>
               ))}
               <div className="border-t border-gray-200 dark:border-gray-700/40 px-4 py-2 flex justify-between">
                 <span className="text-xs text-gray-600 dark:text-gray-400">{bounty.type === 'mystery' ? t('bountyEditor.awarded') : t('finished.bountyPoolTotal')}</span>
                 <span className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-                  {bountyResults.reduce((sum, p) => sum + p.bountyEarned, 0).toFixed(2)} {sym}
+                  {bountyResults.reduce((sum, p) => sum + p.bountyEarned, 0).toLocaleString(language, moneyDigits)} {sym}
                 </span>
               </div>
             </div>
@@ -499,13 +499,13 @@ export function TournamentFinished({
           <div className="bg-gray-50/90 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700/40 rounded-xl px-4 py-3 space-y-1 shadow-lg shadow-gray-300/30 dark:shadow-black/20">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600 dark:text-gray-400">{t('finished.prizePool')}</span>
-              <span className="text-gray-900 dark:text-white font-medium">{prizePool.toFixed(2)} {sym}</span>
+              <span className="text-gray-900 dark:text-white font-medium">{prizePool.toLocaleString(language, moneyDigits)} {sym}</span>
             </div>
             {rebuy.separatePot && totalRebuys > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">{t('rebuy.separatePotLabel')}</span>
                 <span className="text-amber-800 dark:text-amber-400 font-medium">
-                  {computeRebuyPot(players, rebuy.rebuyCost).toFixed(2)} {sym}
+                  {computeRebuyPot(players, rebuy.rebuyCost).toLocaleString(language, moneyDigits)} {sym}
                 </span>
               </div>
             )}
@@ -520,7 +520,7 @@ export function TournamentFinished({
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">{t('finished.rebuys')}</span>
                 <span className="text-gray-900 dark:text-white">
-                  {totalRebuys} &times; {rebuy.rebuyCost} {sym}
+                  {totalRebuys} &times; {rebuy.rebuyCost.toLocaleString(language)} {sym}
                 </span>
               </div>
             )}
@@ -528,18 +528,18 @@ export function TournamentFinished({
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">{t('finished.addOns')}</span>
                 <span className="text-gray-900 dark:text-white">
-                  {totalAddOns} &times; {addOn.cost} {sym}
+                  {totalAddOns} &times; {addOn.cost.toLocaleString(language)} {sym}
                 </span>
               </div>
             )}
             <div className="flex justify-between text-sm">
               <span className="text-gray-600 dark:text-gray-400">{t('finished.buyIn')}</span>
-              <span className="text-gray-900 dark:text-white">{buyIn} {sym}</span>
+              <span className="text-gray-900 dark:text-white">{buyIn.toLocaleString(language)} {sym}</span>
             </div>
             {bounty.enabled && (
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">{bounty.type === 'mystery' ? t('bountyEditor.entryFee') : t('finished.bountyLabel')}</span>
-                <span className="text-gray-900 dark:text-white">{bounty.amount} {sym}{bounty.type === 'fixed' && ' / KO'}</span>
+                <span className="text-gray-900 dark:text-white">{bounty.amount.toLocaleString(language)} {sym}{bounty.type === 'fixed' && ' / KO'}</span>
               </div>
             )}
             {maxPaidPlace > 0 && (

@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { League, ExtendedLeagueStanding, GameDay, RankingAlgorithm } from '../domain/types';
-import { formatLeagueStandingsAsText, formatLeagueStandingsAsCSV, encodeLeagueStandingsForQR, normalizePlayerName, encodeLeague7mpx, to7mpxHash } from '../domain/logic';
+import { moneyDigits, formatLeagueStandingsAsText, formatLeagueStandingsAsCSV, encodeLeagueStandingsForQR, normalizePlayerName, encodeLeague7mpx, to7mpxHash } from '../domain/logic';
 import { Sparkline } from './Sparkline';
 import { useTranslation } from '../i18n';
 import { useTheme } from '../theme';
@@ -42,7 +42,7 @@ interface Props {
 }
 
 export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePointSystem, onAddCorrection, currencySymbol }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { resolved: theme } = useTheme();
   const [sortKey, setSortKey] = useState<SortKey>(() => loadPersistedSort().key);
   const [sortDir, setSortDir] = useState<SortDir>(() => loadPersistedSort().dir);
@@ -94,14 +94,14 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
   }, [standings, sortKey, sortDir]);
 
   const handleCopyText = useCallback(async () => {
-    const text = formatLeagueStandingsAsText(league, standings);
+    const text = formatLeagueStandingsAsText(league, standings, currencySymbol, language);
     try {
       await navigator.clipboard.writeText(text);
       showToast(t('league.standings.textCopied'));
     } catch {
       showToast(t('clipboard.copyFailed'));
     }
-  }, [league, standings, t]);
+  }, [league, standings, t, currencySymbol, language]);
 
   const handleDownloadCSV = useCallback(() => {
     const csv = formatLeagueStandingsAsCSV(standings);
@@ -247,7 +247,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
             </button>
             {standings.length > 0 && (
               <button
-                onClick={() => { void import('../domain/pdfExport').then(({ exportLeagueStandingsAsPdf }) => exportLeagueStandingsAsPdf(league, standings, currencySymbol, t)); }}
+                onClick={() => { void import('../domain/pdfExport').then(({ exportLeagueStandingsAsPdf }) => exportLeagueStandingsAsPdf(league, standings, currencySymbol, t, language)); }}
                 className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded transition-colors"
                 title="PDF"
                 aria-label={t('league.standings.downloadPdf')}
@@ -388,16 +388,16 @@ export function LeagueStandingsTable({ league, standings, gameDays, onUpdatePoin
                         <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>{Math.round(s.eloRating ?? 0)}</td>
                       )}
                       {rankingAlgorithm === 'weightedPoints' && (
-                        <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>{(s.weightedPoints ?? 0).toFixed(1)}</td>
+                        <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>{(s.weightedPoints ?? 0).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
                       )}
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.tournaments}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.wins}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.cashes}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.avgPlace}</td>
-                      <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalCost.toFixed(0)} {currencySymbol}</td>
-                      <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalPayout.toFixed(0)} {currencySymbol}</td>
+                      <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalCost.toLocaleString(language, moneyDigits)} {currencySymbol}</td>
+                      <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalPayout.toLocaleString(language, moneyDigits)} {currencySymbol}</td>
                       <td className={`px-2 py-2 font-medium ${s.netBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                        {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toFixed(0)} {currencySymbol}
+                        {s.netBalance >= 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)} {currencySymbol}
                       </td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">
                         {(s.participationRate * 100).toFixed(0)}%

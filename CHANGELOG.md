@@ -5,15 +5,27 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.14.1 — 16.12.2026 · Handbuch und Sprachen / User guide and languages
+
+- [Handbuch](docs/handbuch.de.md) und App-Hilfe mit 15 Kapiteln, 49 Fragen und 14 Tastenkürzeln. Neue Beispiele für Heimrunde, Turnierleitung, Monatsliga mit Finale und Offline-Probe.
+- Standardfarben und Pausen wechseln mit der Sprache. Statistik und Fehlermeldungen nutzen den Sprachkatalog. Kasse, Abrechnung, Liga, TV, Ergebnis, Zwischenablage, Ausdruck und PDF zeigen lokalisierte Angaben. Die Fernbedienung übernimmt die Währung des Hauptgeräts. Die Ergebnis-CSV behält das feste Austauschformat.
+- Die Qualitätsprüfung vergleicht beide Handbücher mit der App, prüft Übersetzungsschlüssel und testet die englische Oberfläche bei deutscher Browsersprache.
+
+**English** · The [user guide](docs/manual.en.md) and in-app help share 15 chapters, 49 FAQ entries and 14 shortcuts. Follow four walkthroughs covering a home game, tournament operations, a monthly league with a final and offline recovery. Stock colours, breaks, statistics, errors, ledger, standings, TV, results, clipboard, print and PDF output follow the selected language. The remote uses the host currency. Results CSV retains its fixed format. Automated checks cover both guides, translation keys and English workflows in a German browser.
+
+---
+
 ## 7.14.0 — 15.12.2026 · Favoriten und mobile Turnierleitung
 
 Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den nächsten Ligaspieltag mit der letzten Besetzung vorbereiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.
+**English** · Star templates, prepare the next league game using the latest roster and save league defaults. Pick regulars under Players. Use the mobile timer bar and tap outstanding amounts to open payments.
 
 ---
 
 ## 7.13.0 — 15.12.2026 · Saisonfinale und Meisterhistorie
 
 Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte.
+**English** · Open Season final from the league standings. Set at least two qualifying places. The chip bonus applies per rank above the last qualifier. Calculate added money from appearances across one or all seasons. Check prior spending before creating a separate final without league points.
 
 ---
 
@@ -24,6 +36,7 @@ Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den näc
 - Hand für Hand lässt sich bei mehreren belegten Tischen aktivieren. Ausnahmen benötigen eine Begründung im privaten Protokoll. Platzwechsel setzen die Bestätigung von Positionen und offenen Händen zurück.
 - Die lokale Betriebsprüfung schreibt und liest einen Testwert in einer eigenen Datenbank. Nach dem Neuladen erscheint die Wiederaufnahme auch dann direkt, wenn das Turnier aus der Übersicht gestartet wurde.
 - Die automatisierten Proben umfassen 48 Personen am Laptop und 96 im Handyformat. Die Abnahme mit physischen Geräten und durch die Gastgeber bleibt offen.
+**English** · The wizard and quick start support up to 48 players. Select 20, 48 or 96 seats in Players and move extra names to the waiting list. From 21 players the app creates tables of eight if no plan exists. Use search and keyboard navigation. Hand-for-hand exceptions need a reason. Seat changes reset confirmations. A local storage rehearsal and improved recovery support restarts. Automated tests cover 48 and 96 players. Physical-device checks remain open.
 
 ---
 
@@ -34,6 +47,7 @@ Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den näc
 - Die Tischleitung zeigt Wege vor Auflösung und Finaltisch, druckt Sitzkarten und unterstützt manuelle Wechsel. Hausregeln, Kontrollliste, Handbestätigungen und private Entscheidungen bleiben lokal.
 - Eine getrennte Wiederherstellungsprobe prüft die Sicherungsdatei. Bei einem fehlgeschlagenen Schreibvorgang sind Wiederholung und Export des Spielstands möglich.
 - Ein automatischer Probelauf mit 48 Personen prüft das größere Feld. Die Freigabe auf echten Geräten steht aus.
+**English** · Tournament director adds partial payments, payment methods, refunds, reversals, receipts, cash reconciliation and prize confirmations. The first release supported 20 starting seats plus a waiting list. Review pasted names, CSV entries, moves and seat cards. Rules and rulings stay local. Test a restore in a separate database. Retry failed saves or export a recovery file.
 
 ---
 
@@ -49,6 +63,7 @@ Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den näc
 - Die App prüft die exportierte JSON-Datei nach denselben Regeln wie beim Import. Bei der Wiederherstellung mit Vorab-Sicherung bestätigst du das Speichern, bevor die App Daten ersetzt. Frühere Downloads gelten als unbestätigt. Auch ungültige Altdaten lassen sich als Rohdaten exportieren.
 
 [Prüfbericht und priorisierter Ausbauplan](docs/ausbauplan-7.10.md) · [Produktvergleich und Empfehlungen für den lokalen Betrieb](docs/produktvergleich-7.10.md)
+**English** · Quick Start runs a standalone game. Choose a preset name to keep the current roster. Mobile shortcuts and landscape mode keep the timer accessible. Start checks cover names, seating and payouts. Opening cash and prize money are shown separately. Late entries need free seats. Mystery awards and entry fees are tracked separately. Use a second window offline or explicitly pair devices online. A write lock protects supported browsers. Backups are checked before restore and earlier downloads remain unconfirmed.
 
 ---
 

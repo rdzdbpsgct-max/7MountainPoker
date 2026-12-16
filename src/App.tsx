@@ -207,18 +207,18 @@ function App() {
   const [reviewCheckpoint] = useState(() => !!getCached('checkpoint') && !pendingCheckpoint);
 
   // Clock display in game mode — re-render exactly at each minute boundary
-  const [clockTime, setClockTime] = useState(() => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  const [clockTime, setClockTime] = useState(() => new Date().toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }));
   useEffect(() => {
     if (mode !== 'game') return;
     let id: ReturnType<typeof setTimeout>;
     const update = () => {
       const now = new Date();
-      setClockTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      setClockTime(now.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }));
       id = setTimeout(update, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
     };
     update();
     return () => clearTimeout(id);
-  }, [mode]);
+  }, [mode, language]);
 
   // Index of the last rebuy level (for level-based rebuy).
   // Used by addOnPauseLevelIndex, addOnWindowOpen, and voice announcements.
@@ -714,6 +714,7 @@ function App() {
     setShowDealerBadges(false);
   }, [setLastHandActive, setShowDealerBadges]);
   const { reset: resetVoice } = useVoiceAnnouncements({
+    language,
     mode,
     settings,
     config,

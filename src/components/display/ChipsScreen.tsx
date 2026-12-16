@@ -1,5 +1,5 @@
 import type { ChipConfig, ChipDenomination, Level } from '../../domain/types';
-import { getRemovedDenomIds, getNextColorUpLevel } from '../../domain/logic';
+import { chipLabel, getRemovedDenomIds, getNextColorUpLevel } from '../../domain/logic';
 import { useTranslation } from '../../i18n';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function ChipsScreen({ chipConfig, colorUpMap, currentLevelIndex, levels }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const removedIds = getRemovedDenomIds(colorUpMap, currentLevelIndex);
   const nextColorUpLevel = getNextColorUpLevel(colorUpMap, currentLevelIndex);
   const sorted = [...chipConfig.denominations].sort((a, b) => a.value - b.value);
@@ -38,10 +38,10 @@ export function ChipsScreen({ chipConfig, colorUpMap, currentLevelIndex, levels 
               />
               <div className="flex-1 min-w-0">
                 <p className={`font-medium truncate text-sm ${isRemoved ? 'line-through text-gray-500' : 'text-gray-200'}`}>
-                  {denom.label}
+                  {chipLabel(denom, language)}
                 </p>
                 <p className={`font-mono text-xs ${isRemoved ? 'line-through text-gray-600' : 'text-gray-400'}`}>
-                  {denom.value.toLocaleString()}
+                  {denom.value.toLocaleString(language)}
                 </p>
               </div>
               {isRemoved && <span className="text-red-400/60 text-sm">✕</span>}
@@ -68,7 +68,7 @@ export function ChipsScreen({ chipConfig, colorUpMap, currentLevelIndex, levels 
                     ? t('chipSidebar.atBreak', { level: playLevelNumber })
                     : t('chipSidebar.atLevel', { level: playLevelNumber })}
                   {' ('}
-                  {denoms.map((d) => d.label).join(', ')}
+                  {denoms.map((d) => chipLabel(d, language)).join(', ')}
                   {')'}
                 </span>
               );

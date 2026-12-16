@@ -33,7 +33,7 @@ export function SetupTabStructure({
   config,
   setConfig,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const payoutBreakdown = useMemo(
     () => (config.players.length > 0
       ? openingSummary(config)
@@ -50,19 +50,19 @@ export function SetupTabStructure({
   }, [config.chips, t]);
 
   const payoutSummary = useMemo(() => {
-    const mode = config.payout.mode === 'percent' ? t('payoutEditor.percent') : t('payoutEditor.euro');
+    const mode = config.payout.mode === 'percent' ? t('payoutEditor.percent') : CURRENCY_SYMBOLS[config.currency ?? 'EUR'];
     return t('section.payoutSummary', { places: config.payout.entries.length, mode });
-  }, [config.payout, t]);
+  }, [config.payout, config.currency, t]);
 
   const formatSummary = useMemo(() => {
     const sym = CURRENCY_SYMBOLS[config.currency ?? 'EUR'];
     const parts: string[] = [];
     if (config.rebuy.enabled) parts.push('Rebuy');
     if (config.addOn.enabled) parts.push('Add-On');
-    if (config.bounty.enabled) parts.push(t('section.bountyLabel', { amount: config.bounty.amount, symbol: sym }));
+    if (config.bounty.enabled) parts.push(t('section.bountyLabel', { amount: config.bounty.amount.toLocaleString(language), symbol: sym }));
     if (config.lateRegistration?.enabled) parts.push(t('lateReg.short'));
     return parts.length > 0 ? parts.join(', ') : t('section.allDisabled');
-  }, [config.rebuy, config.addOn, config.bounty, config.lateRegistration, config.currency, t]);
+  }, [config.rebuy, config.addOn, config.bounty, config.lateRegistration, config.currency, t, language]);
 
   const blindSummary = useMemo(() => {
     const s = computeBlindStructureSummary(config.levels);

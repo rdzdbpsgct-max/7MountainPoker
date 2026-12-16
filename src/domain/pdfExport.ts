@@ -1,5 +1,7 @@
+import { moneyDigits } from './format';
 import type { TournamentResult, ExtendedLeagueStanding, League } from './types';
 import type { TranslationKey } from '../i18n/translations';
+import { CURRENCY_SYMBOLS } from './types';
 import { sanitizeFilename, formatDuration } from './format';
 
 type TranslateFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -11,7 +13,9 @@ type TranslateFn = (key: TranslationKey, params?: Record<string, string | number
 export async function exportTournamentResultAsPdf(
   result: TournamentResult,
   t: TranslateFn,
+  locale = 'de-DE',
 ): Promise<void> {
+  const currencySymbol = CURRENCY_SYMBOLS[result.currency ?? 'EUR'];
   const { jsPDF } = await import('jspdf');
   const autoTableModule = await import('jspdf-autotable');
   const autoTable = autoTableModule.default;
@@ -31,7 +35,7 @@ export async function exportTournamentResultAsPdf(
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100);
-  const dateStr = new Date(result.date).toLocaleDateString(undefined, {
+  const dateStr = new Date(result.date).toLocaleDateString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -45,10 +49,10 @@ export async function exportTournamentResultAsPdf(
 
   const infoLines: string[] = [];
   infoLines.push(`${t('finished.players')}: ${result.playerCount}`);
-  infoLines.push(`${t('finished.buyIn')}: ${result.buyIn.toFixed(2)} \u20AC`);
-  infoLines.push(`${t('finished.prizePool')}: ${result.prizePool.toFixed(2)} \u20AC`);
+  infoLines.push(`${t('finished.buyIn')}: ${result.buyIn.toLocaleString(locale, moneyDigits)} ${currencySymbol}`);
+  infoLines.push(`${t('finished.prizePool')}: ${result.prizePool.toLocaleString(locale, moneyDigits)} ${currencySymbol}`);
   if (result.rebuyPot && result.rebuyPot > 0) {
-    infoLines.push(`Rebuy-Pot: ${result.rebuyPot.toFixed(2)} \u20AC`);
+    infoLines.push(`${t('rebuy.separatePotLabel')}: ${result.rebuyPot.toLocaleString(locale, moneyDigits)} ${currencySymbol}`);
   }
   if (result.totalRebuys > 0) {
     infoLines.push(`Rebuys: ${result.totalRebuys}`);
@@ -95,11 +99,11 @@ export async function exportTournamentResultAsPdf(
     return [
       placeStr,
       p.name,
-      p.payout > 0 ? `${p.payout.toFixed(2)} \u20AC` : '-',
+      p.payout > 0 ? `${p.payout.toLocaleString(locale, moneyDigits)} ${currencySymbol}` : '-',
       p.rebuys > 0 ? String(p.rebuys) : '-',
-      p.addOn ? 'Y' : '-',
+      p.addOn ? (locale.startsWith('de') ? 'J' : 'Y') : '-',
       p.knockouts > 0 ? String(p.knockouts) : '-',
-      `${p.netBalance >= 0 ? '+' : ''}${p.netBalance.toFixed(2)} \u20AC`,
+      `${p.netBalance >= 0 ? '+' : ''}${p.netBalance.toLocaleString(locale, moneyDigits)} ${currencySymbol}`,
     ];
   });
 
@@ -154,6 +158,7 @@ export async function exportLeagueStandingsAsPdf(
   standings: ExtendedLeagueStanding[],
   currencySymbol: string,
   t: TranslateFn,
+  locale = 'de-DE',
 ): Promise<void> {
   const { jsPDF } = await import('jspdf');
   const autoTableModule = await import('jspdf-autotable');
@@ -174,7 +179,7 @@ export async function exportLeagueStandingsAsPdf(
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100);
-  const dateStr = new Date().toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const dateStr = new Date().toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   doc.text(`${t('league.tabs.standings')} — ${dateStr}`, pageWidth / 2, y, { align: 'center' });
   y += 12;
 
@@ -198,14 +203,14 @@ export async function exportLeagueStandingsAsPdf(
   const tableBody = standings.map((s) => [
     `${s.rank}.`,
     s.name,
-    String(s.points),
+    s.points.toLocaleString(locale),
     String(s.tournaments),
     String(s.wins),
     String(s.cashes),
-    s.avgPlace.toString(),
-    `${s.totalCost.toFixed(0)} ${currencySymbol}`,
-    `${s.totalPayout.toFixed(0)} ${currencySymbol}`,
-    `${s.netBalance >= 0 ? '+' : ''}${s.netBalance.toFixed(0)} ${currencySymbol}`,
+    s.avgPlace.toLocaleString(locale),
+    `${s.totalCost.toLocaleString(locale, moneyDigits)} ${currencySymbol}`,
+    `${s.totalPayout.toLocaleString(locale, moneyDigits)} ${currencySymbol}`,
+    `${s.netBalance >= 0 ? '+' : ''}${s.netBalance.toLocaleString(locale, moneyDigits)} ${currencySymbol}`,
     `${(s.participationRate * 100).toFixed(0)}%`,
   ]);
 

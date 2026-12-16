@@ -18,7 +18,7 @@ for (const [width, height] of [[320,568], [844,390], [1280,720]] as const) {
     }
     await dialog.getByText('Storno', { exact: true }).first().click();
     await dialog.getByText(/Gegenbuchung bestätigen/).click();
-    await expect(dialog.getByText(/Bargeld laut Journal/)).toContainText('0.60');
+    await expect(dialog.getByText(/Bargeld laut Journal/)).toContainText('0,60');
     await dialog.getByRole('button', { name: 'Anmeldung' }).click();
     await dialog.getByLabel(/Namen einfügen/).fill('Nina\nNina\nFinn');
     await dialog.getByText('Anmelden (2)').click();
@@ -28,7 +28,7 @@ for (const [width, height] of [[320,568], [844,390], [1280,720]] as const) {
     await page.reload();
     await page.getByText('Turnier fortsetzen', { exact: true }).click();
     await director.click();
-    await expect(dialog.getByText(/Bargeld laut Journal/)).toContainText('0.60');
+    await expect(dialog.getByText(/Bargeld laut Journal/)).toContainText('0,60');
     await dialog.getByRole('button', { name: 'Anmeldung' }).click();
     await expect(dialog.getByText('Finn', { exact: true })).toBeVisible();
   });

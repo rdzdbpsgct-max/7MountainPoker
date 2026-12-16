@@ -47,7 +47,7 @@ export function SetupTabBasis({
   onFix,
   onOpenBackup,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   // Load leagues for the dropdown (refresh when component mounts)
   const [leagues, setLeagues] = useState<League[]>(() => loadLeagues());
@@ -133,7 +133,7 @@ export function SetupTabBasis({
           <p className="text-gray-600 dark:text-gray-400 text-xs">
             {t('checkpoint.details', {
               name: pendingCheckpoint.config.name || t('app.title'),
-              date: new Date(pendingCheckpoint.savedAt).toLocaleString(),
+              date: new Date(pendingCheckpoint.savedAt).toLocaleString(language),
             })}
           </p>
           <div className="flex flex-wrap gap-2">

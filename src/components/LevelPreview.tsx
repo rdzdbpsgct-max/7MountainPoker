@@ -38,9 +38,9 @@ export const LevelPreview = memo(function LevelPreview({ timerState, levels }: P
               style={isCurrent ? { backgroundColor: 'color-mix(in srgb, var(--accent-500) 12%, transparent)', borderLeft: '2px solid var(--accent-500)' } : isNext ? { borderLeft: '2px solid color-mix(in srgb, var(--accent-500) 30%, transparent)' } : { borderLeft: '2px solid transparent' }}
             >
               <span className="flex items-center gap-1.5 min-w-0">
-                <span className="truncate">{getLevelLabel(level, i, levels)}</span>
+                <span className="truncate">{getLevelLabel(level, i, levels, t)}</span>
                 {level.type === 'level' && (
-                  <span className={`text-xs shrink-0 ${isCurrent ? 'opacity-70' : 'text-gray-600 dark:text-gray-400'}`}>{getBlindsText(level)}</span>
+                  <span className={`text-xs shrink-0 ${isCurrent ? 'opacity-70' : 'text-gray-600 dark:text-gray-400'}`}>{getBlindsText(level, t)}</span>
                 )}
               </span>
               <span className={`font-mono text-xs shrink-0 ml-2 ${isCurrent ? 'opacity-70' : 'text-gray-600 dark:text-gray-400'}`}>

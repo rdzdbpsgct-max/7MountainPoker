@@ -1,5 +1,6 @@
 // Voice announcements — ElevenLabs MP3 for German + English, Web Speech API fallback
 
+import type { Currency } from './types';
 import type { Language, TranslationKey } from '../i18n/translations';
 import { playAudioSequence, cancelAudioPlayback, setAudioLanguage } from './audioPlayer';
 import { getCustomAudioForAnnouncement } from './customAudio';
@@ -548,11 +549,11 @@ export function announceFinalTable(t: TranslateFn): void {
 }
 
 /** Mystery Bounty revealed — MP3 intro + speech with dynamic amount */
-export function announceMysteryBounty(amount: number, t: TranslateFn): void {
+export function announceMysteryBounty(amount: number, t: TranslateFn, currency: Currency = 'EUR'): void {
   if (!isCategoryEnabled('voice')) return;
   if (enqueueCustomAudioIfAvailable('mystery-bounty')) return;
-  enqueue(audioOrSpeech(['fixed/mystery-bounty.mp3'], t('voice.mysteryBounty', { amount })));
-  enqueue({ mode: 'speech', text: `${amount}` });
+  enqueue(audioOrSpeech(['fixed/mystery-bounty.mp3'], t('voice.mysteryBounty')));
+  enqueue({ mode: 'speech', text: amount.toLocaleString(voiceLanguage, { style: 'currency', currency, currencyDisplay: 'name' }) });
 }
 
 /** Call the Clock — MP3 intro + seconds duration MP3 */

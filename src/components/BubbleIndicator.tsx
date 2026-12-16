@@ -1,3 +1,4 @@
+import { CURRENCY_SYMBOLS, type Currency } from '../domain/types';
 import { memo } from 'react';
 import { useTranslation } from '../i18n';
 
@@ -6,13 +7,14 @@ interface Props {
   showItmFlash: boolean;
   addOnWindowOpen: boolean;
   addOnCost: number;
+  currency?: Currency | undefined;
   addOnChips: number;
   lastHandActive?: boolean | undefined;
   handForHandActive?: boolean | undefined;
 }
 
-export const BubbleIndicator = memo(function BubbleIndicator({ isBubble, showItmFlash, addOnWindowOpen, addOnCost, addOnChips, lastHandActive, handForHandActive }: Props) {
-  const { t } = useTranslation();
+export const BubbleIndicator = memo(function BubbleIndicator({ isBubble, showItmFlash, addOnWindowOpen, addOnCost, addOnChips, currency = 'EUR', lastHandActive, handForHandActive }: Props) {
+  const { t, language } = useTranslation();
 
   // Priority: ITM > Bubble > HandForHand > LastHand > AddOn
   const banner = showItmFlash ? 'itm'
@@ -73,7 +75,7 @@ export const BubbleIndicator = memo(function BubbleIndicator({ isBubble, showItm
             🎰 {t('addOn.announcement')} 🎰
           </p>
           <p className="text-amber-600 dark:text-amber-400/70 text-xs mt-1">
-            {t('addOn.announcementDetail', { cost: addOnCost, chips: addOnChips.toLocaleString() })}
+            {t('addOn.announcementDetail', { cost: addOnCost.toLocaleString(language), symbol: CURRENCY_SYMBOLS[currency], chips: addOnChips.toLocaleString(language) })}
           </p>
         </div>
       );

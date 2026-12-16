@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { championshipDraft, computeExtendedStandings, finalFund, parseCents, seasonHonours, winScenario } from '../domain/logic';
+import { moneyDigits, championshipDraft, computeExtendedStandings, finalFund, parseCents, seasonHonours, winScenario } from '../domain/logic';
 import type { GameDay, League, TournamentConfig } from '../domain/types';
 import { useTranslation } from '../i18n';
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function Championship({ league, days, all, onDraft }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState('0');
   const [rate, setRate] = useState('0');
@@ -38,7 +38,7 @@ export function Championship({ league, days, all, onDraft }: Props) {
       {all.length !== days.length && <label className="flex items-center gap-2 min-h-11">
         <input type="checkbox" checked={across} onChange={e => setAcross(e.target.checked)} />{t('final.all')}</label>}
       <p>{t('final.help')}</p>
-      {ok ? <strong>{t('final.fund')} · {fund.entries} × {rate} = {(fund.total / 100).toFixed(2)} {fund.currency}</strong>
+      {ok ? <strong>{t('final.fund')} · {fund.entries} × {rate} = {(fund.total / 100).toLocaleString(language, moneyDigits)} {fund.currency}</strong>
         : <p role="alert">{t('final.invalid')}</p>}
       {finalists.map((r,i) => <div key={r.name} className="flex justify-between gap-2">
         <span>{r.rank}. {r.name}</span><b>+{ok ? (finalists.length - 1 - i) * Number(step) : '–'}</b>

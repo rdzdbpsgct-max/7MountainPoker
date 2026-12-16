@@ -1,5 +1,7 @@
 # Roadmap — 7Mountain Poker
 
+Historische Planung vom März 2026. Den aktuellen Stand der Umsetzung dokumentieren [Ausbauplan](docs/ausbauplan-7.10.md) und [Changelog](CHANGELOG.md).
+
 Implementierungsplan zur schrittweisen Weiterentwicklung der App.
 Basierend auf Markt- und Gap-Analyse (Stand: März 2026).
 

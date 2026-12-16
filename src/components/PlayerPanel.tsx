@@ -3,7 +3,7 @@ import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, Tabl
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
-import { freeSeats, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
+import { moneyDigits, freeSeats, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
 import { NumberStepper } from './NumberStepper';
@@ -186,7 +186,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             {t('playerPanel.addOnAvailable')}
           </p>
           <p className="text-amber-800 dark:text-amber-300 text-xs mt-0.5">
-            {addOnConfig.cost} {sym} → +{addOnConfig.chips.toLocaleString()} {t('unit.chips')}
+            {addOnConfig.cost.toLocaleString(language)} {sym} → +{addOnConfig.chips.toLocaleString(language)} {t('unit.chips')}
           </p>
         </div>
       )}
@@ -262,7 +262,7 @@ export const PlayerPanel = memo(function PlayerPanel({
               onClick={() => setShowPayments(false)}>×</button>
             <span className="text-xs tabular-nums text-gray-700 dark:text-gray-300">
               {paymentSummary.open > 0
-                ? t('payments.openSummary', { amount: `${paymentSummary.open.toFixed(2)} ${sym}`, n: paymentSummary.openCount })
+                ? t('payments.openSummary', { amount: `${paymentSummary.open.toLocaleString(language, moneyDigits)} ${sym}`, n: paymentSummary.openCount })
                 : t('payments.allPaid')}
             </span>
           </div>
@@ -283,7 +283,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                     data-testid={`pay-toggle-${player.id}`}
                     aria-pressed={open === 0}
                     aria-label={open > 0
-                      ? t('payments.markPaid', { name, amount: `${open.toFixed(2)} ${sym}` })
+                      ? t('payments.markPaid', { name, amount: `${open.toLocaleString(language, moneyDigits)} ${sym}` })
                       : t('payments.markOpen', { name })}
                     className={`min-h-11 shrink-0 px-2.5 rounded-md text-xs font-semibold tabular-nums border ${
                       open > 0
@@ -292,8 +292,8 @@ export const PlayerPanel = memo(function PlayerPanel({
                     }`}
                   >
                     {open > 0
-                      ? `${t('payments.open')} ${open.toFixed(2)} ${sym}`
-                      : `✓ ${due.toFixed(2)} ${sym}`}
+                      ? `${t('payments.open')} ${open.toLocaleString(language, moneyDigits)} ${sym}`
+                      : `✓ ${due.toLocaleString(language, moneyDigits)} ${sym}`}
                   </button>
                 </li>
               );
@@ -492,7 +492,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                 )}
                 {player.chips !== undefined && (
                   <span className="text-xs text-gray-600 dark:text-gray-400 font-mono shrink-0 ml-auto">
-                    {player.chips.toLocaleString()}
+                    {player.chips.toLocaleString(language)}
                   </span>
                 )}
               </div>
@@ -640,7 +640,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                         {player.eliminatedBy && (
                           <span>
                             {t('playerPanel.by')} {players.find((p) => p.id === player.eliminatedBy)?.name ?? '?'}
-                            {player.mysteryBountyAward !== undefined && ` · ${player.mysteryBountyAward.toFixed(2)} ${sym}`}
+                            {player.mysteryBountyAward !== undefined && ` · ${player.mysteryBountyAward.toLocaleString(language, moneyDigits)} ${sym}`}
                           </span>
                         )}
                       </div>

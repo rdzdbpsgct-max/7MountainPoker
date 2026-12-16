@@ -2,7 +2,7 @@ import type { TournamentResult, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
-import { formatElapsedTime } from '../domain/logic';
+import { moneyDigits, formatElapsedTime } from '../domain/logic';
 
 interface Props {
   result: TournamentResult;
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function SharedResultView({ result, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
   const currencySymbol = CURRENCY_SYMBOLS[(result.currency ?? 'EUR') as Currency];
 
@@ -33,7 +33,7 @@ export function SharedResultView({ result, onClose }: Props) {
             {t('shared.title')}
           </h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {result.name} &mdash; {new Date(result.date).toLocaleDateString()}
+            {result.name} &mdash; {new Date(result.date).toLocaleDateString(language)}
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export function SharedResultView({ result, onClose }: Props) {
                 </div>
                 {player.payout > 0 && (
                   <span className="text-sm font-bold shrink-0 ml-3" style={{ color: 'var(--accent-text)' }}>
-                    {player.payout.toFixed(2)} {currencySymbol}
+                    {player.payout.toLocaleString(language, moneyDigits)} {currencySymbol}
                   </span>
                 )}
               </div>
@@ -79,7 +79,7 @@ export function SharedResultView({ result, onClose }: Props) {
           <div className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl px-4 py-3 space-y-1">
             <div className="flex justify-between text-sm">
               <span className="text-gray-500 dark:text-gray-400">{t('finished.prizePool')}</span>
-              <span className="text-gray-900 dark:text-white font-medium">{result.prizePool.toFixed(2)} {currencySymbol}</span>
+              <span className="text-gray-900 dark:text-white font-medium">{result.prizePool.toLocaleString(language, moneyDigits)} {currencySymbol}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-500 dark:text-gray-400">{t('finished.players')}</span>
@@ -87,7 +87,7 @@ export function SharedResultView({ result, onClose }: Props) {
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-500 dark:text-gray-400">{t('finished.buyIn')}</span>
-              <span className="text-gray-900 dark:text-white">{result.buyIn} {currencySymbol}</span>
+              <span className="text-gray-900 dark:text-white">{result.buyIn.toLocaleString(language)} {currencySymbol}</span>
             </div>
             {result.totalRebuys > 0 && (
               <div className="flex justify-between text-sm">
@@ -98,7 +98,7 @@ export function SharedResultView({ result, onClose }: Props) {
             {result.bountyEnabled && (
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500 dark:text-gray-400">{t('finished.bountyLabel')}</span>
-                <span className="text-gray-900 dark:text-white">{result.bountyAmount} {currencySymbol} / KO</span>
+                <span className="text-gray-900 dark:text-white">{result.bountyAmount.toLocaleString(language)} {currencySymbol} / KO</span>
               </div>
             )}
             <div className="flex justify-between text-sm">

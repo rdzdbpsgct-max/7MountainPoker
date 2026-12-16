@@ -1,4 +1,4 @@
-import type { RemoteRole } from './types';
+import { parseCurrency, type Currency, type RemoteRole } from './types';
 
 /** Alphabet without confusable characters (no I, O, 0, 1) */
 const PEER_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -267,6 +267,7 @@ export interface RemoteState {
     addOnWindowOpen?: boolean | undefined;
     /** Prize pool in currency units */
     prizePool?: number | undefined;
+    currency?: Currency | undefined;
     /** Average stack in big blinds (1 decimal) */
     avgStackBB?: number | undefined;
     /** Tournament elapsed time in seconds */
@@ -336,7 +337,7 @@ export function stateForRole(state: RemoteState['data'], role: RemoteRole): Remo
     currentLevelIndex: state.currentLevelIndex, levelLabel: state.levelLabel,
     smallBlind: state.smallBlind, bigBlind: state.bigBlind, ante: state.ante,
     activePlayerCount: state.activePlayerCount, totalPlayerCount: state.totalPlayerCount,
-    isBubble: state.isBubble, tournamentName: state.tournamentName, prizePool: state.prizePool,
+    isBubble: state.isBubble, tournamentName: state.tournamentName, prizePool: state.prizePool, currency: state.currency,
     avgStackBB: state.avgStackBB, elapsedSeconds: state.elapsedSeconds,
     nextLevelLabel: state.nextLevelLabel, isBreak: state.isBreak, isItm: state.isItm,
   };
@@ -361,6 +362,7 @@ export function isRemoteState(value: unknown, role: RemoteRole): value is Remote
     && numeric(value.remainingSeconds) && integer(value.currentLevelIndex) && typeof value.levelLabel === 'string'
     && numeric(value.smallBlind) && numeric(value.bigBlind) && integer(value.activePlayerCount)
     && integer(value.totalPlayerCount) && typeof value.isBubble === 'boolean'
+    && (value.currency === undefined || parseCurrency(value.currency) === value.currency)
     && [value.ante, value.prizePool, value.avgStackBB, value.elapsedSeconds].every(v => v === undefined || numeric(v))
     && [value.tournamentName, value.nextLevelLabel].every(v => v === undefined || typeof v === 'string')
     && [value.isBreak, value.isItm, value.soundEnabled, value.bountyEnabled, value.rebuyActive, value.addOnWindowOpen].every(optionalBool)

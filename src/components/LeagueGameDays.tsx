@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { GameDay } from '../domain/types';
-import { deleteGameDay } from '../domain/logic';
+import { moneyDigits, calendarDate, deleteGameDay } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { ChevronIcon } from './ChevronIcon';
 
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEntry, onEditGameDay, currencySymbol }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -29,8 +29,8 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
 
   const formatDate = (dateStr: string) => {
     try {
-      const date = new Date(dateStr);
-      return date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const date = calendarDate(dateStr);
+      return date.toLocaleDateString(language, { day: '2-digit', month: '2-digit', year: 'numeric' });
     } catch {
       return dateStr;
     }
@@ -105,7 +105,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                         <span>{gd.participants.length} {t('league.gameDays.participants')}</span>
                         {winner && <span>🏆 {winner.name}</span>}
                         {gd.venue && <span>📍 {gd.venue}</span>}
-                        <span>{gd.totalPrizePool.toFixed(0)} {currencySymbol} {t('league.gameDays.prizePool')}</span>
+                        <span>{gd.totalPrizePool.toLocaleString(language, moneyDigits)} {currencySymbol} {t('league.gameDays.prizePool')}</span>
                       </div>
                     </div>
                   </div>
@@ -116,7 +116,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                           : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
                       }`}>
-                        {gd.cashBalance > 0 ? '+' : ''}{gd.cashBalance.toFixed(0)} {currencySymbol}
+                        {gd.cashBalance > 0 ? '+' : ''}{gd.cashBalance.toLocaleString(language, moneyDigits)} {currencySymbol}
                       </span>
                     )}
                   </div>
@@ -147,9 +147,9 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                                 {p.isGuest && <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(G)</span>}
                               </td>
                               <td className="px-3 py-1.5" style={{ color: 'var(--accent-text)' }}>{p.points}</td>
-                              <td className="px-3 py-1.5 text-gray-600 dark:text-gray-300">{p.payout.toFixed(0)} {currencySymbol}</td>
+                              <td className="px-3 py-1.5 text-gray-600 dark:text-gray-300">{p.payout.toLocaleString(language, moneyDigits)} {currencySymbol}</td>
                               <td className={`px-3 py-1.5 font-medium ${p.netBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                                {p.netBalance >= 0 ? '+' : ''}{p.netBalance.toFixed(0)} {currencySymbol}
+                                {p.netBalance >= 0 ? '+' : ''}{p.netBalance.toLocaleString(language, moneyDigits)} {currencySymbol}
                               </td>
                             </tr>
                           ))}

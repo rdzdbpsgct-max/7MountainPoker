@@ -21,14 +21,14 @@ interface Props {
 const tabs = ['journal','registration','seats','rules'] as const;
 
 export function DirectorPanel({ paused, config, index, checkpoint, onChange, onUpdateTables, onTableMoves }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [tab, setTab] = useState<typeof tabs[number]>();
   const symbol = CURRENCY_SYMBOLS[config.currency];
   const status = checkpoint.failed ?
     <div><button className="desk-btn" onClick={checkpoint.retry}>{t('desk.retry')}</button>
       <button className="desk-btn" onClick={checkpoint.rescue}>{t('desk.rescue')}</button></div> :
     <span className="text-xs text-gray-600 dark:text-gray-300">{checkpoint.saved ?
-      t('desk.saved') + ' · ' + new Date(checkpoint.saved).toLocaleTimeString() : t('desk.saving')}</span>;
+      t('desk.saved') + ' · ' + new Date(checkpoint.saved).toLocaleTimeString(language) : t('desk.saving')}</span>;
   return <div className="mb-3 text-center print:hidden">
     <button className="desk-btn w-full" onClick={() => setTab('journal')}>{t('desk.title')}</button>
     {!tab && status}

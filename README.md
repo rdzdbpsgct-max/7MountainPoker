@@ -6,12 +6,14 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.14.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.14.1-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1625%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1633%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
+
+**[Handbuch auf Deutsch](docs/handbuch.de.md) · [English user guide](docs/manual.en.md)**
 
 </div>
 
@@ -40,6 +42,8 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 6. **Ergebnis** — Auszahlungen, Bounties und Platzierungen als Screenshot teilen
 
 ### Tastenkürzel
+
+[Alle 14 Tastenkürzel](docs/handbuch.de.md#keys) · Unter Windows ersetzt Strg die Befehlstaste.
 
 | Taste | Aktion |
 |-------|--------|
@@ -80,13 +84,13 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | QR-Codes | App-URL + Turnierergebnis als QR-Code — scannen und Ergebnis in der App sehen |
 | 7MPX-Links | Vorlagen, Ergebnisse & Liga-Tabellen als kompakten „7MPX"-Link teilen (`#7mpx=`, komprimiert, QR-tauglich) — öffnet direkt in der App auf jedem Gerät |
 | Sound | Countdown-Beeps, Level-Ende, Bubble-Spannung, ITM-Fanfare, Sieges-Melodie (Web Audio API) |
-| Sprachansagen | Professionelle ElevenLabs-MP3-Stimmen (Deutsch + Englisch) für Level-Wechsel, Pausen (1–30 Min), 5-Min-Warnung, Letzte Hand, Bubble, dynamische Spieleranzahl (basierend auf Auszahlungsplätzen), Heads-Up, ITM, Eliminierungen, Rebuys, Sieger, Turnierstart, Color-Up, Tischwechsel, Timer-Status. Dreistufiger Fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 Audio-Dateien (295 pro Sprache). Offline: Die App lädt die Ansagen der eingestellten Sprache einmal im Hintergrund (statt beide Sprachen bei der Installation). |
-| TV-Modus | Split-Layout: Timer permanent oben, 8 rotierende Screens unten (Spieler, Stats, Auszahlung, Blindstruktur, Chips, Sitzplan, Liga, Side-Pots) — optimiert für TV/Beamer. 4 Display-Layouts (Standard, Kompakt, Timer-Only, Ultra Large). Sofortige Anzeige beim Öffnen (auch bei pausiertem Timer) |
+| Sprachansagen | Professionelle ElevenLabs-MP3-Stimmen (Deutsch + Englisch) für Level-Wechsel, Pausen (1–30 Min), 5-Min-Warnung, Letzte Hand, Bubble, dynamische Spieleranzahl (basierend auf Auszahlungsplätzen), Heads-Up, ITM, Eliminierungen, Rebuys, Sieger, Turnierstart, Color-Up, Tischwechsel, Timer-Status. Dreistufiger Fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 Audio-Dateien (295 pro Sprache). Lade die aktive Sprache vor dem Spiel unter Datensicherung herunter. |
+| TV-Modus | Vier Layouts mit bis zu neun Zusatzansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, Sponsoren und Side-Pots. Das Wechselintervall ist einstellbar. |
 | Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — TV-Code scannen und am Hauptgerät bestätigen |
 | Share Hub | Zentrales „Teilen/Anzeigen"-Modal — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
 | PWA | Installierbar auf Mobile/Desktop, nach Erstinstallation offline nutzbar. Vorab-Cache rund 3 MiB ohne Sprachpakete |
 | Barrierefreiheit | Automatische WCAG-2.1-AA-Prüfung (axe) für Setup, Spiel, Einstellungen, Liga und Handy-Layout; alle Eingabefelder beschriftet |
-| Wake Lock | Bildschirm bleibt während laufendem Timer an (kein Energiesparmodus) |
+| Wake Lock | Fordert bei laufender Uhr auf unterstützten Geräten einen aktiven Bildschirm an |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
 | Liga-Extras & TV-Branding | Streichergebnisse (beste N zählen), Qualifikationsplätze „Q“, Abzeichen & Angstgegner, Club-Logo/Slogan/Sponsorenfolie im TV, Einbrennschutz, Spielerliste einfügen, Startstack-Aufteilung, Neuverlosung am Finaltisch |
 | Große Turniere | 48 Startplätze, optional 96. Ab 21 Personen automatisch Achtertische oder eigener Sitzplan. Suche, Tischfilter und Tastaturnavigation. |
@@ -113,7 +117,8 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Liga-Erstellung | Neues Liga-Erstellungs-Modal: Name, flexibles Punktesystem (Plätze 1–N, Punkte frei konfigurierbar), Vorlagen (Standard, Einfach, Top 10), Ranking-Algorithmus direkt bei Erstellung wählbar |
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
 | Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
-| Hilfe-Center | Durchsuchbares bilinguales Hilfesystem mit Anleitung (11 Sektionen), FAQ (48 Einträge), Tastenkürzel (14 Einträge) — erreichbar über ?-Button im Header (Setup, Spielmodus & Liga) |
+| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 15 Kapiteln, 49 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
+| Sprache und Ausgabe | Standardfarben, Beträge, Kalenderdaten und PDF folgen der App-Sprache. Die gewählte Währung bleibt erhalten. Ergebnis-CSV mit Dezimalpunkt. |
 | Fernsteuerung | Einmalige Einladung für Steuerung, Kasse oder Zuschauer. Kurzcode am Hauptgerät bestätigen und Geräte einzeln trennen. |
 | Turnier-Serien | Serien-Management mit 3 Ranking-Modi (Punkte, Best-N, Durchschnitt), Standings, JSON Import/Export |
 | Erweitertes Liga-System | 3 Ranking-Algorithmen (Punkte, ELO, Gewichtete Punkte), Head-to-Head-Matrix, Minimum-Teilnahme |
@@ -173,6 +178,8 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 
 ### Keyboard shortcuts
 
+[All 14 shortcuts](docs/manual.en.md#keys) · Use Ctrl in place of Cmd on Windows.
+
 | Key | Action |
 |-----|--------|
 | `Space` | Start / Pause |
@@ -212,18 +219,18 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | QR Codes | App URL + tournament result as QR code — scan and view results in the app |
 | 7MPX links | Share templates, results & league standings as a compact "7MPX" link (`#7mpx=`, compressed, QR-ready) — opens directly in the app on any device |
 | Sound | Countdown beeps, level end, bubble tension, ITM fanfare, victory melody (Web Audio API) |
-| Voice announcements | Professional ElevenLabs MP3 voices (German + English) for level changes, breaks (1–30 min), 5-min warning, last hand, bubble, dynamic player count milestones (based on paid places), heads-up, ITM, eliminations, rebuys, winner, tournament start, color-up, table moves, timer status. Triple fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 audio files (295 per language). Offline: the app downloads the selected language once in the background (instead of both languages on install). |
+| Voice announcements | Professional ElevenLabs MP3 voices (German + English) for level changes, breaks (1–30 min), 5-min warning, last hand, bubble, dynamic player count milestones (based on paid places), heads-up, ITM, eliminations, rebuys, winner, tournament start, color-up, table moves, timer status. Triple fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 audio files (295 per language). Download the active language under Data backup before playing offline. |
 | Clock display | Real-time clock in game mode header — never lose track of time at the table |
 | Last Hand | Toggle button + keyboard shortcut (L) + amber banner + voice announcement (before break / end of level) |
 | Dealer rotation | One-click dealer button advance, skips eliminated players |
 | Error boundary | Catches React crashes with user-friendly reload page |
-| TV Display Mode | Dedicated fullscreen overlay for projectors/TVs — eight rotating screens (players, stats, payout, blind schedule, chip values, seating, league, side pots), auto-rotation, arrow key navigation (T). 4 display layouts (Standard, Compact, Timer-Only, Ultra Large). Instant display on open (even with paused timer) |
+| TV Display Mode | Four layouts with up to nine secondary screens for players, stats, payouts, blinds, chips, seating, league, sponsors and side pots. The rotation interval is adjustable. |
 | Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — scan the TV code and approve it on the host |
 | Share Hub | Central "Share/Display" modal — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
 | Fullscreen | Large timer mode for TV or projector display |
 | PWA | Installable on mobile/desktop, works offline after initial installation. About 3 MiB precached without voice packs |
 | Accessibility | Automated WCAG 2.1 AA checks (axe) for setup, game, settings, league and phone layout; all inputs labelled |
-| Wake Lock | Screen stays on during active timer (no sleep mode) |
+| Wake Lock | Requests a wake lock on supported devices while the timer runs |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
 | League extras & TV branding | Drop results (best N count), qualification spots "Q", badges & nemesis, club logo/tagline/sponsor slide on TV, burn-in protection, paste player list, starting-stack split, final-table redraw |
 | Large fields | 48 starting seats, optionally 96. Automatic tables of eight for 21 or more players or a custom layout. Search, table filters and keyboard navigation. |
@@ -249,7 +256,8 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | League Creation | New league creation modal: name, flexible point system (places 1–N, fully configurable), presets (Standard, Simple, Top 10), ranking algorithm selectable at creation |
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
 | Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
-| Help Center | Searchable bilingual help system with guide (11 sections), FAQ (48 entries), keyboard shortcuts (14 entries) — accessible via ? button in header (setup, game mode & league) |
+| Help Center | [User guide](docs/manual.en.md) with 15 chapters, 49 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
+| Language and exports | Stock colours, amounts, dates and PDF output follow the app language. The selected currency stays the same. Results CSV uses a decimal point. |
 | Remote Control | Single-use invitations for controller, cashier or viewer. Compare the short code on the host and revoke each device individually. |
 | Tournament Series | Series management with 3 ranking modes (points, best-N, average), standings, JSON import/export |
 | Extended League System | 3 ranking algorithms (points, ELO, weighted points), head-to-head matrix, minimum participation |
@@ -293,13 +301,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1625_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1633_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
-- **Tailwind CSS 4** — Styling (keine CSS-Dateien / no CSS files)
-- **Vitest 5** — 1625 Tests / Unit tests
+- **Tailwind CSS 4** — Styling mit / with index.css
+- **Vitest 5** — 1633 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -332,10 +340,12 @@ App: `http://localhost:5173/`
 ### Build & Test
 
 ```bash
-npm run lint        # ESLint
-npm run test        # 1625 Tests
+npm run docs:generate  # Nach Hilfeänderungen / after editing help
+npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
+npm run lint        # ESLint + docs:check
+npm run test        # 1633 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 73 × Chromium + 73 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 78 × Chromium + 78 × WebKit
 ```
 
 ---
@@ -381,7 +391,7 @@ src/
   components/
     TimerDisplay.tsx     # Timer-Anzeige / Timer display
     ConfigEditor.tsx     # Blindstruktur-Editor / Blind structure editor
-    DisplayMode.tsx      # TV-Display mit 8 rotierenden Screens / TV display with 8 rotating screens
+    DisplayMode.tsx      # TV-Display mit bis zu neun Zusatzansichten / TV display with up to nine secondary screens
     CrossDeviceDisplay.tsx # PeerJS Display-Client / PeerJS display client
     ShareHub.tsx          # Zentrales Teilen-Modal / Central sharing modal
     TournamentHistory.tsx # Turnier-Historie mit Statistiken & Export / Tournament history with stats & export
@@ -421,6 +431,7 @@ public/
 tests/
   logic.test.ts         # Domain-Logik / domain logic
   league-live.test.ts   # Liga live / live league table
+  localization.test.ts # DE/EN, PDF, CSV, Hilfe / guide
   voice-cache.test.ts   # Offline-Sprachdateien / voice offline cache
   directorLock.test.ts  # Fensterwechsel / window lifecycle
   start-plan.test.ts    # Startprüfung / start checks
@@ -429,11 +440,17 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1625 Tests (39 Testdateien / test files)
+                        # gesamt / total: 1633 Tests (40 Testdateien / test files)
 e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.14.1 / Changes in 7.14.1
+
+Die [Heimrunde](docs/handbuch.de.md#home-night), [Turnierleitung](docs/handbuch.de.md#director-guide), [Monatsliga mit Finale](docs/handbuch.de.md#monthly-league) und [Offline-Probe](docs/handbuch.de.md#offline-check) führen Schritt für Schritt durch den Spielabend. Beträge in Liga, Ergebnis und Druck behalten ihre Centbeträge. Die Fernbedienung übernimmt die Währung des Hauptgeräts.
+
+Follow the [home game](docs/manual.en.md#home-night), [director](docs/manual.en.md#director-guide), [monthly league and final](docs/manual.en.md#monthly-league) and [offline rehearsal](docs/manual.en.md#offline-check) walkthroughs. League, results and print views preserve cents. The remote uses the host currency.
 
 ## Änderungen in 7.14.0 / Changes in 7.14.0
 
@@ -443,7 +460,7 @@ Star a template and load it from Basics, or prepare another game with the latest
 
 Die Stammspielerauswahl sortiert nach letzter Teilnahme. „Hinzufügen“ behält die aktuelle Liste bei. „Spielerliste ersetzen“ übernimmt nur die Auswahl. Der nächste Ligaspieltag verwendet die Besetzung der aktiven Saison, zum Saisonstart die letzte verfügbare Besetzung. Für einen fortsetzbaren Spielstand hat die Wiederaufnahme Vorrang. Im Spielerbereich zeigt die Leitung den offenen Betrag pro Einstieg einschließlich Nachkäufen und Bountys. Die mobile Uhr wartet wie die Hauptuhr auf alle Tischfreigaben.
 
-Regulars appear in order of most recent attendance. Add to the existing list or replace it with a selection. The next game uses the active season's most recent roster, falling back to the previous roster for a season opener. Recovery takes priority over shortcuts. Only the director sees unpaid amounts including rebuys and bounties. Both clock controls wait for all required table confirmations.
+Regulars appear in order of most recent attendance. Add to the existing list or replace it with a selection. The next game uses the active season's most recent roster, falling back to the previous roster for a season opener. Recovery takes priority over shortcuts. The director and approved cashiers see unpaid amounts including rebuys and bounties. Both clock controls wait for all required table confirmations.
 
 ## Änderungen in 7.13.0 / Changes in 7.13.0
 
@@ -500,7 +517,7 @@ Each new QR code works for one device for up to ten minutes. Create fresh invita
 - **Dark/Light Mode** — `ThemeProvider` + `useTheme()` Hook, 3-Wege-Toggle (System/Hell/Dunkel), `prefers-color-scheme` Listener, Tailwind `dark:`-Varianten / `ThemeProvider` + `useTheme()` hook, 3-way toggle (System/Light/Dark), `prefers-color-scheme` listener, Tailwind `dark:` variants
 - **Keine externen State-Libraries / No external state libraries** — React Hooks + Props + Context (i18n + Theme) / Only React hooks + props + Context (i18n + theme)
 - **Sound via Web Audio API** — Beep-Sounds als Oszillatoren (keine externen Dateien) / Beep sounds as oscillators (no external files)
-- **Sprachausgabe / Voice** — ElevenLabs MP3 (Deutsch + Englisch, je 39 Dateien in `public/audio/de/` + `public/audio/en/`), Web Speech API Fallback, Pausenansagen minutengenau 1–30 Min / ElevenLabs MP3 (German + English, 295 files each in `public/audio/de/` + `public/audio/en/`), Web Speech API fallback, break announcements for every minute 1–30
+- **Sprachausgabe / Voice** — ElevenLabs MP3 (Deutsch + Englisch, je 295 Dateien in `public/audio/de/` + `public/audio/en/`), Web Speech API Fallback, Pausenansagen minutengenau 1–30 Min / ElevenLabs MP3 (German + English, 295 files each in `public/audio/de/` + `public/audio/en/`), Web Speech API fallback, break announcements for every minute 1–30
 - **PWA** — Offline-fähig, installierbar / Offline-capable, installable
 - **Backward-Kompatibilität / Backward compatibility** — Alte localStorage-Daten werden mit Defaults ergänzt / Old localStorage data is augmented with defaults
 

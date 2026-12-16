@@ -42,7 +42,7 @@ export function StatsScreen({
   currency,
   prizePoolAdjust,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
 
   const prizePool = computePrizePool(
@@ -69,7 +69,7 @@ export function StatsScreen({
   );
 
   const stats: { label: string; value: string }[] = [
-    { label: t('display.prizePool'), value: `${prizePool.toLocaleString()} ${sym}` },
+    { label: t('display.prizePool'), value: `${prizePool.toLocaleString(language)} ${sym}` },
     { label: t('display.activePlayers'), value: `${activePlayerCount} / ${totalPlayerCount}` },
   ];
   if (currentBB > 0) {
@@ -90,15 +90,15 @@ export function StatsScreen({
     stats.push({ label: t('display.totalRebuys'), value: String(totalRebuys) });
   }
   if (rebuy.enabled && rebuy.separatePot && totalRebuys > 0) {
-    stats.push({ label: t('rebuy.separatePotLabel'), value: `${computeRebuyPot(players, rebuy.rebuyCost).toLocaleString()} ${sym}` });
+    stats.push({ label: t('rebuy.separatePotLabel'), value: `${computeRebuyPot(players, rebuy.rebuyCost).toLocaleString(language)} ${sym}` });
   }
   if (addOn.enabled && totalAddOns > 0) {
     stats.push({ label: t('display.totalAddOns'), value: String(totalAddOns) });
   }
   if (bounty.enabled) {
     stats.push(bounty.type === 'mystery'
-      ? { label: t('bountyEditor.entryFee'), value: `${bounty.amount} ${sym}` }
-      : { label: t('display.bountyPool'), value: `${players.length * bounty.amount} ${sym}` });
+      ? { label: t('bountyEditor.entryFee'), value: `${bounty.amount.toLocaleString(language)} ${sym}` }
+      : { label: t('display.bountyPool'), value: `${(players.length * bounty.amount).toLocaleString(language)} ${sym}` });
   }
 
   return (

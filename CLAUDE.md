@@ -2,9 +2,11 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.14.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.14.1 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
+
+- [Handbuch](docs/handbuch.de.md) und [User guide](docs/manual.en.md) werden aus `src/domain/helpContent.ts` erzeugt.
 
 - [Ausbauplan und Messwerte](docs/ausbauplan-7.10.md) · [Produktvergleich](docs/produktvergleich-7.10.md)
 
@@ -21,9 +23,10 @@ React 19 · TypeScript ~5.9 strict (inkl. `exactOptionalPropertyTypes`) · Vite 
 ```bash
 npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
-npm run lint         # ESLint
-npm run test         # Vitest (1625 Tests, 39 Dateien)
-npx playwright test  # 73 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run docs:generate # Nach Änderungen an Hilfe oder Version
+npm run lint         # ESLint und npm run docs:check
+npm run test         # Vitest (1633 Tests, 40 Dateien)
+npx playwright test  # 78 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.

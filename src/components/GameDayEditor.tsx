@@ -24,7 +24,7 @@ interface EditableParticipant {
 }
 
 export function GameDayEditor({ league, editingGameDay, onClose, onSaved, currencySymbol }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
 
   const registeredPlayersDb = useMemo<RegisteredPlayer[]>(() => loadPlayerDatabase(), []);
@@ -310,7 +310,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                               <span className="text-2xs px-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">G</span>
                             )}
                             <span className={`text-xs ml-1 ${netBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                              {netBalance >= 0 ? '+' : ''}{netBalance} {currencySymbol}
+                              {netBalance >= 0 ? '+' : ''}{netBalance.toLocaleString(language)} {currencySymbol}
                             </span>
                           </div>
                         </td>
@@ -401,10 +401,10 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
           {/* Summary */}
           <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700/40">
             <span>{participants.length} {t('league.editor.players')}</span>
-            <span>{t('league.editor.totalBuyIns')}: {totalBuyIns} {currencySymbol}</span>
-            <span>{t('league.editor.totalPayouts')}: {totalPayouts} {currencySymbol}</span>
+            <span>{t('league.editor.totalBuyIns')}: {totalBuyIns.toLocaleString(language)} {currencySymbol}</span>
+            <span>{t('league.editor.totalPayouts')}: {totalPayouts.toLocaleString(language)} {currencySymbol}</span>
             <span className={totalBuyIns - totalPayouts >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
-              {t('league.finances.saldo')}: {totalBuyIns - totalPayouts >= 0 ? '+' : ''}{totalBuyIns - totalPayouts} {currencySymbol}
+              {t('league.finances.saldo')}: {totalBuyIns - totalPayouts >= 0 ? '+' : ''}{(totalBuyIns - totalPayouts).toLocaleString(language)} {currencySymbol}
             </span>
           </div>
 

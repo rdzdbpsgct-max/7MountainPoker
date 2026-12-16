@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { book, booking, computeEntryPaymentCents, parseCents, type Booking } from '../domain/logic';
+import { moneyDigits, book, booking, computeEntryPaymentCents, parseCents, type Booking } from '../domain/logic';
 import type { TournamentConfig } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { BookingList } from './BookingList';
@@ -14,7 +14,7 @@ interface Props {
 const kinds = ['deposit','refund','float','sponsor'] as const;
 
 export function CashDesk({ config, symbol, onChange, committed }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [kind, setKind] = useState<typeof kinds[number]>('deposit');
   const [method, setMethod] = useState<'cash' | 'digital'>('cash');
   const [input, setInput] = useState('');
@@ -45,7 +45,7 @@ export function CashDesk({ config, symbol, onChange, committed }: Props) {
       <label className="block">{t('desk.entry')}<select className="desk-field" value={player?.id} onChange={e => setId(e.target.value)}>
         {config.players.map((p, i) => <option value={p.id} key={p.id}>#{i + 1} · {p.name}</option>)}
       </select></label>
-      <p className="tabular-nums">{t('desk.paid')} {(paid.paid / 100).toFixed(2)} {symbol} · {t('desk.open')} {(paid.open / 100).toFixed(2)} {symbol}</p>
+      <p className="tabular-nums">{t('desk.paid')} {(paid.paid / 100).toLocaleString(language, moneyDigits)} {symbol} · {t('desk.open')} {(paid.open / 100).toLocaleString(language, moneyDigits)} {symbol}</p>
     </>}
     <label className="block">{t('desk.amount')} ({symbol})
       <input className="desk-field" inputMode="decimal" value={input} onChange={e => { setInput(e.target.value); setError(false); }} />

@@ -1,3 +1,4 @@
+import { moneyDigits } from '../domain/logic';
 import { useState, useCallback } from 'react';
 import { SettlementPanel } from './SettlementPanel';
 import type { TournamentResult, PlayerStat, Currency } from '../domain/types';
@@ -228,7 +229,7 @@ function HistoryEntry({
               </span>
             )}
             <span>{result.playerCount} {t('history.players')}</span>
-            <span>{result.prizePool.toFixed(0)} {sym}</span>
+            <span>{result.prizePool.toLocaleString(language, moneyDigits)} {sym}</span>
           </div>
         </div>
         <ChevronIcon open={expanded} />
@@ -274,11 +275,11 @@ function HistoryEntry({
                     <td className="py-1.5 pr-2 tabular-nums">{p.place}</td>
                     <td className="py-1.5 pr-2">{p.name}</td>
                     <td className="py-1.5 pr-2 text-right tabular-nums">
-                      {p.payout > 0 ? `${p.payout.toFixed(2)} ${sym}` : '–'}
+                      {p.payout > 0 ? `${p.payout.toLocaleString(language, moneyDigits)} ${sym}` : '–'}
                     </td>
                     {result.bountyEnabled && (
                       <td className="py-1.5 pr-2 text-right tabular-nums">
-                        {p.bountyEarned > 0 ? `${p.bountyEarned.toFixed(2)} ${sym}` : '–'}
+                        {p.bountyEarned > 0 ? `${p.bountyEarned.toLocaleString(language, moneyDigits)} ${sym}` : '–'}
                       </td>
                     )}
                     <td className={`py-1.5 text-right tabular-nums font-medium ${
@@ -288,7 +289,7 @@ function HistoryEntry({
                         ? 'text-gray-500'
                         : ''
                     }`} style={p.netBalance > 0 ? { color: 'var(--accent-text)' } : undefined}>
-                      {p.netBalance > 0 ? '+' : ''}{p.netBalance.toFixed(2)} {sym}
+                      {p.netBalance > 0 ? '+' : ''}{p.netBalance.toLocaleString(language, moneyDigits)} {sym}
                     </td>
                   </tr>
                 ))}
@@ -346,7 +347,7 @@ function HistoryEntry({
 
 // --- Player Stats Table ---
 function StatsTable({ stats, history }: { stats: PlayerStat[]; history: TournamentResult[] }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[(history[0]?.currency ?? 'EUR') as Currency];
 
   if (stats.length === 0) {
@@ -379,8 +380,8 @@ function StatsTable({ stats, history }: { stats: PlayerStat[]; history: Tourname
               <td className="py-2 pr-2 text-center tabular-nums">{s.tournaments}</td>
               <td className="py-2 pr-2 text-center tabular-nums">{s.wins}</td>
               <td className="py-2 pr-2 text-center tabular-nums">{s.cashes}</td>
-              <td className="py-2 pr-2 text-right tabular-nums">{s.totalPayout.toFixed(2)} {sym}</td>
-              <td className="py-2 pr-2 text-right tabular-nums">{s.totalCost.toFixed(2)} {sym}</td>
+              <td className="py-2 pr-2 text-right tabular-nums">{s.totalPayout.toLocaleString(language, moneyDigits)} {sym}</td>
+              <td className="py-2 pr-2 text-right tabular-nums">{s.totalCost.toLocaleString(language, moneyDigits)} {sym}</td>
               <td className={`py-2 pr-2 text-right tabular-nums font-medium ${
                 s.netBalance < 0
                   ? 'text-red-500 dark:text-red-400'
@@ -388,7 +389,7 @@ function StatsTable({ stats, history }: { stats: PlayerStat[]; history: Tourname
                   ? 'text-gray-500'
                   : ''
               }`} style={s.netBalance > 0 ? { color: 'var(--accent-text)' } : undefined}>
-                {s.netBalance > 0 ? '+' : ''}{s.netBalance.toFixed(2)} {sym}
+                {s.netBalance > 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)} {sym}
               </td>
               <td className="py-2 pr-2 text-center tabular-nums">{s.avgPlace}</td>
               <td className="py-2 text-center tabular-nums">{s.knockouts}</td>

@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import type { Level, TournamentConfig } from '../domain/types';
-import { generateId, validateConfig, formatTime } from '../domain/logic';
+import { breakLabel, generateId, validateConfig, formatTime } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 
@@ -312,7 +312,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                 <label className="text-gray-500 dark:text-gray-400 text-xs">{t('config.label')}</label>
                 <input
                   type="text"
-                  value={level.label ?? t('logic.defaultBreakLabel')}
+                  value={breakLabel(level.label, t)}
                   onChange={(e) => updateLevel(i, { label: e.target.value })}
                   className="w-24 px-2 py-1 bg-white dark:bg-gray-900/80 border border-gray-300 dark:border-gray-600/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
                 />

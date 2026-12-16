@@ -178,7 +178,7 @@ export function DataBackupModal({ onClose }: Props) {
         {storageMode() !== 'ready' && <p role="alert">{t('storage.limited')}</p>}
 
         {recovery && <aside className="text-sm text-amber-900 dark:text-amber-200">
-          {t('storage.recovery')} {new Date(recovery).toLocaleString()}
+          {t('storage.recovery')} {new Date(recovery).toLocaleString(language)}
           <button type="button" disabled={busy} className="min-h-11 px-2 underline" onClick={() => requestDownload('recovery')}>
             {t('storage.download')}
           </button>
@@ -202,14 +202,14 @@ export function DataBackupModal({ onClose }: Props) {
             <input className="desk-field" type="file" accept=".json,application/json" aria-label={t('desk.trial')}
               data-testid="trial-input" disabled={busy} onChange={checkTrial} />
             {verified !== undefined && <p role="status" data-testid="trial-status">{t(verified ? 'desk.trialOk' : 'desk.trialFail')}</p>}
-            {trial && <p>{t('desk.lastTrial')} · {new Date(trial).toLocaleString()}</p>}
+            {trial && <p>{t('desk.lastTrial')} · {new Date(trial).toLocaleString(language)}</p>}
           </details>
         </section>
         {/* Status */}
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700/40 p-3">
           <dt className="text-gray-500 dark:text-gray-400">{t('backup.lastConfirmed')}</dt>
           <dd className="text-gray-900 dark:text-gray-100 font-medium" data-testid="last-backup">
-            {lastBackupAt ? new Date(lastBackupAt).toLocaleString() : t('backup.never')}
+            {lastBackupAt ? new Date(lastBackupAt).toLocaleString(language) : t('backup.never')}
           </dd>
           <dt className="text-gray-500 dark:text-gray-400">{t('backup.persistLabel')}</dt>
           <dd className="text-gray-900 dark:text-gray-100 font-medium">{persistLabel}</dd>
@@ -255,7 +255,7 @@ export function DataBackupModal({ onClose }: Props) {
             <p id="restore-title" className="font-semibold text-red-700 dark:text-red-300">{t('backup.restoreTitle')}</p>
             <p className="text-sm text-gray-700 dark:text-gray-200">
               {summary.exportedAt
-                ? t('backup.restoreFrom', { date: new Date(summary.exportedAt).toLocaleString() })
+                ? t('backup.restoreFrom', { date: new Date(summary.exportedAt).toLocaleString(language) })
                 : t('backup.restoreUnknownDate')}
             </p>
             <ul className="text-sm text-gray-700 dark:text-gray-200 list-disc pl-5">
