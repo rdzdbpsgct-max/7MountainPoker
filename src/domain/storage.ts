@@ -446,9 +446,7 @@ export async function saveAtomically(update: () => void): Promise<void> {
   const values = Object.fromEntries(names.map(key => [key, cache[key]]));
   try {
     if (useLocalStorageFallback) {
-      // Only remove the recovery point after all other writes succeeded.
-      for (const key of names) if (key !== 'checkpoint') persistToLocalStorage(key);
-      if (names.includes('checkpoint')) persistToLocalStorage('checkpoint');
+      persistToLocalStorage(names);
     } else {
       await enqueue(() => commit(values, before));
     }
@@ -462,7 +460,7 @@ export async function saveAtomically(update: () => void): Promise<void> {
 function persistStore(store: StoreKey): void {
   if (collecting) return;
   if (useLocalStorageFallback) {
-    try { persistToLocalStorage(store); } catch { reportFailure(); }
+    try { persistToLocalStorage([store]); } catch { reportFailure(); }
   } else if (db) {
     const value = cache[store];
     void enqueue(() => commit({ [store]: value }));
@@ -476,12 +474,40 @@ function persistSingleItem(store: CollectionStore, item: { id: string }): void {
   else persistStore(store);
 }
 
-function persistToLocalStorage(store: StoreKey): void {
-  const key = localStorageKeyForStore(store);
-  if (!key) throw new Error('Unsupported fallback store');
-  if (cache[store] === null) localStorage.removeItem(key);
-  else localStorage.setItem(key, JSON.stringify(cache[store]));
-  localStorage.setItem(RECOVERY_KEY, String(Date.now()));
+// localStorage has no transactions. Keep the exact previous strings, including
+// absent keys, so a failed multi-store write can be undone before a retry.
+function persistToLocalStorage(stores: StoreKey[]): void {
+  if (!stores.length) return;
+  const written: [string, string | null][] = [];
+  const write = (key: string, value: string | null) => {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  };
+  const change = (key: string, value: string | null) => {
+    const previous = localStorage.getItem(key);
+    if (previous === value) return;
+    write(key, value);
+    written.push([key, previous]);
+  };
+  const save = (store: StoreKey) => {
+    const key = localStorageKeyForStore(store);
+    if (!key) throw new Error('Unsupported fallback store');
+    change(key, cache[store] === null ? null : JSON.stringify(cache[store]));
+  };
+  try {
+    for (const store of stores) if (store !== 'checkpoint') save(store);
+    change(RECOVERY_KEY, String(Date.now()));
+    // Keep the recovery point until all other writes have succeeded.
+    if (stores.includes('checkpoint')) save('checkpoint');
+  } catch (error) {
+    // Undo in reverse order to release space before restoring larger values.
+    let incomplete = false;
+    for (const [key, previous] of written.reverse()) {
+      try { write(key, previous); } catch { incomplete = true; }
+    }
+    if (incomplete) throw Object.assign(new Error('Incomplete fallback rollback'), { cause: error });
+    throw error;
+  }
 }
 
 // A previous limited session must never overwrite a recovered IndexedDB.
@@ -644,7 +670,7 @@ function enforceRetentionPolicies(): void {
         }
       }
       if (useLocalStorageFallback) {
-        persistToLocalStorage('history');
+        persistToLocalStorage(['history']);
       }
     }
   }

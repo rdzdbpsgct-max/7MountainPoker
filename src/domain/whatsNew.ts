@@ -9,6 +9,7 @@ export interface WhatsNewRelease {
 }
 
 export const WHATS_NEW: WhatsNewRelease[] = [
+  { version: '7.16.2', features: [{ key: 'stability.news', icon: '💾' }] },
   { version: '7.16.1', features: [{ key: 'quality.news', icon: '📊' }] },
   { version: '7.16.0', features: [{ key: 'transfer.news', icon: '💾' }] },
   { version: '7.15.0', features: [{ key: 'career.news', icon: '🏅' }] },

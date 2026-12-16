@@ -1,8 +1,8 @@
 # 7Mountain Poker · Prüfung und Ausbauplan
 
-**Stand 16. Dezember 2026 · 7.16.1** · Ausgangspunkt [7.9.0 bei eac07d9](https://github.com/rdzdbpsgct-max/7MountainPoker/tree/eac07d91f4efeeffddb5efcaa9a9fe9e13dd2b99) · ursprünglicher Prüfstand 7.10.0
+**Stand 16. Dezember 2026 · 7.16.2** · Ausgangspunkt [7.9.0 bei eac07d9](https://github.com/rdzdbpsgct-max/7MountainPoker/tree/eac07d91f4efeeffddb5efcaa9a9fe9e13dd2b99) · ursprünglicher Prüfstand 7.10.0
 
-## Umsetzungsstand 7.16.1 · 16. Dezember 2026
+## Umsetzungsstand 7.16.2 · 16. Dezember 2026
 
 | Version | Geliefert | Zum Nachlesen |
 | --- | --- | --- |
@@ -12,6 +12,7 @@
 | 7.15.0 | Spielerprofile, direkte Duelle, Saison- und Ligarekorde, Rückblick zum Teilen und optionale TV-Highlights | [Spielerprofile](handbuch.de.md#career) |
 | 7.16.0 | Gerätewechsel mit aktuellem Spielstand, Sicherungsübersicht, geführtes Einspielen und vier Offline-Prüfungen | [Gerätewechsel](handbuch.de.md#device-transfer) · [Offline-Probe](handbuch.de.md#offline-check) |
 | 7.16.1 | Getrennte Währungen, Gewinnverlauf nach Turnier und zusätzliche Kontrollen für Sicherungen | [Statistik](handbuch.de.md#career) · [Import](handbuch.de.md#device-transfer) |
+| 7.16.2 | Pausierte Uhr, letzte Speicherung vor dem Schließen und Wiederanlauf nach Schreibfehlern | [Prüfbericht](pruefbericht-7.16.2.md) · [Qualitätsplan](superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md) |
 
 Die vier Ausbauprioritäten für Heimrunden sind umgesetzt. P3 mit mehreren Starttagen bleibt optional. Die Übergabe zwischen getrennten Browserprofilen ist automatisiert geprüft. Eine echte Geräteübergabe und ein längerer Test im Flugmodus bleiben Teil der Vor-Ort-Probe.
 
@@ -166,7 +167,7 @@ Grobe Schätzung in Personentagen für eine mit dem Projekt vertraute Person, in
 | Build-Größe | Standardbuild mit 95 Einträgen und 3.022,03 KiB Vorab-Cache. Das Einstiegsskript belegt komprimiert 117,05 kB. 38 JavaScript-Dateien enthalten das Markierungsmerkmal des React Compilers. Größen des Vorab-Caches sind unkomprimierte Buildangaben. Sprachdateien werden getrennt geladen. |
 | Paketprüfung | npm meldete am Prüftag keine bekannten Schwachstellen für die Produktionsabhängigkeiten. Beim Einbeziehen der Entwicklungswerkzeuge meldete npm 13 moderate Einträge. Darunter sind transitive Abhängigkeiten über minimatch. Kein erzwungenes Hauptversionsupdate. |
 
-**Wartung im nächsten Paket.** Die Abhängigkeiten von ESLint und Workbox in einem eigenen Branch einzeln aktualisieren. Die aktuelle minimatch-Vorgabe der 10er-Reihe erhalten, solange die Workbox-Dateimuster sie benötigen. Danach Dateiliste, Offline-Start und beide Basispfade vergleichen. Die Paketprüfung ist eine Momentaufnahme. Sie ersetzt keine Überprüfung des gesamten Programms.
+**Wartung aus 7.10, in [7.16.2](pruefbericht-7.16.2.md) neu bewertet.** Die Abhängigkeiten von ESLint und Workbox in einem eigenen Branch einzeln aktualisieren. Die aktuelle minimatch-Vorgabe der 10er-Reihe erhalten, solange die Workbox-Dateimuster sie benötigen. Danach Dateiliste, Offline-Start und beide Basispfade vergleichen. Die Paketprüfung ist eine Momentaufnahme. Sie ersetzt keine Überprüfung des gesamten Programms.
 
 **Messziele für den nächsten Testabend.** Mindestens fünf Gastgeber führen jeweils zwei Aufgaben ohne Hilfe aus. Vier von fünf sollen eine Standardrunde in unter 30 Sekunden einrichten und eine Person in unter zehn Sekunden finden. Keine unbemerkten Doppelbuchungen und keine verlorenen Sitzzuordnungen. Bei zwei wiederholten Missverständnissen den entsprechenden Text oder Ablauf überarbeiten. Zeiten und Fehler auf einem lokalen Testbogen erfassen. Keine Übermittlung von Nutzungsdaten.
 

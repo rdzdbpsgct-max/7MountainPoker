@@ -5,6 +5,16 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.16.2 — 16.12.2026 · Spielstand und Wiederanlauf / Saving and recovery
+
+- Korrekturen der Restzeit werden auch bei pausierter Uhr gespeichert. Nach der direkten Speicherung einer Kassenänderung entfällt der zweite Schreibvorgang desselben Stands.
+- Beim Neuladen löst die App das Speichern vor dem Schließen der Turnieransicht aus. Bei Schreibfehlern im Ersatzspeicher versucht sie, die bereits geänderten Werte in umgekehrter Reihenfolge zurückzusetzen.
+- Neue Tests prüfen den erneuten Ligaabschluss mit einer Zahlung und einem zweiten Fenster, gesperrte Datenbank und unvollständige Dateien. [Lokaler Prüfbericht](docs/pruefbericht-7.16.2.md) zu Ladezeit, Speicherverbrauch und Entwicklungspaketen.
+
+**English** · Time changes persist while paused. The app avoids saving the same desk snapshot twice and requests a save before closing the tournament view. Fallback storage attempts to roll back partial writes. New tests cover a league finish with a retry, one payment and a second window, unavailable IndexedDB and incomplete backups.
+
+---
+
 ## 7.16.1 — 16.12.2026 · Statistik und Wiederherstellung / Statistics and restore
 
 - Die [Statistik](docs/handbuch.de.md#career) trennt Währungen. Gewinn und ROI berücksichtigen die gespeicherte Bilanz und alle Einstiege. Das Diagramm passt sich der Bildschirmbreite an und ordnet Punkte nach Turnier zu. Die Tabelle lässt sich mit der Tastatur sortieren.

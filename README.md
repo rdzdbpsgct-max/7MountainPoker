@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.16.1-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.16.2-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1674%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1679%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -105,7 +105,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Abrechnung & Kasse | Zahlungen, Kosten und Bountys je Einstieg. Kasse und Ligaspieltag verwenden dasselbe Ergebnis. |
 | Bedienung & Barrierefreiheit | Assistent mit „Jetzt starten“, Ton-Test + Hinweis bei blockiertem Ton, ±1 Minute ohne Pause, ⋯-Menü, 44-px-Tippflächen, abschaltbare Tastenkürzel, TV-Wechsel anhalten (P), WCAG-AA-Kontraste |
 | Datensicherung | Geprüfter JSON-Import bis 32 MiB in einer IndexedDB-Transaktion, Vorab-Export, getrennte Ersatzdaten und optionaler Offline-Sprachdownload. Eigene Audiodateien bleiben lokal. |
-| Turnier-Checkpoint | Automatische Spielstandsicherung, Wiederherstellung nach Browser-Crash |
+| Turnier-Checkpoint | Automatische Sicherung auch bei pausierter Zeitkorrektur. Vor dem Schließen des Turnierfensters stößt die App eine letzte Speicherung an. |
 | Barrierefreiheit | ARIA-Labels, Dialog-Rollen, Auto-Fokus, Escape-zum-Schließen |
 | Kompatibilität | Safe Area Insets, dynamische Viewport-Höhe, optimierte Touch-Targets, numerische Tastatur, Tablet-Layout |
 | Usability | Aufklappbare Sektionen mit Summary-Badges, ausklappbare Blindstruktur, kompakte Kopfzeile auf dem Handy |
@@ -247,8 +247,8 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Settle-up & cash box | Payments, costs and bounties per entry. The cash box and league use the same result. Transfers account for amounts already paid. |
 | Usability & accessibility | Wizard with "Start now", sound test + notice when audio is blocked, ±1 minute without pausing, ⋯ menu, 44 px touch targets, optional keyboard shortcuts, pause TV rotation (P), WCAG AA contrast |
 | Data safety | Validated JSON restore up to 32 MiB in one IndexedDB transaction, optional pre-export, separate fallback data and offline voice download. Custom recordings stay local. |
-| Tournament checkpoint | Auto-save game state, recovery after browser crash |
-| Tournament history | Persistent results across sessions (max 50), expandable standings, player statistics, WhatsApp text copy, CSV download |
+| Tournament checkpoint | Saves time corrections while paused and requests a final save before the tournament window closes. |
+| Tournament history | Persistent results across sessions, expandable standings, player statistics, WhatsApp text copy, CSV download |
 | Accessibility | ARIA labels, dialog roles, auto-focus, escape-to-close |
 | Compatibility | Safe area insets, dynamic viewport height, optimized touch targets, numeric keyboard, tablet layout |
 | Usability | Collapsible sections with summary badges, collapsible blind structure, compact mobile header |
@@ -309,13 +309,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1674_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1679_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1674 Tests / Unit tests
+- **Vitest 5** — 1679 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -351,9 +351,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1674 Tests
+npm run test        # 1679 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 86 × Chromium + 86 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 89 × Chromium + 89 × WebKit
 ```
 
 ---
@@ -453,7 +453,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1674 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1679 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
@@ -461,6 +461,14 @@ e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.16.2 / Changes in 7.16.2
+
+Auch bei pausierter Uhr speichert die App die korrigierte Restzeit. Vor dem Schließen des Turnierfensters löst sie die letzte Speicherung aus. Scheitert ein Schreibvorgang im Ersatzspeicher, versucht sie den vorherigen Stand wiederherzustellen. Bleibt ein Speicherfehler sichtbar, halte das Fenster offen und sichere deine Daten.
+
+Time corrections are saved while paused. The app requests a final save before the tournament window closes. If a write to fallback storage fails, it attempts to restore the previous values. If a storage warning persists, keep the window open and export your data.
+
+[Prüfbericht / Test results](docs/pruefbericht-7.16.2.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
 
 ## Änderungen in 7.16.1 / Changes in 7.16.1
 

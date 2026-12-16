@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.16.1 · User guide
+# 7Mountain Poker 7.16.2 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -170,7 +170,7 @@ Move a running game from a phone to a laptop without an account or server.
 
 ### 1. Take a current snapshot
 
-Pause the clock. Open Data backup from the phone menu or laptop header. Select Export backup. Exporting during play includes the current timer. Check that the JSON file is in Downloads, then confirm that you saved it. Leave the old device paused.
+Pause the clock. The app saves changes to the remaining time after half a second even while paused. Open Data backup from the phone menu or laptop header. Select Export backup. Exporting during play includes the current timer. Check that the JSON file is in Downloads, then confirm that you saved it. Leave the old device paused. If saving the final result fails, keep the results window open, back up your data, free up space and retry. Then check the result and league game day.
 
 ### 2. Read the status
 
