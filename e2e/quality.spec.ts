@@ -42,9 +42,20 @@ test('phone statistics separate currencies and align players by round on the sam
   const points = (name: string) => id('stats-chart').locator('g[data-player="' + name + '"] circle');
   await expect(points('Ada')).toHaveCount(3);
   await expect(points('Bo')).toHaveCount(1);
-  expect(await points('Bo').getAttribute('cx')).toBe(await points('Ada').nth(1).getAttribute('cx'));
+  // Wait for the responsive SVG, then compare both points in the same frame.
+  const chart = id('stats-chart');
+  await expect.poll(() => chart.evaluate(el => {
+    const svg = el as SVGSVGElement;
+    return Math.abs(svg.viewBox.baseVal.width - svg.getBoundingClientRect().width);
+  })).toBeLessThanOrEqual(1);
+  expect(await chart.evaluate(el => el.getBoundingClientRect().width <= el.parentElement!.clientWidth + 1)).toBe(true);
+  const [ada, bo] = await chart.evaluate(el => [
+    el.querySelectorAll('g[data-player="Ada"] circle')[1]!.getAttribute('cx'),
+    el.querySelector('g[data-player="Bo"] circle')!.getAttribute('cx'),
+  ]);
+  expect(ada).toBeTruthy();
+  expect(bo).toBe(ada);
   expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await expect.poll(() => id('stats-chart').evaluate(el => el.getBoundingClientRect().width <= el.parentElement!.clientWidth + 1)).toBe(true);
   await id('stats-profiles').click();
   await expect(currency).toHaveCount(0);
   await expect(dialog.getByRole('option', { name: 'Dave' }).first()).toBeAttached();
