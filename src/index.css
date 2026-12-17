@@ -204,6 +204,65 @@ body {
   outline-offset: -2px;
 }
 
+/* Native targets retain their larger sizes. Small checkbox glyphs use their label. */
+@layer base {
+  :where(button, summary, select, textarea, input:not([type="checkbox"], [type="radio"], [type="hidden"]), label:has(> input:is([type="checkbox"], [type="radio"]))) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  /* Avoid automatic magnification on focus in mobile Safari. */
+  :where(input, textarea, select):not(.sr-only, .text-xl, .text-2xl, .text-lg) { font-size: 1rem; }
+}
+
+@media screen {
+  .fixed.inset-0:has(> [aria-modal]), .dialog-layer {
+    top: var(--visible-top, 0px);
+    height: var(--visible-height, 100dvh);
+    bottom: auto;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+             max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+  .fixed.inset-0 > [aria-modal], .dialog-card {
+    max-height: min(92dvh, 100%);
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .sheet-overlay {
+    padding: max(0.5rem, env(safe-area-inset-top)) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .sheet-panel {
+    max-height: min(94dvh, 100%);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* A single scroll area prevents headers and footers from squeezing fields to zero. */
+  [data-short-window] :is(.sheet-content, .fixed.inset-0 > [aria-modal].flex-col) {
+    display: block;
+    overflow-y: auto;
+  }
+  [data-short-window] :is(.sheet-content, .fixed.inset-0 > [aria-modal].flex-col) > .overflow-y-auto {
+    overflow: visible;
+  }
+  [data-short-window] :is([aria-modal], .dialog-layer) .sticky {
+    position: static;
+  }
+  [data-short-window] .sheet-handle { display: none; }
+  /* A keyboard can cover the bottom of the document without resizing its layout. */
+  #root:has(:is(input, textarea, select):focus)::after {
+    content: "";
+    display: block;
+    height: max(0px, calc(100dvh - var(--visible-height, 100dvh)));
+  }
+}
+@media screen and (min-width: 768px) {
+  .sheet-overlay { padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+                           max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+  .sheet-panel { max-height: min(85dvh, 100%); padding-bottom: 0; }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -313,7 +372,7 @@ input[type="number"] {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
 

@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.16.2-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.17.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1679%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1681%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -103,6 +103,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | [Gerätewechsel](docs/handbuch.de.md#device-transfer) | Während des Spiels mit aktuellem Timer exportieren. Getrennte Anzeigen für bestätigte Sicherung, Probe und Import. Automatische Dateiprobe, optionaler Codevergleich und Gegenüberstellung von Gerät und Datei vor dem Ersetzen. |
 | [Offline-Prüfung](docs/handbuch.de.md#offline-check) | App-Dateien und lokalen Speicher prüfen. Für vollständige Bereitschaft auch das aktive Sprachpaket und den lokalen TV-Kanal testen. |
 | Abrechnung & Kasse | Zahlungen, Kosten und Bountys je Einstieg. Kasse und Ligaspieltag verwenden dasselbe Ergebnis. |
+| Eingaben unterwegs | Beim Drehen bleibt die Eingabe aktiv. Im Querformat scrollst du durch den Dialog bis zur letzten Aktion. Breite Tabellen verschiebst du per Wischgeste oder Pfeiltasten. |
 | Bedienung & Barrierefreiheit | Assistent mit „Jetzt starten“, Ton-Test + Hinweis bei blockiertem Ton, ±1 Minute ohne Pause, ⋯-Menü, 44-px-Tippflächen, abschaltbare Tastenkürzel, TV-Wechsel anhalten (P), WCAG-AA-Kontraste |
 | Datensicherung | Geprüfter JSON-Import bis 32 MiB in einer IndexedDB-Transaktion, Vorab-Export, getrennte Ersatzdaten und optionaler Offline-Sprachdownload. Eigene Audiodateien bleiben lokal. |
 | Turnier-Checkpoint | Automatische Sicherung auch bei pausierter Zeitkorrektur. Vor dem Schließen des Turnierfensters stößt die App eine letzte Speicherung an. |
@@ -121,7 +122,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Liga-Erstellung | Neues Liga-Erstellungs-Modal: Name, flexibles Punktesystem (Plätze 1–N, Punkte frei konfigurierbar), Vorlagen (Standard, Einfach, Top 10), Ranking-Algorithmus direkt bei Erstellung wählbar |
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
 | Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
-| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 17 Kapiteln, 53 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
+| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 17 Kapiteln, 54 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
 | Sprache und Ausgabe | Standardfarben, Beträge, Kalenderdaten und PDF folgen der App-Sprache. Die gewählte Währung bleibt erhalten. Ergebnis-CSV mit Dezimalpunkt. |
 | Fernsteuerung | Einmalige Einladung für Steuerung, Kasse oder Zuschauer. Kurzcode am Hauptgerät bestätigen und Geräte einzeln trennen. |
 | Turnier-Serien | Serien-Management mit 3 Ranking-Modi (Punkte, Best-N, Durchschnitt), Standings, JSON Import/Export |
@@ -218,7 +219,8 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Stack Tracking | Optional per-player chip tracking, chip leader badge, auto-adjust on rebuy/add-on |
 | Clean view | Reduced game mode — only timer, blinds and bubble visible (key: F) |
 | season finals and champions | Select a season and at least two qualifying places, then open the final in the league standings. Set a chip bonus per rank and an optional contribution per attendance across one or all seasons. Check prior spending before creating a standalone draft without league points. |
-| favorites and mobile controls | Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments. |
+| Mobile input | Keep editing when you rotate the screen. Scroll through a short dialog to reach the last action. Swipe or use the arrow keys to move across wide tables. |
+| Favorites and mobile controls | Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments. |
 | Screenshot/share | Tournament results as PNG — Web Share API on mobile, download on desktop |
 | QR Codes | App URL + tournament result as QR code — scan and view results in the app |
 | 7MPX links | Share templates, results & league standings as a compact "7MPX" link (`#7mpx=`, compressed, QR-ready) — opens directly in the app on any device |
@@ -264,7 +266,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | League Creation | New league creation modal: name, flexible point system (places 1–N, fully configurable), presets (Standard, Simple, Top 10), ranking algorithm selectable at creation |
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
 | Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
-| Help Center | [User guide](docs/manual.en.md) with 17 chapters, 53 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
+| Help Center | [User guide](docs/manual.en.md) with 17 chapters, 54 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
 | Language and exports | Stock colours, amounts, dates and PDF output follow the app language. The selected currency stays the same. Results CSV uses a decimal point. |
 | Remote Control | Single-use invitations for controller, cashier or viewer. Compare the short code on the host and revoke each device individually. |
 | Tournament Series | Series management with 3 ranking modes (points, best-N, average), standings, JSON import/export |
@@ -309,13 +311,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1679_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1681_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1679 Tests / Unit tests
+- **Vitest 5** — 1681 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -351,9 +353,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1679 Tests
+npm run test        # 1681 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 89 × Chromium + 89 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 97 × Chromium + 97 × WebKit
 ```
 
 ---
@@ -453,7 +455,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1679 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1681 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
@@ -461,6 +463,14 @@ e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.17.0 / Changes in 7.17.0
+
+Namen und Beträge bleiben beim Drehen im Fokus. In kleinen Fenstern lassen sich auch die letzten Aktionen erreichen. Die Liga hat größere Schaltflächen und breite Tabellen lassen sich separat bedienen.
+
+Names and amounts keep focus when you rotate the screen. Scroll to the last action even in a short window. League controls have larger targets and wide tables scroll independently.
+
+[Prüfbericht / Test results](docs/pruefbericht-7.17.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
 
 ## Änderungen in 7.16.2 / Changes in 7.16.2
 

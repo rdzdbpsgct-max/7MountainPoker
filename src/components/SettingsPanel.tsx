@@ -99,7 +99,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                   style={{ accentColor: 'var(--accent-500)' }}
                   aria-label={t('settings.volume')}
                 />
-                <span className="text-xs text-gray-600 dark:text-gray-400 tabular-nums w-8 text-right">{settings.volume}%</span>
+                <span className="text-xs text-gray-600 dark:text-gray-400 tabular-nums w-10 shrink-0 text-right">{settings.volume}%</span>
               </div>
               <SoundTestButton soundEnabled={settings.soundEnabled} voiceEnabled={settings.voiceEnabled} className="pt-1" />
               <div className="space-y-2 pt-2">
@@ -176,7 +176,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
           {/* Accent Color */}
           <div>
             <span className="text-sm text-gray-700 dark:text-gray-300 block mb-1.5">{t('settings.accentColor')}</span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {ACCENT_OPTIONS.map((opt) => {
                 const locked = !canUseCustomAccent && opt.value !== 'emerald';
                 return (
@@ -207,7 +207,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
           {/* Background Image */}
           <div>
             <span className="text-sm text-gray-700 dark:text-gray-300 block mb-1.5">{t('settings.backgroundImage')}</span>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 max-[400px]:grid-cols-2 gap-1.5">
               {BG_OPTIONS.map((opt) => {
                 const FREE_BGS = ['none', 'felt-green'];
                 const bgLocked = !canUseCustomBackground && !FREE_BGS.includes(opt.value);

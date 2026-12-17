@@ -5,6 +5,14 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.17.0 — 17.12.2026 · Eingaben und Dialoge / Mobile input and dialogs
+
+- Beim Drehen und Einblenden der Tastatur bleiben Namen und Beträge im sichtbaren Bereich. In niedrigen Fenstern lassen sich Dialoge bis zu den Aktionen scrollen.
+- Tab und Umschalt+Tab erreichen sichtbare Bedienelemente. Die Spielkürzel einschließlich Rückgängig bleiben hinter einem Dialog gesperrt. Abgebrochene Wischgesten lassen den Dialog sichtbar.
+- Liga, Spieltage, Einstellungen und Serienverwaltung haben größere Bedienelemente und mehr Platz für lange Texte. Breite Tabellen lassen sich getrennt mit Pfeiltasten oder per Wischgeste verschieben. [Prüfbericht](docs/pruefbericht-7.17.0.md)
+
+**English** · Names and amounts stay in view when the keyboard opens or the screen rotates. Short dialogs scroll through to the last action. Tab moves between visible controls. Game shortcuts including undo stay inactive behind dialogs. League, settings and series controls have more room. Wide tables scroll independently by touch or arrow keys.
+
 ## 7.16.2 — 16.12.2026 · Spielstand und Wiederanlauf / Saving and recovery
 
 - Korrekturen der Restzeit werden auch bei pausierter Uhr gespeichert. Nach der direkten Speicherung einer Kassenänderung entfällt der zweite Schreibvorgang desselben Stands.

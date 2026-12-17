@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { CareerProfile } from './CareerProfile';
 import { useMemo, useState } from 'react';
 import type { GameDay } from '../domain/types';
@@ -156,7 +157,7 @@ export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, on
               <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
                 {t('league.playerDetail.pointsHistory')}
               </h3>
-              <div className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl overflow-hidden">
+              <TableScroller className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700/40">
@@ -175,7 +176,7 @@ export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, on
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroller>
             </div>
           )}
 
@@ -185,7 +186,7 @@ export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, on
               <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
                 {t('league.playerDetail.headToHead')}
               </h3>
-              <div className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl overflow-hidden">
+              <TableScroller className="bg-white/80 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-xl">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200 dark:border-gray-700/40">
@@ -214,7 +215,7 @@ export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, on
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroller>
             </div>
           )}
         </div>

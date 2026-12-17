@@ -86,13 +86,16 @@ test('reject a failed rehearsal and leave the live stores and confirmed receipt 
 test('offline readiness checks the actual app files and current language without a network', async ({ page, context }) => {
   test.setTimeout(90000);
   await goToSetup(page);
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  // A registration can be ready while the worker is still activating.
+  await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated');
   await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
   await page.getByTestId('header-backup').click();
   const check = page.getByTestId('offline-check');
   const state = page.getByTestId('offline-state');
   await check.click();
-  await expect(state).toHaveText('Turnier offline bereit');
+  const report = page.getByRole('status').filter({ has: state });
+  await expect(state, await report.innerText()).toHaveText('Turnier offline bereit');
   await page.getByTestId('offline-voice').click();
   await expect(state).toHaveText('Vollständig offline bereit', { timeout: 60000 });
   await context.setOffline(true);

@@ -33,6 +33,8 @@ import { useDisplayBridge } from './hooks/useDisplayBridge';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useAudioBlocked } from './hooks/useAudioBlocked';
 import { initAudio } from './domain/sounds';
+import { useVisibleViewport } from './hooks/useVisibleViewport';
+import { useDialogA11y } from './hooks/useDialogA11y';
 import { useConfirmDialog } from './hooks/useConfirmDialog';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useVoiceCacheWarmup } from './hooks/useVoiceCacheWarmup';
@@ -111,6 +113,7 @@ type Mode = 'setup' | 'game' | 'league';
 const DEFAULT_NAME_PATTERN = /^(Spieler|Player) (\d+)$/;
 
 function App() {
+  useVisibleViewport();
   const { t, language } = useTranslation();
   const {
     entitlements, refreshEntitlements, showLicenseActivation, setShowLicenseActivation,
@@ -131,6 +134,8 @@ function App() {
     () => (shouldShowWhatsNew() ? getUnseenReleases() : []),
   );
   const [showWhatsNew, setShowWhatsNew] = useState(() => whatsNewReleases.length > 0);
+  const closeNews = () => { markVersionSeen(); setShowWhatsNew(false); };
+  const newsRef = useDialogA11y(closeNews, { open: showWhatsNew });
 
   useEffect(() => {
     const handler = () => setUpdateAvailable(true);
@@ -906,7 +911,12 @@ function App() {
         <PrintView config={config} result={finishedResult} />
       </Suspense></SectionErrorBoundary>
     )}
-    <div className="min-h-full flex flex-col">
+    <div className="min-h-full flex flex-col" onClickCapture={event => {
+      // WebKit does not focus a button when tapped. Remember the opener before a dialog mounts.
+      if (event.detail && event.target instanceof Element) {
+        event.target.closest('button')?.focus({ preventScroll: true });
+      }
+    }}>
       {audioBlocked && (
         <button
           type="button"
@@ -1335,7 +1345,7 @@ function App() {
           <div ref={confirmDialogRef} role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in">
             <h3 id="confirm-title" className="wrap-anywhere text-lg font-bold text-gray-900 dark:text-white">{confirmAction.title}</h3>
             <p className="wrap-anywhere text-gray-600 dark:text-gray-300 text-sm">{confirmAction.message}</p>
-            <div className="flex gap-3 justify-end">
+            <div className="flex flex-wrap gap-3 justify-end">
               <button
                 onClick={dismissConfirm}
                 className="min-h-11 px-4 py-2 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-700/40"
@@ -1389,10 +1399,10 @@ function App() {
       {/* What's New Modal */}
       {showWhatsNew && whatsNewReleases.length > 0 && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => { markVersionSeen(); setShowWhatsNew(false); }} />
-          <div role="dialog" aria-modal="true" aria-labelledby="whats-new-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">
-            <h2 id="whats-new-title" className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('whatsNew.title')}</h2>
-            <div className="space-y-4 max-h-80 overflow-y-auto">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeNews} />
+          <div ref={newsRef} role="dialog" aria-modal="true" aria-labelledby="whats-new-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">
+            <h2 id="whats-new-title" tabIndex={-1} data-dialog-focus className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('whatsNew.title')}</h2>
+            <div className="space-y-4">
               {whatsNewReleases.map(release => (
                 <div key={release.version}>
                   <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">v{release.version}</h3>
@@ -1408,7 +1418,7 @@ function App() {
               ))}
             </div>
             <button
-              onClick={() => { markVersionSeen(); setShowWhatsNew(false); }}
+              onClick={closeNews}
               className="mt-5 w-full py-2.5 rounded-xl text-white font-medium text-sm btn-accent-gradient"
             >
               {t('whatsNew.dismiss')}

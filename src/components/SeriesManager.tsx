@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { moneyDigits } from '../domain/logic';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useState, useCallback, useMemo } from 'react';
@@ -159,9 +160,9 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
   return (
     <BottomSheet onClose={onClose} ariaLabelledBy="series-title">
       {/* Header */}
-      <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700/40">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-gray-200 dark:border-gray-700/40">
         <h2 id="series-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('series.title')}</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleCreate}
             className="px-3 py-1.5 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
@@ -556,7 +557,7 @@ function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
   const arrow = (col: SortColumn) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
 
   return (
-    <div className="overflow-x-auto">
+    <TableScroller>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-gray-500 dark:text-gray-400 text-left text-xs uppercase tracking-wider">
@@ -598,6 +599,6 @@ function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroller>
   );
 }

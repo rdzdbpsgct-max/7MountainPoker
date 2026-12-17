@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { EveningRecap } from './EveningRecap';
 import { StatsCurrency } from './StatsCurrency';
 import { historyByCurrency, moneyDigits } from '../domain/logic';
@@ -262,7 +263,7 @@ function HistoryEntry({
           </div>
 
           {/* Standings table */}
-          <div className="overflow-x-auto">
+          <TableScroller>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-gray-500 dark:text-gray-400 text-left text-xs uppercase tracking-wider">
@@ -305,7 +306,7 @@ function HistoryEntry({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroller>
 
           <EveningRecap result={result} />
           {showSettle && <SettlementPanel result={result} />}
@@ -366,7 +367,7 @@ function StatsTable({ stats, currency }: { stats: PlayerStat[]; currency: Curren
   }
 
   return (
-    <div className="overflow-x-auto" data-testid="history-stats">
+    <TableScroller data-testid="history-stats">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-gray-500 dark:text-gray-400 text-left text-xs uppercase tracking-wider">
@@ -408,6 +409,6 @@ function StatsTable({ stats, currency }: { stats: PlayerStat[]; currency: Curren
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroller>
   );
 }

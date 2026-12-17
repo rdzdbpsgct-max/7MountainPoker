@@ -802,10 +802,16 @@ describe('useConfirmDialog', () => {
 
   it('closes on Escape key', () => {
     const { result } = renderHook(() => useConfirmDialog());
-    act(() => { result.current.confirm('Title', 'Message', 'OK', vi.fn()); });
+    const confirm = vi.fn();
+    render(<div ref={result.current.dialogRef} role="dialog" aria-modal="true">
+      <button>Cancel</button><button>OK</button>
+    </div>);
+    act(() => { result.current.confirm('Title', 'Message', 'OK', confirm); });
     expect(result.current.confirmAction).not.toBeNull();
+    expect(screen.getByText('Cancel')).toHaveFocus();
     act(() => { fireEvent.keyDown(window, { key: 'Escape' }); });
     expect(result.current.confirmAction).toBeNull();
+    expect(confirm).not.toHaveBeenCalled();
   });
 });
 

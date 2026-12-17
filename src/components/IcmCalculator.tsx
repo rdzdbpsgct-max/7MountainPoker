@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { moneyDigits, computeIcmDeal } from '../domain/logic';
@@ -154,7 +155,7 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
               <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                 {t('icm.results')}
               </h3>
-              <div className="rounded-xl border border-gray-200 dark:border-gray-700/40 overflow-hidden">
+              <TableScroller className="rounded-xl border border-gray-200 dark:border-gray-700/40">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-gray-50 dark:bg-gray-800/60">
@@ -203,7 +204,7 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
                       ))}
                   </tbody>
                 </table>
-              </div>
+              </TableScroller>
 
               {/* Chip equity comparison note */}
               <p className="text-xs text-gray-500 dark:text-gray-400 italic">

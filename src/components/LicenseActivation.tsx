@@ -137,7 +137,7 @@ export function LicenseActivation({ onClose, onActivated }: Props) {
                 maxLength={160}
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-4 py-2.5 text-sm font-mono tracking-wider focus:ring-2 focus:outline-none uppercase"
                 style={{ focusRingColor: 'var(--accent-ring)' } as React.CSSProperties}
-                autoFocus
+                data-dialog-focus
               />
             </div>
           )}

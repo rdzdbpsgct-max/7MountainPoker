@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useTranslation } from '../i18n';
 import { markTourCompleted } from '../domain/configPersistence';
 
@@ -29,7 +30,7 @@ interface LayoutResult {
 }
 
 /** Measure a target element and compute spotlight + tooltip positions. Pure function, no side effects. */
-function computeLayout(target: string): LayoutResult | null {
+function computeLayout(target: string, tooltipH: number): LayoutResult | null {
   const el = document.querySelector(`[data-tour="${target}"]`);
   if (!el) return null;
 
@@ -37,12 +38,12 @@ function computeLayout(target: string): LayoutResult | null {
   // Skip if element is off-screen or has zero dimensions
   if (r.width === 0 && r.height === 0) return null;
 
-  const tooltipH = 160;
   const padding = 16;
   const spaceBelow = window.innerHeight - r.bottom;
 
-  const below = spaceBelow > tooltipH + padding;
-  const tooltipTop = below ? r.bottom + padding : r.top - tooltipH - padding;
+  const below = spaceBelow > tooltipH + padding || spaceBelow > r.top;
+  const preferred = below ? r.bottom + padding : r.top - tooltipH - padding;
+  const tooltipTop = Math.max(padding, Math.min(preferred, window.innerHeight - tooltipH - padding));
   const tooltipLeft = Math.max(16, Math.min(r.left + r.width / 2 - 160, window.innerWidth - 336));
 
   return {
@@ -63,12 +64,18 @@ export function OnboardingTour({ onComplete }: Props) {
   );
   const currentStep = steps[step];
 
+  const handleSkip = useCallback(() => {
+    markTourCompleted();
+    onComplete();
+  }, [onComplete]);
+  const dialogRef = useDialogA11y(handleSkip, { step: currentStep?.target });
+
   // Recompute layout using requestAnimationFrame for accurate positioning
   const updateLayout = useCallback(() => {
     if (!currentStep) return;
-    const result = computeLayout(currentStep.target);
+    const result = computeLayout(currentStep.target, dialogRef.current?.offsetHeight ?? 160);
     setLayout(result);
-  }, [currentStep]);
+  }, [currentStep, dialogRef]);
 
   // Scroll target into view on step change, then recompute layout after scroll settles
   useEffect(() => {
@@ -120,21 +127,16 @@ export function OnboardingTour({ onComplete }: Props) {
     }
   }, [step, steps.length, onComplete]);
 
-  const handleSkip = useCallback(() => {
-    markTourCompleted();
-    onComplete();
-  }, [onComplete]);
-
   // Keyboard: Escape to skip, Enter/Right for next, Left for prev
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { handleSkip(); return; }
+      if (e.defaultPrevented || (e.key === 'Enter' && e.target instanceof HTMLButtonElement)) return;
       if (e.key === 'ArrowRight' || e.key === 'Enter') { handleNext(); return; }
       if (e.key === 'ArrowLeft' && step > 0) { setStep(s => s - 1); }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [handleNext, handleSkip, step]);
+  }, [handleNext, step]);
 
   if (!currentStep) {
     if (steps.length === 0) queueMicrotask(onComplete);
@@ -178,7 +180,8 @@ export function OnboardingTour({ onComplete }: Props) {
 
       {/* Tooltip */}
       <div
-        className="fixed z-[9999] w-80 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700/60 p-5 animate-fade-in"
+        ref={dialogRef}
+        className="fixed z-[9999] w-80 max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700/60 p-5 animate-fade-in"
         style={{ top: layout?.tooltip.top ?? (window.innerHeight / 2 - 80), left: layout?.tooltip.left ?? (window.innerWidth / 2 - 160) }}
         role="dialog"
         aria-modal="true"
@@ -189,8 +192,8 @@ export function OnboardingTour({ onComplete }: Props) {
           <div
             className={`absolute w-3 h-3 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700/60 rotate-45 ${
               layout.tooltip.arrowSide === 'top'
-                ? '-top-1.5 border-l border-t'
-                : '-bottom-1.5 border-r border-b'
+                ? 'top-0 border-l border-t'
+                : 'bottom-0 border-r border-b'
             }`}
             style={{ left: layout.arrowLeft }}
           />
@@ -215,7 +218,7 @@ export function OnboardingTour({ onComplete }: Props) {
         </div>
 
         {/* Content */}
-        <h3 className="text-sm font-bold text-gray-900 dark:text-white mb-1.5">
+        <h3 data-dialog-focus tabIndex={-1} className="text-sm font-bold text-gray-900 dark:text-white mb-1.5">
           {t(currentStep.titleKey as never)}
         </h3>
         <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
@@ -223,7 +226,7 @@ export function OnboardingTour({ onComplete }: Props) {
         </p>
 
         {/* Actions */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap gap-1 items-center justify-between">
           <button
             onClick={handleSkip}
             className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"

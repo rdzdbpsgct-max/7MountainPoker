@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { useState, useCallback, useMemo } from 'react';
 import type { League, GameDay, GameDayParticipant, RegisteredPlayer } from '../domain/types';
 import { saveGameDay, loadGameDaysForLeague, loadPlayerDatabase, normalizePlayerName } from '../domain/logic';
@@ -199,35 +200,38 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
           {/* Date, Label, Venue */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+              <label htmlFor="day-date" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
                 {t('league.editor.date')}
               </label>
               <input
                 type="date"
-                value={date}
+                id="day-date"
+              value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+              <label htmlFor="day-label" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
                 {t('league.editor.label')}
               </label>
               <input
                 type="text"
-                value={label}
+                id="day-label"
+              value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 maxLength={100}
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+              <label htmlFor="day-venue" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
                 {t('league.editor.venue')}
               </label>
               <input
                 type="text"
-                value={venue}
+                id="day-venue"
+              value={venue}
                 onChange={(e) => setVenue(e.target.value)}
                 placeholder={t('league.editor.venuePlaceholder')}
                 maxLength={100}
@@ -238,11 +242,12 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
 
           {/* Default Buy-In */}
           <div className="flex items-center gap-3">
-            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
+            <label htmlFor="day-defaultBuyIn" className="text-xs font-medium text-gray-500 dark:text-gray-400">
               {t('league.editor.defaultBuyIn')}
             </label>
             <input
               type="number"
+              id="day-defaultBuyIn"
               value={defaultBuyIn}
               onChange={(e) => setDefaultBuyIn(Math.max(0, parseInt(e.target.value, 10) || 0))}
               className="w-20 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-2 py-1 text-sm text-center focus:ring-2 focus:outline-none"
@@ -253,7 +258,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
           </div>
 
           {/* Add Player */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="text"
               value={newPlayerName}
@@ -263,7 +268,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
               placeholder={t('league.editor.addPlayerPlaceholder')}
               aria-label={t('league.editor.addPlayerName')}
               maxLength={50}
-              className="flex-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
+              className="grow basis-40 min-w-0 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
             />
             <button
               onClick={handleAddPlayer}
@@ -281,8 +286,8 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
 
           {/* Participants Table */}
           {participants.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <TableScroller>
+              <table className="w-full text-sm whitespace-nowrap">
                 <thead>
                   <tr className="border-b border-gray-200 dark:border-gray-700/40 text-left">
                     <th className="px-2 py-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 w-10">#</th>
@@ -305,7 +310,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                         <td className="px-2 py-1.5 text-gray-500 dark:text-gray-400 font-medium">{p.place}.</td>
                         <td className="px-2 py-1.5">
                           <div className="flex items-center gap-1">
-                            <span className="font-medium text-gray-900 dark:text-white">{p.name}</span>
+                            <span className="min-w-28 max-w-48 whitespace-normal wrap-anywhere font-medium text-gray-900 dark:text-white">{p.name}</span>
                             {p.isGuest && (
                               <span className="text-2xs px-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">G</span>
                             )}
@@ -317,6 +322,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                         <td className="px-2 py-1.5">
                           <input
                             type="number"
+                            aria-label={p.name + ' · ' + t('league.editor.buyInCol')}
                             value={p.buyIn}
                             onChange={(e) => handleUpdateParticipant(p.id, 'buyIn', Math.max(0, parseInt(e.target.value, 10) || 0))}
                             className="w-14 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
@@ -327,6 +333,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                         <td className="px-2 py-1.5">
                           <input
                             type="number"
+                            aria-label={p.name + ' · ' + t('league.editor.rebuysCol')}
                             value={p.rebuys}
                             onChange={(e) => handleUpdateParticipant(p.id, 'rebuys', Math.max(0, parseInt(e.target.value, 10) || 0))}
                             className="w-12 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
@@ -337,6 +344,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                         <td className="px-2 py-1.5">
                           <input
                             type="number"
+                            aria-label={p.name + ' · ' + t('league.editor.addOnCol')}
                             value={p.addOnCost}
                             onChange={(e) => handleUpdateParticipant(p.id, 'addOnCost', Math.max(0, parseInt(e.target.value, 10) || 0))}
                             className="w-14 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
@@ -347,6 +355,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                         <td className="px-2 py-1.5">
                           <input
                             type="number"
+                            aria-label={p.name + ' · ' + t('league.editor.payoutCol')}
                             value={p.payout}
                             onChange={(e) => handleUpdateParticipant(p.id, 'payout', Math.max(0, parseInt(e.target.value, 10) || 0))}
                             className="w-16 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
@@ -356,18 +365,21 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                         </td>
                         <td className="px-2 py-1.5 font-bold text-center" style={{ color: 'var(--accent-text)' }}>{pts}</td>
                         <td className="px-2 py-1.5 text-center">
-                          <input
-                            type="checkbox"
-                            checked={p.isGuest}
-                            onChange={(e) => handleUpdateParticipant(p.id, 'isGuest', e.target.checked)}
-                            className="rounded"
-                          />
+                          <label className="inline-flex min-w-11 min-h-11 items-center justify-center">
+                            <input
+                              type="checkbox"
+                              aria-label={p.name + ' · ' + t('league.editor.guest')}
+                              checked={p.isGuest}
+                              onChange={(e) => handleUpdateParticipant(p.id, 'isGuest', e.target.checked)}
+                              className="rounded"
+                            />
+                          </label>
                         </td>
                         <td className="px-2 py-1.5">
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => handleMoveUp(idx)}
-                              className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-8 min-h-8"
+                              className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-11 min-h-11"
                               disabled={idx === 0}
                               aria-label={t('accessibility.moveUp')}
                             >
@@ -375,7 +387,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                             </button>
                             <button
                               onClick={() => handleMoveDown(idx)}
-                              className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-8 min-h-8"
+                              className="text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs px-1 min-w-11 min-h-11"
                               disabled={idx === participants.length - 1}
                               aria-label={t('accessibility.moveDown')}
                             >
@@ -383,7 +395,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                             </button>
                             <button
                               onClick={() => handleRemovePlayer(p.id)}
-                              className="text-red-400 hover:text-red-600 text-xs px-1 min-w-8 min-h-8"
+                              className="text-red-400 hover:text-red-600 text-xs px-1 min-w-11 min-h-11"
                               aria-label={t('accessibility.remove')}
                             >
                               ✕
@@ -395,11 +407,11 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                   })}
                 </tbody>
               </table>
-            </div>
+            </TableScroller>
           )}
 
           {/* Summary */}
-          <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700/40">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700/40">
             <span>{participants.length} {t('league.editor.players')}</span>
             <span>{t('league.editor.totalBuyIns')}: {totalBuyIns.toLocaleString(language)} {currencySymbol}</span>
             <span>{t('league.editor.totalPayouts')}: {totalPayouts.toLocaleString(language)} {currencySymbol}</span>
@@ -410,8 +422,9 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.editor.notes')}</label>
+            <label htmlFor="day-notes" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.editor.notes')}</label>
             <textarea
+              id="day-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               maxLength={100}
@@ -423,7 +436,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700/40">
+        <div className="flex flex-wrap items-center justify-end gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700/40">
           <button
             onClick={onClose}
             className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 text-sm transition-colors"

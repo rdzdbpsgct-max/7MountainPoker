@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { useMemo, useCallback } from 'react';
 import type { GameDay, ExtendedLeagueStanding } from '../domain/types';
 import { moneyDigits, calendarDate, computeLeagueFinances, formatLeagueFinancesAsCSV } from '../domain/logic';
@@ -79,7 +80,7 @@ export function LeagueFinances({ gameDays, standings, currencySymbol }: Props) {
             {t('league.finances.noData')}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <TableScroller>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-700/40">
@@ -111,7 +112,7 @@ export function LeagueFinances({ gameDays, standings, currencySymbol }: Props) {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroller>
         )}
       </div>
 
@@ -121,7 +122,7 @@ export function LeagueFinances({ gameDays, standings, currencySymbol }: Props) {
           <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700/40">
             <h3 className="font-semibold text-gray-900 dark:text-white">{t('league.finances.perPlayer')}</h3>
           </div>
-          <div className="overflow-x-auto">
+          <TableScroller>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-700/40">
@@ -144,7 +145,7 @@ export function LeagueFinances({ gameDays, standings, currencySymbol }: Props) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroller>
         </div>
       )}
     </div>

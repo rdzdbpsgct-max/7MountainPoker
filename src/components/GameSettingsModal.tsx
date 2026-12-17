@@ -49,7 +49,7 @@ export const GameSettingsModal = memo(function GameSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:p-8"
+      className="dialog-layer fixed inset-0 z-50 flex items-start justify-center p-4 sm:p-8"
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
@@ -62,7 +62,7 @@ export const GameSettingsModal = memo(function GameSettingsModal({
       />
 
       {/* Modal card */}
-      <div className="relative w-full max-w-md max-h-[85vh] overflow-y-auto bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200/60 dark:border-gray-700/30 animate-scale-in">
+      <div className="dialog-card relative w-full max-w-md overflow-y-auto bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200/60 dark:border-gray-700/30 animate-scale-in">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-b border-gray-200/60 dark:border-gray-700/30 rounded-t-2xl">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -94,7 +94,7 @@ export const GameSettingsModal = memo(function GameSettingsModal({
         </div>
 
         {/* Footer buttons */}
-        <div className="sticky bottom-0 px-5 py-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-t border-gray-200/60 dark:border-gray-700/30 rounded-b-2xl space-y-2">
+        <div className="px-5 py-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-t border-gray-200/60 dark:border-gray-700/30 rounded-b-2xl space-y-2">
           <button
             onClick={() => { onShowIcm(); onClose(); }}
             className="w-full px-3 py-2 bg-gray-100/80 dark:bg-gray-800/50 hover:bg-gray-200/80 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200/60 dark:border-gray-700/30 hover:border-gray-300 dark:hover:border-gray-600/40"

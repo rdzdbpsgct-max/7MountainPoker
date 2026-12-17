@@ -13,6 +13,7 @@ import {
   computeHeadToHeadMatrix,
   getLeaguePlayerNames,
 } from '../domain/logic';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
 import { SectionErrorBoundary } from './ErrorBoundary';
@@ -52,6 +53,7 @@ export function LeagueView({ onStartTournament }: Props) {
   const [editingGameDay, setEditingGameDay] = useState<GameDay | undefined>(undefined);
   const [showSettings, setShowSettings] = useState(false);
   const [showCorrectionModal, setShowCorrectionModal] = useState(false);
+  const correctionRef = useDialogA11y(() => setShowCorrectionModal(false), { open: showCorrectionModal });
   const [correctionPlayer, setCorrectionPlayer] = useState('');
   const [correctionPoints, setCorrectionPoints] = useState(0);
   const [correctionReason, setCorrectionReason] = useState('');
@@ -189,13 +191,13 @@ export function LeagueView({ onStartTournament }: Props) {
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div className="flex-1 min-w-0 overflow-y-auto wrap-anywhere">
       <h1 className="sr-only">{t('league.pageTitle')}</h1>
       <div className="max-w-5xl mx-auto p-4 space-y-4">
         {/* League Selector */}
         <div className="bg-white/80 dark:bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700/40 shadow-lg shadow-gray-300/30 dark:shadow-black/20 p-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-3 grow min-w-0 max-w-full [&>select]:max-w-full">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t('league.view.title')}</h2>
               {leagues.length > 0 && (
                 <select
@@ -224,7 +226,7 @@ export function LeagueView({ onStartTournament }: Props) {
                 </select>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-w-full">
               {selectedLeague && (
                 <>
                   <button
@@ -261,7 +263,7 @@ export function LeagueView({ onStartTournament }: Props) {
                     ⚙️
                   </button>
                   {editingName === selectedLeague.id ? (
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-1 max-w-full">
                       <input
                         type="text"
                         value={editNameValue}
@@ -285,7 +287,7 @@ export function LeagueView({ onStartTournament }: Props) {
                     </button>
                   )}
                   {confirmDeleteId === selectedLeague.id ? (
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-1 max-w-full">
                       <button onClick={() => handleDeleteLeague(selectedLeague.id)} className="text-xs px-3 py-1.5 text-red-600 dark:text-red-400 font-medium">{t('league.view.confirmDelete')}</button>
                       <button onClick={() => setConfirmDeleteId(null)} className="text-xs px-3 py-1.5 text-gray-500 dark:text-gray-400">{t('league.view.cancel')}</button>
                     </div>
@@ -335,12 +337,12 @@ export function LeagueView({ onStartTournament }: Props) {
         {selectedLeague && (
           <>
             {/* Tab Navigation */}
-            <div className="flex gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl p-1">
+            <div className="flex flex-wrap gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl p-1">
               {tabs.map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`grow px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                     activeTab === tab.key
                       ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -470,12 +472,13 @@ export function LeagueView({ onStartTournament }: Props) {
       {/* Correction Modal (Step 17) */}
       {showCorrectionModal && selectedLeague && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="league-correction-title" className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm animate-scale-in p-5 space-y-4">
+          <div ref={correctionRef} role="dialog" aria-modal="true" aria-labelledby="league-correction-title" className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm animate-scale-in p-5 space-y-4">
             <h3 id="league-correction-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('league.correction.title')}</h3>
 
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.correction.player')}</label>
+              <label htmlFor="correction-player" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.correction.player')}</label>
               <select
+                id="correction-player"
                 value={correctionPlayer}
                 onChange={(e) => setCorrectionPlayer(e.target.value)}
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
@@ -488,9 +491,10 @@ export function LeagueView({ onStartTournament }: Props) {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.correction.points')}</label>
+              <label htmlFor="correction-points" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.correction.points')}</label>
               <input
                 type="number"
+                id="correction-points"
                 value={correctionPoints}
                 onChange={(e) => setCorrectionPoints(parseInt(e.target.value, 10) || 0)}
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
@@ -500,9 +504,10 @@ export function LeagueView({ onStartTournament }: Props) {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.correction.reason')}</label>
+              <label htmlFor="correction-reason" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{t('league.correction.reason')}</label>
               <input
                 type="text"
+                id="correction-reason"
                 value={correctionReason}
                 onChange={(e) => setCorrectionReason(e.target.value)}
                 className="w-full bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"

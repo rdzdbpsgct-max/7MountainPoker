@@ -127,6 +127,7 @@ jobs:
           e2e/career.spec.ts
           e2e/transfer.spec.ts
           e2e/quality.spec.ts
+          e2e/mobile-input.spec.ts
           --project=chromium
           --project=webkit
           --workers=1

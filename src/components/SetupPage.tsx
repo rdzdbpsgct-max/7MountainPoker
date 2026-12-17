@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import type { TournamentConfig, TournamentCheckpoint, Settings } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { useTranslation } from '../i18n';
@@ -61,8 +61,15 @@ export function SetupPage({
 
   // --- Navigate to tab with slide direction ---
   const activeTabRef = useRef(activeTab);
-  useEffect(() => {
+  const tabContent = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (activeTabRef.current === activeTab) return;
     activeTabRef.current = activeTab;
+    const content = tabContent.current;
+    if (!content) return;
+    content.scrollTop = 0;
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+    content.parentElement?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
   }, [activeTab]);
 
   const goToTab = useCallback((newTab: number) => {
@@ -97,6 +104,7 @@ export function SetupPage({
   // --- Keyboard: Cmd+1-4 to jump to tab ---
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (document.querySelector('[aria-modal="true"]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key >= '1' && e.key <= '4') {
         e.preventDefault();
         goToTab(Number(e.key) - 1);
@@ -143,6 +151,7 @@ export function SetupPage({
 
       <div
         className="flex-1 overflow-y-auto"
+        ref={tabContent}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >

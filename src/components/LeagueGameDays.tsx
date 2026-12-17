@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { useState, useCallback } from 'react';
 import type { GameDay } from '../domain/types';
 import { moneyDigits, calendarDate, deleteGameDay } from '../domain/logic';
@@ -125,7 +126,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                 {/* Expanded: Participant Table */}
                 {isExpanded && (
                   <div className="border-t border-gray-200 dark:border-gray-700/40">
-                    <div className="overflow-x-auto">
+                    <TableScroller>
                       <table className="w-full text-sm">
                         <thead>
                           <tr className="border-b border-gray-200 dark:border-gray-700/40">
@@ -155,7 +156,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
                           ))}
                         </tbody>
                       </table>
-                    </div>
+                    </TableScroller>
                     {/* Notes & Actions */}
                     <div className="flex items-center justify-between px-4 py-2 bg-gray-50 dark:bg-gray-800/60">
                       {gd.notes && (

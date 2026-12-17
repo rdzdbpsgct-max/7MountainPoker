@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useState, useCallback } from 'react';
 import type { League, LeagueStanding, TournamentConfig } from '../domain/types';
@@ -478,7 +479,7 @@ function LeagueLeaderboard({ standings }: { standings: LeagueStanding[] }) {
   const arrow = (col: SortColumn) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
 
   return (
-    <div className="overflow-x-auto">
+    <TableScroller>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-gray-500 dark:text-gray-400 text-left text-xs uppercase tracking-wider">
@@ -513,6 +514,6 @@ function LeagueLeaderboard({ standings }: { standings: LeagueStanding[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroller>
   );
 }

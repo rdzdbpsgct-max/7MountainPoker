@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { useRef, useCallback, type ReactNode } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface Props {
@@ -33,62 +33,42 @@ export function BottomSheet({ onClose, ariaLabelledBy, maxWidth = 'max-w-2xl', c
   const handlePointerMove = useCallback((e: React.PointerEvent) => {
     if (dragStartYRef.current === null) return;
     const dy = e.clientY - dragStartYRef.current;
-    if (dy > 0) {
-      translateYRef.current = dy;
-      if (sheetRef.current) {
-        sheetRef.current.style.transform = `translateY(${dy}px)`;
-      }
-    }
+    translateYRef.current = Math.max(0, dy);
+    if (sheetRef.current) sheetRef.current.style.transform = `translateY(${translateYRef.current}px)`;
+  }, []);
+
+  const resetDrag = useCallback(() => {
+    dragStartYRef.current = null;
+    translateYRef.current = 0;
+    if (sheetRef.current) sheetRef.current.style.transform = '';
   }, []);
 
   const handlePointerUp = useCallback(() => {
-    if (dragStartYRef.current === null) return;
-    dragStartYRef.current = null;
-    if (translateYRef.current > 100) {
-      // Dismiss
-      if (sheetRef.current) {
-        sheetRef.current.style.transform = 'translateY(100%)';
-        sheetRef.current.style.transition = 'transform 0.2s ease-out';
-      }
-      setTimeout(onClose, 200);
-    } else {
-      // Snap back
-      if (sheetRef.current) {
-        sheetRef.current.style.transform = 'translateY(0)';
-        sheetRef.current.style.transition = 'transform 0.2s ease-out';
-      }
-    }
-    translateYRef.current = 0;
-  }, [onClose]);
-
-  // Reset transition after snap animation
-  useEffect(() => {
-    const sheet = sheetRef.current;
-    if (!sheet) return;
-    const handleTransitionEnd = () => { sheet.style.transition = ''; };
-    sheet.addEventListener('transitionend', handleTransitionEnd);
-    return () => sheet.removeEventListener('transitionend', handleTransitionEnd);
-  }, []);
+    const dismiss = dragStartYRef.current !== null && translateYRef.current > 100;
+    resetDrag();
+    // The parent may decline while a backup is in progress. Never hide a mounted sheet.
+    if (dismiss) onClose();
+  }, [onClose, resetDrag]);
 
   const maxWidthClass = maxWidth === 'max-w-md' ? 'md:max-w-md' : 'md:max-w-2xl';
 
   return (
     <div
-      className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm z-50 md:flex md:items-center md:justify-center md:p-4"
+      className="dialog-layer sheet-overlay fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm z-50 flex items-end justify-center md:items-center"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       {/* Outer sheet div for swipe tracking (mobile) */}
       <div
         ref={sheetRef}
-        className={`bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 shadow-2xl shadow-gray-300/40 dark:shadow-black/40 flex flex-col fixed inset-x-0 bottom-0 rounded-t-2xl max-h-[90vh] animate-[slide-up_0.3s_ease-out] md:static md:rounded-2xl md:max-h-[85vh] md:w-full md:animate-scale-in ${maxWidthClass}`}
+        className={`bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 shadow-2xl shadow-gray-300/40 dark:shadow-black/40 sheet-panel flex flex-col w-full min-w-0 rounded-t-2xl animate-[slide-up_0.3s_ease-out] md:rounded-2xl md:animate-scale-in ${maxWidthClass}`}
       >
         {/* Drag handle — mobile only */}
         <div
-          className="md:hidden flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none"
+          className="sheet-handle md:hidden flex shrink-0 min-h-11 items-center justify-center cursor-grab active:cursor-grabbing touch-none"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
+          onPointerCancel={resetDrag}
         >
           <div className="w-10 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
         </div>
@@ -99,7 +79,7 @@ export function BottomSheet({ onClose, ariaLabelledBy, maxWidth = 'max-w-2xl', c
           role="dialog"
           aria-modal="true"
           aria-labelledby={ariaLabelledBy}
-          className="flex flex-col flex-1 overflow-hidden"
+          className="sheet-content flex flex-col min-h-0 overflow-y-auto overscroll-contain wrap-anywhere"
         >
           {children}
         </div>
