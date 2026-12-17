@@ -120,7 +120,10 @@ export function clearEntryPayments(config: TournamentConfig, id: string): Tourna
   const cancelled = new Set(config.desk.rows.map(r => r.original));
   const pending = config.desk.rows.filter(r => r.entry === id && r.kind !== 'cancel' && !cancelled.has(r.id));
   let next = config;
-  for (const row of pending.reverse()) {
+  // Reversing refunds restores credit first. In reverse chronological
+  // order alone a previously cancelled deposit could cause a negative prefix.
+  const ordered = pending.reverse().sort((a, b) => Number(b.kind === 'refund') - Number(a.kind === 'refund'));
+  for (const row of ordered) {
     const undo = reversal(next.desk!, row.id);
     if (!undo) return config;
     const updated = book(next, undo);

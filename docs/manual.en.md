@@ -310,7 +310,7 @@ The 📋 icon in game mode opens the event log — a chronological list of all e
 
 ### Undo / Redo
 
-Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.
+Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.
 
 ### ICM Calculator
 
@@ -318,7 +318,7 @@ The Independent Chip Model calculator computes each player's equity based on chi
 
 ### Deal-Making / Chop Calculator
 
-With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. Confirming the deal ends the game. Record actual payouts separately in settlement.
+With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.
 
 ### Side Pot Calculator
 
@@ -718,7 +718,7 @@ Yes! Open the player list on the controller and tap the ❌ icon next to the pla
 
 ### How does undo/redo work?
 
-Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.
+Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.
 
 ### What is the ICM calculator?
 

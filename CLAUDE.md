@@ -27,8 +27,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1697 Tests, 43 Dateien)
-npx playwright test  # 118 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1703 Tests, 43 Dateien)
+npx playwright test  # 120 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -72,7 +72,7 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 
 - `career.ts` berechnet Profile aus lokalen Ergebnissen oder Ligaspieltagen. Serien zählen Teilnahmen. TV-Highlights nur nach Aktivierung aus abgeschlossenen Spielen berechnen. Für Textfreigaben ausschließlich `eveningRecap` nutzen.
 
-- `desk.ts` führt Buchungen in Cent je Einstieg. `markPaid` kassiert nur offene Beträge. `clearEntryPayments` erfordert eine Bestätigung am Hauptgerät. Storno verweist auf das Original. `dealBudget` reserviert vergebene Preise. Geldaktionen und Nachrücken leeren die Spieler-Rücknahme. Turnierdaten nur im Checkpoint und im privaten Ergebnis behalten. `publicFields` für öffentliche JSON-Dateien verwenden.
+- `desk.ts` führt Buchungen in Cent je Einstieg. `saveConfirmedPayout` veröffentlicht Auszahlungen erst nach dem Schreiben. `markPaid` kassiert nur offene Beträge. `clearEntryPayments` erfordert eine Bestätigung am Hauptgerät. Storno verweist auf das Original. `dealBudget` reserviert vergebene Preise. Geldaktionen und Nachrücken leeren die Spieler-Rücknahme. Turnierdaten nur im Checkpoint und im privaten Ergebnis behalten. `publicFields` für öffentliche JSON-Dateien verwenden.
 - `rehearsal.ts` prüft eine eigene temporäre Datenbank. Startgrenzen über `fieldLimit` und `freeSeats`. Standard 48, optional 20 oder 96. `prepareField` erzeugt ab 21 automatisch Achtertische. Beim Laden nur aktive Plätze zählen und ältere Einstiege erhalten.
 - Bei vorhandenem Spielstand die Grundlagen vor dem gespeicherten Setup-Tab öffnen. Sitzwechsel setzen Tischfreigaben, Button und Blinds zurück. Private Ausnahmen nur über `releaseHand` dokumentieren.
 

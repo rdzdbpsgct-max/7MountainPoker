@@ -337,7 +337,7 @@ test('director restores queries and scroll without carrying an amount to a diffe
   expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
-test('one re-entry and one event after two quick confirmations while the database is busy', async ({ page }) => {
+async function resumeWithLateRegistration(page: Page) {
   await startTournamentFast(page);
   await page.getByText('Raus', { exact: true }).first().click();
   await expect(page.getByText('Raus', { exact: true })).toHaveCount(7);
@@ -368,6 +368,57 @@ test('one re-entry and one event after two quick confirmations while the databas
   });
   await page.reload();
   await page.getByTestId('header-resume').click();
+}
+
+test('adding a waiting name cannot replay a conflicting player into the saved game', async ({ page }) => {
+  await resumeWithLateRegistration(page);
+  const out = page.getByText('Raus', { exact: true });
+  const panel = page.locator('#game-players');
+  await panel.getByRole('button', { name: '+ Spieler', exact: true }).click();
+  await panel.getByLabel('Name für die Nachmeldung').fill('Rita');
+  await panel.getByRole('button', { name: 'Anmelden', exact: true }).click();
+  await expect(out).toHaveCount(8);
+  await page.getByRole('button', { name: 'Rückgängig', exact: true }).click();
+  await expect(out).toHaveCount(7);
+  const redo = page.getByRole('button', { name: 'Wiederherstellen', exact: true });
+  await expect(redo).toBeEnabled();
+  const director = page.getByRole('button', { name: 'Turnierleitung', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Turnierleitung' });
+  for (const name of ['Other', 'RITA']) {
+    await director.click();
+    await dialog.getByText('Anmeldung', { exact: true }).click();
+    await dialog.getByLabel(/Namen einfügen/).fill(name);
+    await dialog.getByText('Anmelden (1)').click();
+    await expect(dialog.getByText(name, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(/Lokal gespeichert/)).toBeVisible();
+    await dialog.getByText('Schließen').click();
+    if (name === 'Other') await expect(redo).toBeEnabled();
+  }
+  await expect(redo).toBeDisabled();
+  await page.reload();
+  await page.getByTestId('header-resume').click();
+  await expect(out).toHaveCount(7);
+  await director.click();
+  await dialog.getByText('Anmeldung', { exact: true }).click();
+  await expect(dialog.getByText('RITA', { exact: true })).toBeVisible();
+});
+
+test('restore the parent scroll position when the director reopens in landscape', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await startTournamentFast(page);
+  const open = page.getByRole('button', { name: 'Turnierleitung', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Turnierleitung' });
+  await open.click();
+  await dialog.getByText('Anmeldung', { exact: true }).click();
+  const top = await dialog.evaluate(el => { el.scrollTop = 90; return el.scrollTop; });
+  expect(top).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await open.click();
+  await expect(dialog).toHaveJSProperty('scrollTop', top);
+});
+
+test('one re-entry and one event after two quick confirmations while the database is busy', async ({ page }) => {
+  await resumeWithLateRegistration(page);
   await page.getByText('Wiedereinstieg', { exact: true }).click();
   const confirm = page.getByRole('button', { name: /Wiedereinstieg bestätigen.*Einstieg 2.*Einzeltisch/ });
   await expect(confirm).toBeVisible();

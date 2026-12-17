@@ -2,7 +2,7 @@ import { useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import type { TournamentConfig, TableMove, TournamentEvent } from '../domain/types';
 import {
   canReEntry,
-  computePrizePool, dealBudget,
+  computeEvenChop, computePrizePool, dealBudget, type Registration,
   freeSeats, resetSeatChecks,
   canReinstate,
   isLateRegistrationOpen,
@@ -43,7 +43,7 @@ interface UseTournamentActionsParams {
   setRecentTableMoves: React.Dispatch<React.SetStateAction<TableMove[]>>;
   currentLevelIndex: number;
   onAppendEvent: (event: TournamentEvent) => void;
-  onClearUndo?: (() => void) | undefined;
+  onReconcileUndo?: ((queue?: Registration[]) => void) | undefined;
   /** Push a snapshot onto the undo stack before a mutation. */
   onPushUndo?: (actionKey: string) => void;
 }
@@ -58,7 +58,7 @@ export function useTournamentActions({
   currentLevelIndex,
   onAppendEvent,
   onPushUndo,
-  onClearUndo,
+  onReconcileUndo,
 }: UseTournamentActionsParams) {
   // Stable ref for push-undo callback (avoids re-creating all action callbacks on undo stack change)
   const pushUndoRef = useRef(onPushUndo);
@@ -183,14 +183,15 @@ export function useTournamentActions({
         next.desk?.tournament !== config.desk.tournament) return;
     available.current = null;
     // Snapshots only contain players and tables. Never let undo erase a receipt.
-    if (next.desk.rows !== config.desk.rows || next.players !== config.players) onClearUndo?.();
+    if (next.desk.rows !== config.desk.rows || next.players !== config.players) onReconcileUndo?.();
+    else if (next.desk.queue !== config.desk.queue) onReconcileUndo?.(next.desk.queue);
     if (next.players.length > config.players.length) {
       const player = next.players[next.players.length - 1]!;
       onAppendEvent(createEvent('late_registration', currentLevelIndex,
         { playerId: player.id, playerName: player.name }));
     }
     setConfig(prev => prev === config ? next : prev);
-  }, [config, currentLevelIndex, onAppendEvent, onClearUndo, setConfig]);
+  }, [config, currentLevelIndex, onAppendEvent, onReconcileUndo, setConfig]);
 
   // Commit an admission only when the player can be seated. Failed attempts
   // must not change the prize pool or leave events and undo entries behind.
@@ -392,6 +393,11 @@ export function useTournamentActions({
     }
     if (sum !== cents(remaining)) return;
     available.current = null;
+    // A remainder cent on an automatic even split must not decide a league
+    // win. Compare with the exact proposal so a negotiated change still counts.
+    const sameWeights = method === 'even' || active.every(p => (p.chips ?? 0) === (active[0]?.chips ?? 0));
+    const sharedFirst = sameWeights && computeEvenChop(active.length, remaining)
+      .every(share => share.amount === payoutMap.get(active[share.playerIndex]!.id));
     pushUndo('deal.accepted');
     const timestamp = Date.now();
     setConfig((prev) => {
@@ -421,7 +427,7 @@ export function useTournamentActions({
         return {
           ...p,
           status: 'eliminated' as const,
-          placement: placementMap.get(p.id) ?? null,
+          placement: sharedFirst ? 1 : placementMap.get(p.id) ?? null,
           eliminatedAt: timestamp,
           chips: p.chips !== undefined ? 0 : undefined,
           dealPayout: payoutMap.get(p.id),

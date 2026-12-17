@@ -310,7 +310,7 @@ Das 📋-Symbol im Spielmodus öffnet das Turnier-Protokoll — eine chronologis
 
 ### Undo / Redo
 
-Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.
+Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.
 
 ### ICM-Rechner
 
@@ -318,7 +318,7 @@ Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend
 
 ### Deal-Making / Chop-Rechner
 
-Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.
+Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Bei gleicher Aufteilung bleibt Platz eins auch mit einem Restcent geteilt. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.
 
 ### Side-Pot-Rechner
 
@@ -718,7 +718,7 @@ Ja! Öffne die Spielerliste auf dem Controller und tippe auf das ❌-Symbol nebe
 
 ### Wie funktioniert Undo/Redo?
 
-Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.
+Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.
 
 ### Was ist der ICM-Rechner?
 

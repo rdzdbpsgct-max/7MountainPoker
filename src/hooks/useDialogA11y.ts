@@ -94,7 +94,10 @@ export function useDialogA11y(onClose: () => void, { isolate, open = true, step 
     if (!dialog || !open) return;
     const heading = dialog.querySelector<HTMLElement>('[data-dialog-focus]');
     if (step) dialog.scrollTop = 0;
-    (heading ?? tabStops(dialog)[0] ?? dialog).focus({ preventScroll: !!step });
+    // WebKit can otherwise scroll to the heading after a panel has
+    // restored its saved scroll position in a parent layout effect.
+    const preventScroll = !!step || heading?.dataset.dialogFocus === 'preserve-scroll';
+    (heading ?? tabStops(dialog)[0] ?? dialog).focus({ preventScroll });
   }, [open, step]);
 
   return dialogRef;

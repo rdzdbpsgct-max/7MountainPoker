@@ -12,7 +12,7 @@ import {
   fallbackUpdatedAt,
   loadAudioBytes,
   storageMode,
-  clearEntryPayments, markPaid, readyForNextHand, resetSeatChecks,
+  type Registration, clearEntryPayments, markPaid, readyForNextHand, resetSeatChecks,
   isTournamentFinished,
   saveTemplate,
   saveAtomically,
@@ -422,7 +422,9 @@ function App() {
       hand: active ? { round: 1, ready: [] } : undefined } });
   }, [timer, settings.voiceEnabled, t, handForHandActive, setHandForHandActive]);
 
-  const clearDeskUndo = useCallback(() => setUndoStack(new UndoStack()), [setUndoStack]);
+  const reconcileDeskUndo = useCallback((queue?: Registration[]) => {
+    setUndoStack(stack => queue ? stack.withoutWaiting(queue) : new UndoStack());
+  }, [setUndoStack]);
 
   const handleNextHand = useCallback(() => {
     timer.start();
@@ -452,7 +454,7 @@ function App() {
     currentLevelIndex: timer.timerState.currentLevelIndex,
     onAppendEvent: handleAppendEvent,
     onPushUndo: pushUndoSnapshot,
-    onClearUndo: clearDeskUndo,
+    onReconcileUndo: reconcileDeskUndo,
   });
 
   const togglePlayerPaid = useCallback((id: string, action?: 'clear') => {

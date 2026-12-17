@@ -1,5 +1,6 @@
 import { collectStartIssues } from '../src/domain/startValidation';
 import {
+  getCached, initStorage, resetStorage, saveConfirmedPayout, setCached,
   balanceTables, cents, prepareField, releaseHand, resetSeatChecks, decodeTemplate7mpx,
   createFullBackup, parseFullBackup, removePlayerFromTable, reEnterPlayer, seatPlayerAtSmallestTable,
   admission, book, booking, buildTournamentResult, computeEntryPaymentCents, computeSettlement,
@@ -384,4 +385,44 @@ it('seats number 21 once, rebalances, breaks a table and respects reserved seats
   g = { ...g, tables: final.tables, desk: resetSeatChecks(g.desk) };
   expect(g.tables!.filter(t => t.status === 'active')).toHaveLength(1);
   verify();
+});
+
+it('reverses a fully settled entry after refunds, partial reversal and replacement payment', () => {
+  let g = game();
+  const p = g.players[0]!;
+  const original = booking('deposit', 600, 'cash', p);
+  g = book(g, original);
+  g = book(g, booking('refund', 200, 'cash', p));
+  g = book(g, booking('deposit', 600, 'digital', p));
+  g = book(g, reversal(g.desk!, original.id)!);
+  g = book(g, booking('deposit', 600, 'cash', p));
+  expect(g.players[0]?.paidAmount).toBe(10);
+  const next = clearEntryPayments(g, p.id);
+  expect(next.players[0]?.paidAmount).toBe(0);
+  expect(journalCash(next.desk!)).toBe(0);
+  expect(next.desk?.rows.filter(r => r.original).map(r => r.original).sort())
+    .toEqual(g.desk!.rows.filter(r => !r.original).map(r => r.id).sort());
+  expect(recover(next)?.players[0]?.paidAmount).toBe(0);
+});
+
+it('publishes a confirmed payout once in fallback storage and rejects a stale retry', async () => {
+  vi.stubGlobal('indexedDB', undefined);
+  try {
+    await initStorage();
+    expect(getCached('history')).toHaveLength(0);
+    const result = buildTournamentResult(game(), 100, 1);
+    setCached('history', [result]);
+    const winner = result.players[0]!;
+    const updated = recordPrize(result, { ...booking('deposit', 1, 'cash'), kind: 'prize',
+      name: winner.name, person: winner.ledgerId!, amount: -cents(winner.netBalance) });
+    expect(updated.desk!.rows).toHaveLength(1);
+    await saveConfirmedPayout(result, updated);
+    await expect(saveConfirmedPayout(result, updated)).rejects.toThrow('Stale result');
+    await resetStorage();
+    await initStorage();
+    expect(getCached('history')[0]?.desk?.rows).toEqual(updated.desk!.rows);
+  } finally {
+    await resetStorage();
+    vi.unstubAllGlobals();
+  }
 });

@@ -38,10 +38,24 @@ Im Journal blieben 1,30 € bar und 0,20 € unbar. Die Summe der Spielerbilanze
 
 **Bestanden** · Bei 21 Anmeldungen und einer Grenze von 20 wartete eine Person ohne Platz und ohne Zahlung. Nach einem Ausscheiden erzeugte die doppelte Aufnahme mit Barzahlung einen Einstieg und einen Beleg. Die ergänzende Probe mit drei Achtertischen prüfte Platzwechsel, Auflösung und Finaltisch. Ein gesperrter leerer Platz blieb frei und ein reservierter belegter Platz unverändert. Bei zu wenig Kapazität unterblieb die Auflösung. Nach den Wechseln hatte jede aktive Kennung genau einen Platz und die Tische mussten ihre Bereitschaft erneut bestätigen.
 
+## Gegenproben aus der unabhängigen Prüfung
+
+Alle sieben Fälle schlugen vor ihrer Korrektur fehl. Die Prüfung umfasst auch den Fall, dass zwei Ansichten desselben Geräts kurz nacheinander mit verschiedenen Ergebnissen arbeiten.
+
+| Fall | Geprüfte Wirkung |
+|---|---|
+| Warteliste nach zurückgenommener Nachmeldung | Ein anderer Name erlaubt die Wiederholung weiterhin. Derselbe Name mit anderer Großschreibung sperrt sie. Nach Neuladen bleiben sieben Aktive und die Warteliste erhalten. |
+| Zwei Turniere gleichzeitig auszahlen | Keine der beiden ausstehenden Buchungen steht in der Sicherung. Nach Abbruch von A und erfolgreichem Abschluss von B gibt es vor und nach dem Neuladen nur den Beleg für B. Die separate Probe mit Ersatzspeicher verwirft eine veraltete Wiederholung. |
+| Erster Treffer einer Tischsuche wechselt | Die Betragseingabe wird verworfen. Auch beim Zurückwechseln bleibt sie leer. |
+| Rückgabe und Teilstorno kombiniert | Nach 6 € Einzahlung, 2 € Rückgabe, 6 € Einzahlung, Storno der ersten 6 € und 6 € Nachzahlung hebt der Gesamtstorno alle noch wirksamen Buchungen auf. Nach Neustart ist der bezahlte Betrag null. |
+| Restcent beim Deal | Bei 30,01 € unter drei gleichberechtigten Spielern stehen 10 €, 10,01 € und 10 € im Ergebnis. Alle drei belegen Platz eins. Eine bewusst abweichende Verteilung berücksichtigt die Vereinbarung. |
+| Finaltisch mit freiem ersten Sitz | Ohne Neuauslosung bleibt der zweite Sitz belegt. Mit Neuauslosung zeigt der Wechsel den vorherigen Tischnamen. |
+| Turnierleitung im Querformat | Bei 844 × 390 Pixeln scrollt der gesamte Dialog. WebKit setzte die Position nach dem Öffnen zunächst durch die Fokussierung der Überschrift von 90 auf 0 Pixel zurück. Die Überschrift erhält den Fokus jetzt ohne Scrollbewegung. Die Anmeldung steht erneut bei 90 Pixeln. |
+
 ## Freigabe und Grenzen
 
-- **Bestanden** · Neuinstallation, Lint, Übersetzungsprüfung und Handbücher. 1.941 englische Schlüssel sowie je Sprache 17 Abschnitte, 54 Antworten und 14 Tastenkürzel. 1.697 Unit- und Komponententests in 43 Dateien.
-- **Bestanden** · Produktionsbuild für den Stammpfad und den GitHub-Pages-Unterpfad. Je 118 Szenarien in Chromium und WebKit ohne automatische Wiederholungen. Die Prüfungen für Pull Requests umfassen jetzt beide Kassen- und Spielerdateien.
+- **Bestanden** · Neuinstallation, Lint, Übersetzungsprüfung und Handbücher. 1.941 englische Schlüssel sowie je Sprache 17 Abschnitte, 54 Antworten und 14 Tastenkürzel. 1.703 Unit- und Komponententests in 43 Dateien.
+- **Bestanden** · Produktionsbuild für den Stammpfad und den GitHub-Pages-Unterpfad. Je 120 Szenarien in Chromium und WebKit ohne automatische Wiederholungen. Die Prüfungen für Pull Requests umfassen jetzt beide Kassen- und Spielerdateien.
 - **Bestanden** · Die Paketprüfung der Produktionsabhängigkeiten meldete keine Treffer. Die Prüfung einschließlich Entwicklungspaketen bestand die Schwelle „hoch“.
 - **Offen** · Vier moderate Meldungen in der Entwicklungskette von Workbox über `glob` und `minimatch`. Die vorgeschlagene automatische Korrektur erfordert einen inkompatiblen Wechsel des PWA-Plug-ins. Die Abhängigkeiten blieben unverändert.
 - **Offen** · Die [Geräteproben](superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md#geräteproben-mit-gesondertem-nachweis) mit echten Mobilgeräten, Drucker, Bargeld, mehreren physischen Tischen und mehrstündigem Betrieb stehen aus.

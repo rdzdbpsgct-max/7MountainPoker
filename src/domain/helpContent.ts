@@ -539,8 +539,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Undo / Redo', en: 'Undo / Redo' },
         body: {
-          de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.",
-          en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.",
+          de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
+          en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
         },
       },
       {
@@ -553,8 +553,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Deal-Making / Chop-Rechner', en: 'Deal-Making / Chop Calculator' },
         body: {
-          de: "Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.",
-          en: "With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. Confirming the deal ends the game. Record actual payouts separately in settlement.",
+          de: "Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Bei gleicher Aufteilung bleibt Platz eins auch mit einem Restcent geteilt. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.",
+          en: "With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.",
         },
       },
       {
@@ -1227,8 +1227,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie funktioniert Undo/Redo?', en: 'How does undo/redo work?' },
     answer: {
-      de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.",
-      en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.",
+      de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
+      en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
     },
   },
   {

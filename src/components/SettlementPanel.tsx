@@ -2,13 +2,13 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import type { Currency, TournamentResult } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { BookingList } from './BookingList';
-import { moneyDigits, getCached, saveAtomically, setCachedItem, generateId, recordPrize, cents, type Booking } from '../domain/logic';
+import { moneyDigits, getCached, saveConfirmedPayout, generateId, recordPrize, cents, type Booking } from '../domain/logic';
 import { BANK_ID, computeSettlement, formatSettlementAsText, type SettlementMode } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
 
-// The storage cache updates before IndexedDB commits. Keep the confirmed
-// result available across tab changes and block another write to that game.
+// Keep the confirmed result visible across tab changes and block another
+// write to the same tournament while its single-record transaction runs.
 const pending = new Map<string, { confirmed: TournamentResult }>();
 const subscribers = new Set<() => void>();
 function subscribe(listener: () => void) {
@@ -41,10 +41,7 @@ export function SettlementPanel({ result: initial, currency }: Props) {
     notify();
     setError(false);
     try {
-      await saveAtomically(() => {
-        if (getCached('history').find(r => r.id === result.id) !== result) throw new Error('Stale result');
-        setCachedItem('history', next, false);
-      });
+      await saveConfirmedPayout(result, next);
     } catch {
       setError(true);
       showToast(t('desk.retry'));

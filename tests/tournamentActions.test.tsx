@@ -534,6 +534,24 @@ describe('useTournamentActions', () => {
     });
   });
 
+  it('keeps an even deal tied despite the spare cent while honoring custom amounts', () => {
+    const config = makeConfig({
+      payout: { mode: 'percent', entries: [{ place: 1, value: 100 }], addedMoney: 0.01 },
+    });
+    const proposals = logicMod.computeEvenChop(3, 30.01);
+    const shares = new Map(config.players.map((p, i) => [p.id, proposals[i]!.amount]));
+    for (const method of ['even', 'chip', 'icm']) {
+      const game = renderActions(config);
+      act(() => game.result.current.acceptDeal(shares, method));
+      const result = logicMod.buildTournamentResult(game.applyUpdate(config), 100, 1);
+      expect(result.players.map(p => p.place)).toEqual([1, 1, 1]);
+      expect(result.players.reduce((sum, p) => sum + logicMod.cents(p.payout), 0)).toBe(3001);
+    }
+    const custom = renderActions(config);
+    act(() => custom.result.current.acceptDeal(new Map([['p1', 10.01], ['p2', 10], ['p3', 10]]), 'even'));
+    expect(custom.applyUpdate(config).players.map(p => p.placement)).toEqual([1, 2, 2]);
+  });
+
   it('reserves the third prize before accepting a deal and rejects even a one-cent excess', () => {
     const config = makeConfig({
       payout: { mode: 'percent', rakePerEntry: 0.5,

@@ -24,6 +24,11 @@ const tabs = ['journal','registration','seats','rules'] as const;
 
 type Tab = typeof tabs[number];
 
+// Short windows use the whole sheet as a single scroll area.
+function scrollArea(content: HTMLDivElement | null) {
+  return content && getComputedStyle(content).overflowY === 'visible' ? content.parentElement : content;
+}
+
 export function DirectorPanel({ paused, onToggleTimer, config, index, checkpoint, onChange, onUpdateTables, onTableMoves }: Props) {
   const { t, language } = useTranslation();
   const [tab, setTab] = useState<Tab>();
@@ -33,12 +38,14 @@ export function DirectorPanel({ paused, onToggleTimer, config, index, checkpoint
   const scroll = useRef<HTMLDivElement>(null);
   const positions = useRef<Partial<Record<Tab, number>>>({});
   const changeTab = (next?: Tab) => {
-    if (tab && scroll.current) positions.current[tab] = scroll.current.scrollTop;
+    const area = scrollArea(scroll.current);
+    if (tab && area) positions.current[tab] = area.scrollTop;
     if (next) setLastTab(next);
     setTab(next);
   };
   useLayoutEffect(() => {
-    if (tab && scroll.current) scroll.current.scrollTop = positions.current[tab] ?? 0;
+    const area = scrollArea(scroll.current);
+    if (tab && area) area.scrollTop = positions.current[tab] ?? 0;
   }, [tab]);
   const filter = {
     query: tab ? search[tab] : '',
@@ -56,7 +63,7 @@ export function DirectorPanel({ paused, onToggleTimer, config, index, checkpoint
     {tab && createPortal(<BottomSheet ariaLabelledBy="director-title" onClose={() => changeTab()}>
       <header className="px-4 pt-3 pb-2 text-gray-900 dark:text-gray-100 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-1">
-          <h2 id="director-title" className="flex-1 min-w-0 font-bold text-base sm:text-lg">{t('desk.title')}</h2>
+          <h2 id="director-title" data-dialog-focus="preserve-scroll" tabIndex={-1} className="flex-1 min-w-0 font-bold text-base sm:text-lg">{t('desk.title')}</h2>
           <button type="button" className="desk-btn shrink-0" aria-label={t('home.clock')}
             data-testid="director-clock" aria-pressed={!paused} disabled={paused && !readyForNextHand(config)}
             onClick={onToggleTimer}>{paused ? '▶' : 'Ⅱ'}</button>

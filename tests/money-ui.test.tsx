@@ -1,14 +1,18 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { AddOnConfig, BountyConfig, PayoutConfig, Player, RebuyConfig, TournamentResult } from '../src/domain/types';
 import { LanguageProvider } from '../src/i18n';
 import { ThemeProvider } from '../src/theme';
 import { SettlementPanel } from '../src/components/SettlementPanel';
+import { CashDesk } from '../src/components/CashDesk';
 import { BountyEditor } from '../src/components/BountyEditor';
 import { DealMaker } from '../src/components/DealMaker';
 import { PlayerPanel } from '../src/components/PlayerPanel';
 import { PayoutEditor } from '../src/components/PayoutEditor';
-import { computePrizePoolBreakdown } from '../src/domain/logic';
+import {
+  computePrizePoolBreakdown, defaultConfig, defaultPlayers, createTable, startDesk, buildTournamentResult,
+  createFullBackup, getCached, setCached, initStorage, resetStorage, saveAtomically,
+} from '../src/domain/logic';
 
 function wrap(ui: ReactNode) {
   return render(<ThemeProvider><LanguageProvider>{ui}</LanguageProvider></ThemeProvider>);
@@ -26,6 +30,37 @@ const result: TournamentResult = {
 };
 
 describe('SettlementPanel', () => {
+  it('keeps an uncommitted prize out of backups and restores just the failed game when two payouts overlap', async () => {
+    await initStorage();
+    const games = ['game-a', 'game-b'].map(id => buildTournamentResult({
+      ...defaultConfig(), players: defaultPlayers(3), desk: startDesk(id, []),
+    }, 60, 1));
+    await saveAtomically(() => setCached('history', games));
+    const put = IDBObjectStore.prototype.put;
+    const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function(this: IDBObjectStore, value, key) {
+      const request = put.call(this, value, key);
+      if (this.name === 'history' && value.id === 'game-a') this.transaction.abort();
+      return request;
+    });
+    try {
+      const view = wrap(<>{games.map(game => <SettlementPanel key={game.id} result={game} />)}</>);
+      for (const panel of screen.getAllByTestId('settlement-panel')) {
+        const scope = within(panel);
+        fireEvent.click(scope.getByText('Kasse · Auszahlung'));
+        fireEvent.click(scope.getAllByRole('button', { name: /Auszahlung bestätigen/ })[0]!);
+      }
+      const backup = createFullBackup('7.19.0').stores.history as TournamentResult[];
+      const rowCount = () => ['game-a', 'game-b'].map(id => getCached('history').find(g => g.id === id)?.desk?.rows.length);
+      await waitFor(() => expect(screen.getAllByText('Beleg drucken')).toHaveLength(1));
+      expect(backup.map(g => g.desk?.rows.length)).toEqual([0, 0]);
+      expect(rowCount()).toEqual([0, 1]);
+      view.unmount();
+      await resetStorage();
+      await initStorage();
+      expect(rowCount()).toEqual([0, 1]);
+    } finally { spy.mockRestore(); }
+  });
+
   it('lists the minimal transfers and switches to cash-box payouts', () => {
     wrap(<SettlementPanel result={result} />);
     expect(screen.queryByTestId('settle-transfer')).toBeNull();
@@ -38,6 +73,26 @@ describe('SettlementPanel', () => {
     expect(rows[0]!.textContent).toMatch(/Kasse|Cash box/);
     expect(rows[0]!.textContent).toMatch(/60,00/);
   });
+});
+
+it('discards the amount when a table search loses its first entry after a remote knockout', () => {
+  const players = defaultPlayers(2);
+  const table = createTable('North', 4);
+  table.seats[0]!.playerId = players[0]!.id;
+  table.seats[1]!.playerId = players[1]!.id;
+  const config = { ...defaultConfig(), players, tables: [table], desk: startDesk('round', []) };
+  const desk = (cfg: typeof config) => <ThemeProvider><LanguageProvider>
+    <CashDesk config={cfg} symbol="€" committed id="" onEntry={vi.fn()} query="North" onQuery={vi.fn()} onChange={vi.fn()} />
+  </LanguageProvider></ThemeProvider>;
+  const view = render(desk(config));
+  fireEvent.change(screen.getByLabelText(/Betrag/), { target: { value: '6' } });
+  expect(screen.getByText('Buchen')).toBeEnabled();
+  const next = { ...table, seats: table.seats.map((s, i) => i ? s : { ...s, playerId: null }) };
+  view.rerender(desk({ ...config, tables: [next] }));
+  expect(screen.getByLabelText(/Betrag/)).toHaveValue('');
+  expect(screen.getByText('Buchen')).toBeDisabled();
+  view.rerender(desk(config));
+  expect(screen.getByLabelText(/Betrag/)).toHaveValue('');
 });
 
 describe('PlayerPanel payment tracking', () => {
