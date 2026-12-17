@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.19.0 · User guide
+# 7Mountain Poker 7.20.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -148,7 +148,7 @@ Select a year to review wins and knockouts. The champions list uses completed se
 
 ## 🏅 Player profiles, records and recaps
 
-Compare two players, show season highlights on TV and share a recap via WhatsApp.
+Compare players or two seasons, show season highlights on TV and share a recap via WhatsApp.
 
 ### 1. Open a profile
 
@@ -158,11 +158,19 @@ Open Statistics in the menu and choose Profiles or tap a name in the table. The 
 
 The last ten finishes start with the most recent. Expand career history for dates, field sizes and KOs. Select an opponent in the duel. If Lea plays Tom three times and finishes ahead twice and behind once, Lea leads 2 to 1. Ties and recorded direct eliminations appear separately.
 
-### 3. Compare records and show them on TV
+### 3. Compare two seasons
+
+Open Leagues → Standings, tap a name and choose Compare seasons. The league needs at least two seasons. If a player is missing, choose All Seasons first. The previous season usually appears on the left and the active one on the right. With no active season, the two most recent ones appear. Choosing the opposite season swaps the columns. Your active season and standings filter stay the same.
+
+### 4. Read scores and personal records
+
+Current league rules determine rank and points. The difference is season B minus season A. Recorded points show the original total from game days. A change in the scoring scale can turn 36 recorded points into 34. Dropping 14 points then leaves 20. League adjustments apply to each season you played in. Win rate includes every appearance, even guest appearances and dropped scores. A personal record shows the game and date you first achieved it. A streak shows the last win in the run. Skipping a game does not break the streak. A dash for KOs means counts are unavailable.
+
+### 5. Compare records and show them on TV
 
 Open Records in league standings and switch between the selected season and all league games. Ties list every holder. Start a league game. Enable Season highlights under Settings → TV / Display and open a TV layout with secondary screens. It shows up to three records from completed games in the active season. Without an active season it uses all league games. Ties show one name and the number of other holders.
 
-### 4. Share a recap
+### 6. Share a recap
 
 Once the result is saved, open Share a game recap in the results or Tournament History. Check the tournament name, date, player count, duration, podium and any KO leaders or deal. Choose WhatsApp and a chat from the share menu. If the menu is unavailable, copy and paste the text. Amounts, notes and the ledger stay out of the recap.
 
@@ -703,6 +711,10 @@ After tournament: "Copy text" for WhatsApp, "CSV" for spreadsheets, "Screenshot"
 ### How does the league work?
 
 Click "+ New League" in league mode. In the creation modal you configure name, point system (places 1–N fully configurable, presets: Standard/Simple/Top 10) and ranking algorithm. Then link tournaments to the league — game days are created automatically or manually. Standings show points, finances, statistics, and head-to-head comparisons. Settings (tiebreaker, seasons, ELO config) are accessible anytime via ⚙️.
+
+### Why is the points difference missing when I compare seasons?
+
+Only completed games assigned to a selected season count. If you did not play, the column says “Did not play” and there is no rank or difference. Games without a season still appear under All Seasons. One win in two games and two wins in four games both give a 50% win rate.
 
 ### Can I see the league table during the tournament?
 

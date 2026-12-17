@@ -270,7 +270,7 @@ export const helpSections: HelpSection[] = [
     id: 'career',
     icon: '🏅',
     title: { de: "Spielerprofile, Rekorde und Rückblick", en: "Player profiles, records and recaps" },
-    description: { de: "Vergleiche zwei Spieler, zeige Saisonhighlights auf dem TV und teile den Abend per WhatsApp.", en: "Compare two players, show season highlights on TV and share a recap via WhatsApp." },
+    description: { de: "Vergleiche Spieler oder zwei Saisons, zeige Saisonhighlights auf dem TV und teile den Abend per WhatsApp.", en: "Compare players or two seasons, show season highlights on TV and share a recap via WhatsApp." },
     items: [
       {
         title: { de: "1. Ein Profil öffnen", en: "1. Open a profile" },
@@ -287,14 +287,28 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: "3. Rekorde vergleichen und auf dem TV zeigen", en: "3. Compare records and show them on TV" },
+        title: { de: "3. Zwei Saisons vergleichen", en: "3. Compare two seasons" },
+        body: {
+          de: "Öffne Ligen → Tabelle, tippe auf einen Namen und wähle Saisonvergleich. Dafür braucht die Liga mindestens zwei Saisons. Fehlt der Name in der aktuellen Tabelle, wähle zuerst Alle Saisons. Links steht in der Regel die vorherige Saison, rechts die aktive. Ohne aktive Saison siehst du die beiden jüngsten. Wählst du auf einer Seite die Saison der anderen, tauschen die Spalten. Die aktive Saison und der Tabellenfilter bleiben unverändert.",
+          en: "Open Leagues → Standings, tap a name and choose Compare seasons. The league needs at least two seasons. If a player is missing, choose All Seasons first. The previous season usually appears on the left and the active one on the right. With no active season, the two most recent ones appear. Choosing the opposite season swaps the columns. Your active season and standings filter stay the same.",
+        },
+      },
+      {
+        title: { de: "4. Punkte und Bestleistungen lesen", en: "4. Read scores and personal records" },
+        body: {
+          de: "Für Rang und Punkte gelten die aktuellen Ligaregeln. Die Differenz ist Saison B minus Saison A. Erfasste Punkte zeigen die ursprüngliche Summe der Spieltage. Bei einer geänderten Skala können aus 36 erfassten Punkten zunächst 34 werden. Nach 14 gestrichenen Punkten bleiben 20. Korrekturen der Liga gelten für jede Saison mit Teilnahme. Für die Siegquote zählt jede Teilnahme, auch als Gast oder mit Streichergebnis. Unter Bestleistungen stehen Spieltag und Datum. Bei Gleichstand zählt das erste Erreichen, bei einer Serie der letzte Sieg im Lauf. Ausgelassene Runden unterbrechen die Serie nicht. Ein Strich bei K. o. bedeutet, dass Angaben fehlen.",
+          en: "Current league rules determine rank and points. The difference is season B minus season A. Recorded points show the original total from game days. A change in the scoring scale can turn 36 recorded points into 34. Dropping 14 points then leaves 20. League adjustments apply to each season you played in. Win rate includes every appearance, even guest appearances and dropped scores. A personal record shows the game and date you first achieved it. A streak shows the last win in the run. Skipping a game does not break the streak. A dash for KOs means counts are unavailable.",
+        },
+      },
+      {
+        title: { de: "5. Rekorde vergleichen und auf dem TV zeigen", en: "5. Compare records and show them on TV" },
         body: {
           de: "Öffne Rekorde in der Ligatabelle und wechsle zwischen gewählter Saison und gesamter Liga. Bei Gleichstand siehst du alle Namen. Starte ein Ligaturnier. Aktiviere unter Einstellungen → TV / Display die Saisonhighlights und öffne die TV-Anzeige mit Zusatzansichten. Sie zeigt bis zu drei Rekorde abgeschlossener Spieltage der aktiven Saison. Ohne aktive Saison zählt die gesamte Liga. Bei Gleichstand erscheint ein Name mit der Anzahl weiterer Rekordhalter.",
           en: "Open Records in league standings and switch between the selected season and all league games. Ties list every holder. Start a league game. Enable Season highlights under Settings → TV / Display and open a TV layout with secondary screens. It shows up to three records from completed games in the active season. Without an active season it uses all league games. Ties show one name and the number of other holders.",
         },
       },
       {
-        title: { de: "4. Den Abend teilen", en: "4. Share a recap" },
+        title: { de: "6. Den Abend teilen", en: "6. Share a recap" },
         body: {
           de: "Öffne nach dem Speichern im Ergebnis oder in der Turnier-Historie den Rückblick zum Teilen. Prüfe Turniername, Datum, Teilnehmerzahl, Dauer, Podium und gegebenenfalls K. o. und Deal. Wähle im Teilen-Menü WhatsApp und den Chat. Fehlt das Menü, kopiere den Text und füge ihn selbst ein. Beträge, Notizen und Kassenbuch bleiben aus dem Text heraus.",
           en: "Once the result is saved, open Share a game recap in the results or Tournament History. Check the tournament name, date, player count, duration, podium and any KO leaders or deal. Choose WhatsApp and a chat from the share menu. If the menu is unavailable, copy and paste the text. Amounts, notes and the ledger stay out of the recap.",
@@ -1201,6 +1215,13 @@ export const faqEntries: FaqEntry[] = [
     answer: {
       de: 'Klicke im Liga-Modus auf "+ Neue Liga". Im Erstellungs-Modal konfigurierst du Name, Punktesystem (Plätze 1–N frei einstellbar, Vorlagen: Standard/Einfach/Top 10) und Ranking-Algorithmus. Verknüpfe dann Turniere mit der Liga — Spieltage werden automatisch oder manuell angelegt. Die Tabelle zeigt Punkte, Finanzen, Statistiken und Head-to-Head-Vergleiche. Einstellungen (Tiebreaker, Saisons, ELO-Konfiguration) sind jederzeit über ⚙️ erreichbar.',
       en: 'Click "+ New League" in league mode. In the creation modal you configure name, point system (places 1–N fully configurable, presets: Standard/Simple/Top 10) and ranking algorithm. Then link tournaments to the league — game days are created automatically or manually. Standings show points, finances, statistics, and head-to-head comparisons. Settings (tiebreaker, seasons, ELO config) are accessible anytime via ⚙️.',
+    },
+  },
+  {
+    question: { de: 'Warum fehlt im Saisonvergleich eine Punktedifferenz?', en: 'Why is the points difference missing when I compare seasons?' },
+    answer: {
+      de: 'Die App vergleicht nur abgeschlossene Spieltage, die einer ausgewählten Saison zugeordnet sind. Ohne Teilnahme steht dort „Nicht teilgenommen“. Rang und Differenz entfallen. Spieltage ohne Saisonkennung findest du weiterhin unter Alle Saisons. Ein Sieg bei zwei Teilnahmen und zwei Siege bei vier Teilnahmen ergeben jeweils 50 % Siegquote.',
+      en: 'Only completed games assigned to a selected season count. If you did not play, the column says “Did not play” and there is no rank or difference. Games without a season still appear under All Seasons. One win in two games and two wins in four games both give a 50% win rate.',
     },
   },
   {

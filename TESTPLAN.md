@@ -1,6 +1,6 @@
 # Testplan — 7Mountain Poker Timer
 
-## Abnahme 7.19.0
+## Abnahme 7.20.0
 
 Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
 
@@ -11,8 +11,9 @@ npm run build
 npm run test:e2e:cross -- --workers=3 --retries=0
 ```
 
-- 1.703 Tests in 43 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
-- 120 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- 1.716 Tests in 43 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 123 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- [Saisonvergleich](e2e/career.spec.ts) in der Ligatabelle über einen Namen öffnen. Bei einem Sieg aus zwei Teilnahmen und zwei Siegen aus vier müssen beide Spalten 50 % zeigen. Bei Saison B ergeben 36 erfasste Punkte nach aktueller Skala 34, nach Streichung 20 und gegenüber Saison A mit 17 Punkten eine Differenz von +3. Spalten tauschen und −3 prüfen. Eine leere Saison und ein ehemaliger Spieler dürfen keine Differenz erzeugen. Danach Filter, Fokus und aktive Saison kontrollieren. [Prüfbericht](docs/pruefbericht-7.20.0.md)
 - [Kassenabläufe](e2e/desk.spec.ts) und [Spieleraktionen](e2e/players.spec.ts) prüfen Doppeltipps, blockierte Schreibvorgänge, Belege, Wiederherstellung, den Deal bei 320 Pixeln und die Rückkehr zur Anmeldung im Querformat. Wenn eine zurückgenommene Nachmeldung später auf die Warteliste kommt, darf „Wiederherstellen“ keine doppelte Person erzeugen. Bei 10 € Einsatz erst 6 € bar und 4 € unbar buchen. Nur die 4 € stornieren. Nach Neuladen und Wiederherstellung müssen 6 € bezahlt und 4 € offen sein. [Prüfbericht](docs/pruefbericht-7.19.0.md)
 - [Startwege](e2e/start-paths.spec.ts) prüfen Erststart, ältere Vorlage, Ligaspieltag, Namen und Auszahlung auf schmalen Geräten, Sonderregeln auf Englisch und den Abbruch zweier neuer Runden. Nach dem Neuladen müssen Level, Restzeit und Spielerliste stimmen. [Messwerte und Ablauf](docs/pruefbericht-7.18.0.md)
 - [Mobile Eingabe](e2e/mobile-input.spec.ts) prüft Namen, Drehung, schmale Fenster, Bildschirmtastatur, Kasse, manuelle Spieltage, breite Tabellen, die Tour, die Reihenfolge der Startdialoge, Saisonwahl, Level-Tabelle und beide Ansichten des Side-Pot-Rechners. [Serienwertung](e2e/quality.spec.ts) prüft das Sortieren mit Enter und Leertaste. [Inventar und Gegenproben](docs/pruefbericht-7.17.0.md) unterscheiden Browserläufe und Hardwaretests.

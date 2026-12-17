@@ -425,6 +425,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
       {selectedPlayer && (
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <LeaguePlayerDetail
+            league={league}
             playerName={selectedPlayer}
             allDays={allDays}
             gameDays={gameDays}

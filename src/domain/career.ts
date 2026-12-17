@@ -1,6 +1,6 @@
 import type { GameDayParticipant, TournamentResult } from './types';
 import type { Language, TranslationKey } from '../i18n/translations';
-import { normalizePlayerName } from './league';
+import { normalizePlayerName } from './helpers';
 import { calendarDate, formatElapsedTime } from './format';
 
 type Finish = Pick<GameDayParticipant, 'name' | 'place' | 'knockouts' | 'eliminatedBy' | 'payout'>;
@@ -76,6 +76,8 @@ export function careerProfile(days: CareerDay[], name: string) {
   const key = normalizePlayerName(name);
   const totals = emptyTotals(name);
   const timeline = [];
+  const bestDays: Partial<Record<'bestPlace' | 'bestWins' | 'mostKOs', Pick<CareerDay, 'id' | 'date' | 'label'>>> = {};
+  let bestPlace = Infinity;
   const rivals = new Map<string, {
     name: string; ahead: number; behind: number; tied: number; meetings: number;
     knockedOut: number; knockedOutBy: number; last: { date: string; place: number; other: number };
@@ -83,7 +85,16 @@ export function careerProfile(days: CareerDay[], name: string) {
   for (const day of chronological(days)) {
     const me = day.participants.find(p => normalizePlayerName(p.name) === key);
     if (!me) continue;
+    // Keep the first occurrence of a record. A streak is dated by its last win.
+    const reference = { id: day.id, date: day.date, label: day.label };
+    if (me.place < bestPlace) {
+      bestPlace = me.place;
+      bestDays.bestPlace = reference;
+    }
+    const { bestWins, mostKOs } = totals;
     track(totals, me, day.participants.length);
+    if (totals.bestWins > bestWins) bestDays.bestWins = reference;
+    if (totals.mostKOs > mostKOs) bestDays.mostKOs = reference;
     timeline.push({ id: day.id, date: day.date, label: day.label, place: me.place,
       field: day.participants.length, kos: me.knockouts ?? 0, cash: me.payout > 0 });
     const seen = new Set([key]);
@@ -104,7 +115,7 @@ export function careerProfile(days: CareerDay[], name: string) {
       rivals.set(other, row);
     }
   }
-  return { totals, timeline: timeline.reverse(), rivals: [...rivals.values()].sort((a, b) =>
+  return { totals, bestDays, timeline: timeline.reverse(), rivals: [...rivals.values()].sort((a, b) =>
     b.meetings - a.meetings || a.name.localeCompare(b.name)) };
 }
 

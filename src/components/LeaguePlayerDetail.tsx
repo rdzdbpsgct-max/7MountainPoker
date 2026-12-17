@@ -1,24 +1,33 @@
 import { TableScroller } from './TableScroller';
 import { CareerProfile } from './CareerProfile';
+import { SeasonComparison } from './SeasonComparison';
 import { useMemo, useState } from 'react';
-import type { GameDay } from '../domain/types';
+import type { GameDay, League } from '../domain/types';
 import type { LeaguePlayerStats } from '../domain/league';
-import { calendarDate, computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
+import { calendarDate, defaultSeasonPair, computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface Props {
+  league: League;
   playerName: string;
   gameDays: GameDay[];
   allDays?: GameDay[] | undefined;
   onClose: () => void;
 }
 
-export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, onClose }: Props) {
+export function LeaguePlayerDetail({ league, playerName, gameDays: selected, allDays, onClose }: Props) {
   const [across, setAcross] = useState(false);
+  const [comparing, setComparing] = useState(false);
+  const [pair, setPair] = useState(() => defaultSeasonPair(league));
   const gameDays = across && allDays ? allDays : selected;
   const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
+
+  function showComparison(enabled: boolean) {
+    if (dialogRef.current) dialogRef.current.scrollTop = 0;
+    setComparing(enabled);
+  }
 
   const stats: LeaguePlayerStats = useMemo(
     () => computeLeaguePlayerStats(playerName, gameDays),
@@ -48,19 +57,19 @@ export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="player-detail-title" className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700/40 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-scale-in">
         {/* Header */}
-        <div className="px-5 pt-5 pb-3 border-b border-gray-200 dark:border-gray-800/50 flex items-center justify-between">
-          <div>
+        <div className="px-3 sm:px-5 pt-4 pb-3 border-b border-gray-200 dark:border-gray-800/50 flex items-center justify-between">
+          <div className="min-w-0">
             <h2 id="player-detail-title" className="text-lg break-all font-bold text-gray-900 dark:text-white">
               {playerName}
             </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            {!comparing && <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
               {totalGames} {t('league.playerDetail.gameDays')} · {totalPoints} {t('league.standings.points')}
-            </p>
+            </p>}
           </div>
           <button
             onClick={onClose}
@@ -70,7 +79,20 @@ export function LeaguePlayerDetail({ playerName, gameDays: selected, allDays, on
           </button>
         </div>
 
-        <div className="px-5 py-4 space-y-4">
+        {pair && (
+          <div className="grid grid-cols-[auto_1fr] gap-1 px-3 sm:px-5 pt-3 text-sm">
+            <button type="button" className="desk-btn" aria-pressed={!comparing} onClick={() => showComparison(false)}>
+              {t('comparison.profile')}
+            </button>
+            <button type="button" className="desk-btn" aria-pressed={comparing} onClick={() => showComparison(true)}>
+              {t('comparison.title')}
+            </button>
+          </div>
+        )}
+        {comparing && pair && (
+          <SeasonComparison league={league} days={allDays ?? selected} name={playerName} pair={pair} onChange={setPair} />
+        )}
+        <div hidden={comparing} className="px-3 sm:px-5 py-4 space-y-4">
           {allDays && <label className="flex items-center min-h-11 gap-2 text-sm text-gray-900 dark:text-gray-100">
             <input type="checkbox" checked={across} onChange={e => setAcross(e.target.checked)} />
             {t('career.all')}

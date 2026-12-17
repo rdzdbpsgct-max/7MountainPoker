@@ -3,6 +3,13 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.20.0
+
+- `LeagueStandingsTable.tsx` gibt die Liga und den vollständigen Spieltagsbestand an `LeaguePlayerDetail.tsx` weiter. Dieser Dialog hält die beiden Saisonkennungen nur bis zum Schließen. `SeasonComparison.tsx` ruft je Spalte `playerSeasonSummary` auf. Ein Spaltentausch lässt den Tabellenfilter und `activeSeasonId` unverändert.
+- `league.ts` bestimmt mit `defaultSeasonPair` die aktive Saison und ihren Vorgänger nach Startdatum. Bei gleichem oder fehlendem Datum zählt die gespeicherte Reihenfolge. `getGameDaysInSeason` beschränkt den Vergleich auf zugeordnete Spieltage derselben Liga. `gd_live`, leere und unvollständig platzierte Runden bleiben außen vor. `computeExtendedStandings` verwendet die heutigen Ligaregeln und überspringt mit `omitFinances` die Geldsummen. `pointsForPlace` nutzt außerhalb der Skala die gespeicherten Punkte oder bei fehlenden Angaben null.
+- `career.ts` hält beim ersten Erreichen einer Bestleistung die Kennung, das Datum und die Bezeichnung des Spieltags fest. Die Siegesserie zählt eigene Teilnahmen. `helpers.ts` enthält die gemeinsame Namensnormalisierung. Der bisherige Export aus `league.ts` bleibt erhalten. Weder Spielstände noch Sicherungen oder 7MPX benötigen neue Felder.
+- `tests/league-advanced.test.ts`, `tests/career.test.ts` und `tests/quality.test.ts` prüfen Regeln, Rekorddaten und Währungstrennung. `e2e/career.spec.ts` enthält den deutschen und englischen Vergleich, die Ansicht ohne Teilnahme und die Rückkehr zur Tabelle. Die Datei gehört zum bestehenden Prüfablauf für Pull Requests. [Prüfbericht](pruefbericht-7.20.0.md)
+
 ## Stand 7.19.0
 
 - `DirectorPanel.tsx` hält Suchbegriffe, ausgewählten Einstieg und Scrollpositionen pro Bereich im Arbeitsspeicher. Geldbeträge und Bestätigungen werden beim Bereichswechsel verworfen. Im Querformat speichert der Bereich die Position des äußeren Dialogs. Die Überschrift fordert über `useDialogA11y.ts` Fokus ohne nachträgliches Scrollen an. Die Timersteuerung beachtet `readyForNextHand`. `PlayerPanel.tsx` zeigt die Position für den Wiedereinstieg mit derselben Platzsuche wie die Aufnahme an.
@@ -476,7 +483,7 @@ public/
 - **Mystery Bounty**: Alternative to fixed bounty — `BountyConfig.type: 'fixed' | 'mystery'`. Configurable pool of random bounty amounts (`mysteryPool: number[]`). `drawMysteryBounty()` randomly draws from pool on elimination. Voice announcement `announceMysteryBounty()` reveals drawn amount. Segmented toggle in BountyEditor with pool editor + presets. Backward-compatible via `parseConfigObject`.
 - **Printable blind structure**: `PrintView.tsx` renders print-optimized blind table, chip values, payout, and tournament info. "Print" button in SetupPage triggers `window.print()`. `@media print` CSS hides all UI except print content. Clean black-on-white design.
 - **Setup Wizard**: Guided 6-step first-time setup (`SetupWizard.tsx`, ~280 lines). Steps: Welcome → Players → Buy-In → Blind Speed → Tips (Remote, TV, Voice) → Review. Shows only on first visit (`poker-timer-wizard-completed` in localStorage). Generates full config with `defaultConfig`, `generateBlindStructure`, `defaultPlayers`. Skippable. `isWizardCompleted()` / `markWizardCompleted()` in persistence.ts.
-- **Help Center** — The lazy-loaded HelpCenter uses 17 searchable guide sections, 54 FAQ entries and 14 shortcuts in each language. Open it from the header or the compact menu.
+- **Help Center** — The lazy-loaded HelpCenter uses 17 searchable guide sections, 55 FAQ entries and 14 shortcuts in each language. Open it from the header or the compact menu.
 - **Seating Diagram**: SVG oval poker table in TV Display Mode (`SeatingScreen.tsx`, ~155 lines). Players arranged elliptically around green felt table. Shows active/eliminated status, dealer button (D), chip leader badge (CL). 6th rotating screen in DisplayMode. `viewBox="0 0 1000 600"`, responsive.
 - **Multi-Table Support**: `Table` and `TableMove` types in types.ts. `tables.ts` module with pure functions: `createTable()`, `distributePlayersToTables()`, `getActivePlayersPerTable()`, `removePlayerFromTable()`, `findPlayerTable()`, `balanceTables()` (iterative, max ±1 diff), `shouldMergeToFinalTable()`, `mergeToFinalTable()`. `MultiTablePanel.tsx` (lazy-loaded) shows table list, balance button, move announcements. Setup: CollapsibleSection with table count/seats config, distribute button. Auto-detect final table on elimination. Voice: `announceTableMove()` and `announceFinalTable()` via Web Speech API. `parseConfigObject()` handles backward-compat (undefined if missing).
 - **Tournament Presets**: 3 built-in tournament profiles ("Quick Cash Game", "Standard Home Game", "Deep Stack Tournament") for instant start. `getBuiltInPresets()` in persistence.ts. Preset buttons on SetupPage.
@@ -520,7 +527,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1703 tests** across 43 test files + 1 setup file (+ 120 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1716 tests** across 43 test files + 1 setup file (+ 123 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures
