@@ -225,8 +225,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Die Saison festlegen", en: "1. Set up the season" },
         body: {
-          de: "Lege eine Liga und eine Saison an. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.",
-          en: "Create a league and a season. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.",
+          de: "Lege eine Liga und eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.",
+          en: "Create a league and a season. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.",
         },
       },
       {

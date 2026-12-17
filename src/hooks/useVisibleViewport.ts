@@ -16,7 +16,8 @@ export function useVisibleViewport() {
       root.toggleAttribute('data-short-window', height < 520);
 
       const field = document.activeElement;
-      if (!(field instanceof HTMLElement) || !field.matches('input, textarea, select, [contenteditable], [aria-modal] button')) return;
+      // A restored opener can be outside the viewport or behind the sticky game clock.
+      if (!(field instanceof HTMLElement) || !field.matches('input, textarea, select, [contenteditable], button')) return;
       const rect = field.getBoundingClientRect();
       const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
       if (rect.top < top || rect.bottom > top + height || !field.contains(hit)) {

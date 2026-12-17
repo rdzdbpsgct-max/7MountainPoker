@@ -47,6 +47,7 @@ export function useDialogA11y(onClose: () => void, { isolate, open = true, step 
     const el = dialogRef.current;
     if (!el || !open) return;
     const previous = document.activeElement;
+    const fromHeader = previous?.closest('header');
     if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
     const restoreBackground = isolate ? isolateDialog(el) : undefined;
 
@@ -77,7 +78,11 @@ export function useDialogA11y(onClose: () => void, { isolate, open = true, step 
       window.removeEventListener('keydown', handleKey);
       restoreBackground?.();
       if (previous instanceof HTMLElement && previous.isConnected && previous !== document.body) {
-        previous.focus();
+        previous.focus({ preventScroll: previous.tagName === 'BUTTON' });
+      } else if (fromHeader) {
+        // A narrower header can replace the original button with the menu.
+        const menu = document.querySelector<HTMLElement>('[data-header-menu]');
+        (menu ?? document.getElementById('main-content'))?.focus();
       } else if (isolate) {
         document.getElementById('main-content')?.focus({ preventScroll: true });
       }

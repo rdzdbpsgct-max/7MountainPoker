@@ -6,8 +6,9 @@ async function reachable(field: Locator) {
   await expect.poll(() => field.evaluate(el => {
     const rect = el.getBoundingClientRect();
     const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-    return rect.top >= -1 && rect.bottom <= innerHeight + 1 && el.contains(hit);
-  })).toBe(true);
+    if (rect.top >= -1 && rect.bottom <= innerHeight + 1 && el.contains(hit)) return 'reachable';
+    return { top: rect.top, bottom: rect.bottom, height: innerHeight, coveredBy: hit?.className };
+  })).toBe('reachable');
 }
 
 async function fits(view: Locator) {
@@ -112,6 +113,26 @@ test('all league controls fit, including point removal and long league names', a
   await expect(dialog).toBeVisible();
   await fits(dialog);
   await targets(dialog);
+  const addSeason = dialog.getByRole('button', { name: /Neue Saison/ });
+  await addSeason.click();
+  const season = 'WestküstenTurnierMitSehrLangemSaisonnamen';
+  const seasonField = dialog.getByPlaceholder(/Saison/);
+  await seasonField.fill(season);
+  await seasonField.press('Enter');
+  await expect(addSeason).toBeFocused();
+  await targets(dialog);
+  await fits(dialog);
+  const radio = dialog.getByRole('radio', { name: new RegExp(season) });
+  await expect(radio).toBeChecked();
+  await dialog.getByRole('button', { name: 'Keine Saison' }).click();
+  await expect(radio).not.toBeChecked();
+  await dialog.getByText(season, { exact: true }).click();
+  await expect(radio).toBeChecked();
+  await addSeason.click();
+  await seasonField.fill('Neuer Entwurf');
+  await seasonField.press('Escape');
+  await expect(addSeason).toBeFocused();
+  await expect(radio).toBeChecked();
   await page.keyboard.press('Escape');
   await expect(settings).toBeFocused();
   const manual = page.getByRole('button', { name: 'Manuell eintragen' });
@@ -147,6 +168,15 @@ test('landscape settings leave room to reach the volume control', async ({ page 
 test('small sheets and the tour keep close actions on screen and trap keyboard focus', async ({ page }) => {
   await goToSetup(page);
   const more = page.getByTestId('header-more');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByTestId('header-backup').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(more).toBeVisible();
+  await expect(page.getByTestId('header-backup')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(more).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 568 });
   for (const key of ['series', 'templates', 'install', 'help', 'backup', 'tour']) {
     await more.click();
     await page.getByTestId('header-menu-' + key).click();
@@ -227,9 +257,82 @@ test('the live standings scroll independently while the page fits', async ({ pag
   const badge = dialog.locator('h2 span').first();
   await expect.poll(() => badge.evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))).toBeLessThan(2);
   const scroll = table.locator('..');
-  await scroll.focus();
+  await expect(dialog.getByRole('button').first()).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(scroll).toBeFocused();
   await scroll.press('ArrowRight');
   await expect.poll(() => scroll.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   await fits(dialog);
+});
+
+test('level durations, handles and apply actions fit a narrow setup', async ({ page }) => {
+  await goToSetup(page);
+  await page.getByTestId('setup-tab-2').click();
+  const blinds = page.getByRole('button', { name: /Blind-Struktur/ }).first();
+  if (await blinds.getAttribute('aria-expanded') === 'false') await blinds.click();
+  await page.getByRole('button', { name: /Level-Tabelle/ }).click();
+  const duration = page.getByRole('spinbutton', { name: 'Alle Levels', exact: true });
+  await duration.fill('17');
+  const apply = page.getByRole('button', { name: 'Übernehmen', exact: true });
+  await expect(apply).toHaveCount(2);
+  for (const action of await apply.all()) {
+    const bounds = await action.boundingBox();
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+    await action.focus();
+    await reachable(action);
+  }
+  await apply.first().click();
+  const level = page.locator('[data-level-row]').first();
+  await expect(level.getByRole('spinbutton').first()).toHaveValue('17');
+  const grip = level.locator('.touch-none');
+  const box = await grip.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await fits(page.locator('main'));
+});
+
+test('both side pot modes fit the phone and return to player actions', async ({ page }) => {
+  await startTournamentFast(page);
+  const menu = page.getByRole('button', { name: 'Weitere Aktionen', exact: true });
+  await menu.click();
+  await page.getByRole('button', { name: 'Side-Pot-Rechner', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const name = dialog.getByText('Spieler 1', { exact: true }).first();
+  await expect(name).toBeVisible();
+  expect(await name.evaluate(el => el.clientWidth >= el.scrollWidth)).toBe(true);
+  await fits(dialog);
+  await targets(dialog);
+  await dialog.getByRole('button', { name: 'Erweitert', exact: true }).click();
+  await fits(dialog);
+  await targets(dialog);
+  const invested = dialog.getByRole('spinbutton').first();
+  await invested.fill('1500');
+  await turn(page, 568, 210, invested, '1500');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await reachable(menu);
+});
+
+test('a shared league opens before update notes and the first setup wizard', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('poker-timer-last-version', '7.16.2'));
+  const payload = { name: 'Liga', standings: [
+    { name: 'Alpha', rank: 1, points: 15, wins: 1, tournaments: 3, netBalance: 5 },
+  ] };
+  const encoded = Buffer.from(JSON.stringify({ fmt: '7mpx', kind: 'league', v: 1, payload })).toString('base64url');
+  await page.goto('/#7mpx=' + encoded);
+  const title = page.locator('#shared-league-title');
+  await expect(title).toBeVisible();
+  const dialog = page.locator('[aria-modal="true"]');
+  await expect(dialog).toHaveCount(1);
+  const name = dialog.getByText('Alpha', { exact: true });
+  await expect(name).toBeVisible();
+  expect(await name.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(dialog.locator(':focus')).toHaveCount(1);
+  await fits(dialog);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#whats-new-title')).toBeFocused();
+  await expect(dialog).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#wizard-step-title')).toBeFocused();
+  await expect(dialog).toHaveCount(1);
 });

@@ -135,7 +135,6 @@ function App() {
   );
   const [showWhatsNew, setShowWhatsNew] = useState(() => whatsNewReleases.length > 0);
   const closeNews = () => { markVersionSeen(); setShowWhatsNew(false); };
-  const newsRef = useDialogA11y(closeNews, { open: showWhatsNew });
 
   useEffect(() => {
     const handler = () => setUpdateAvailable(true);
@@ -195,6 +194,10 @@ function App() {
     setMode('setup');
   }
   const modals = useModalManager();
+  // Give an explicit share link priority. Only one startup dialog may own focus.
+  const sharedDialog = !!(sharedResult || sharedLeague);
+  const newsVisible = showWhatsNew && !sharedDialog && !modals.showInstallGuide && !modals.showShareHub;
+  const newsRef = useDialogA11y(closeNews, { open: newsVisible });
   const printViewReady = usePrintViewWarmup();
   const {
     lastHandActive, setLastHandActive, handForHandActive, setHandForHandActive,
@@ -1191,7 +1194,7 @@ function App() {
       )}
 
       {/* Setup Wizard (first-time users) */}
-      {modals.showWizard && mode === 'setup' && !pendingCheckpoint && (
+      {modals.showWizard && mode === 'setup' && !pendingCheckpoint && !sharedDialog && !newsVisible && (
         <SectionErrorBoundary><Suspense fallback={null}>
           <SetupWizard
             onComplete={(wizardConfig, startNow) => {
@@ -1397,7 +1400,7 @@ function App() {
         </Suspense></SectionErrorBoundary>
       )}
       {/* What's New Modal */}
-      {showWhatsNew && whatsNewReleases.length > 0 && (
+      {newsVisible && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeNews} />
           <div ref={newsRef} role="dialog" aria-modal="true" aria-labelledby="whats-new-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">

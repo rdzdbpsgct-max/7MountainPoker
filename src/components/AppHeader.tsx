@@ -104,6 +104,7 @@ function HeaderMenu({ label, items, preferences }: { label: string; items: MenuI
         aria-label={label}
         title={label}
         data-testid="header-more"
+        data-header-menu
         className="min-h-11 min-w-11 inline-flex items-center justify-center bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-300 dark:border-gray-700/30 text-lg leading-none"
       >
         <span aria-hidden="true">⋯</span>

@@ -7,6 +7,8 @@
 
 - `useVisibleViewport.ts` bündelt Fokus- und Größenänderungen per Animationsframe. CSS verwendet sichtbare Höhe und oberen Versatz für Dialoge. Unter 520 CSS-Pixeln Höhe scrollen Kopf, Inhalt und Aktionen gemeinsam. Vergrößerung per Geste bleibt dem Browser überlassen.
 - `useDialogA11y.ts` überspringt ausgeblendete Zweige, führt Tab und Umschalt+Tab durch die aktiven Ziele und stellt den vorigen Fokus wieder her. `useKeyboardShortcuts.ts` schützt auch vor Rückgängig hinter einem Dialog. `BottomSheet.tsx` setzt den Ziehweg vor dem Schließversuch zurück.
+- `App.tsx` staffelt geteilte Inhalte, Versionshinweise und Assistent. Verschwindet der Auslöser beim Wechsel zur schmalen Kopfzeile, übernimmt das Menü den Fokus. `LeagueSettings.tsx` behandelt Esc im Saisonentwurf vor dem Dialog. `PlayerPanel.tsx` gibt den Fokus an das dauerhaft sichtbare Spielermenü zurück.
+- `ConfigEditor.tsx` bricht Zeitsteuerung und Levelaktionen um. `SidePotCalculator.tsx` wechselt je nach Platz von einer Zeile zum Raster. `SeriesManager.tsx` verwendet Schaltflächen und `aria-sort` für die Sortierung. `e2e/quality.spec.ts` prüft beide Richtungen mit der Tastatur.
 - `TableScroller.tsx` nimmt breite Tabellen bei Überlauf in die Tabreihenfolge auf. Links und rechts verschieben den Bereich nur, wenn er selbst den Fokus hat. Der Größenbeobachter endet beim Schließen.
 - `tests/a11y.test.tsx`, `tests/usability.test.tsx` und `e2e/mobile-input.spec.ts` prüfen Fokus, Gesten, Drehung, Tastaturhöhe und die Erreichbarkeit von Aktionen. Die neuen Browserfälle laufen auch im Zwei-Browser-Test des Pull Requests. [Prüfbericht](pruefbericht-7.17.0.md)
 
@@ -499,7 +501,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1681 tests** across 43 test files + 1 setup file (+ 97 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1681 tests** across 43 test files + 1 setup file (+ 101 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

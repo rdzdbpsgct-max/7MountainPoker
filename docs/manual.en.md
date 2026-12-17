@@ -122,7 +122,7 @@ An example with twelve game days, two dropped results and two finalists.
 
 ### 1. Set up the season
 
-Create a league and a season. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.
+Create a league and a season. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.
 
 ### 2. Start the next game day
 

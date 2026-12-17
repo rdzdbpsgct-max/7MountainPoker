@@ -28,7 +28,7 @@ npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
 npm run test         # Vitest (1681 Tests, 43 Dateien)
-npx playwright test  # 97 E2E-Tests gegen npm run preview (vorher bauen!)
+npx playwright test  # 101 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.

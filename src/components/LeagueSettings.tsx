@@ -29,7 +29,12 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
   const [seasons, setSeasons] = useState<Season[]>(() => league.seasons ?? []);
   const [activeSeasonId, setActiveSeasonId] = useState<string | undefined>(league.activeSeasonId);
   const [newSeasonName, setNewSeasonName] = useState('');
-  const [isAddingSeason, setIsAddingSeason] = useState(false);
+  const [seasonEditor, setSeasonEditor] = useState<'idle' | 'editing' | 'closed'>('idle');
+
+  const closeSeasonEditor = useCallback(() => {
+    setNewSeasonName('');
+    setSeasonEditor('closed');
+  }, []);
 
   // Point system
   const [pointEntries, setPointEntries] = useState(
@@ -95,9 +100,8 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
     const season = createSeason(name);
     setSeasons((prev) => [...prev, season]);
     if (!activeSeasonId) setActiveSeasonId(season.id);
-    setNewSeasonName('');
-    setIsAddingSeason(false);
-  }, [newSeasonName, activeSeasonId]);
+    closeSeasonEditor();
+  }, [newSeasonName, activeSeasonId, closeSeasonEditor]);
 
   const handleCloseSeason = useCallback((id: string) => {
     setSeasons((prev) =>
@@ -338,20 +342,22 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
             {seasons.length > 0 ? (
               <div className="space-y-1">
                 {seasons.map((s) => (
-                  <div key={s.id} className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/40 rounded-lg px-3 py-1.5">
-                    <input
-                      type="radio"
-                      name="activeSeason"
-                      checked={activeSeasonId === s.id}
-                      onChange={() => setActiveSeasonId(s.id)}
-                      style={{ accentColor: 'var(--accent-600)' }}
-                    />
-                    <span className="flex-1 text-sm text-gray-900 dark:text-white">
-                      {s.name}
-                      <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                        {s.startDate}{s.endDate ? ` — ${s.endDate}` : ''}
+                  <div key={s.id} className="flex flex-wrap items-center gap-2 bg-gray-50 dark:bg-gray-800/40 rounded-lg px-3 py-1.5">
+                    <label className="flex min-h-11 min-w-11 grow basis-36 items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="activeSeason"
+                        checked={activeSeasonId === s.id}
+                        onChange={() => setActiveSeasonId(s.id)}
+                        style={{ accentColor: 'var(--accent-600)' }}
+                      />
+                      <span className="min-w-0 text-sm text-gray-900 dark:text-white">
+                        <span className="block wrap-anywhere">{s.name}</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {s.startDate}{s.endDate ? ` — ${s.endDate}` : ''}
+                        </span>
                       </span>
-                    </span>
+                    </label>
                     {activeSeasonId === s.id && (
                       <span className="text-2xs px-1.5 py-0.5 rounded-full text-white font-medium" style={{ backgroundColor: 'var(--accent-700)' }}>
                         {t('league.settings.active')}
@@ -378,23 +384,34 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('league.settings.noSeasons')}</p>
             )}
 
-            {isAddingSeason ? (
-              <div className="flex flex-wrap items-center gap-2 mt-2">
+            {seasonEditor === 'editing' ? (
+              <div className="flex flex-wrap items-center gap-2 mt-2" onKeyDown={e => {
+                if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  closeSeasonEditor();
+                }
+              }}>
                 <input
                   type="text"
                   value={newSeasonName}
                   onChange={(e) => setNewSeasonName(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleCreateSeason(); if (e.key === 'Escape') setIsAddingSeason(false); }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      handleCreateSeason();
+                    }
+                  }}
                   placeholder={t('league.settings.seasonNamePlaceholder')}
                   className="flex-1 min-w-0 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
                   autoFocus
                 />
                 <button onClick={handleCreateSeason} className="text-sm px-2 py-1" style={{ color: 'var(--accent-text)' }} aria-label={t('accessibility.confirm')}>✓</button>
-                <button onClick={() => setIsAddingSeason(false)} className="text-sm text-gray-500 dark:text-gray-400 px-2 py-1" aria-label={t('accessibility.cancel')}>✕</button>
+                <button onClick={closeSeasonEditor} className="text-sm text-gray-500 dark:text-gray-400 px-2 py-1" aria-label={t('accessibility.cancel')}>✕</button>
               </div>
             ) : (
               <button
-                onClick={() => setIsAddingSeason(true)}
+                autoFocus={seasonEditor === 'closed'}
+                onClick={() => setSeasonEditor('editing')}
                 className="mt-2 text-xs px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
               >
                 + {t('league.settings.addSeason')}

@@ -68,14 +68,22 @@ test('reject a failed rehearsal and leave the live stores and confirmed receipt 
   await page.getByTestId('header-backup').click();
   const { code, file } = await downloadFile(page);
   await page.getByTestId('backup-confirm-saved').click();
-  await page.evaluate(() => {
-    const original = indexedDB.open.bind(indexedDB);
-    indexedDB.open = (name, version) => {
-      if (name.startsWith('poker-timer-trial-')) throw new Error('test failure');
+  // Keep the patched factory alive until the asynchronous file read has finished.
+  const fault = await page.evaluateHandle(() => {
+    const state = { factory: indexedDB, attempts: 0 };
+    const original = state.factory.open.bind(state.factory);
+    state.factory.open = (name, version) => {
+      if (name.startsWith('poker-timer-trial-')) {
+        state.attempts++;
+        throw new Error('test failure');
+      }
       return original(name, version);
     };
+    return state;
   });
   await page.getByTestId('backup-import-input').setInputFiles(file);
+  await expect.poll(() => fault.evaluate(state => state.attempts)).toBe(1);
+  await fault.dispose();
   await expect(page.getByRole('alert')).toContainText('Probe fehlgeschlagen');
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.getByTestId('last-trial')).toHaveCount(0);

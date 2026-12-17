@@ -122,7 +122,7 @@ Ein Beispiel mit zwölf Spieltagen, zwei Streichergebnissen und zwei Finalplätz
 
 ### 1. Die Saison festlegen
 
-Lege eine Liga und eine Saison an. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.
+Lege eine Liga und eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.
 
 ### 2. Den nächsten Spieltag starten
 

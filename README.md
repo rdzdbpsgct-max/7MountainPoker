@@ -103,7 +103,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | [Gerätewechsel](docs/handbuch.de.md#device-transfer) | Während des Spiels mit aktuellem Timer exportieren. Getrennte Anzeigen für bestätigte Sicherung, Probe und Import. Automatische Dateiprobe, optionaler Codevergleich und Gegenüberstellung von Gerät und Datei vor dem Ersetzen. |
 | [Offline-Prüfung](docs/handbuch.de.md#offline-check) | App-Dateien und lokalen Speicher prüfen. Für vollständige Bereitschaft auch das aktive Sprachpaket und den lokalen TV-Kanal testen. |
 | Abrechnung & Kasse | Zahlungen, Kosten und Bountys je Einstieg. Kasse und Ligaspieltag verwenden dasselbe Ergebnis. |
-| Eingaben unterwegs | Beim Drehen bleibt die Eingabe aktiv. Im Querformat scrollst du durch den Dialog bis zur letzten Aktion. Breite Tabellen verschiebst du per Wischgeste oder Pfeiltasten. |
+| Eingaben unterwegs | Beim Drehen bleibt die Eingabe aktiv. Im Querformat scrollst du durch den Dialog bis zur letzten Aktion. Breite Tabellen verschiebst du per Wischgeste oder Pfeiltasten. Die Serienwertung sortierst du über die Spaltenüberschriften. |
 | Bedienung & Barrierefreiheit | Assistent mit „Jetzt starten“, Ton-Test + Hinweis bei blockiertem Ton, ±1 Minute ohne Pause, ⋯-Menü, 44-px-Tippflächen, abschaltbare Tastenkürzel, TV-Wechsel anhalten (P), WCAG-AA-Kontraste |
 | Datensicherung | Geprüfter JSON-Import bis 32 MiB in einer IndexedDB-Transaktion, Vorab-Export, getrennte Ersatzdaten und optionaler Offline-Sprachdownload. Eigene Audiodateien bleiben lokal. |
 | Turnier-Checkpoint | Automatische Sicherung auch bei pausierter Zeitkorrektur. Vor dem Schließen des Turnierfensters stößt die App eine letzte Speicherung an. |
@@ -219,7 +219,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Stack Tracking | Optional per-player chip tracking, chip leader badge, auto-adjust on rebuy/add-on |
 | Clean view | Reduced game mode — only timer, blinds and bubble visible (key: F) |
 | season finals and champions | Select a season and at least two qualifying places, then open the final in the league standings. Set a chip bonus per rank and an optional contribution per attendance across one or all seasons. Check prior spending before creating a standalone draft without league points. |
-| Mobile input | Keep editing when you rotate the screen. Scroll through a short dialog to reach the last action. Swipe or use the arrow keys to move across wide tables. |
+| Mobile input | Keep editing when you rotate the screen. Scroll through a short dialog to reach the last action. Swipe or use the arrow keys to move across wide tables. Use the column headings to sort series standings. |
 | Favorites and mobile controls | Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments. |
 | Screenshot/share | Tournament results as PNG — Web Share API on mobile, download on desktop |
 | QR Codes | App URL + tournament result as QR code — scan and view results in the app |
@@ -355,7 +355,7 @@ npm run docs:check     # Handbücher und Übersetzungen / manuals and translatio
 npm run lint        # ESLint + docs:check
 npm run test        # 1681 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 97 × Chromium + 97 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 101 × Chromium + 101 × WebKit
 ```
 
 ---
@@ -466,9 +466,9 @@ e2e/
 
 ## Änderungen in 7.17.0 / Changes in 7.17.0
 
-Namen und Beträge bleiben beim Drehen im Fokus. In kleinen Fenstern lassen sich auch die letzten Aktionen erreichen. Die Liga hat größere Schaltflächen und breite Tabellen lassen sich separat bedienen.
+Namen und Beträge bleiben beim Drehen im Fokus. In kleinen Fenstern lassen sich auch die letzten Aktionen erreichen. Auch die Level-Tabelle und beide Ansichten des Side-Pot-Rechners passen auf schmale Handys. Geteilte Ligatabellen öffnen sich vor Versionshinweisen und Einrichtungsassistent.
 
-Names and amounts keep focus when you rotate the screen. Scroll to the last action even in a short window. League controls have larger targets and wide tables scroll independently.
+Names and amounts keep focus when you rotate the screen. Scroll to the last action even in a short window. Level controls and both side pot modes fit narrow screens. Shared standings open before release notes and the setup wizard.
 
 [Prüfbericht / Test results](docs/pruefbericht-7.17.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
 

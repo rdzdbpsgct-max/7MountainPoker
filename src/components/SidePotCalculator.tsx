@@ -403,10 +403,10 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
               const isAllIn = allInIds.has(player.id);
               const hasStack = typeof player.chips === 'number' && player.chips > 0;
               return (
-                <div key={player.id} className={`flex items-center justify-between py-1.5 px-2 rounded-lg transition-colors ${
+                <div key={player.id} className={`flex flex-wrap gap-2 items-center justify-between py-1.5 px-2 rounded-lg transition-colors ${
                   isInHand ? 'hover:bg-gray-50 dark:hover:bg-gray-800/40' : 'opacity-40'
                 }`}>
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0 grow basis-56">
                     <button
                       onClick={() => handleToggleInHand(player.id)}
                       className={`w-5 h-5 shrink-0 rounded flex items-center justify-center border transition-colors ${
@@ -419,7 +419,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                     >
                       {isInHand && <span className="text-xs">✓</span>}
                     </button>
-                    <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">{player.name}</span>
+                    <span className="grow basis-24 text-sm font-medium text-gray-800 dark:text-gray-200 wrap-anywhere">{player.name}</span>
                     {hasStack && (
                       <span className="text-xs font-mono tabular-nums text-gray-500 dark:text-gray-400 shrink-0">
                         {(player.chips ?? 0).toLocaleString(language)}
@@ -433,7 +433,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                           min={0}
                           step={100}
                           inputClassName="w-16"
-                          aria-label={t('sidePot.headerInvested')}
+                          label={t('sidePot.headerInvested') + ' · ' + player.name}
                         />
                       </div>
                     )}
@@ -441,7 +441,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                   {isInHand && (
                     <button
                       onClick={() => handleToggleAllIn(player.id)}
-                      className={`shrink-0 ml-2 px-3 py-1 rounded-lg text-xs font-medium transition-all border ${
+                      className={`shrink-0 px-3 py-1 rounded-lg text-xs font-medium transition-all border ${
                         isAllIn
                           ? 'bg-red-500 dark:bg-red-600 text-white border-red-500 dark:border-red-600 shadow-sm'
                           : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-600/60 hover:border-gray-400 dark:hover:border-gray-500'
@@ -498,17 +498,17 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
         )}
 
         {/* Player rows (Advanced Mode) */}
-        {mode === 'advanced' && <div className="px-5 py-4 space-y-2">
+        {mode === 'advanced' && <div className="@container px-5 py-4 space-y-2">
           {/* Column headers */}
-          <div className="flex items-center gap-2 text-2xs uppercase tracking-wider text-gray-500 dark:text-gray-400 font-medium px-1">
+          <div className="hidden @min-[29rem]:flex items-center gap-2 text-2xs uppercase tracking-wider text-gray-500 dark:text-gray-400 font-medium px-1">
             <span className="w-24 shrink-0">{t('sidePot.headerName')}</span>
             <span className="flex-1">{t('sidePot.headerInvested')}</span>
             <span className="w-28 shrink-0 text-center">{t('sidePot.headerStatus')}</span>
-            <span className="w-7 shrink-0" />
+            <span className="w-11 shrink-0" />
           </div>
 
           {players.map((player) => (
-            <div key={player.id} className={`flex items-center gap-2 py-1.5 px-1 rounded-lg transition-colors ${
+            <div key={player.id} className={`grid grid-cols-[minmax(0,1fr)_auto] @min-[29rem]:flex items-center gap-2 py-2 px-1 border-b last:border-b-0 border-gray-200 dark:border-gray-700/40 transition-colors ${
               player.status === 'folded' ? 'opacity-50' : ''
             }`}>
               {/* Name */}
@@ -516,15 +516,17 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                 ref={(el) => { if (el) inputRefs.current.set(player.id, el); }}
                 value={player.name}
                 onChange={(e) => handleChangeName(player.id, e.target.value)}
-                className="w-24 shrink-0 px-2 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-800 dark:text-gray-200 focus:ring-2 focus:outline-none"
+                aria-label={t('sidePot.headerName')}
+                className="col-span-2 w-full min-w-0 @min-[29rem]:w-24 shrink-0 px-2 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-800 dark:text-gray-200 focus:ring-2 focus:outline-none"
                 style={{ '--tw-ring-color': 'var(--accent-ring)' } as React.CSSProperties}
                 placeholder={t('sidePot.namePlaceholder')}
               />
 
               {/* Invested amount */}
-              <div className="flex-1">
+              <div className="col-span-2 flex-1">
+                <span className="block text-xs text-gray-500 dark:text-gray-400 mb-1 @min-[29rem]:hidden">{t('sidePot.headerInvested')}</span>
                 <NumberStepper
-                  label={player.name || t('sidePot.namePlaceholder')}
+                  label={t('sidePot.headerInvested') + ' · ' + (player.name || t('sidePot.namePlaceholder'))}
                   value={player.invested}
                   onChange={(v) => handleChangeInvested(player.id, v)}
                   min={0}
@@ -534,8 +536,9 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
               </div>
 
               {/* Status selector */}
-              <div className="w-28 shrink-0 flex items-center justify-center">
+              <div className="min-w-0 @min-[29rem]:w-28 shrink-0 flex items-center justify-center">
                 <select
+                  aria-label={t('sidePot.headerStatus') + ' · ' + player.name}
                   value={player.status}
                   onChange={(e) => handleChangeStatus(player.id, e.target.value as PlayerPotStatus)}
                   className="w-full px-1 py-1.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-xs text-gray-700 dark:text-gray-300 focus:ring-2 focus:outline-none cursor-pointer"
@@ -560,7 +563,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                   ✕
                 </button>
               ) : (
-                <div className="w-7 shrink-0" />
+                <div className="w-11 shrink-0" />
               )}
             </div>
           ))}
