@@ -444,7 +444,12 @@ describe('AudioBuffer cache', () => {
   it('never retries a cancelled download as HTML audio after the next announcement starts', async () => {
     const actual = await vi.importActual<typeof import('../src/domain/audioPlayer')>('../src/domain/audioPlayer');
     const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('offline'));
+    const requested: string[] = [];
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+      requested.push(this.src);
+      return Promise.reject(new Error('offline'));
+    });
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       const first = actual.playAudioSequence(['old.mp3']);
@@ -452,12 +457,38 @@ describe('AudioBuffer cache', () => {
       const second = actual.playAudioSequence(['new.mp3']);
       await Promise.allSettled([first, second]);
       expect(play).toHaveBeenCalledOnce();
-      expect(play.mock.contexts[0]?.src).toMatch(/new\.mp3$/);
+      expect(requested[0]).toMatch(/new\.mp3$/);
+      expect(play.mock.contexts[0]?.hasAttribute('src')).toBe(false);
     } finally {
       actual.cancelAudioPlayback();
       warning.mockRestore();
+      pause.mockRestore();
       play.mockRestore();
       fetch.mockRestore();
+    }
+  });
+
+  it('stops stalled HTML audio before skipping it and reports a completely missing clip', async () => {
+    const actual = await vi.importActual<typeof import('../src/domain/audioPlayer')>('../src/domain/audioPlayer');
+    vi.useFakeTimers();
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => new Promise(() => {}));
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const outcome = actual.playAudioSequence(['stalled.mp3']).then(() => 'played', () => 'failed');
+      await vi.advanceTimersByTimeAsync(15_100);
+      expect(play).toHaveBeenCalledOnce();
+      expect(pause.mock.contexts).toContain(play.mock.contexts[0]);
+      expect(play.mock.contexts[0]?.hasAttribute('src')).toBe(false);
+      expect(await outcome).toBe('failed');
+    } finally {
+      actual.cancelAudioPlayback();
+      warning.mockRestore();
+      pause.mockRestore();
+      play.mockRestore();
+      fetch.mockRestore();
+      vi.useRealTimers();
     }
   });
 

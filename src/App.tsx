@@ -633,6 +633,14 @@ function App() {
   // BroadcastChannel: send state to TV display window (placed after computed values)
   // ---------------------------------------------------------------------------
 
+  // One deadline for the host, local popup and externally approved displays.
+  const decisionClock = useMemo(() => modals.callTheClockStartedAt === null ? null : {
+    endsAt: modals.callTheClockStartedAt + settings.callTheClockSeconds * 1000,
+    durationSeconds: settings.callTheClockSeconds,
+    soundEnabled: settings.soundEnabled,
+    voiceEnabled: settings.voiceEnabled,
+  }, [modals.callTheClockStartedAt, settings.callTheClockSeconds, settings.soundEnabled, settings.voiceEnabled]);
+
   // Display bridge: payload construction + local TV + cross-device PeerJS display
   const { tvWindowActive, handleToggleTVWindow, closeTVWindow, displayCount } = useDisplayBridge({
     mode,
@@ -644,7 +652,7 @@ function App() {
     handForHandActive,
     showDealerBadges,
     sidePotData,
-    showCallTheClock: modals.showCallTheClock,
+    decisionClock,
     remoteHostRef,
     remoteHostStatus,
     connectedDisplays: remoteAccess?.devices.filter(d => d.role === 'display' && d.status === 'connected').length ?? 0,
@@ -1137,12 +1145,10 @@ function App() {
       )}
 
       {/* Call the Clock Modal */}
-      {modals.showCallTheClock && mode === 'game' && (
+      {decisionClock && mode === 'game' && (
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <CallTheClock
-            durationSeconds={settings.callTheClockSeconds}
-            soundEnabled={settings.soundEnabled}
-            voiceEnabled={settings.voiceEnabled}
+            {...decisionClock}
             onClose={() => modals.setShowCallTheClock(false)}
           />
         </Suspense></SectionErrorBoundary>

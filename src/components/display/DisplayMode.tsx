@@ -204,8 +204,8 @@ export function DisplayMode({
   }, []);
 
   // In portrait, shift more space to the timer (70/30 split)
-  const layoutConfig = isPortrait
-    ? { ...baseLayoutConfig, timerFlex: Math.max(baseLayoutConfig.timerFlex, 7), secondaryFlex: Math.min(baseLayoutConfig.secondaryFlex, 3) }
+  const layoutConfig = isPortrait && baseLayoutConfig.showSecondary
+    ? { ...baseLayoutConfig, timerFlex: 70, secondaryFlex: 30 }
     : baseLayoutConfig;
 
   const rotationIntervalMs = (displayRotationInterval ?? DEFAULT_ROTATION_INTERVAL) * 1000;
@@ -549,8 +549,8 @@ export function DisplayMode({
             {activeSecondary === 'schedule' && (
               <ScheduleScreen levels={levels} currentLevelIndex={timerState.currentLevelIndex} />
             )}
-            {activeSecondary === 'chips' && chipConfig && colorUpMap && (
-              <ChipsScreen chipConfig={chipConfig} colorUpMap={colorUpMap} currentLevelIndex={timerState.currentLevelIndex} levels={levels} />
+            {activeSecondary === 'chips' && chipConfig && (
+              <ChipsScreen chipConfig={chipConfig} colorUpMap={colorUpMap ?? new Map()} currentLevelIndex={timerState.currentLevelIndex} levels={levels} />
             )}
             {activeSecondary === 'seating' && (
               <SeatingScreen page={page} perPage={tablesPerPage} players={players} dealerIndex={dealerIndex} tables={tables} showDealerBadges={showDealerBadges} />

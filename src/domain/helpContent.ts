@@ -532,8 +532,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Call the Clock', en: 'Call the Clock' },
         body: {
-          de: 'Taste C startet einen Shot-Clock-Countdown (Standard: 60 Sekunden, konfigurierbar 10–300s). In den letzten 10 Sekunden ertönen Spannungs-Beeps. Dauer einstellbar in den Einstellungen.',
-          en: 'Press C to start a shot clock countdown (default: 60 seconds, configurable 10–300s). Tension beeps play in the last 10 seconds. Duration adjustable in settings.',
+          de: 'Drücke C oder wähle „Uhr ansagen“. Die Entscheidungsfrist beträgt standardmäßig 30 Sekunden. In den Einstellungen kannst du 10 bis 300 Sekunden wählen. In den letzten zehn Sekunden hörst du je nach Einstellung Ansagen oder Signaltöne. Nach dem Wiederverbinden zeigt der TV die verbleibende Zeit.',
+          en: 'Press C or select “Call the Clock”. The decision timer defaults to 30 seconds. Choose a duration from 10 to 300 seconds in settings. During the final ten seconds you hear a countdown or beeps depending on your settings. A reconnected display shows the time left.',
         },
       },
       {

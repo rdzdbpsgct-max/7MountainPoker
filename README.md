@@ -9,7 +9,7 @@
 [![Version](https://img.shields.io/badge/Version-7.21.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1728%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1732%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -145,7 +145,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Turnier-Klon | Turnier-Konfiguration aus der Historie wiederholen — gleiche Blinds, Buy-In, Spieler |
 | Liga-Spielerübernahme | Beim Start aus dem Liga-Modus werden Spieler der letzten 5 Spieltage automatisch übernommen |
 | Setup-Wizard | Direkt zur pausierten Uhr oder in fünf Schritten Spielerzahl, Buy-in, Chips, Währung und Blindgeschwindigkeit festlegen. |
-| Call the Clock | Shot-Clock-Countdown (Standard 60s, konfigurierbar 10–300s) — Spannungs-Beeps in den letzten 10 Sekunden (Taste: C) |
+| Call the Clock | C startet eine Entscheidungsfrist von 30 Sekunden, einstellbar von 10 bis 300 Sekunden. Die TV-Anzeige übernimmt beim Wiederverbinden die Restzeit. |
 
 ### Mitwirken
 
@@ -291,7 +291,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Tournament Log | 📋 Chronological event log with filter (All/Eliminations/Rebuys/Levels), text export, "History" tab on results screen |
 | Break Controls | Skip break, +2 min / +5 min extension — with voice announcements and event logging |
 | Setup Wizard | Open the paused clock immediately or use the five-step wizard to choose a player count, buy-in, chips, currency and blind speed. |
-| Call the Clock | Shot clock countdown (default 60s, configurable 10–300s) — tension beeps in last 10 sec (key: C) |
+| Call the Clock | Press C to start a 30-second decision timer, adjustable from 10 to 300 seconds. A reconnected display shows the remaining time. |
 | Tournament Clone | Repeat a past tournament from history — same blind structure, buy-in, and players |
 | League Player Import | When starting a tournament from league mode, players from the last 5 game days are pre-filled |
 
@@ -315,13 +315,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1728_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1732_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1728 Tests / Unit tests
+- **Vitest 5** — 1732 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -357,9 +357,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1728 Tests
+npm run test        # 1732 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 132 × Chromium + 132 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 133 × Chromium + 133 × WebKit
 ```
 
 ---
@@ -461,7 +461,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1728 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1732 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data

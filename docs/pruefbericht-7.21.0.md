@@ -51,10 +51,21 @@ Die separate lokale Probe mit frischen Profilen nutzte Level 2 und Blinds von 25
 - **Bestanden** · Der [Übertragungstest](../tests/display-channel.test.ts) prüft markierte Felder bis in einzelne Sitze hinein. Die Browserprobe liest den übermittelten Stand und prüft die Anzeige. [Saisonhighlights](../e2e/career.spec.ts) benötigen eine ausdrückliche Aktivierung. Öffentliche Namen, Platzierungen und Preisgeld können sichtbar sein.
 - **Bestanden** · Lokales TV-Fenster und Freigabedialoge öffnen vor der ausdrücklichen Kopplung keine externe Verbindung. [Simulierte Geräte](../tests/audit-devices.test.ts) prüfen Rollen, Freigabe, doppelte Befehle, Wiederverbindung und einzelnen Widerruf.
 
+## Korrekturen nach der unabhängigen Prüfung
+
+Alle sechs Gegenproben zeigten den jeweiligen Fehler zunächst und bestanden nach der Änderung.
+
+- **Bestanden** · Auf 320 × 568 und 390 × 844 waren die letzte Person und der letzte Sitz vollständig verdeckt. Im Hochformat erhalten Uhr und Zusatzansicht jetzt 70 und 30 Prozent des flexiblen Bereichs. Person sechs und Sitz acht sind in beiden Auflösungen sichtbar.
+- **Bestanden** · Bei einem unbekannten Level zeigte das gekoppelte Gerät nach einer Sekunde 01:29 anstelle von 09:59. Der [Komponententest](../tests/league-helpers-ui.test.tsx) prüft laufende und pausierte Fremdsignale sowie das anschließende Anhalten mit einer gültigen Zeit.
+- **Bestanden** · Ein blockierter HTML-Audioversuch gibt nach 15 Sekunden das Element frei. Die Aufnahme kann anschließend nicht verspätet starten.
+- **Bestanden** · Die Chipansicht zeigt die Testmarke und den Wert auch ohne Farbwechselplan.
+- **Bestanden** · Bei einer 30-Sekunden-Entscheidungsfrist wurde die Anzeige nach zwölf Sekunden neu geladen. Die Restzeit stimmte bis auf einen angezeigten Sekundenschritt überein. Nach Ablauf blieb die Einblendung auch beim erneuten Laden geschlossen. Die Gerätefreigabe übermittelt die Restdauer unabhängig von der Systemzeit des Empfängers.
+- **Bestanden** · Die kurzen Zeitnachrichten umfassen nur die vorgesehenen Felder. Markierte Zusatzfelder werden beim Senden weggelassen und beim Empfang abgewiesen.
+
 ## Gesamtprüfung und Grenzen
 
-- **Bestanden** · Neuinstallation, Lint, beide Produktionspfade und 1.728 Tests in 43 Dateien. Die Übersetzungskontrolle prüfte 236 Quelldateien und 1.967 englische Schlüssel. Je Sprache 17 Kapitel, 55 FAQ und 14 Tastenkürzel.
-- **Bestanden** · Je 132 Browserfälle in Chromium und WebKit ohne automatische Wiederholungen. Die vier geänderten oder gezielt geprüften Browsersuiten gehören bereits zur GitHub-Prüfung für Pull Requests.
+- **Bestanden** · Neuinstallation, Lint, beide Produktionspfade und 1.732 Tests in 43 Dateien. Die Übersetzungskontrolle prüfte 236 Quelldateien und 1.967 englische Schlüssel. Je Sprache 17 Kapitel, 55 FAQ und 14 Tastenkürzel.
+- **Bestanden** · Je 133 Browserfälle in Chromium und WebKit ohne automatische Wiederholungen. Die vier geänderten oder gezielt geprüften Browsersuiten gehören bereits zur GitHub-Prüfung für Pull Requests.
 - **Bestanden** · Die Produktionsabhängigkeiten hatten bei der Paketprüfung keine Treffer. Beide Paketprüfungen bestanden die Schwelle „hoch“.
 - **Offen** · Vier moderate Meldungen in der Entwicklungskette von Workbox, `glob` und `minimatch`. Die automatische Korrektur würde das PWA-Plug-in inkompatibel wechseln. Die Abhängigkeiten blieben unverändert.
 - **Offen** · Praktische Lesbarkeit am Fernseher und Beamer aus Sitzabstand, hörbare Ausgabe über echte Lautsprecher und Verbindungswechsel mit physischen Geräten benötigen [Geräteproben vor Ort](superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md#geräteproben-mit-gesondertem-nachweis). Der dreistündige Lauf gehört zur gesonderten Etappe 7.22.0.

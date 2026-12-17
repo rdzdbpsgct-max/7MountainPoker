@@ -306,7 +306,7 @@ L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe bei mehrere
 
 ### Call the Clock
 
-Taste C startet einen Shot-Clock-Countdown (Standard: 60 Sekunden, konfigurierbar 10–300s). In den letzten 10 Sekunden ertönen Spannungs-Beeps. Dauer einstellbar in den Einstellungen.
+Drücke C oder wähle „Uhr ansagen“. Die Entscheidungsfrist beträgt standardmäßig 30 Sekunden. In den Einstellungen kannst du 10 bis 300 Sekunden wählen. In den letzten zehn Sekunden hörst du je nach Einstellung Ansagen oder Signaltöne. Nach dem Wiederverbinden zeigt der TV die verbleibende Zeit.
 
 ### Pausen-Steuerung
 

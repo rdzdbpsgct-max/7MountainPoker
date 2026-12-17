@@ -194,45 +194,26 @@ function playWithHtmlAudio(files: string[], basePath: string, generation: number
       index++;
 
       let done = false;
-      const safeNext = () => {
+      const finish = (played: boolean) => {
         if (done) return;
         done = true;
-        if (safetyTimer) clearTimeout(safetyTimer);
+        clearTimeout(safetyTimer);
+        audio.onended = null;
+        audio.onerror = null;
+        if (!played) {
+          // A pending play() may otherwise start long after the countdown was cancelled.
+          audio.pause();
+          audio.removeAttribute('src');
+        }
         if (generation !== playbackGeneration) return resolve();
         currentHtmlAudio = null;
-        anyPlayed = true;
+        anyPlayed ||= played;
         playNext();
       };
-
-      audio.onended = safeNext;
-
-      audio.onerror = () => {
-        if (done) return;
-        done = true;
-        if (safetyTimer) clearTimeout(safetyTimer);
-        if (generation !== playbackGeneration) return resolve();
-        currentHtmlAudio = null;
-        console.warn('[audioPlayer] HTMLAudioElement skipping failed file:', files[index - 1]);
-        playNext(); // Continue with remaining files instead of aborting
-      };
-
-      // Safety timeout: if onended never fires, force next after 15s
-      const safetyTimer = setTimeout(() => {
-        if (!done) {
-          console.warn('[audioPlayer] HTMLAudioElement onended timeout, forcing next:', files[index - 1]);
-          safeNext();
-        }
-      }, 15_000);
-
-      audio.play().catch(() => {
-        if (done) return;
-        done = true;
-        if (safetyTimer) clearTimeout(safetyTimer);
-        if (generation !== playbackGeneration) return resolve();
-        currentHtmlAudio = null;
-        console.warn('[audioPlayer] HTMLAudioElement play() rejected, skipping:', files[index - 1]);
-        playNext(); // Continue with remaining files
-      });
+      const safetyTimer = setTimeout(() => finish(false), 15_000);
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      audio.play().catch(() => finish(false));
     }
 
     playNext();
@@ -314,7 +295,7 @@ export function cancelAudioPlayback(): void {
   if (currentHtmlAudio) {
     try {
       currentHtmlAudio.pause();
-      currentHtmlAudio.currentTime = 0;
+      currentHtmlAudio.removeAttribute('src');
     } catch {
       // already stopped
     }

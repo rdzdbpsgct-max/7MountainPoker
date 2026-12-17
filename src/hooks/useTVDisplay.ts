@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useLayoutEffect } from 'react';
-import type { DisplayStatePayload } from '../domain/displayChannel';
-import { createDisplayChannel, sendDisplayMessage, withDisplayContract, isDisplayMessage } from '../domain/displayChannel';
+import type { DisplayClock, DisplayStatePayload } from '../domain/displayChannel';
+import { createDisplayChannel, sendDisplayMessage, displayClockMessage, withDisplayContract, isDisplayMessage } from '../domain/displayChannel';
 
 interface UseTVDisplayOptions {
   mode: string;
@@ -8,10 +8,7 @@ interface UseTVDisplayOptions {
   remainingSeconds: number;
   timerStatus: DisplayStatePayload['timerState']['status'];
   currentLevelIndex: number;
-  showCallTheClock: boolean;
-  callTheClockSeconds: number;
-  soundEnabled: boolean;
-  voiceEnabled: boolean;
+  decisionClock: DisplayClock | null;
 }
 
 export function useTVDisplay({
@@ -20,14 +17,13 @@ export function useTVDisplay({
   remainingSeconds,
   timerStatus,
   currentLevelIndex,
-  showCallTheClock,
-  callTheClockSeconds,
-  soundEnabled,
-  voiceEnabled,
+  decisionClock,
 }: UseTVDisplayOptions) {
   const [tvWindowActive, setTvWindowActive] = useState(false);
   const tvWindowRef = useRef<Window | null>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
+  const clockRef = useRef(decisionClock);
+  useLayoutEffect(() => { clockRef.current = decisionClock; }, [decisionClock]);
   const buildPayloadRef = useRef(buildFullStatePayload);
   useLayoutEffect(() => { buildPayloadRef.current = buildFullStatePayload; }, [buildFullStatePayload]);
 
@@ -47,6 +43,7 @@ export function useTVDisplay({
     channel.onmessage = (event: MessageEvent<unknown>) => {
       if (isDisplayMessage(event.data) && event.data.type === 'request-state') {
         sendDisplayMessage(channel, withDisplayContract({ type: 'full-state', payload: buildPayloadRef.current() }));
+        sendDisplayMessage(channel, displayClockMessage(clockRef.current));
       }
     };
 
@@ -98,19 +95,8 @@ export function useTVDisplay({
   // Sync Call the Clock state to TV window
   useEffect(() => {
     if (!channelRef.current || !tvWindowActive) return;
-    if (showCallTheClock) {
-      sendDisplayMessage(channelRef.current, withDisplayContract({
-        type: 'call-the-clock',
-        payload: {
-          durationSeconds: callTheClockSeconds,
-          soundEnabled,
-          voiceEnabled,
-        },
-      }));
-    } else {
-      sendDisplayMessage(channelRef.current, withDisplayContract({ type: 'call-the-clock-dismiss' }));
-    }
-  }, [showCallTheClock, tvWindowActive, callTheClockSeconds, soundEnabled, voiceEnabled]);
+    sendDisplayMessage(channelRef.current, displayClockMessage(decisionClock));
+  }, [decisionClock, tvWindowActive]);
 
   // Send full-state on significant changes
   useEffect(() => {

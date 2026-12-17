@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import type { DisplayStatePayload } from '../../domain/displayChannel';
 import { RemoteController, type ControllerStatus } from '../../domain/remote';
-import { applyDisplayTick, deserializeColorUpMap } from '../../domain/displayChannel';
+import { type DisplayClock, receiveDisplayClock, applyDisplayTick, deserializeColorUpMap } from '../../domain/displayChannel';
 import { sanitizeBranding } from '../../domain/branding';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
@@ -29,14 +29,11 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
   const [state, setState] = useState<DisplayStatePayload | null>(null);
 
   // Call the Clock overlay
-  const [ctcPayload, setCtcPayload] = useState<{
-    durationSeconds: number;
-    soundEnabled: boolean;
-    voiceEnabled: boolean;
-  } | null>(null);
+  const [ctcPayload, setCtcPayload] = useState<DisplayClock | null>(null);
 
   const controller = useRef<RemoteController | null>(null);
   useEffect(() => {
+    let levelCount = 0;
     let anchor: { seconds: number; receivedAt: number } | null = null;
     const client = new RemoteController(hostPeerId, {
       onStatusChange: setStatus,
@@ -45,6 +42,8 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
         switch (msg.type) {
           case 'full-state':
           case 'timer-tick': {
+            if (msg.type === 'full-state') levelCount = msg.payload.levels.length;
+            else if (msg.payload.currentLevelIndex >= levelCount) break;
             const clock = msg.type === 'full-state' ? msg.payload.timerState : msg.payload;
             anchor = clock.status === 'running' ? { seconds: clock.remainingSeconds, receivedAt: Date.now() } : null;
             if (msg.type === 'full-state') setState(msg.payload);
@@ -52,7 +51,7 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
             break;
           }
           case 'call-the-clock':
-            setCtcPayload(msg.payload);
+            setCtcPayload(receiveDisplayClock(msg.payload));
             break;
           case 'call-the-clock-dismiss':
             setCtcPayload(null);
@@ -248,9 +247,7 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
       {ctcPayload && (
         <Suspense fallback={null}>
           <CallTheClock
-            durationSeconds={ctcPayload.durationSeconds}
-            soundEnabled={ctcPayload.soundEnabled}
-            voiceEnabled={ctcPayload.voiceEnabled}
+            {...ctcPayload}
             onClose={() => setCtcPayload(null)}
           />
         </Suspense>

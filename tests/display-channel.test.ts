@@ -7,6 +7,7 @@
  */
 import {
   applyDisplayTick,
+  displayClockMessage,
   serializeColorUpMap,
   deserializeColorUpMap,
   createDisplayChannel,
@@ -224,6 +225,29 @@ describe('display message for cross-device', () => {
     expect(applyDisplayTick(snapshot, { ...tick, currentLevelIndex: 2 })).toBe(snapshot);
     expect(applyDisplayTick(snapshot, tick)?.timerState).toMatchObject(tick);
     expect(snapshot.timerState.remainingSeconds).toBe(7);
+  });
+
+  it('keeps desk and note fields out of short clock messages in both directions', () => {
+    const extra = { desk: { rows: ['PrivateBooking'] }, notes: 'PrivateDecision' };
+    for (const body of [
+      { type: 'timer-tick', payload: { remainingSeconds: 15, status: 'paused', currentLevelIndex: 0, ...extra } },
+      { type: 'call-the-clock', payload: { durationSeconds: 30, soundEnabled: true, voiceEnabled: true, ...extra } },
+    ] as const) {
+      const sent = withDisplayContract(body);
+      expect(isDisplayMessage({ ...sent, payload: body.payload })).toBe(false);
+      expect(JSON.stringify(sent)).not.toContain('Private');
+      expect(isDisplayMessage(sent)).toBe(true);
+    }
+  });
+
+  it('sends only the remaining decision time on approval and dismisses a stale or expired overlay', () => {
+    const clock = { endsAt: 32_000, durationSeconds: 30, soundEnabled: true, voiceEnabled: false };
+    const approved = displayClockMessage(clock, 14_500);
+    expect(isDisplayMessage(approved)).toBe(true);
+    expect(approved).toMatchObject({ type: 'call-the-clock', payload: { remainingSeconds: 17.5, durationSeconds: 30 } });
+    expect(JSON.stringify(approved)).not.toContain('endsAt');
+    expect(displayClockMessage(clock, 32_000).type).toBe('call-the-clock-dismiss');
+    expect(displayClockMessage(null, 14_500).type).toBe('call-the-clock-dismiss');
   });
 
   it('timer-tick message is valid DisplayMessage', () => {

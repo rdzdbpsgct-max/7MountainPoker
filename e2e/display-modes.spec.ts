@@ -154,6 +154,31 @@ test('TV reconnects to the current level, running and paused, without desk data'
   await check(paused, false);
 });
 
+test('TV reload restores just the remaining decision time and removes an expired clock', async ({ page }) => {
+  await page.clock.install();
+  await startTournamentFast(page);
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'TV-Fenster öffnen (T)' }).click();
+  const tv = await popup;
+  await expect(tv.getByTestId('display-root')).toBeVisible();
+  const countdown = (p: Page) => p.getByRole('dialog', { name: 'Call the Clock' }).locator('.tabular-nums');
+  await page.getByTitle('Uhr ansagen', { exact: true }).click();
+  await expect(countdown(page)).toBeVisible();
+  await expect(countdown(tv)).toBeVisible();
+  await page.clock.fastForward(12_000);
+  await expect.poll(async () => Number(await countdown(page).innerText())).toBeLessThanOrEqual(18);
+  await tv.reload();
+  await expect(countdown(tv)).toBeVisible();
+  await expect.poll(async () => Math.abs(Number(await countdown(page).innerText()) -
+    Number(await countdown(tv).innerText()))).toBeLessThanOrEqual(1);
+  await page.clock.fastForward(19_000);
+  await expect(countdown(page)).toHaveCount(0);
+  await expect(countdown(tv)).toHaveCount(0);
+  await tv.reload();
+  await expect(tv.getByTestId('display-root')).toBeVisible();
+  await expect(countdown(tv)).toHaveCount(0);
+});
+
 test('TV requests the current state again when the first request was lost', async ({ page }) => {
   await page.addInitScript(() => {
     const monitor = new BroadcastChannel('poker-timer-sync');
@@ -174,7 +199,7 @@ for (const width of [1280, 1920, 3840]) {
     const screen = page.getByTestId('display-root');
     const blinds = screen.getByText('500.000.000 / 1.000.000.000', { exact: true });
     const timer = screen.locator('.font-mono.font-bold.tabular-nums');
-    async function send(phase: 'seating' | 'highlights' | 'break' | 'players', layout = 'standard') {
+    async function send(phase: 'seating' | 'highlights' | 'break' | 'players' | 'chips', layout = 'standard') {
       await page.evaluate(({ phase, layout }) => {
         const name = 'Maximilian Alexander von Beispielhausen'.repeat(3);
         const players = Array.from({ length: 24 }, (_, i) => ({
@@ -199,8 +224,10 @@ for (const width of [1280, 1920, 3840]) {
               seatNumber: i + 1, playerId: String(8 * (paused && j < 2 ? 1 - j : j) + i),
             })),
           })),
+          chipConfig: { enabled: true, colorUpEnabled: false, colorUpSchedule: [],
+            denominations: [{ id: 'blue', label: 'ChipNord', color: '#0000ff', value: 500 }] },
           leagueName: name, displayLayout: layout, branding: { burnInShift: false },
-          displayScreens: [{ id: phase === 'highlights' || phase === 'players' ? phase : 'seating', enabled: true }],
+          displayScreens: [{ id: phase === 'break' ? 'seating' : phase, enabled: true }],
           highlights: phase === 'highlights' ? ['wins', 'bestWins', 'mostKOs'].map(metric =>
             ({ metric, value: 17, others: 2, name })) : undefined,
         } });
@@ -244,6 +271,8 @@ for (const width of [1280, 1920, 3840]) {
     await expect(page.getByTestId('season-highlights')).toBeVisible();
     await capture('highlights');
     await expect(page.getByTestId('season-highlights').locator('dd').last()).toBeInViewport({ ratio: 0.99 });
+    await send('chips');
+    await expect(screen.getByText('ChipNord', { exact: true })).toBeVisible();
     await send('break');
     await expect(timer).toHaveText('04:58');
     await expect(screen.getByText(/^Nord /).locator('../..')).toContainText('9. Maximilian');
@@ -257,6 +286,28 @@ for (const width of [1280, 1920, 3840]) {
       if (layout !== 'timer-only') await expect(screen.getByText(/^16\. Maximilian/)).toBeInViewport({ ratio: 0.99 });
       await capture(layout);
       await fits();
+    }
+
+    // Rotate the same display. A visible clock alone does not guarantee that the last row fits.
+    if (width === 1280) {
+      await send('players');
+      await expect(page.getByTestId('tv-page')).toHaveText('Seite 2 von 2');
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.getByTestId('tv-page')).toHaveText('Seite 1 von 2');
+      for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(viewport);
+        await send('players');
+        const people = screen.getByRole('listitem');
+        await expect(people).toHaveCount(6);
+        await expect(people.last()).toContainText('6. Maximilian');
+        await expect.soft(people.last()).toBeInViewport({ ratio: 0.99 });
+        await expect(timer).toBeInViewport({ ratio: 0.99 });
+        await expect(blinds).toBeInViewport({ ratio: 0.99 });
+        await send('seating');
+        await expect(page.getByTestId('tv-page')).toHaveText('Seite 1 von 3');
+        await expect.soft(screen.getByText(/^8\. Maximilian/)).toBeInViewport({ ratio: 0.99 });
+        await expect(page.getByRole('button', { name: 'Nächste TV-Seite' })).toBeInViewport({ ratio: 0.99 });
+      }
     }
   });
 }

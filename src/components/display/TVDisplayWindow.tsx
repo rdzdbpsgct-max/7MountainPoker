@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import type { DisplayStatePayload, DisplayMessage } from '../../domain/displayChannel';
-import { applyDisplayTick, createDisplayChannel, deserializeColorUpMap, isDisplayMessage, sendDisplayMessage, withDisplayContract } from '../../domain/displayChannel';
+import { type DisplayClock, receiveDisplayClock, applyDisplayTick, createDisplayChannel, deserializeColorUpMap, isDisplayMessage, sendDisplayMessage, withDisplayContract } from '../../domain/displayChannel';
 import { sanitizeBranding } from '../../domain/branding';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
@@ -23,11 +23,7 @@ export function TVDisplayWindow() {
   const [state, setState] = useState<DisplayStatePayload | null>(null);
 
   // Call the Clock overlay
-  const [ctcPayload, setCtcPayload] = useState<{
-    durationSeconds: number;
-    soundEnabled: boolean;
-    voiceEnabled: boolean;
-  } | null>(null);
+  const [ctcPayload, setCtcPayload] = useState<DisplayClock | null>(null);
 
   // Connect to BroadcastChannel on mount
   useEffect(() => {
@@ -52,7 +48,7 @@ export function TVDisplayWindow() {
           setState(previous => applyDisplayTick(previous, msg.payload));
           break;
         case 'call-the-clock':
-          setCtcPayload(msg.payload);
+          setCtcPayload(receiveDisplayClock(msg.payload));
           break;
         case 'call-the-clock-dismiss':
           setCtcPayload(null);
@@ -143,9 +139,7 @@ export function TVDisplayWindow() {
       {ctcPayload && (
         <Suspense fallback={null}>
           <CallTheClock
-            durationSeconds={ctcPayload.durationSeconds}
-            soundEnabled={ctcPayload.soundEnabled}
-            voiceEnabled={ctcPayload.voiceEnabled}
+            {...ctcPayload}
             onClose={() => setCtcPayload(null)}
           />
         </Suspense>

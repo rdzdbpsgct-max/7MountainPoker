@@ -426,7 +426,7 @@ describe('useDisplayBridge', () => {
       handForHandActive: false,
       showDealerBadges: true,
       sidePotData: null,
-      showCallTheClock: false,
+      decisionClock: null,
       remoteHostRef: hostRef,
       remoteHostStatus: null,
     };

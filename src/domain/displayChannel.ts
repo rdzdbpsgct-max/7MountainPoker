@@ -80,13 +80,34 @@ export function applyDisplayTick(state: DisplayStatePayload | null, tick: Displa
   const previous = state.timerState;
   if (previous.status === tick.status && previous.currentLevelIndex === tick.currentLevelIndex
     && previous.remainingSeconds === tick.remainingSeconds) return state;
-  return { ...state, timerState: { ...previous, ...tick } };
+  const { remainingSeconds, currentLevelIndex, status } = tick;
+  return { ...state, timerState: { ...previous, remainingSeconds, currentLevelIndex, status } };
+}
+
+interface ClockPayload {
+  durationSeconds: number;
+  remainingSeconds?: number | undefined;
+  soundEnabled: boolean;
+  voiceEnabled: boolean;
+}
+export type DisplayClock = Omit<ClockPayload, 'remainingSeconds'> & { endsAt: number };
+
+export function displayClockMessage(clock: DisplayClock | null, now = Date.now()): DisplayMessage {
+  if (!clock || clock.endsAt <= now) return withDisplayContract({ type: 'call-the-clock-dismiss' });
+  const { durationSeconds, soundEnabled, voiceEnabled } = clock;
+  const remainingSeconds = Math.min(durationSeconds, (clock.endsAt - now) / 1000);
+  return withDisplayContract({ type: 'call-the-clock', payload: { durationSeconds, remainingSeconds, soundEnabled, voiceEnabled } });
+}
+
+// Transport a relative duration, as an external device may have a different system clock.
+export function receiveDisplayClock({ remainingSeconds, ...clock }: ClockPayload): DisplayClock {
+  return { ...clock, endsAt: Date.now() + (remainingSeconds ?? clock.durationSeconds) * 1000 };
 }
 
 type DisplayMessageBody =
   | { type: 'full-state'; payload: DisplayStatePayload }
   | { type: 'timer-tick'; payload: DisplayTick }
-  | { type: 'call-the-clock'; payload: { durationSeconds: number; soundEnabled: boolean; voiceEnabled: boolean } }
+  | { type: 'call-the-clock'; payload: ClockPayload }
   | { type: 'call-the-clock-dismiss' }
   | { type: 'request-state' }
   | { type: 'close' };
@@ -118,6 +139,12 @@ export function withDisplayContract(msg: DisplayMessageBody): DisplayMessage {
     if (!highlightsEnabled(snapshot.displayScreens)) delete snapshot.highlights;
     // Both transports use the same public JSON representation. Never mutate the checkpoint.
     msg = { type: 'full-state', payload: JSON.parse(JSON.stringify(snapshot, displayField)) };
+  } else if (msg.type === 'timer-tick') {
+    const { remainingSeconds, status, currentLevelIndex } = msg.payload;
+    msg = { type: 'timer-tick', payload: { remainingSeconds, status, currentLevelIndex } };
+  } else if (msg.type === 'call-the-clock') {
+    const { durationSeconds, remainingSeconds, soundEnabled, voiceEnabled } = msg.payload;
+    msg = { type: 'call-the-clock', payload: { durationSeconds, remainingSeconds, soundEnabled, voiceEnabled } };
   }
   return {
     ...msg,
@@ -166,10 +193,14 @@ export function isDisplayMessage(value: unknown): value is DisplayMessage {
     case 'full-state':
       return validFullState(value.payload);
     case 'timer-tick':
-      return clock(value.payload);
+      return clock(value.payload) && isRecord(value.payload)
+        && Object.keys(value.payload).every(k => ['status', 'remainingSeconds', 'currentLevelIndex'].includes(k));
     case 'call-the-clock':
       return isRecord(value.payload)
+        && Object.keys(value.payload).every(k => ['durationSeconds', 'remainingSeconds', 'soundEnabled', 'voiceEnabled'].includes(k))
         && nonnegative(value.payload.durationSeconds)
+        && (value.payload.remainingSeconds === undefined || (nonnegative(value.payload.remainingSeconds)
+          && Number(value.payload.remainingSeconds) <= Number(value.payload.durationSeconds)))
         && typeof value.payload.soundEnabled === 'boolean'
         && typeof value.payload.voiceEnabled === 'boolean';
     case 'call-the-clock-dismiss':

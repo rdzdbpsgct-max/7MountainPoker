@@ -306,7 +306,7 @@ Press L to announce the last hand or H for hand-for-hand play. With multiple tab
 
 ### Call the Clock
 
-Press C to start a shot clock countdown (default: 60 seconds, configurable 10–300s). Tension beeps play in the last 10 seconds. Duration adjustable in settings.
+Press C or select “Call the Clock”. The decision timer defaults to 30 seconds. Choose a duration from 10 to 300 seconds in settings. During the final ten seconds you hear a countdown or beeps depending on your settings. A reconnected display shows the time left.
 
 ### Break Controls
 

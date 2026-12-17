@@ -1,8 +1,10 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { ExtendedLeagueStanding, Player } from '../src/domain/types';
 import { LanguageProvider } from '../src/i18n';
 import { ThemeProvider } from '../src/theme';
+import { CrossDeviceDisplay } from '../src/components/display/CrossDeviceDisplay';
+import { withDisplayContract, type DisplayMessage } from '../src/domain/displayChannel';
 import { DisplayMode } from '../src/components/display/DisplayMode';
 import { PlayerManager } from '../src/components/PlayerManager';
 import { LeagueScreen } from '../src/components/display/LeagueScreen';
@@ -17,6 +19,48 @@ beforeAll(() => {
 });
 afterAll(() => {
   vi.unstubAllGlobals();
+});
+
+let deliver: (msg: DisplayMessage) => void;
+vi.mock('../src/domain/remote', async importOriginal => ({
+  ...await importOriginal<typeof import('../src/domain/remote')>(),
+  RemoteController: class {
+    constructor(_host: string, callbacks: { onDisplay: typeof deliver }) { deliver = callbacks.onDisplay; }
+    destroy() {}
+  },
+}));
+
+it('ignores a foreign level when interpolating a coupled TV clock', () => {
+  vi.useFakeTimers();
+  const view = wrap(<CrossDeviceDisplay hostPeerId="test" secret="local" />);
+  try {
+    const config = defaultConfig();
+    act(() => deliver(withDisplayContract({ type: 'full-state', payload: {
+      timerState: { remainingSeconds: 600, currentLevelIndex: 0, status: 'running', startedAt: null, remainingAtStart: null },
+      levels: [config.levels[0]!], tournamentName: 'Test', activePlayerCount: 0, totalPlayerCount: 0,
+      isBubble: false, isLastHand: false, isHandForHand: false, players: [], dealerIndex: 0, buyIn: 0,
+      payout: config.payout, rebuy: config.rebuy, addOn: config.addOn, bounty: config.bounty,
+      averageStack: 0, tournamentElapsed: 0, displayLayout: 'timer-only',
+    } })));
+    const clock = screen.getByTestId('tv-time');
+    expect(clock).toHaveTextContent('10:00');
+    for (const status of ['running', 'paused'] as const) {
+      act(() => deliver(withDisplayContract({ type: 'timer-tick', payload: {
+        remainingSeconds: 90, currentLevelIndex: 1, status,
+      } })));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(clock).toHaveTextContent(status === 'running' ? '09:59' : '09:58');
+    }
+    act(() => deliver(withDisplayContract({ type: 'timer-tick', payload: {
+      remainingSeconds: 659, currentLevelIndex: 0, status: 'paused',
+    } })));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(clock).toHaveTextContent('10:59');
+    expect(clock).toHaveAttribute('data-status', 'paused');
+  } finally {
+    view.unmount();
+    vi.useRealTimers();
+  }
 });
 
 describe('TV branding', () => {

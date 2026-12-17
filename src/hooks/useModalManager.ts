@@ -49,7 +49,8 @@ function computeInitialModal(): ModalKey | null {
  */
 export function useModalManager() {
   // Single mutex state for all modals
-  const [activeModal, setActiveModal] = useState<ModalKey | null>(computeInitialModal);
+  const [modal, setModal] = useState(() => ({ key: computeInitialModal(), openedAt: 0 }));
+  const activeModal = modal.key;
 
   // Panel visibility (default: visible) — NOT modals, kept as separate state
   const [showPlayerPanel, setShowPlayerPanel] = useState(true);
@@ -76,28 +77,20 @@ export function useModalManager() {
 
   // Close any open modal
   const closeAllModals = useCallback(() => {
-    setActiveModal(null);
+    setModal({ key: null, openedAt: 0 });
   }, []);
 
   // Factory for creating a setter that's compatible with React's Dispatch<SetStateAction<boolean>>
   // Supports: setter(true), setter(false), setter(prev => !prev)
   const makeModalSetter = useCallback((key: ModalKey): ModalSetter => {
     return (value: boolean | ((prev: boolean) => boolean)) => {
-      if (typeof value === 'function') {
-        // Updater function pattern: e.g. setShowCallTheClock((v) => !v)
-        setActiveModal((current) => {
-          const currentlyOpen = current === key;
-          const next = value(currentlyOpen);
-          return next ? key : (currentlyOpen ? null : current);
-        });
-      } else {
-        // Direct value pattern: e.g. setShowTemplates(true) or setShowTemplates(false)
-        setActiveModal((current) => {
-          if (value) return key;
-          // Only close if this modal is currently active
-          return current === key ? null : current;
-        });
-      }
+      const openedAt = Date.now();
+      setModal(current => {
+        const open = current.key === key;
+        const next = typeof value === 'function' ? value(open) : value;
+        if (next === open) return current;
+        return next ? { key, openedAt } : { key: null, openedAt: 0 };
+      });
     };
   }, []);
 
@@ -156,6 +149,7 @@ export function useModalManager() {
     showCustomAudio,
     setShowCustomAudio,
     showCallTheClock,
+    callTheClockStartedAt: showCallTheClock ? modal.openedAt : null,
     setShowCallTheClock,
     showHelp,
     setShowHelp,
