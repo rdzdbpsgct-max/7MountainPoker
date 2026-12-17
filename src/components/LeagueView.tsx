@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, lazy, Suspense } from 'react';
 import type { League, ExtendedLeagueStanding, LeagueCorrection, GameDay, Currency } from '../domain/types';
-import { CURRENCY_SYMBOLS } from '../domain/types';
+import { CURRENCY_SYMBOLS, parseCurrency } from '../domain/types';
+import { StatsCurrency } from './StatsCurrency';
 import { showToast } from '../domain/toast';
 import {
   loadLeagues,
@@ -10,6 +11,7 @@ import {
   loadGameDaysForSeason,
   computeExtendedStandings,
   getActiveSeason,
+  seasonLabel,
   computeHeadToHeadMatrix,
   getLeaguePlayerNames,
 } from '../domain/logic';
@@ -84,16 +86,16 @@ export function LeagueView({ onStartTournament }: Props) {
     return loadGameDaysForLeague(selectedLeagueId);
   }, [selectedLeagueId, refreshKey, seasonFilter]);
 
+  const [chosenCurrency, setChosenCurrency] = useState<Currency>();
+  const currencies = useMemo(() => [...new Set(gameDays.map(day => parseCurrency(day.currency)))], [gameDays]);
+  const currency = chosenCurrency && currencies.includes(chosenCurrency) ? chosenCurrency : currencies[0] ?? 'EUR';
+  const currencySymbol = CURRENCY_SYMBOLS[currency];
+  const financeDays = useMemo(() => gameDays.filter(day => parseCurrency(day.currency) === currency), [gameDays, currency]);
+
   const standings: ExtendedLeagueStanding[] = useMemo(() => {
     if (!selectedLeague) return [];
-    return computeExtendedStandings(selectedLeague, gameDays);
-  }, [selectedLeague, gameDays]);
-
-  const currencySymbol = useMemo(() => {
-    const currencies = gameDays.map(gd => gd.currency).filter(Boolean) as Currency[];
-    if (currencies.length === 0) return '€';
-    return CURRENCY_SYMBOLS[currencies[0]!] ?? '€';
-  }, [gameDays]);
+    return computeExtendedStandings(selectedLeague, gameDays, { financeCurrency: currency });
+  }, [selectedLeague, gameDays, currency]);
 
   const activeSeason = useMemo(
     () => selectedLeague ? getActiveSeason(selectedLeague) : undefined,
@@ -221,7 +223,7 @@ export function LeagueView({ onStartTournament }: Props) {
                 >
                   <option value="all">{t('league.settings.allSeasons')}</option>
                   {selectedLeague.seasons.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
+                    <option key={s.id} value={s.id}>{seasonLabel(selectedLeague.seasons!, s.id)}</option>
                   ))}
                 </select>
               )}
@@ -353,6 +355,13 @@ export function LeagueView({ onStartTournament }: Props) {
               ))}
             </div>
 
+            {currencies.length > 1 && (activeTab === 'standings' || activeTab === 'finances' || activeTab === 'charts') && (
+              <div className="space-y-1">
+                <StatsCurrency options={currencies} currency={currency} onChange={setChosenCurrency} />
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('comparison.money')}</p>
+              </div>
+            )}
+
             {/* Dashboard Stats */}
             {standings.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -405,12 +414,11 @@ export function LeagueView({ onStartTournament }: Props) {
                     setEditingGameDay(gameDay);
                     setShowGameDayEditor(true);
                   }}
-                  currencySymbol={currencySymbol}
                 />
               )}
               {activeTab === 'finances' && (
                 <LeagueFinances
-                  gameDays={gameDays}
+                  gameDays={financeDays}
                   standings={standings}
                   currencySymbol={currencySymbol}
                 />
@@ -420,6 +428,7 @@ export function LeagueView({ onStartTournament }: Props) {
               )}
               {activeTab === 'charts' && (
                 <LeagueCharts
+                  currency={currency}
                   standings={standings}
                   gameDays={gameDays}
                   currencySymbol={currencySymbol}
@@ -453,7 +462,7 @@ export function LeagueView({ onStartTournament }: Props) {
               setEditingGameDay(undefined);
               refreshData();
             }}
-            currencySymbol={currencySymbol}
+            currency={editingGameDay ? parseCurrency(editingGameDay.currency) : currency}
           />
         </Suspense></SectionErrorBoundary>
       )}

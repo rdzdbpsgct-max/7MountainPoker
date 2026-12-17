@@ -121,3 +121,28 @@ describe('public views', () => {
     expect(text).not.toMatch(/deal|KO|Spieler|Private/);
   });
 });
+
+
+describe('personal record dates', () => {
+  it('keeps the first equal best and the day a streak reached its record, skipping absences', () => {
+    const first = day(1, 'Bo', 'Al');
+    const win = { ...day(2, 'Al', 'Bo'), label: 'First win' };
+    const again = day(4, ' AL ', 'Bo');
+    first.participants[1]!.knockouts = 2;
+    again.participants[0]!.knockouts = 2;
+    const profile = careerProfile([again, first, day(5, 'Bo', 'Al'), day(3, 'Cy', 'Bo'), win], 'al');
+    expect(profile.bestDays).toMatchObject({
+      bestPlace: { id: '2', label: 'First win', date: '2026-03-02' },
+      bestWins: { id: '4', date: '2026-03-04' },
+      mostKOs: { id: '1' },
+    });
+    expect(profile.totals.bestWins).toBe(2);
+  });
+
+  it('does not assign a win or knockout record to a day with neither', () => {
+    const { bestDays } = careerProfile([day(1, 'Bo', 'Al')], 'Al');
+    expect(bestDays.bestPlace?.id).toBe('1');
+    expect(bestDays.bestWins).toBeUndefined();
+    expect(bestDays.mostKOs).toBeUndefined();
+  });
+});

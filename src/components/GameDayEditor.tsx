@@ -1,6 +1,6 @@
 import { TableScroller } from './TableScroller';
 import { useState, useCallback, useMemo } from 'react';
-import type { League, GameDay, GameDayParticipant, RegisteredPlayer } from '../domain/types';
+import { CURRENCY_SYMBOLS, type Currency, type League, type GameDay, type GameDayParticipant, type RegisteredPlayer } from '../domain/types';
 import { saveGameDay, loadGameDaysForLeague, loadPlayerDatabase, normalizePlayerName } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -10,7 +10,7 @@ interface Props {
   editingGameDay?: GameDay | undefined;
   onClose: () => void;
   onSaved: () => void;
-  currencySymbol: string;
+  currency: Currency;
 }
 
 interface EditableParticipant {
@@ -24,7 +24,8 @@ interface EditableParticipant {
   isGuest: boolean;
 }
 
-export function GameDayEditor({ league, editingGameDay, onClose, onSaved, currencySymbol }: Props) {
+export function GameDayEditor({ league, editingGameDay, onClose, onSaved, currency }: Props) {
+  const currencySymbol = CURRENCY_SYMBOLS[currency];
   const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
 
@@ -45,7 +46,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
     editingGameDay?.participants[0]?.buyIn ?? league.defaultConfig?.buyIn ?? 10,
   );
 
-  const [participants, setParticipants] = useState<EditableParticipant[]>(() => {
+  const [originalRows] = useState<EditableParticipant[]>(() => {
     if (editingGameDay) {
       return editingGameDay.participants.map((p, i) => ({
         id: `p_${i}`,
@@ -61,6 +62,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
     return [];
   });
 
+  const [participants, setParticipants] = useState(originalRows);
   const [newPlayerName, setNewPlayerName] = useState('');
 
   const handleAddPlayer = useCallback(() => {
@@ -144,6 +146,14 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
   const handleSave = useCallback(() => {
     if (participants.length < 2) return;
 
+    const metadata = { date, label: label || undefined, notes: notes || undefined, venue: venue || undefined };
+    // Editing a label or date must not recalculate a past result under today's rules.
+    if (editingGameDay && participants === originalRows) {
+      saveGameDay({ ...editingGameDay, ...metadata });
+      onSaved();
+      return;
+    }
+
     const gdParticipants: GameDayParticipant[] = participants.map((p) => {
       const registeredPlayerId = playerIdMap.get(normalizePlayerName(p.name));
       return {
@@ -163,21 +173,19 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
     const gameDay: GameDay = {
       id: editingGameDay?.id ?? `gd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       leagueId: league.id,
-      seasonId: league.activeSeasonId,
-      date,
-      label: label || undefined,
+      seasonId: editingGameDay ? editingGameDay.seasonId : league.activeSeasonId,
+      currency: editingGameDay ? editingGameDay.currency : currency,
+      ...metadata,
       tournamentResultId: editingGameDay?.tournamentResultId,
       participants: gdParticipants,
       totalPrizePool: totalPayouts,
       totalBuyIns,
       cashBalance: totalBuyIns - totalPayouts,
-      notes: notes || undefined,
-      venue: venue || undefined,
     };
 
     saveGameDay(gameDay);
     onSaved();
-  }, [participants, pointMap, playerIdMap, editingGameDay, league, date, label, totalPayouts, totalBuyIns, notes, venue, onSaved]);
+  }, [participants, originalRows, pointMap, playerIdMap, editingGameDay, league, currency, date, label, totalPayouts, totalBuyIns, notes, venue, onSaved]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">

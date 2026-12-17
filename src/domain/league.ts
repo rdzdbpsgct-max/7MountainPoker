@@ -1,4 +1,7 @@
+import { parseCurrency, type Currency } from './types';
 import { moneyDigits } from './format';
+import { normalizePlayerName } from './helpers';
+import { careerProfile } from './career';
 import type {
   GameDay,
   GameDayParticipant,
@@ -53,13 +56,7 @@ export function validatePointSystem(ps: PointSystem | undefined | null): PointSy
   return { entries: deduped };
 }
 
-// ---------------------------------------------------------------------------
-// Player Name Normalization
-// ---------------------------------------------------------------------------
-
-export function normalizePlayerName(name: string): string {
-  return name.toLowerCase().trim();
-}
+export { normalizePlayerName } from './helpers';
 
 /**
  * Compute participant cost from recorded payout/netBalance when available.
@@ -386,6 +383,11 @@ export function computeEloRatings(
 // Weighted Points
 // ---------------------------------------------------------------------------
 
+// A removed place is worth zero under the current rules. Stored scores belong to history.
+function pointsForPlace(pointMap: ReadonlyMap<number, number>, player: GameDayParticipant) {
+  return pointMap.get(player.place) ?? 0;
+}
+
 /**
  * Compute weighted points where more recent tournaments are worth more.
  * weight = decayFactor^(totalGameDays - 1 - index) where index 0 = oldest.
@@ -395,7 +397,7 @@ export function computeWeightedPoints(
   pointSystem: PointSystem,
   decayFactor: number = 0.9,
 ): Map<string, number> {
-  const entries = pointSystem?.entries ?? [];
+  const { entries } = validatePointSystem(pointSystem);
   const pointMap = new Map(entries.map((e) => [e.place, e.points]));
   const sorted = [...gameDays].sort((a, b) => a.date.localeCompare(b.date));
   const total = sorted.length;
@@ -405,7 +407,7 @@ export function computeWeightedPoints(
     const weight = Math.pow(decayFactor, total - 1 - i);
     for (const p of sorted[i]!.participants) {
       const key = normalizePlayerName(p.name);
-      const pts = pointMap.get(p.place) ?? p.points;
+      const pts = pointsForPlace(pointMap, p);
       result.set(key, (result.get(key) ?? 0) + pts * weight);
     }
   }
@@ -423,9 +425,22 @@ export function computeWeightedPoints(
  */
 export function computeExtendedStandings(
   league: League,
-  gameDays: GameDay[],
-  options?: { excludeGuests?: boolean },
+  sourceDays: GameDay[],
+  options?: { excludeGuests?: boolean; omitFinances?: boolean | undefined; financeCurrency?: Currency | undefined },
 ): ExtendedLeagueStanding[] {
+  // A legacy import can repeat a name. Use the same first appearance as careerProfile,
+  // including when ranking via ELO, weighted points or a head-to-head tiebreaker.
+  const gameDays = sourceDays.map(day => {
+    const seen = new Set<string>();
+    const participants = day.participants.filter(player => {
+      const key = normalizePlayerName(player.name);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return participants.length === day.participants.length ? day : { ...day, participants };
+  });
+  const currency = options?.financeCurrency ?? parseCurrency(gameDays[0]?.currency);
   const validated = validatePointSystem(league.pointSystem);
   const pointMap = new Map(validated.entries.map((e) => [e.place, e.points]));
   const map = new Map<string, ExtendedLeagueStanding>();
@@ -457,7 +472,7 @@ export function computeExtendedStandings(
         map.set(key, standing);
       }
       standing.tournaments++;
-      const gdPoints = pointMap.get(p.place) ?? p.points;
+      const gdPoints = pointsForPlace(pointMap, p);
       standing.points += gdPoints;
       const list = resultPoints.get(key) ?? [];
       list.push(gdPoints);
@@ -467,10 +482,11 @@ export function computeExtendedStandings(
       standing.avgPlace += p.place;
       if (p.place < standing.bestPlace) standing.bestPlace = p.place;
       standing.knockouts += p.knockouts ?? 0;
-      const cost = computeParticipantTotalCost(p);
-      standing.totalCost += cost;
-      standing.totalPayout += p.payout + (p.bountyEarned ?? 0);
-      standing.netBalance += p.netBalance;
+      if (!options?.omitFinances && parseCurrency(gd.currency) === currency) {
+        standing.totalCost += computeParticipantTotalCost(p);
+        standing.totalPayout += p.payout + (p.bountyEarned ?? 0);
+        standing.netBalance += p.netBalance;
+      }
     }
   }
 
@@ -719,6 +735,56 @@ export function getGameDaysInSeason(gameDays: GameDay[], seasonId: string): Game
   return gameDays.filter((gd) => gd.seasonId === seasonId);
 }
 
+// Repeated names and start dates are legal. Use the stable position in the saved list.
+export function seasonLabel(seasons: Season[], id: string): string {
+  const index = seasons.findIndex(s => s.id === id);
+  const name = seasons[index]?.name ?? '';
+  return seasons.some((season, i) => i !== index && season.name.trim().toLowerCase() === name.trim().toLowerCase())
+    ? name + ' (#' + (index + 1) + ')' : name;
+}
+
+/** The active season is on the right. Stable sorting preserves creation order on the same date. */
+export function defaultSeasonPair(league: League): [string, string] | null {
+  const seasons = [...(league.seasons ?? [])];
+  if (seasons.every(s => typeof s.startDate === 'string' && s.startDate)) {
+    seasons.sort((a, b) => a.startDate.localeCompare(b.startDate));
+  }
+  if (seasons.length < 2) return null;
+  const active = seasons.findIndex(s => s.id === league.activeSeasonId);
+  const current = active < 0 ? seasons.length - 1 : active;
+  return [seasons[current === 0 ? 1 : current - 1]!.id, seasons[current]!.id];
+}
+
+/** Standings use the league's current scoring rules. Records include every completed appearance. */
+export function playerSeasonSummary(league: League, days: GameDay[], seasonId: string, name: string) {
+  if (!league.seasons?.some(s => s.id === seasonId)) return null;
+  const completed = getGameDaysInSeason(days, seasonId).filter(day =>
+    day.leagueId === league.id && day.id !== LIVE_GAME_DAY_ID && day.participants.length > 0 &&
+    day.participants.every(p => Number.isInteger(p.place) && p.place > 0));
+  const key = normalizePlayerName(name);
+  const row = computeExtendedStandings(league, completed, { omitFinances: true })
+    .find(s => normalizePlayerName(s.name) === key);
+  if (!row) return null;
+
+  const { totals, bestDays } = careerProfile(completed, name);
+  let recordedPoints: number | null = 0;
+  let hasKOs = false;
+  for (const day of completed) {
+    const player = day.participants.find(p => normalizePlayerName(p.name) === key);
+    if (!player) continue;
+    if (!Number.isFinite(player.points)) recordedPoints = null;
+    else if (recordedPoints !== null) recordedPoints += player.points;
+    if (player.knockouts != null) hasKOs = true;
+  }
+  return {
+    rank: row.rank, points: row.points, recordedPoints, droppedPoints: row.droppedPoints ?? 0,
+    rescoredPoints: row.points + (row.droppedPoints ?? 0) - row.corrections,
+    corrections: row.corrections, eloRating: row.eloRating, weightedPoints: row.weightedPoints,
+    played: totals.played, wins: totals.wins, winRate: totals.wins / totals.played,
+    bestPlace: row.bestPlace, bestWins: totals.bestWins, mostKOs: hasKOs ? totals.mostKOs : null, bestDays,
+  };
+}
+
 export function createSeason(name: string): Season {
   return {
     id: `season_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -776,7 +842,7 @@ export function formatLeagueFinancesAsCSV(
 
 export interface LeaguePlayerStats {
   name: string;
-  pointsHistory: { gameDayId: string; date: string; points: number; cumulative: number }[];
+  pointsHistory: { gameDayId: string; date: string; points: number | null; cumulative: number | null }[];
   placeDistribution: Record<number, number>;
   streaks: { currentWin: number; bestWin: number; currentCash: number; bestCash: number };
   formLast5: ('W' | 'C' | 'X')[];
@@ -793,7 +859,7 @@ export function computeLeaguePlayerStats(
   const pointsHistory: LeaguePlayerStats['pointsHistory'] = [];
   const placeDistribution: Record<number, number> = {};
   const headToHead: Record<string, { wins: number; losses: number }> = Object.create(null);
-  let cumulative = 0;
+  let cumulative: number | null = 0;
   let currentWin = 0;
   let bestWin = 0;
   let currentCash = 0;
@@ -804,11 +870,12 @@ export function computeLeaguePlayerStats(
     const participant = gd.participants.find((p) => normalizePlayerName(p.name) === key);
     if (!participant) continue;
 
-    cumulative += participant.points;
+    const points = Number.isFinite(participant.points) ? participant.points : null;
+    cumulative = cumulative !== null && points !== null ? cumulative + points : null;
     pointsHistory.push({
       gameDayId: gd.id,
       date: gd.date,
-      points: participant.points,
+      points,
       cumulative,
     });
 

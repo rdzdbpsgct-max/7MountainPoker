@@ -12,6 +12,7 @@ import {
   computeWeightedPoints,
   computeHeadToHeadMatrix,
   computeExtendedStandings,
+  defaultSeasonPair, playerSeasonSummary, computeLeaguePlayerStats,
   validatePointSystem,
 } from '../src/domain/logic';
 
@@ -479,5 +480,152 @@ describe('validatePointSystem', () => {
     ] };
     const result = validatePointSystem(input);
     expect(result.entries).toEqual(input.entries);
+  });
+});
+
+
+describe('comparing two seasons of one league', () => {
+  const league = makeLeague({
+    seasons: [
+      { id: 'b', name: 'Spring', startDate: '2026-03-01' },
+      { id: 'c', name: 'Summer', startDate: '2026-06-01' },
+      { id: 'a', name: 'Winter', startDate: '2025-12-01', endDate: '2026-02-28' },
+    ],
+    activeSeasonId: 'b',
+  });
+  const result = (n: number, seasonId: string | undefined, names: string[], extra?: Partial<GameDay>) =>
+    makeGameDay('g' + n, '2026-0' + (seasonId === 'a' ? 1 : 3) + '-0' + n,
+      names.map((name, i) => makeParticipant(name, i + 1)), { seasonId, ...extra });
+  const games = [
+    result(1, 'a', ['Al', 'Cy']), result(2, 'a', ['Cy', ' AL ']),
+    result(3, 'b', ['Al', 'Bo']), result(4, 'b', ['Bo', 'De']),
+    result(5, 'b', ['Al', 'Bo']), result(6, 'b', ['Bo', 'Al']), result(7, 'b', ['Bo', 'Al']),
+    result(8, undefined, ['Al', 'Bo']), result(9, 'b', ['Al', 'Bo'], { id: 'gd_live' }),
+    result(8, 'a', ['Al', 'Bo'], { leagueId: 'other' }),
+  ];
+
+  it.each(['points', 'weightedPoints'] as const)('uses zero outside a shortened points scale for %s', rankingAlgorithm => {
+    const rules = { ...league, rankingAlgorithm, pointSystem: {
+      entries: [{ place: 1, points: 5 }, { place: 2, points: 3 }, { place: 3, points: 1 }],
+    } };
+    const people = ['Al', 'Bo', 'Cy', 'De'];
+    const previous = result(1, 'a', people);
+    const current = result(2, 'b', people);
+    current.participants.forEach((p, index) => { p.points = [5, 3, 1, 0][index]!; });
+    const data = [current, previous];
+    const a = playerSeasonSummary(rules, data, 'a', 'De');
+    expect(a).toMatchObject({ rank: 4, points: 0, recordedPoints: 4 });
+    expect(playerSeasonSummary(rules, data, 'b', 'De')).toMatchObject({ rank: 4, points: 0, recordedPoints: 0 });
+    if (rankingAlgorithm === 'weightedPoints') expect(a?.weightedPoints).toBe(0);
+    expect(previous.participants[3]!.points).toBe(4);
+  });
+
+  it('uses the first row for all sporting measures when a game repeats a normalized name', () => {
+    const rules = { ...league, rankingAlgorithm: 'weightedPoints' as const, pointSystem: {
+      entries: [{ place: 1, points: 5 }, { place: 2, points: 3 }, { place: 3, points: 1 }],
+    } };
+    const duplicate = makeGameDay('duplicate', '2026-03-01', [
+      makeParticipant('Al', 2, { points: 3 }), makeParticipant(' AL ', 1, { points: 5 }),
+      makeParticipant('Bo', 3, { points: 1 }),
+    ], { seasonId: 'b' });
+    const original = structuredClone(duplicate);
+    expect(playerSeasonSummary(rules, [duplicate], 'b', 'Al')).toMatchObject({
+      played: 1, wins: 0, bestPlace: 2, points: 3, recordedPoints: 3, weightedPoints: 3,
+    });
+    expect(computeExtendedStandings(rules, [duplicate])[0]).toMatchObject({ tournaments: 1, wins: 0, points: 3 });
+    expect(duplicate).toEqual(original);
+  });
+
+  it('does not present an incomplete total when a legacy appearance has no stored points', () => {
+    const one = result(1, 'a', ['Cy', 'Al']);
+    Reflect.deleteProperty(one.participants[1]!, 'points');
+    expect(computeLeaguePlayerStats('Al', [one, result(2, 'a', ['Al', 'Cy'])]).pointsHistory)
+      .toMatchObject([{ points: null, cumulative: null }, { points: 10, cumulative: null }]);
+  });
+
+  it('preselects the previous and active seasons by date without changing their order in storage', () => {
+    const original = structuredClone(league);
+    expect(defaultSeasonPair(league)).toEqual(['a', 'b']);
+    expect(defaultSeasonPair({ ...league, activeSeasonId: 'missing' })).toEqual(['b', 'c']);
+    expect(defaultSeasonPair({ ...league, activeSeasonId: 'a' })).toEqual(['b', 'a']);
+    expect(defaultSeasonPair(makeLeague())).toBeNull();
+    expect(defaultSeasonPair({ ...league, seasons: league.seasons!.slice(0, 1) })).toBeNull();
+    expect(league).toEqual(original);
+  });
+
+  it('uses creation order to resolve seasons with the same start date', () => {
+    expect(defaultSeasonPair({ ...league, activeSeasonId: undefined,
+      seasons: league.seasons!.map(s => ({ ...s, startDate: '2026-01-01' })) })).toEqual(['c', 'a']);
+  });
+
+  it('uses the saved order if a legacy season has no start date', () => {
+    const imported = JSON.parse(JSON.stringify(league));
+    delete imported.seasons[1].startDate;
+    expect(defaultSeasonPair({ ...imported, activeSeasonId: 'c' })).toEqual(['b', 'c']);
+  });
+
+  it('does not count a partially placed game or a live game as a completed appearance', () => {
+    const unfinished = makeGameDay('unfinished', '2026-03-01',
+      [makeParticipant('Bo', 0), makeParticipant('Al', 2)], { seasonId: 'b' });
+    expect(playerSeasonSummary(league, [unfinished, ...games], 'b', 'Al')?.played).toBe(4);
+  });
+
+  it('distinguishes an unrecorded KO count and an incomplete legacy score from a measured zero', () => {
+    const legacy = result(1, 'a', ['Cy', 'Al']);
+    Reflect.deleteProperty(legacy.participants[1]!, 'points');
+    expect(playerSeasonSummary(league, [legacy], 'a', 'Al')).toMatchObject({
+      points: 7, recordedPoints: null, mostKOs: null,
+    });
+    legacy.participants[1]!.place = 8;
+    expect(playerSeasonSummary(league, [legacy], 'a', 'Al')?.points).toBe(0);
+    legacy.participants[1]!.knockouts = 0;
+    expect(playerSeasonSummary(league, [legacy], 'a', 'Al')?.mostKOs).toBe(0);
+  });
+
+  it('counts wins per appearance, only from completed games assigned to this league and season', () => {
+    const original = structuredClone({ league, games });
+    expect(playerSeasonSummary(league, games, 'a', 'al')).toMatchObject({
+      rank: 1, points: 17, played: 2, wins: 1, winRate: 0.5, bestPlace: 1, bestWins: 1,
+    });
+    expect(playerSeasonSummary(league, games, 'b', ' al ')).toMatchObject({
+      rank: 2, points: 34, played: 4, wins: 2, winRate: 0.5, bestWins: 2,
+      bestDays: { bestWins: { id: 'g5' } },
+    });
+    expect({ league, games }).toEqual(original);
+  });
+
+  it('returns no invented statistics for an absent player, empty season or unknown season', () => {
+    expect(playerSeasonSummary(league, games, 'b', 'Cy')).toBeNull();
+    expect(playerSeasonSummary(league, games, 'c', 'Al')).toBeNull();
+    expect(playerSeasonSummary(league, [result(2, 'gone', ['Al'])], 'gone', 'Al')).toBeNull();
+  });
+
+  it('applies best results and corrections to table points only, and reports original game points', () => {
+    const rules = { ...league, countBestResults: 1, corrections: [
+      { id: 'bonus', date: '2026-04-04', points: 2, playerName: 'Al', reason: 'bonus' },
+    ] };
+    const previous = structuredClone(games);
+    previous[2]!.participants[0]!.points = 12;
+    previous[2]!.participants[0]!.knockouts = 3;
+    expect(playerSeasonSummary(rules, previous, 'b', 'Al')).toMatchObject({
+      rank: 1, points: 12, recordedPoints: 36, rescoredPoints: 34, droppedPoints: 24, corrections: 2, played: 4, wins: 2,
+      mostKOs: 3, bestDays: { mostKOs: { id: 'g3' } }, winRate: 0.5,
+    });
+  });
+
+  it('respects table tiebreakers and counts guest finishes and shared first places', () => {
+    const tied = makeGameDay('draw', '2026-03-01',
+      [makeParticipant('Bo', 1), makeParticipant('Al', 1, { isGuest: true })], { seasonId: 'b' });
+    const appearances = [tied, result(2, 'b', ['Bo', 'Al']), result(3, 'b', ['Al', 'Bo'])];
+    expect(playerSeasonSummary({ ...league, tiebreaker: { criteria: ['lastResult'] } }, appearances, 'b', 'Al'))
+      .toMatchObject({ rank: 1, played: 3, wins: 2, points: 27 });
+  });
+
+  it('keeps the ranking score distinct from ordinary points when newer rounds count more', () => {
+    const weighted = { ...league, rankingAlgorithm: 'weightedPoints' as const, weightedPointsConfig: { decayFactor: 0.5 } };
+    expect(playerSeasonSummary(weighted, games, 'a', 'Al'))
+      .toMatchObject({ rank: 2, points: 17, weightedPoints: 12 });
+    expect(playerSeasonSummary({ ...league, rankingAlgorithm: 'elo' }, games, 'a', 'Al')?.eloRating)
+      .toBeLessThan(1200);
   });
 });

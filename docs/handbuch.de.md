@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.19.0 · Handbuch
+# 7Mountain Poker 7.20.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -148,7 +148,7 @@ Wähle im Rückblick das Jahr für Siege und Knockouts. Die Meisterhistorie ber�
 
 ## 🏅 Spielerprofile, Rekorde und Rückblick
 
-Vergleiche zwei Spieler, zeige Saisonhighlights auf dem TV und teile den Abend per WhatsApp.
+Vergleiche Spieler oder zwei Saisons, zeige Saisonhighlights auf dem TV und teile den Abend per WhatsApp.
 
 ### 1. Ein Profil öffnen
 
@@ -158,11 +158,19 @@ Vergleiche zwei Spieler, zeige Saisonhighlights auf dem TV und teile den Abend p
 
 Die letzten zehn Plätze beginnen mit dem neuesten. Klappe den Karriereverlauf auf, um Datum, Feldgröße und K. o. zu sehen. Wähle im direkten Duell einen Gegner. Spielen Lea und Tom dreimal gemeinsam und landet Lea zweimal vor Tom und einmal hinter ihm, steht es aus Leas Sicht 2 zu 1. Gleiche Plätze und erfasste direkte K. o. siehst du getrennt.
 
-### 3. Rekorde vergleichen und auf dem TV zeigen
+### 3. Zwei Saisons vergleichen
+
+Öffne Ligen → Tabelle, tippe auf einen Namen und wähle Saisonvergleich. Dafür braucht die Liga mindestens zwei Saisons. Fehlt der Name in der aktuellen Tabelle, wähle zuerst Alle Saisons. Links steht in der Regel die vorherige Saison, rechts die aktive. Ohne aktive Saison siehst du die beiden jüngsten. Wählst du auf einer Seite die Saison der anderen, tauschen die Spalten. Bei gleichem Namen unterscheidet eine Nummer die Saisons. Die aktive Saison und der Tabellenfilter bleiben unverändert.
+
+### 4. Punkte und Bestleistungen lesen
+
+Für Rang und Punkte gelten die aktuellen Ligaregeln. Die Differenz ist Saison B minus Saison A. Erfasste Punkte zeigen die ursprüngliche Summe der Spieltage. Bei einer geänderten Skala können aus 36 erfassten Punkten zunächst 34 werden. Nach 14 gestrichenen Punkten bleiben 20. Plätze außerhalb der heutigen Skala zählen mit null Punkten. Korrekturen der Liga gelten für jede Saison mit Teilnahme. Für die Siegquote zählt jede Teilnahme, auch als Gast oder mit Streichergebnis. Unter Bestleistungen stehen Spieltag und Datum. Bei Gleichstand zählt das erste Erreichen, bei einer Serie der letzte Sieg im Lauf. Ausgelassene Runden unterbrechen die Serie nicht. Ein Strich bei K. o. bedeutet, dass Angaben fehlen.
+
+### 5. Rekorde vergleichen und auf dem TV zeigen
 
 Öffne Rekorde in der Ligatabelle und wechsle zwischen gewählter Saison und gesamter Liga. Bei Gleichstand siehst du alle Namen. Starte ein Ligaturnier. Aktiviere unter Einstellungen → TV / Display die Saisonhighlights und öffne die TV-Anzeige mit Zusatzansichten. Sie zeigt bis zu drei Rekorde abgeschlossener Spieltage der aktiven Saison. Ohne aktive Saison zählt die gesamte Liga. Bei Gleichstand erscheint ein Name mit der Anzahl weiterer Rekordhalter.
 
-### 4. Den Abend teilen
+### 6. Den Abend teilen
 
 Öffne nach dem Speichern im Ergebnis oder in der Turnier-Historie den Rückblick zum Teilen. Prüfe Turniername, Datum, Teilnehmerzahl, Dauer, Podium und gegebenenfalls K. o. und Deal. Wähle im Teilen-Menü WhatsApp und den Chat. Fehlt das Menü, kopiere den Text und füge ihn selbst ein. Beträge, Notizen und Kassenbuch bleiben aus dem Text heraus.
 
@@ -484,6 +492,10 @@ Für eine Jahresliga mit monatlichen Turnieren: Liga anlegen, unter ⚙️ eine 
 
 Drei Ranking-Modi: Standard-Punkte, ELO-Rating (mit konfigurierbarem K-Faktor) und gewichtete Punkte mit Decay (neuere Turniere zählen mehr). Head-to-Head-Matrix als NxN-Heatmap verfügbar.
 
+### Geldbeträge je Währung prüfen
+
+Bei mehreren Währungen wählst du für Tabelle, Finanzen und Diagramme die Währung der Auswertung. Nur Geldbeträge wechseln. Rang, Siege und Teilnahmen beziehen sich weiterhin auf alle ausgewählten Spieltage. Alte Spieltage ohne Währungsangabe zählen als Euro. Unter Spieltage steht jede Runde in ihrer eigenen Währung. Wenn du nur Datum, Bezeichnung, Ort oder Notizen änderst, bleiben die erfassten Ergebnisse erhalten.
+
 ### Spieltag-Editor
 
 Spieltage können auch manuell angelegt werden (ohne Turnier-Timer). Spieler-Autocomplete, individuelle Buy-Ins, Gastspieler-Flag, Punkt-Korrekturen mit Begründung.
@@ -703,6 +715,10 @@ Nach Turnierende: "Text kopieren" für WhatsApp, "CSV" für Tabellenkalkulation,
 ### Wie funktioniert die Liga?
 
 Klicke im Liga-Modus auf "+ Neue Liga". Im Erstellungs-Modal konfigurierst du Name, Punktesystem (Plätze 1–N frei einstellbar, Vorlagen: Standard/Einfach/Top 10) und Ranking-Algorithmus. Verknüpfe dann Turniere mit der Liga — Spieltage werden automatisch oder manuell angelegt. Die Tabelle zeigt Punkte, Finanzen, Statistiken und Head-to-Head-Vergleiche. Einstellungen (Tiebreaker, Saisons, ELO-Konfiguration) sind jederzeit über ⚙️ erreichbar.
+
+### Warum fehlt im Saisonvergleich eine Punktedifferenz?
+
+Die App vergleicht nur abgeschlossene Spieltage, die einer ausgewählten Saison zugeordnet sind. Ohne Teilnahme steht dort „Nicht teilgenommen“. Rang und Differenz entfallen. Spieltage ohne Saisonkennung findest du weiterhin unter Alle Saisons. Ein Sieg bei zwei Teilnahmen und zwei Siege bei vier Teilnahmen ergeben jeweils 50 % Siegquote.
 
 ### Sehe ich die Liga-Tabelle schon während des Turniers?
 

@@ -161,6 +161,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
       for (const gd of sortedGDs) {
         const p = gd.participants.find(pp => normalizePlayerName(pp.name) === key);
         if (p) {
+          if (!Number.isFinite(p.points)) break;
           cum += p.points;
           pts.push(cum);
         }
@@ -425,6 +426,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
       {selectedPlayer && (
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <LeaguePlayerDetail
+            league={league}
             playerName={selectedPlayer}
             allDays={allDays}
             gameDays={gameDays}

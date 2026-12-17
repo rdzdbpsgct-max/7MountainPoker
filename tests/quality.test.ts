@@ -1,6 +1,6 @@
 import {
   buildTournamentResult, computePlayerStats, computePlayerTrends, createFullBackup, createSeries, createTable,
-  defaultConfig, defaultPlayers, defaultSettings, getCached, historyByCurrency, initStorage, parseFullBackup, restoreFullBackup, saveSeries, saveTournamentResult,
+  computeExtendedStandings, playerSeasonSummary, defaultConfig, defaultPlayers, defaultSettings, getCached, historyByCurrency, initStorage, parseFullBackup, restoreFullBackup, saveSeries, saveTournamentResult,
 } from '../src/domain/logic';
 import type { TournamentCheckpoint } from '../src/domain/types';
 
@@ -156,4 +156,32 @@ it('keeps series and matching links after an approved partial import', async () 
   await restoreFullBackup(b, '', true);
   expect(getCached('series')[0]).toMatchObject({ name: 'Cup', tournamentIds: [r.id] });
   expect(parseFullBackup(JSON.stringify(createFullBackup('7.16.1')))).not.toBeNull();
+});
+
+
+it('offers a non-monetary season comparison even when games have different currencies', () => {
+  const league = { id: 'cup', name: 'Cup', createdAt: '2026-01-01', pointSystem: { entries: [{ place: 1, points: 5 }] },
+    seasons: [{ id: 's', name: 'Spring', startDate: '2026-01-01' }] };
+  const games = (['EUR', 'USD'] as const).map((currency, index) => ({
+    id: 'day' + index, currency, leagueId: 'cup', seasonId: 's', date: '2026-01-0' + (index + 1),
+    totalPrizePool: 20, totalBuyIns: 20, cashBalance: 0,
+    participants: [{ name: 'Al', place: 1, points: 5, buyIn: 10, rebuys: 0, addOnCost: 0, payout: 20, netBalance: 10 }],
+  }));
+  const summary = playerSeasonSummary(league, games, 's', 'Al');
+  expect(summary).toMatchObject({ played: 2, wins: 2, points: 10 });
+  expect(JSON.stringify(summary)).not.toMatch(/totalCost|netBalance|totalPayout|buyIn|payout|currency|participants/);
+});
+
+
+it('filters only the financial columns of multi-currency league standings', () => {
+  const league = { id: 'cup', name: 'Cup', createdAt: '2026-01-01', pointSystem: { entries: [{ place: 1, points: 5 }] } };
+  const games = ([undefined, 'USD'] as const).map((currency, index) => ({
+    id: 'day' + index, currency, leagueId: 'cup', date: '2026-01-0' + (index + 1),
+    totalPrizePool: 20, totalBuyIns: 20, cashBalance: 0,
+    participants: [{ name: 'Al', place: 1, points: 5, buyIn: 10, rebuys: 0, addOnCost: 0, payout: 20, netBalance: 10 }],
+  }));
+  expect(computeExtendedStandings(league, games, { financeCurrency: 'EUR' })[0])
+    .toMatchObject({ points: 10, wins: 2, tournaments: 2, totalCost: 10, totalPayout: 20, netBalance: 10 });
+  expect(computeExtendedStandings(league, games, { financeCurrency: 'USD' })[0])
+    .toMatchObject({ points: 10, wins: 2, tournaments: 2, totalCost: 10, totalPayout: 20, netBalance: 10 });
 });

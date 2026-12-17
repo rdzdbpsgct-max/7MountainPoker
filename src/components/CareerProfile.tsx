@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { calendarDate, careerProfile, type CareerDay } from '../domain/logic';
+import { gameDayDate, careerProfile, type CareerDay } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -13,7 +13,7 @@ export function CareerProfile({ days, name }: Props) {
   const [opponent, setOpponent] = useState('');
   const [limit, setLimit] = useState(10);
   const rival = rivals.find(r => r.name === opponent) ?? rivals[0];
-  const date = (value: string) => calendarDate(value).toLocaleDateString(language);
+  const date = (value: string) => gameDayDate(value, language) ?? t('comparison.undated');
   if (!timeline.length) return <p>{t('career.empty')}</p>;
   const best = timeline.reduce((n, r) => Math.min(n, r.place), Infinity);
   return (
@@ -76,7 +76,7 @@ export function CareerProfile({ days, name }: Props) {
           {timeline.slice(0, limit).map(row => (
             <li key={row.id} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0 break-words">{row.label && <p className="font-semibold">{row.label}</p>}
-                <time dateTime={row.date}>{date(row.date)}</time>
+                <time dateTime={row.date || undefined}>{date(row.date)}</time>
               </div>
               <div className="text-right shrink-0">
                 <p>{t('career.position', { place: row.place, field: row.field })}</p>

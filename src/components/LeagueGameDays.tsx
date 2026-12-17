@@ -1,6 +1,6 @@
 import { TableScroller } from './TableScroller';
 import { useState, useCallback } from 'react';
-import type { GameDay } from '../domain/types';
+import { CURRENCY_SYMBOLS, parseCurrency, type GameDay } from '../domain/types';
 import { moneyDigits, calendarDate, deleteGameDay } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { ChevronIcon } from './ChevronIcon';
@@ -11,10 +11,9 @@ interface Props {
   onRefresh: () => void;
   onManualEntry?: () => void;
   onEditGameDay?: (gameDay: GameDay) => void;
-  currencySymbol: string;
 }
 
-export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEntry, onEditGameDay, currencySymbol }: Props) {
+export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEntry, onEditGameDay }: Props) {
   const { t, language } = useTranslation();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -31,6 +30,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
   const formatDate = (dateStr: string) => {
     try {
       const date = calendarDate(dateStr);
+      if (!Number.isFinite(date.getTime())) return t('comparison.undated');
       return date.toLocaleDateString(language, { day: '2-digit', month: '2-digit', year: 'numeric' });
     } catch {
       return dateStr;
@@ -76,6 +76,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
       ) : (
         <div className="space-y-2">
           {sorted.map((gd) => {
+            const currencySymbol = CURRENCY_SYMBOLS[parseCurrency(gd.currency)];
             const isExpanded = expandedId === gd.id;
             const winner = gd.participants.find((p) => p.place === 1);
 

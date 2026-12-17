@@ -44,3 +44,8 @@ export function snapSpinnerValue(raw: number, prev: number, step: number, min = 
   }
   return Math.max(min, val);
 }
+
+/** Shared identity used by the league table and career profiles. */
+export function normalizePlayerName(name: string): string {
+  return name.toLowerCase().trim();
+}
