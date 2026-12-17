@@ -23,6 +23,7 @@ import { CollapsibleSubSection } from './CollapsibleSubSection';
 import { NumberStepper } from './NumberStepper';
 
 interface Props {
+  payoutIssues: import('../domain/startValidation').StartIssue[];
   config: TournamentConfig;
   setConfig: React.Dispatch<React.SetStateAction<TournamentConfig>>;
   canUseMultiTable?: boolean | undefined;
@@ -30,6 +31,7 @@ interface Props {
 }
 
 export function SetupTabStructure({
+  payoutIssues,
   config,
   setConfig,
 }: Props) {
@@ -178,6 +180,7 @@ export function SetupTabStructure({
       {/* Auszahlung */}
       <CollapsibleSection id="setup-payout" title={t('app.payout')} summary={payoutSummary} defaultOpen={false}>
         <PayoutEditor
+          issues={payoutIssues}
           payout={config.payout}
           onChange={(payout) => setConfig((prev) => ({ ...prev, payout }))}
           maxPlaces={Math.max(config.players.length, 20)}

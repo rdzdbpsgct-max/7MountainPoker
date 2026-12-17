@@ -408,6 +408,9 @@ async function commit(values: Partial<StoreTypeMap>, before?: StoreTypeMap) {
         }));
       }
     }
+    // Submit a live snapshot before navigation can discard the document.
+    // Replacements still need their asynchronous count checks before commit.
+    if (before && names.length === 1 && names[0] === 'checkpoint') tx.commit?.();
     await Promise.all(requests);
     await tx.done;
   } catch (error) {

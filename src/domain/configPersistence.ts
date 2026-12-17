@@ -22,7 +22,7 @@ import { generateBlindStructure } from './blinds';
 import { generatePlayerId } from './helpers';
 import { defaultChipConfig } from './chips';
 import { defaultPayoutConfig } from './tournament';
-import { defaultLateRegistrationConfig } from './validation';
+import { defaultLateRegistrationConfig, isPayoutEntry } from './validation';
 import { defaultMultiTableConfig } from './tables';
 
 // ---------------------------------------------------------------------------
@@ -209,8 +209,15 @@ function sanitize<T extends Record<string, unknown>>(raw: T): T {
 }
 
 /** Shared parser: normalizes a raw parsed object into a TournamentConfig. */
-export function parseConfigObject(parsed: Record<string, unknown>): TournamentConfig | null {
+export function parseConfigObject(
+  parsed: Record<string, unknown>,
+  options?: { allowBlankNames?: boolean | undefined },
+): TournamentConfig | null {
   if (!parsed || !Array.isArray(parsed.levels)) return null;
+  if (parsed.payout && typeof parsed.payout === 'object' && 'entries' in parsed.payout) {
+    const { entries } = parsed.payout;
+    if (!Array.isArray(entries) || !entries.every(entry => isPayoutEntry(entry) && entry.value >= 0)) return null;
+  }
   // A checkpoint can contain many historical entries, including re-entries.
   if (Array.isArray(parsed.players) && parsed.players.filter(p => p?.status !== 'eliminated').length > MAX_SETUP_PLAYERS) return null;
   if (parsed.fieldLimit !== undefined && !FIELD_LIMITS.some(limit => parsed.fieldLimit === limit)) return null;
@@ -260,7 +267,7 @@ export function parseConfigObject(parsed: Record<string, unknown>): TournamentCo
     anteMode: (parsed.anteMode === 'bigBlindAnte' ? 'bigBlindAnte' : 'standard'),
     players: Array.isArray(parsed.players)
       ? ((parsed.players as Record<string, unknown>[])
-          .filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && (p.id as string).length > 0 && typeof p.name === 'string' && (p.name as string).trim().length > 0)
+          .filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && (p.id as string).length > 0 && typeof p.name === 'string' && (options?.allowBlankNames || p.name.trim().length > 0))
           .map((p) => ({
           id: typeof p.id === 'string' ? p.id : generatePlayerId(),
           name: typeof p.name === 'string' ? p.name : '',

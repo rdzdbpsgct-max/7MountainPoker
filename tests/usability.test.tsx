@@ -171,9 +171,8 @@ describe('SoundTestButton', () => {
 });
 
 describe('AppHeader overflow menu', () => {
-  it('moves rare actions into the ⋯ menu and runs them', () => {
-    const onShowHistory = vi.fn();
-    wrap(
+  function renderSetupHeader(onShowHistory = noop) {
+    return wrap(
       <AppHeader
         mode="setup"
         tournamentName=""
@@ -193,11 +192,34 @@ describe('AppHeader overflow menu', () => {
         onShowTemplates={noop}
         onToggleLeagueMode={noop}
         onShowHistory={onShowHistory}
+        onShowBackup={noop}
         onShowInstallGuide={noop}
         onShowHelp={noop}
         onOpenFeatureGate={noop}
       />,
     );
+  }
+
+  it('observes a resize between the first render and subscribing to the media query', () => {
+    const original = window.matchMedia;
+    let narrow = true;
+    const media = {
+      get matches() { return narrow; },
+      // The window widened just before registration, so no change event follows.
+      addEventListener: () => { narrow = false; },
+      removeEventListener: noop,
+    };
+    vi.stubGlobal('matchMedia', (query: string) => query === '(max-width: 68rem)' ? media : original(query));
+    try {
+      const header = renderSetupHeader();
+      expect(screen.getByTestId('header-backup')).toBeVisible();
+      header.unmount();
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('moves rare actions into the ⋯ menu and runs them', () => {
+    const onShowHistory = vi.fn();
+    renderSetupHeader(onShowHistory);
     expect(screen.queryByTestId('header-menu-history')).toBeNull();
     fireEvent.click(screen.getByTestId('header-more'));
     expect(screen.getByRole('menu')).toBeInTheDocument();

@@ -3,7 +3,7 @@ import type { TournamentConfig, TournamentCheckpoint, Settings } from '../domain
 import type { AppFeature } from '../domain/entitlements';
 import { useTranslation } from '../i18n';
 import { ChevronIcon } from './ChevronIcon';
-import { collectStartIssues, type StartField } from '../domain/startValidation';
+import { collectStartIssues, type StartIssue } from '../domain/startValidation';
 import { SetupTabs } from './SetupTabs';
 import { SetupTabBasis } from './SetupTabBasis';
 import { SetupTabPlayers } from './SetupTabPlayers';
@@ -44,6 +44,11 @@ export function SetupPage({
   const { t } = useTranslation();
   const issues = useMemo(() => collectStartIssues(config, t), [config, t]);
   const startErrors = issues.map(issue => issue.message);
+  const nameIssues = new Map<number, string>();
+  for (const issue of issues) {
+    if (issue.playerIndex !== undefined) nameIssues.set(issue.playerIndex, issue.message);
+  }
+  const [quick, setQuick] = useState<{ preset: string | null; players: number; league?: string | undefined }>({ preset: null, players: 8 });
 
   // --- Tab state (persisted in sessionStorage) ---
   const [activeTab, setActiveTab] = useState<number>(() => {
@@ -78,16 +83,21 @@ export function SetupPage({
     setActiveTab(clamped);
   }, []);
 
-  const focusIssue = (field: StartField) => {
-    const target = field === 'players' || field === 'tables' ? 1 : field === 'league' ? 0 : 2;
+  const focusIssue = ({ field, playerIndex, payoutTarget }: Omit<StartIssue, 'message'>) => {
+    const target = field === 'players' || field === 'tables' ? 1 : field === 'league' || field === 'chips' ? 0 : 2;
     goToTab(target);
     requestAnimationFrame(() => {
-      const area = document.getElementById(field === 'players' ? 'setup-player-count' : 'setup-' + field) ?? document.getElementById('setup-content');
-      const toggle = area?.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
-      if (toggle && area?.id !== 'setup-content' && field !== 'players') toggle.click();
+      const areaId = field === 'players' ? 'setup-player-count' : field === 'chips' || field === 'league' ? 'setup-basics' : 'setup-' + field;
+      const area = document.getElementById(areaId);
+      area?.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')?.click();
       requestAnimationFrame(() => {
-        const input = area?.querySelector<HTMLElement>('input:not([type="hidden"]):not(:disabled), select, button:not(:disabled)');
-        input?.scrollIntoView({ block: 'center' });
+        const input = playerIndex !== undefined ? document.getElementById('setup-player-' + playerIndex)
+          : field === 'chips' ? document.getElementById('setup-starting-chips')
+          : field === 'league' ? document.querySelector<HTMLElement>('#setup-league select')
+          : payoutTarget ? document.getElementById(payoutTarget === 'count' ? 'setup-payout-count' : 'setup-payout-value-0')
+          : area?.querySelector<HTMLElement>('input:not([type="hidden"]):enabled, select:enabled')
+            ?? area?.querySelector<HTMLElement>('button:enabled');
+        input?.scrollIntoView({ block: 'center', behavior: 'instant' });
         input?.focus({ preventScroll: true });
       });
     });
@@ -120,7 +130,8 @@ export function SetupPage({
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     const target = e.target as HTMLElement | null;
-    if (e.pointerType === 'mouse' || target?.closest('input, textarea, select, button, a, label, [draggable="true"], [role="slider"], [data-no-swipe]')) {
+    // Portal events bubble through React even though the modal is outside this panel.
+    if (!e.currentTarget.contains(target) || e.pointerType === 'mouse' || target?.closest('input, textarea, select, button, a, label, [draggable="true"], [role="slider"], [data-no-swipe]')) {
       pointerStartRef.current = null;
       return;
     }
@@ -164,6 +175,8 @@ export function SetupPage({
         >
           {activeTab === 0 && (
             <SetupTabBasis
+              quick={quick}
+              setQuick={setQuick}
               config={config}
               setConfig={setConfig}
               pendingCheckpoint={pendingCheckpoint}
@@ -178,6 +191,7 @@ export function SetupPage({
           )}
           {activeTab === 1 && (
             <SetupTabPlayers
+              nameIssues={nameIssues}
               config={config}
               setConfig={setConfig}
               canUseMultiTable={canUseMultiTable}
@@ -187,6 +201,7 @@ export function SetupPage({
           )}
           {activeTab === 2 && (
             <SetupTabStructure
+              payoutIssues={issues.filter(issue => issue.field === 'payout')}
               config={config}
               setConfig={setConfig}
               canUseMultiTable={canUseMultiTable}
@@ -199,7 +214,8 @@ export function SetupPage({
               settings={settings}
               onSettingsChange={onSettingsChange}
               onShowCustomAudio={onShowCustomAudio}
-              startErrors={startErrors}
+              issues={issues}
+              onFix={focusIssue}
               onSwitchToGame={() => onSwitchToGame()}
               onTabChange={goToTab}
             />

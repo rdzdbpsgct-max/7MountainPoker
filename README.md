@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.17.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.18.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1681%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1688%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -60,7 +60,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Feature | Beschreibung |
 |---------|-------------|
 | Lokale Turnierleitung | Kein Login oder Backend. Zweites Fenster für TV am selben Gerät. Online-Kopplung erst auf Wunsch. Browser mit Web Locks schützen das Hauptfenster vor konkurrierenden Änderungen. |
-| Schnellstart und Kontrolle | Eigene Runde mit Platzhaltern, Namensvorschau, Prüfung von Sitzplätzen und Nettopool, Schutz für manuelle Auszahlungen und vorhandene Spielstände. |
+| Schnellstart und Kontrolle | Starte beim ersten Besuch mit acht Platzhaltern oder wähle unter Basis einen Favoriten oder Ligaspieltag. Prüfe Auszahlung, Sonderregeln, Plätze und Startkasse. Ein Tipp auf eine Warnung führt zum Namen oder zur Auszahlung. |
 | Mobil und Laptop | Kompaktmenü, Uhr neben den Blinds im Querformat, Sprungnavigation zu Spielern und Turnierinfos, Zeitregler per Touch und Tastatur. |
 | Korrekturen | Mystery-Lose einzeln zurückgeben, Nachmeldungen und Re-Entry mit Sitzprüfung, Ergebnis nach einem Schreibfehler erneut speichern. |
 | Sprache | DE/EN-Umschalter im Setup, alle Texte zweisprachig |
@@ -97,7 +97,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Liga-Extras & TV-Branding | Streichergebnisse (beste N zählen), Qualifikationsplätze „Q“, Abzeichen & Angstgegner, Club-Logo/Slogan/Sponsorenfolie im TV, Einbrennschutz, Spielerliste einfügen, Startstack-Aufteilung, Neuverlosung am Finaltisch |
 | Große Turniere | 48 Startplätze, optional 96. Ab 21 Personen automatisch Achtertische oder eigener Sitzplan. Suche, Tischfilter und Tastaturnavigation. |
 | Saisonfinale und Meisterhistorie | Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte. |
-| Favoriten und mobile Turnierleitung | Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den nächsten Ligaspieltag mit der letzten Besetzung vorbereiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen. |
+| Favoriten und mobile Turnierleitung | Markiere Vorlagen mit einem Stern. Unter „Basis“ findest du sie zusammen mit dem nächsten Ligaspieltag. Starte aus der Vorschau oder lade den Entwurf zum Bearbeiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen. |
 | Turnierleitung | Lokales Kassenjournal mit Teilbeträgen, Storno, Belegen und Auszahlungen. Warteliste, Sitzkarten, Tischvorschau, Handfreigabe und private Entscheidungen. |
 | [Gewinnverlauf](docs/handbuch.de.md#career) | Statistik nach Währung filtern, Bilanz und ROI mit allen Einstiegen prüfen und mehrere Spieler je Turnier vergleichen. |
 | [Gerätewechsel](docs/handbuch.de.md#device-transfer) | Während des Spiels mit aktuellem Timer exportieren. Getrennte Anzeigen für bestätigte Sicherung, Probe und Import. Automatische Dateiprobe, optionaler Codevergleich und Gegenüberstellung von Gerät und Datei vor dem Ersetzen. |
@@ -142,7 +142,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Offline-Banner | Amber-Warnhinweis im Header bei fehlender Internetverbindung |
 | Turnier-Klon | Turnier-Konfiguration aus der Historie wiederholen — gleiche Blinds, Buy-In, Spieler |
 | Liga-Spielerübernahme | Beim Start aus dem Liga-Modus werden Spieler der letzten 5 Spieltage automatisch übernommen |
-| Setup-Wizard | Geführte 6-Schritte-Ersteinrichtung (Spieler, Buy-In, Blind-Geschwindigkeit, Tipps, Überblick) — erscheint nur beim ersten Besuch |
+| Setup-Wizard | Direkt zur pausierten Uhr oder in fünf Schritten Spielerzahl, Buy-in, Chips, Währung und Blindgeschwindigkeit festlegen. |
 | Call the Clock | Shot-Clock-Countdown (Standard 60s, konfigurierbar 10–300s) — Spannungs-Beeps in den letzten 10 Sekunden (Taste: C) |
 
 ### Mitwirken
@@ -200,7 +200,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Feature | Description |
 |---------|-------------|
 | Local tournament management | No login or backend. Use a second window on the same device for TV. Online pairing is opt-in. Web Locks protect the main window where supported. |
-| Quick start and review | Standalone game with placeholders, name preview, seat and net prize pool checks, protection for custom payouts and saved games. |
+| Quick start and review | Start with eight placeholders on your first visit, or pick a favorite or league game under Basics. Review payouts, active rules, seats and opening cash. Select a warning to correct a name or payout. |
 | Mobile and laptop | Compact menu, clock next to blinds in landscape, shortcuts to players and event details, touch and keyboard time adjustments. |
 | Corrections | Return individual mystery prizes, require seats for late entries and re-entries and retry saving after a failed result transaction. |
 | Language | DE/EN toggle in setup, all texts bilingual |
@@ -220,7 +220,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Clean view | Reduced game mode — only timer, blinds and bubble visible (key: F) |
 | season finals and champions | Select a season and at least two qualifying places, then open the final in the league standings. Set a chip bonus per rank and an optional contribution per attendance across one or all seasons. Check prior spending before creating a standalone draft without league points. |
 | Mobile input | Keep editing when you rotate the screen. Scroll through a short dialog to reach the last action. Swipe or use the arrow keys to move across wide tables. Use the column headings to sort series standings. |
-| Favorites and mobile controls | Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments. |
+| Favorites and mobile controls | Star a template to find it alongside the next league game in Basics. Start from the preview or load the draft to make changes. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments. |
 | Screenshot/share | Tournament results as PNG — Web Share API on mobile, download on desktop |
 | QR Codes | App URL + tournament result as QR code — scan and view results in the app |
 | 7MPX links | Share templates, results & league standings as a compact "7MPX" link (`#7mpx=`, compressed, QR-ready) — opens directly in the app on any device |
@@ -286,7 +286,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Offline Banner | Amber warning in header when internet connection is lost |
 | Tournament Log | 📋 Chronological event log with filter (All/Eliminations/Rebuys/Levels), text export, "History" tab on results screen |
 | Break Controls | Skip break, +2 min / +5 min extension — with voice announcements and event logging |
-| Setup Wizard | Guided 6-step first-time setup (players, buy-in, blind speed, tips, review) — only shown on first visit |
+| Setup Wizard | Open the paused clock immediately or use the five-step wizard to choose a player count, buy-in, chips, currency and blind speed. |
 | Call the Clock | Shot clock countdown (default 60s, configurable 10–300s) — tension beeps in last 10 sec (key: C) |
 | Tournament Clone | Repeat a past tournament from history — same blind structure, buy-in, and players |
 | League Player Import | When starting a tournament from league mode, players from the last 5 game days are pre-filled |
@@ -311,13 +311,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1681_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1688_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1681 Tests / Unit tests
+- **Vitest 5** — 1688 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -353,9 +353,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1681 Tests
+npm run test        # 1688 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 101 × Chromium + 101 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 113 × Chromium + 113 × WebKit
 ```
 
 ---
@@ -455,7 +455,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1681 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1688 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
@@ -463,6 +463,14 @@ e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.18.0 / Changes in 7.18.0
+
+Acht Personen sind beim ersten Besuch mit einem Tipp startklar. Favorit und Ligaspieltag brauchen je zwei Aktionen. „Fortsetzen“ oben öffnet den gespeicherten Stand mit angehaltener Uhr. Auf der Übersichtsseite führen Warnungen zum betroffenen Feld.
+
+Start a first game for eight in one tap. A favorite or a league game takes two actions. “Resume” in the header opens your saved game with the clock paused. Warnings on the overview take you to the relevant field.
+
+[Prüfbericht / Test results](docs/pruefbericht-7.18.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
 
 ## Änderungen in 7.17.0 / Changes in 7.17.0
 
@@ -506,9 +514,9 @@ Follow the [home game](docs/manual.en.md#home-night), [director](docs/manual.en.
 
 ## Änderungen in 7.14.0 / Changes in 7.14.0
 
-Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den nächsten Ligaspieltag mit der letzten Besetzung vorbereiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.
+Markiere Vorlagen mit einem Stern. Unter „Basis“ findest du sie zusammen mit dem nächsten Ligaspieltag. Starte aus der Vorschau oder lade den Entwurf zum Bearbeiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.
 
-Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments.
+Star a template to find it alongside the next league game in Basics. Start from the preview or load the draft to make changes. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments.
 
 Die Stammspielerauswahl sortiert nach letzter Teilnahme. „Hinzufügen“ behält die aktuelle Liste bei. „Spielerliste ersetzen“ übernimmt nur die Auswahl. Der nächste Ligaspieltag verwendet die Besetzung der aktiven Saison, zum Saisonstart die letzte verfügbare Besetzung. Für einen fortsetzbaren Spielstand hat die Wiederaufnahme Vorrang. Im Spielerbereich zeigt die Leitung den offenen Betrag pro Einstieg einschließlich Nachkäufen und Bountys. Die mobile Uhr wartet wie die Hauptuhr auf alle Tischfreigaben.
 

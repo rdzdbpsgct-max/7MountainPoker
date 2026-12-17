@@ -1,3 +1,5 @@
+import { StartRules } from './StartRules';
+import type { StartIssue } from '../domain/startValidation';
 import { useMemo, lazy, Suspense } from 'react';
 import type { TournamentConfig, Settings } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
@@ -13,12 +15,13 @@ interface Props {
   settings: Settings;
   onSettingsChange: (s: Settings) => void;
   onShowCustomAudio: () => void;
-  startErrors: string[];
+  issues: StartIssue[];
+  onFix: (issue: Omit<StartIssue, 'message'>) => void;
   onSwitchToGame: () => void;
   onTabChange: (tab: number) => void;
 }
 
-export function SetupTabReview({ config, settings, onSettingsChange, onShowCustomAudio, startErrors, onSwitchToGame, onTabChange }: Props) {
+export function SetupTabReview({ config, settings, onSettingsChange, onShowCustomAudio, issues, onFix, onSwitchToGame, onTabChange }: Props) {
   const { t, language } = useTranslation();
   const plan = useMemo(() => openingSummary(config), [config]);
   const cs = CURRENCY_SYMBOLS[config.currency ?? 'EUR'];
@@ -40,13 +43,25 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
   const automatic = !config.tables?.length && plan.count > SINGLE_TABLE_LIMIT;
   const tables = config.tables?.length || (automatic ? suggestedTableCount(plan.count) : 1);
   const money = (value: number) => value.toLocaleString(language === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cs;
-  const canStart = startErrors.length === 0;
+  const canStart = issues.length === 0;
 
   return (
     <div className="space-y-4">
       <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
         {t('setup.reviewTitle' as Parameters<typeof t>[0])}
       </h2>
+
+      {!canStart && (
+        <section aria-labelledby="start-errors" className="bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-700 rounded-xl p-3 text-red-800 dark:text-red-200">
+          <h3 id="start-errors" className="font-semibold text-sm">{t('setup.reviewErrors')}</h3>
+          {issues.map((issue, i) => (
+            <button key={i} type="button" onClick={() => onFix(issue)}
+              className="flex w-full items-center justify-between min-h-11 gap-2 py-2 text-sm text-left wrap-anywhere">
+              <span>{issue.message}</span><span aria-hidden="true">→</span>
+            </button>
+          ))}
+        </section>
+      )}
 
       {/* Summary card */}
       <div className="bg-gray-100/80 dark:bg-gray-800/40 backdrop-blur-sm border border-gray-200 dark:border-gray-700/40 rounded-xl p-4 space-y-1">
@@ -56,9 +71,14 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         <Row label={t('setup.reviewTables' as Parameters<typeof t>[0])} value={automatic ? t('desk.autoTables', { n: tables }) : config.tables?.length ? `${tables} · ${t('setup.places', { n: plan.seats ?? 0 })}` : String(tables)} onClick={() => onTabChange(1)} />
         <Row label={t('setup.reviewLevels' as Parameters<typeof t>[0])} value={blindSummary} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewDuration' as Parameters<typeof t>[0])} value={duration} onClick={() => onTabChange(2)} />
-        <Row label={t('setup.reviewRebuy' as Parameters<typeof t>[0])} value={config.rebuy?.enabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />
-        <Row label={t('setup.reviewBounty' as Parameters<typeof t>[0])} value={config.bounty?.enabled ? '\u2713' : '\u2014'} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewSound' as Parameters<typeof t>[0])} value={settings.soundEnabled ? '\u2713' : '\u2014'} onClick={() => document.getElementById('setup-audio')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
+      </div>
+
+      <div className="rounded-xl border border-gray-200 dark:border-gray-700/40 p-4">
+        <StartRules config={config} />
+        <button type="button" className="min-h-11 text-sm font-semibold text-[var(--accent-text)]" onClick={() => onFix({ field: 'payout', payoutTarget: 'count' })}>
+          {t('start.editRules')} →
+        </button>
       </div>
 
       <section aria-labelledby="opening-ledger" className="rounded-xl border border-gray-200 dark:border-gray-700/40 p-4">
@@ -76,33 +96,6 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         </div>
       </section>
 
-      {/* Audio & announcements incl. sound test — checked right before starting */}
-      <SetupAudioSection settings={settings} onSettingsChange={onSettingsChange} onShowCustomAudio={onShowCustomAudio} />
-
-      {/* Errors */}
-      {startErrors.length > 0 && (
-        <div className="bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/30 rounded-xl p-3 space-y-1">
-          <p className="text-red-700 dark:text-red-400 font-medium text-sm">
-            {t('setup.reviewErrors' as Parameters<typeof t>[0])}
-          </p>
-          {startErrors.map((err, i) => (
-            <p key={i} className="text-red-600 dark:text-red-300 text-sm">{'\u2022'} {err}</p>
-          ))}
-        </div>
-      )}
-
-      {/* Ready banner */}
-      {canStart && (
-        <div className="rounded-xl p-3 text-center border" style={{
-          backgroundColor: 'color-mix(in srgb, var(--accent-500) 10%, transparent)',
-          borderColor: 'color-mix(in srgb, var(--accent-500) 30%, transparent)'
-        }}>
-          <p className="font-medium text-[var(--accent-text)] dark:text-[var(--accent-400)]">
-            {t('setup.reviewReady' as Parameters<typeof t>[0])}
-          </p>
-        </div>
-      )}
-
       {/* Start button */}
       <button
         onClick={onSwitchToGame}
@@ -113,44 +106,50 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         style={canStart ? {
           background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))',
           boxShadow: '0 10px 15px -3px var(--accent-900)',
-          animation: 'countdown-pulse 2s ease-in-out infinite'
         } : undefined}
       >
         {t('app.startTournament')}
         {!canStart && (
           <span className="block text-sm font-normal mt-0.5 opacity-70">
-            ({t('setup.validationIssues' as Parameters<typeof t>[0], { n: startErrors.length })})
+            ({t('setup.validationIssues' as Parameters<typeof t>[0], { n: issues.length })})
           </span>
         )}
       </button>
 
-      {/* Print + QR */}
-      <div className="space-y-2">
-        <button
-          onClick={() => window.print()}
-          className="w-full min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
-        >
-          {t('print.button')}
-        </button>
-        <button
-          onClick={() => {
-            const csv = formatBlindStructureAsCSV(config.levels);
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'blind-structure.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-          }}
-          className="w-full min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
-        >
-          {t('setup.exportBlinds')}
-        </button>
-      </div>
-      <Suspense fallback={<LoadingFallback />}>
-        <SetupQRCode />
-      </Suspense>
+      {/* Audio & announcements incl. sound test — checked right before starting */}
+      <SetupAudioSection settings={settings} onSettingsChange={onSettingsChange} onShowCustomAudio={onShowCustomAudio} />
+
+      <details className="rounded-xl border border-gray-200 dark:border-gray-700 p-3 text-sm text-gray-800 dark:text-gray-100">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">{t('start.tools')}</summary>
+        {/* Print + QR */}
+        <div className="space-y-2">
+          <button
+            onClick={() => window.print()}
+            className="w-full min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
+          >
+            {t('print.button')}
+          </button>
+          <button
+            onClick={() => {
+              const csv = formatBlindStructureAsCSV(config.levels);
+              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'blind-structure.csv';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="w-full min-h-11 px-4 py-2 bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40 no-print"
+          >
+            {t('setup.exportBlinds')}
+          </button>
+        </div>
+        <Suspense fallback={<LoadingFallback />}>
+          <SetupQRCode />
+        </Suspense>
+
+      </details>
 
       <details className="text-sm text-gray-700 dark:text-gray-200">
         <summary className="min-h-11 cursor-pointer py-3">{t('footer.privacy')}</summary>

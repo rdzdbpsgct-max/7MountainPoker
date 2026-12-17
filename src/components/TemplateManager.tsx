@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import type { TournamentConfig } from '../domain/types';
 import type { TournamentTemplate } from '../domain/logic';
-import { starTemplate, saveAtomically, loadTemplates, saveTemplate, deleteTemplate, exportTemplateToJSON, parseTemplateFile, exportConfigJSON, importConfigJSON, encodeTemplate7mpx, to7mpxHash } from '../domain/logic';
+import { starTemplate, saveAtomically, loadTemplates, templateDraft, saveTemplate, deleteTemplate, exportTemplateToJSON, parseTemplateFile, exportConfigJSON, importConfigJSON, encodeTemplate7mpx, to7mpxHash } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
 import { ChevronIcon } from './ChevronIcon';
@@ -73,7 +73,12 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
   };
 
   const handleLoad = (template: TournamentTemplate) => {
-    onLoad(template.config);
+    const draft = templateDraft(template.config);
+    if (!draft) {
+      showToast(t('templates.invalidFile'));
+      return;
+    }
+    onLoad(draft);
     onClose();
   };
 

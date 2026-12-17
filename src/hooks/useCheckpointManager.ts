@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BEFORE_DIRECTOR_RETIRE } from '../domain/directorLock';
 import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint } from '../domain/types';
 import { CHECKPOINT_SCHEMA_VERSION, createFullBackup, requestBackupDownload, saveAtomically, saveCheckpoint, isTournamentFinished } from '../domain/logic';
@@ -19,7 +19,8 @@ interface UseCheckpointManagerParams {
 /**
  * Auto-saves tournament checkpoint in game mode.
  *
- * - Debounces saves by 500ms on config/settings changes to avoid blocking during rapid interactions.
+ * - Persists changes to players and the desk immediately.
+ * - Debounces other config/settings changes by 500ms to avoid blocking during rapid interactions.
  * - Periodic saves every 5s while timer is running (instead of every tick).
  * - Flushes immediately when the page is hidden or closed (tab switch, app switch,
  *   browser close) so a crash or eviction loses at most a few seconds.
@@ -42,7 +43,7 @@ export function useCheckpointManager({
 
   // Keep refs for values that change frequently so saves always read fresh data
   const latestRef = useRef({ tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents, savedImmediately: false });
-  useEffect(() => {
+  useLayoutEffect(() => {
     latestRef.current = { tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents, savedImmediately: false };
   });
 
@@ -64,22 +65,24 @@ export function useCheckpointManager({
     };
   });
 
-  const [receipt, setReceipt] = useState<{ desk: TournamentConfig['desk']; at: string; failed: boolean }>();
+  const [receipt, setReceipt] = useState<{ desk: TournamentConfig['desk']; players: TournamentConfig['players']; at: string; failed: boolean }>();
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
+  // Queue a player change before the browser can paint it or start a reload.
+  // A knockout may leave the desk itself unchanged.
+  useLayoutEffect(() => {
     if (!enabled || !config.desk) return;
     let active = true;
     // This commit already includes all changes from the current render.
     latestRef.current.savedImmediately = true;
     const snapshot = buildSnapshotRef.current();
     const update = (failed: boolean) => {
-      if (active) setReceipt({ desk: snapshot.config.desk, at: snapshot.savedAt, failed });
+      if (active) setReceipt({ desk: snapshot.config.desk, players: snapshot.config.players, at: snapshot.savedAt, failed });
     };
     void saveAtomically(() => saveCheckpoint(snapshot)).then(() => update(false), () => update(true));
     return () => { active = false; };
-  }, [enabled, config.desk, attempt, timerStatus, tournamentId]);
+  }, [enabled, config.desk, config.players, attempt, timerStatus, tournamentId]);
 
-  // The desk effect handles new bookings, status changes and explicit retries.
+  // Other edits share a trailing save.
   useEffect(() => {
     if (!enabled || latestRef.current.savedImmediately) return;
     const timeout = setTimeout(() => saveCheckpoint(buildSnapshotRef.current()), 500);
@@ -115,7 +118,7 @@ export function useCheckpointManager({
     };
   }, [enabled]);
 
-  const current = receipt && receipt.desk === config.desk ? receipt : undefined;
+  const current = receipt && receipt.desk === config.desk && receipt.players === config.players ? receipt : undefined;
   return { snapshot: enabled ? () => buildSnapshotRef.current() : undefined,
     saved: current && !current.failed ? current.at : '', failed: !!current?.failed,
     retry: () => setAttempt(n => n + 1),

@@ -7,6 +7,7 @@ import { NumberStepper } from './NumberStepper';
 interface Props {
   limit?: number | undefined;
   players: Player[];
+  nameIssues?: ReadonlyMap<number, string> | undefined;
   dealerIndex: number;
   onChange: (players: Player[], dealerIndex: number, waiting?: string[]) => void;
   multiTableEnabled?: boolean | undefined;
@@ -17,7 +18,7 @@ interface Props {
  * Inner component that owns drag state.
  * Re-keyed externally when players.length changes.
  */
-function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled, onShuffleToTables, limit = DEFAULT_FIELD_LIMIT }: Props) {
+function PlayerManagerInner({ players, nameIssues, dealerIndex, onChange, multiTableEnabled, onShuffleToTables, limit = DEFAULT_FIELD_LIMIT }: Props) {
   const { t } = useTranslation();
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [showPaste, setShowPaste] = useState(false);
@@ -66,16 +67,6 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
     const updated = players.map((p, i) => (i === index ? { ...p, name } : p));
     onChange(updated, dealerIndex);
   };
-
-  // Detect duplicate player names (case-insensitive)
-  const duplicateNames = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const p of players) {
-      const key = p.name.trim().toLowerCase();
-      if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    return new Set([...counts.entries()].filter(([, c]) => c > 1).map(([k]) => k));
-  }, [players]);
 
   const handleMove = useCallback((index: number, direction: -1 | 1) => {
     const dealerPlayerId = players[dealerIndex]?.id;
@@ -264,7 +255,7 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               onDragOver={(e) => handleDragOver(e, i)}
               onDrop={(e) => handleDrop(e, i)}
               onDragEnd={handleDragEnd}
-              className={`flex items-center gap-0.5 sm:gap-1.5 sm:px-2 py-1.5 rounded-lg transition-all ${
+              className={`flex flex-wrap items-center gap-0.5 sm:gap-1.5 sm:px-2 py-1.5 rounded-lg transition-all ${
                 draggedIndex === i ? 'opacity-40' : ''
               } ${
                 dragOverIndex === i && draggedIndex !== null
@@ -301,21 +292,25 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
               )}
 
               {/* Name input with autocomplete from player database */}
-              <input
-                type="text"
-                value={player.name}
-                onChange={(e) => updateName(i, e.target.value)}
-                list="registered-players"
-                placeholder={t('playerManager.playerN', { n: i + 1 })}
-                aria-label={t('playerManager.playerN', { n: i + 1 })}
-                maxLength={50}
-                className={`flex-1 min-w-0 min-h-11 px-2 py-1 bg-white dark:bg-gray-800/80 border rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 transition-all duration-200 ${
-                  duplicateNames.has(player.name.trim().toLowerCase())
-                    ? 'border-amber-500 dark:border-amber-500 focus:border-amber-500 focus:ring-amber-500/25'
-                    : 'border-gray-300 dark:border-gray-700/60 focus:border-[var(--accent-500)] focus:ring-[var(--accent-ring)]'
-                }`}
-                title={duplicateNames.has(player.name.trim().toLowerCase()) ? t('playerManager.duplicateName') : undefined}
-              />
+              <div className="flex-1 min-w-0">
+                <input
+                  type="text"
+                  id={'setup-player-' + i}
+                  aria-invalid={nameIssues?.has(i) || undefined}
+                  aria-describedby={nameIssues?.has(i) ? 'setup-name-error-' + i : undefined}
+                  value={player.name}
+                  onChange={(e) => updateName(i, e.target.value)}
+                  list="registered-players"
+                  placeholder={t('playerManager.playerN', { n: i + 1 })}
+                  aria-label={t('playerManager.playerN', { n: i + 1 })}
+                  maxLength={50}
+                  className={`w-full min-w-0 min-h-11 px-2 py-1 bg-white dark:bg-gray-800/80 border rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 transition-all duration-200 ${
+                    nameIssues?.has(i)
+                      ? 'border-amber-500 dark:border-amber-500 focus:border-amber-500 focus:ring-amber-500/25'
+                      : 'border-gray-300 dark:border-gray-700/60 focus:border-[var(--accent-500)] focus:ring-[var(--accent-ring)]'
+                  }`}
+                />
+              </div>
 
               {/* Arrow buttons */}
               <button
@@ -340,6 +335,11 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
+              {nameIssues?.has(i) && (
+                <p id={'setup-name-error-' + i} className="basis-full px-1 text-sm text-red-700 dark:text-red-300 wrap-anywhere">
+                  {nameIssues.get(i)}
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -402,16 +402,6 @@ function PlayerManagerInner({ players, dealerIndex, onChange, multiTableEnabled,
 /**
  * Wrapper that re-keys the inner component when players.length changes.
  */
-export function PlayerManager({ players, dealerIndex, onChange, multiTableEnabled, onShuffleToTables, limit = DEFAULT_FIELD_LIMIT }: Props) {
-  return (
-    <PlayerManagerInner
-      key={players.length}
-      limit={limit}
-      players={players}
-      dealerIndex={dealerIndex}
-      onChange={onChange}
-      multiTableEnabled={multiTableEnabled}
-      onShuffleToTables={onShuffleToTables}
-    />
-  );
+export function PlayerManager(props: Props) {
+  return <PlayerManagerInner key={props.players.length} {...props} />;
 }

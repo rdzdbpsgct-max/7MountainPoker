@@ -116,6 +116,9 @@ jobs:
         run: >
           npm run test:e2e:cross --
           e2e/setup-to-game.spec.ts
+          e2e/home.spec.ts
+          e2e/templates.spec.ts
+          e2e/start-paths.spec.ts
           e2e/league-multitable.spec.ts
           e2e/league-live.spec.ts
           e2e/tournament-flow.spec.ts

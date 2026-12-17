@@ -44,6 +44,8 @@ test('favorite remains after restart', async ({ page }) => {
   const name = page.getByLabel('Turnier-Name', { exact: true });
   await name.fill('Unchanged');
   await shortcut.click();
+  await expect(page.getByRole('dialog')).toContainText('Mindestens 2 Spieler erforderlich');
+  await expect(page.getByTestId('draft-start')).toHaveCount(0);
   await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
   await expect(name).toHaveValue('Unchanged');
   await shortcut.click();

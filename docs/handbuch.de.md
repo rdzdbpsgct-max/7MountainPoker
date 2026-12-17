@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.17.0 · Handbuch
+# 7Mountain Poker 7.18.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -32,15 +32,15 @@ Turnier einrichten und starten
 
 ### Setup-Wizard
 
-Beim ersten Start führt dich ein Wizard durch die wichtigsten Einstellungen: Spieleranzahl, Buy-In, Startchips und Blindgeschwindigkeit. Du kannst den Wizard jederzeit überspringen.
+Wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 10 € Startgeld und 20.000 Chips pro Person. Die Uhr wartet auf dein Startsignal. Mit „Weiter zum Einrichten“ kannst du Spielerzahl, Startgeld, Währung, Chips und Blindgeschwindigkeit selbst wählen. Du kannst den Assistenten auch überspringen.
 
 ### Schnellstart ohne Liga
 
-Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga.
+Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga. Beim Wechsel der Setup-Reiter bleibt die gewählte Spielerzahl erhalten.
 
 ### Setup-Übersicht
 
-Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze und die Beträge für die Kasse.
+Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze, die Beträge für die Kasse, die Auszahlung und aktive Sonderregeln. Tippe auf die Meldung zu einem doppelten Namen oder einer ungültigen Auszahlung. Die App öffnet das passende Eingabefeld. Druck, Blindstruktur als CSV und QR-Code findest du unten in der Übersicht.
 
 ### Eingaben auf dem Handy und am Laptop
 
@@ -56,7 +56,7 @@ Wähle unter „Schnellstart“ Turbo, Standard oder Deep Stack. Tippe links auf
 
 ### Spielstand fortsetzen
 
-Die App speichert das laufende Turnier in diesem Browser. Beim Fortsetzen kannst du für eine zuvor laufende Uhr auch die verstrichene Zeit einrechnen. Wenn du stattdessen ein neues Turnier startest, bestätige das Ersetzen des Spielstands erst, wenn du ihn nicht mehr brauchst.
+Öffne dieselbe Adresse im selben Browserprofil. Unter „Basis“ siehst du den gespeicherten Abschnitt, die Restzeit und die Zahl der noch aktiven Spieler. „Fortsetzen“ oben öffnet die Runde mit angehaltener Uhr. Lief die Uhr zuletzt, kannst du im Hinweis auch die verstrichene Zeit einrechnen. Du kannst daneben eine neue Runde vorbereiten. Brich das Ersetzen des Spielstands ab, um das bisherige Turnier zu behalten.
 
 ### 7MPX-Link teilen
 
@@ -78,7 +78,7 @@ Wähle unter Struktur drei Auszahlungen mit 50, 30 und 20 Prozent. Ohne Gebühre
 
 ### 3. Die Vorlage merken
 
-Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Beim nächsten Mal erscheint die Vorlage unter Basis. Prüfe die Vorschau und bestätige erst dann das Laden des Entwurfs.
+Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Leere Namensfelder bleiben erhalten. Lade den Entwurf und ergänze die fehlenden Namen vor dem Start. Die Auszahlung erscheint in Platzreihenfolge. Öffnen und Schließen der Auszahlung ändert die Einstellung für die automatische Aufteilung nicht.
 
 ### 4. Am Handy spielen
 
@@ -126,7 +126,7 @@ Lege eine Liga und eine Saison an. Tippe auf den Saisonnamen, um die Saison ausz
 
 ### 2. Den nächsten Spieltag starten
 
-Wähle im Setup die Liga, richte Blinds, Einsätze und Auszahlung ein und speichere die Einstellungen für diese Liga. Schließe das erste Turnier ab. Wähle danach unter Basis „Nächster Spieltag“. Prüfe die letzte Besetzung und ergänze Gäste. Der neue Entwurf startet ohne alte Zahlungen und Sitzplätze.
+Wähle im Setup die Liga, richte Blinds, Einsätze und Auszahlung ein und speichere die Einstellungen für diese Liga. Schließe das erste Turnier ab. Wähle danach unter Basis „Nächster Spieltag“. Prüfe die letzte Besetzung und die Regeln. Fehlen Ligavorgaben, weist die Vorschau auf Standardwerte hin. Starte direkt oder lade den Entwurf, um Gäste zu ergänzen. Der neue Entwurf startet ohne alte Zahlungen und Sitzplätze.
 
 ### 3. Die Qualifikation prüfen
 
@@ -562,7 +562,7 @@ DE und EN ändern die Anzeige von Datum, Beträgen und Standardfarben. Eigene Na
 
 ### Wie nutze ich Favoriten und mobile Turnierleitung?
 
-Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den nächsten Ligaspieltag mit der letzten Besetzung vorbereiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.
+Markiere Vorlagen mit einem Stern. Unter „Basis“ findest du sie zusammen mit dem nächsten Ligaspieltag. Starte aus der Vorschau oder lade den Entwurf zum Bearbeiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.
 
 ### Wie nutze ich Saisonfinale und Meisterhistorie?
 
@@ -658,7 +658,7 @@ Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). G
 
 ### Wie starte ich ein Turnier?
 
-Für eine anonyme Runde wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle links die Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.
+Beim ersten Besuch bringt dich „Mit 8 Platzhaltern starten“ direkt zur Uhr. Für eine anonyme Runde mit anderer Spielerzahl wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle links die Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.
 
 ### Wie nutze ich die Fernbedienung?
 

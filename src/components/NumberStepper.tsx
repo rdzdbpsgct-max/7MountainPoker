@@ -10,6 +10,8 @@ interface Props {
   snap?: (raw: number, prev: number, step: number) => number;
   inputClassName?: string;
   label?: string;
+  inputId?: string | undefined;
+  errorId?: string | undefined;
 }
 
 export function NumberStepper({
@@ -21,6 +23,8 @@ export function NumberStepper({
   snap,
   inputClassName = 'w-20',
   label,
+  inputId,
+  errorId,
 }: Props) {
   const { t } = useTranslation();
   const [localValue, setLocalValue] = useState(String(value));
@@ -70,11 +74,12 @@ export function NumberStepper({
   useEffect(() => stopHold, [stopHold]);
 
   const handleBlur = () => {
+    if (localValue === String(value)) return;
     const n = Number(localValue);
     if (Number.isFinite(n)) {
       const next = clamp(n);
       setLocalValue(String(next));
-      onChange(next);
+      if (next !== value) onChange(next);
     } else {
       setLocalValue(String(value));
     }
@@ -108,7 +113,10 @@ export function NumberStepper({
         value={localValue}
         onChange={(e) => setLocalValue(e.target.value)}
         onBlur={handleBlur}
+        id={inputId}
         aria-label={label}
+        aria-invalid={errorId ? true : undefined}
+        aria-describedby={errorId}
         onKeyDown={(e) => {
           if (e.key === 'Enter') e.currentTarget.blur();
         }}

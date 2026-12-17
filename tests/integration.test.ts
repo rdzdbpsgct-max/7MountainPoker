@@ -505,7 +505,7 @@ describe('Full tournament flow integration', () => {
         makePlayer('p3', 'Charlie'),
         makePlayer('p4', 'Diana'),
       ],
-      payout: { mode: 'percentage', entries: [{ place: 1, percent: 60 }, { place: 2, percent: 30 }, { place: 3, percent: 10 }] },
+      payout: { mode: 'percent', entries: [{ place: 1, value: 60 }, { place: 2, value: 30 }, { place: 3, value: 10 }] },
     };
 
     // Validate
@@ -526,6 +526,7 @@ describe('Full tournament flow integration', () => {
     expect(result.players[0].place).toBe(1);
     expect(result.players[0].name).toBe('Alice');
     expect(result.prizePool).toBe(40); // 4 players * 10 buy-in
+    expect(result.players.map(player => player.payout)).toEqual([24, 12, 4, 0]);
     expect(result.playerCount).toBe(4);
   });
 

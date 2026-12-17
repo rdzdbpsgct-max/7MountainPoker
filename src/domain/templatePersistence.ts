@@ -20,6 +20,13 @@ export function loadTemplates(): TournamentTemplate[] {
   return getCached('templates');
 }
 
+/** Normalize old rules without silently shrinking a partly filled draft. */
+export function templateDraft(config: TournamentConfig): TournamentConfig | null {
+  const draft = parseConfigObject({ ...config }, { allowBlankNames: true });
+  if (!draft || (Array.isArray(config.players) && draft.players.length !== config.players.length)) return null;
+  return draft;
+}
+
 /** Save a new tournament template. Returns the created template. */
 export function saveTemplate(name: string, config: TournamentConfig): TournamentTemplate {
   const template: TournamentTemplate = {
