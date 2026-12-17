@@ -289,15 +289,15 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "3. Zwei Saisons vergleichen", en: "3. Compare two seasons" },
         body: {
-          de: "Öffne Ligen → Tabelle, tippe auf einen Namen und wähle Saisonvergleich. Dafür braucht die Liga mindestens zwei Saisons. Fehlt der Name in der aktuellen Tabelle, wähle zuerst Alle Saisons. Links steht in der Regel die vorherige Saison, rechts die aktive. Ohne aktive Saison siehst du die beiden jüngsten. Wählst du auf einer Seite die Saison der anderen, tauschen die Spalten. Die aktive Saison und der Tabellenfilter bleiben unverändert.",
-          en: "Open Leagues → Standings, tap a name and choose Compare seasons. The league needs at least two seasons. If a player is missing, choose All Seasons first. The previous season usually appears on the left and the active one on the right. With no active season, the two most recent ones appear. Choosing the opposite season swaps the columns. Your active season and standings filter stay the same.",
+          de: "Öffne Ligen → Tabelle, tippe auf einen Namen und wähle Saisonvergleich. Dafür braucht die Liga mindestens zwei Saisons. Fehlt der Name in der aktuellen Tabelle, wähle zuerst Alle Saisons. Links steht in der Regel die vorherige Saison, rechts die aktive. Ohne aktive Saison siehst du die beiden jüngsten. Wählst du auf einer Seite die Saison der anderen, tauschen die Spalten. Bei gleichem Namen unterscheidet eine Nummer die Saisons. Die aktive Saison und der Tabellenfilter bleiben unverändert.",
+          en: "Open Leagues → Standings, tap a name and choose Compare seasons. The league needs at least two seasons. If a player is missing, choose All Seasons first. The previous season usually appears on the left and the active one on the right. With no active season, the two most recent ones appear. Choosing the opposite season swaps the columns. Numbers distinguish seasons with the same name. Your active season and standings filter stay the same.",
         },
       },
       {
         title: { de: "4. Punkte und Bestleistungen lesen", en: "4. Read scores and personal records" },
         body: {
-          de: "Für Rang und Punkte gelten die aktuellen Ligaregeln. Die Differenz ist Saison B minus Saison A. Erfasste Punkte zeigen die ursprüngliche Summe der Spieltage. Bei einer geänderten Skala können aus 36 erfassten Punkten zunächst 34 werden. Nach 14 gestrichenen Punkten bleiben 20. Korrekturen der Liga gelten für jede Saison mit Teilnahme. Für die Siegquote zählt jede Teilnahme, auch als Gast oder mit Streichergebnis. Unter Bestleistungen stehen Spieltag und Datum. Bei Gleichstand zählt das erste Erreichen, bei einer Serie der letzte Sieg im Lauf. Ausgelassene Runden unterbrechen die Serie nicht. Ein Strich bei K. o. bedeutet, dass Angaben fehlen.",
-          en: "Current league rules determine rank and points. The difference is season B minus season A. Recorded points show the original total from game days. A change in the scoring scale can turn 36 recorded points into 34. Dropping 14 points then leaves 20. League adjustments apply to each season you played in. Win rate includes every appearance, even guest appearances and dropped scores. A personal record shows the game and date you first achieved it. A streak shows the last win in the run. Skipping a game does not break the streak. A dash for KOs means counts are unavailable.",
+          de: "Für Rang und Punkte gelten die aktuellen Ligaregeln. Die Differenz ist Saison B minus Saison A. Erfasste Punkte zeigen die ursprüngliche Summe der Spieltage. Bei einer geänderten Skala können aus 36 erfassten Punkten zunächst 34 werden. Nach 14 gestrichenen Punkten bleiben 20. Plätze außerhalb der heutigen Skala zählen mit null Punkten. Korrekturen der Liga gelten für jede Saison mit Teilnahme. Für die Siegquote zählt jede Teilnahme, auch als Gast oder mit Streichergebnis. Unter Bestleistungen stehen Spieltag und Datum. Bei Gleichstand zählt das erste Erreichen, bei einer Serie der letzte Sieg im Lauf. Ausgelassene Runden unterbrechen die Serie nicht. Ein Strich bei K. o. bedeutet, dass Angaben fehlen.",
+          en: "Current league rules determine rank and points. The difference is season B minus season A. Recorded points show the original total from game days. A change in the scoring scale can turn 36 recorded points into 34. Dropping 14 points then leaves 20. Finishes outside the current scale earn zero points. League adjustments apply to each season you played in. Win rate includes every appearance, even guest appearances and dropped scores. A personal record shows the game and date you first achieved it. A streak shows the last win in the run. Skipping a game does not break the streak. A dash for KOs means counts are unavailable.",
         },
       },
       {
@@ -841,6 +841,13 @@ export const helpSections: HelpSection[] = [
         body: {
           de: 'Drei Ranking-Modi: Standard-Punkte, ELO-Rating (mit konfigurierbarem K-Faktor) und gewichtete Punkte mit Decay (neuere Turniere zählen mehr). Head-to-Head-Matrix als NxN-Heatmap verfügbar.',
           en: 'Three ranking modes: standard points, ELO rating (with configurable K-factor), and weighted points with decay (recent tournaments count more). Head-to-head matrix available as NxN heatmap.',
+        },
+      },
+      {
+        title: { de: 'Geldbeträge je Währung prüfen', en: 'Check amounts by currency' },
+        body: {
+          de: 'Bei mehreren Währungen wählst du für Tabelle, Finanzen und Diagramme die Währung der Auswertung. Nur Geldbeträge wechseln. Rang, Siege und Teilnahmen beziehen sich weiterhin auf alle ausgewählten Spieltage. Alte Spieltage ohne Währungsangabe zählen als Euro. Unter Spieltage steht jede Runde in ihrer eigenen Währung. Wenn du nur Datum, Bezeichnung, Ort oder Notizen änderst, bleiben die erfassten Ergebnisse erhalten.',
+          en: 'For a league with multiple currencies, select a currency in Standings, Finances or Charts. The choice affects monetary values only. Rank, wins and appearances still cover all selected games. Older games without a currency use euros. Game Days shows each game in its own currency. Changing just the date, label, venue or notes preserves the recorded results.',
         },
       },
       {

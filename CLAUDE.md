@@ -27,8 +27,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1716 Tests, 43 Dateien)
-npx playwright test  # 123 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1721 Tests, 43 Dateien)
+npx playwright test  # 126 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -70,7 +70,7 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 
 - `transfer.ts` trennt bestätigte Sicherung, Probe und Import. Im Spiel den aktuellen Snapshot exportieren. Vor dem Ersetzen die Testdatenbank prüfen. `offline.ts` prüft `offline-index.json` im Cache der laufenden Version, auch unter dem Pages-Basispfad.
 
-- `career.ts` berechnet Profile aus lokalen Ergebnissen oder Ligaspieltagen. Serien zählen Teilnahmen. Im Saisonvergleich beide Saisons aus allen Ligaspieltagen lesen. Für Punkte und Rang gelten die aktuellen Regeln, persönliche Rekorde zählen auch Streichergebnisse. TV-Highlights nur nach Aktivierung aus abgeschlossenen Spielen berechnen. Für Textfreigaben ausschließlich `eveningRecap` nutzen.
+- `career.ts` berechnet Profile aus lokalen Ergebnissen oder Ligaspieltagen. Serien zählen Teilnahmen. Bei gemischten Ligawährungen Geldspalten per `financeCurrency` trennen. Im Saisonvergleich beide Saisons aus allen Ligaspieltagen lesen. Für Punkte und Rang gelten die aktuellen Regeln, persönliche Rekorde zählen auch Streichergebnisse. TV-Highlights nur nach Aktivierung aus abgeschlossenen Spielen berechnen. Für Textfreigaben ausschließlich `eveningRecap` nutzen.
 
 - `desk.ts` führt Buchungen in Cent je Einstieg. `saveConfirmedPayout` veröffentlicht Auszahlungen erst nach dem Schreiben. `markPaid` kassiert nur offene Beträge. `clearEntryPayments` erfordert eine Bestätigung am Hauptgerät. Storno verweist auf das Original. `dealBudget` reserviert vergebene Preise. Geldaktionen und Nachrücken leeren die Spieler-Rücknahme. Turnierdaten nur im Checkpoint und im privaten Ergebnis behalten. `publicFields` für öffentliche JSON-Dateien verwenden.
 - `rehearsal.ts` prüft eine eigene temporäre Datenbank. Startgrenzen über `fieldLimit` und `freeSeats`. Standard 48, optional 20 oder 96. `prepareField` erzeugt ab 21 automatisch Achtertische. Beim Laden nur aktive Plätze zählen und ältere Einstiege erhalten.

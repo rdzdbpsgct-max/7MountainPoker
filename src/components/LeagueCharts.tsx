@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { GameDay, ExtendedLeagueStanding } from '../domain/types';
+import { parseCurrency, type Currency, type GameDay, type ExtendedLeagueStanding } from '../domain/types';
 import { computeLeaguePlayerStats, normalizePlayerName } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
@@ -14,6 +14,7 @@ const LINE_COLORS = [
 interface Props {
   standings: ExtendedLeagueStanding[];
   gameDays: GameDay[];
+  currency: Currency;
   currencySymbol: string;
 }
 
@@ -51,7 +52,7 @@ function shortDate(iso: string): string {
 // Component
 // ---------------------------------------------------------------------------
 
-export function LeagueCharts({ standings, gameDays, currencySymbol }: Props) {
+export function LeagueCharts({ standings, gameDays, currency, currencySymbol }: Props) {
   const { t } = useTranslation();
   const [chartType, setChartType] = useState<ChartType>('points');
   const [selectedPlayers, setSelectedPlayers] = useState<Set<string>>(() => {
@@ -72,13 +73,12 @@ export function LeagueCharts({ standings, gameDays, currencySymbol }: Props) {
 
   // Per-player data series
   const playerSeries = (() => {
-    const result = new Map<string, { points: number[]; cumPoints: number[]; places: number[]; cumBalance: number[] }>();
+    const result = new Map<string, { cumPoints: (number | null)[]; places: number[]; cumBalance: number[] }>();
 
     for (const name of selectedPlayers) {
       const stats = computeLeaguePlayerStats(name, gameDays);
       const key = normalizePlayerName(name);
-      const cumPoints: number[] = [];
-      const points: number[] = [];
+      const cumPoints: (number | null)[] = [];
       const places: number[] = [];
       const cumBalance: number[] = [];
       let runningBalance = 0;
@@ -88,21 +88,19 @@ export function LeagueCharts({ standings, gameDays, currencySymbol }: Props) {
         const histEntry = stats.pointsHistory.find((h) => h.gameDayId === gd.id);
 
         if (p) {
-          points.push(p.points);
-          cumPoints.push(histEntry?.cumulative ?? 0);
+          cumPoints.push(histEntry?.cumulative ?? null);
           places.push(p.place);
-          runningBalance += p.netBalance;
+          if (parseCurrency(gd.currency) === currency) runningBalance += p.netBalance;
           cumBalance.push(runningBalance);
         } else {
           // Player didn't participate — carry forward
-          points.push(0);
           cumPoints.push(cumPoints.length > 0 ? cumPoints[cumPoints.length - 1]! : 0);
           places.push(0); // 0 = absent
           cumBalance.push(runningBalance);
         }
       }
 
-      result.set(name, { points, cumPoints, places, cumBalance });
+      result.set(name, { cumPoints, places, cumBalance });
     }
     return result;
   })();
@@ -117,6 +115,7 @@ export function LeagueCharts({ standings, gameDays, currencySymbol }: Props) {
     if (chartType === 'points') {
       for (const series of playerSeries.values()) {
         for (const v of series.cumPoints) {
+          if (v === null) continue;
           if (v < min) min = v;
           if (v > max) max = v;
         }
@@ -160,7 +159,8 @@ export function LeagueCharts({ standings, gameDays, currencySymbol }: Props) {
 
       const pts: { x: number; y: number }[] = [];
       for (let i = 0; i < count; i++) {
-        const val = dataArr[i]!;
+        const val = dataArr[i];
+        if (val == null) continue;
         // Skip absent players in placement chart
         if (chartType === 'placement' && val === 0) continue;
 

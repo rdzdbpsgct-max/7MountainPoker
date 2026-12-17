@@ -12,7 +12,7 @@ import {
   computeWeightedPoints,
   computeHeadToHeadMatrix,
   computeExtendedStandings,
-  defaultSeasonPair, playerSeasonSummary,
+  defaultSeasonPair, playerSeasonSummary, computeLeaguePlayerStats,
   validatePointSystem,
 } from '../src/domain/logic';
 
@@ -503,6 +503,45 @@ describe('comparing two seasons of one league', () => {
     result(8, undefined, ['Al', 'Bo']), result(9, 'b', ['Al', 'Bo'], { id: 'gd_live' }),
     result(8, 'a', ['Al', 'Bo'], { leagueId: 'other' }),
   ];
+
+  it.each(['points', 'weightedPoints'] as const)('uses zero outside a shortened points scale for %s', rankingAlgorithm => {
+    const rules = { ...league, rankingAlgorithm, pointSystem: {
+      entries: [{ place: 1, points: 5 }, { place: 2, points: 3 }, { place: 3, points: 1 }],
+    } };
+    const people = ['Al', 'Bo', 'Cy', 'De'];
+    const previous = result(1, 'a', people);
+    const current = result(2, 'b', people);
+    current.participants.forEach((p, index) => { p.points = [5, 3, 1, 0][index]!; });
+    const data = [current, previous];
+    const a = playerSeasonSummary(rules, data, 'a', 'De');
+    expect(a).toMatchObject({ rank: 4, points: 0, recordedPoints: 4 });
+    expect(playerSeasonSummary(rules, data, 'b', 'De')).toMatchObject({ rank: 4, points: 0, recordedPoints: 0 });
+    if (rankingAlgorithm === 'weightedPoints') expect(a?.weightedPoints).toBe(0);
+    expect(previous.participants[3]!.points).toBe(4);
+  });
+
+  it('uses the first row for all sporting measures when a game repeats a normalized name', () => {
+    const rules = { ...league, rankingAlgorithm: 'weightedPoints' as const, pointSystem: {
+      entries: [{ place: 1, points: 5 }, { place: 2, points: 3 }, { place: 3, points: 1 }],
+    } };
+    const duplicate = makeGameDay('duplicate', '2026-03-01', [
+      makeParticipant('Al', 2, { points: 3 }), makeParticipant(' AL ', 1, { points: 5 }),
+      makeParticipant('Bo', 3, { points: 1 }),
+    ], { seasonId: 'b' });
+    const original = structuredClone(duplicate);
+    expect(playerSeasonSummary(rules, [duplicate], 'b', 'Al')).toMatchObject({
+      played: 1, wins: 0, bestPlace: 2, points: 3, recordedPoints: 3, weightedPoints: 3,
+    });
+    expect(computeExtendedStandings(rules, [duplicate])[0]).toMatchObject({ tournaments: 1, wins: 0, points: 3 });
+    expect(duplicate).toEqual(original);
+  });
+
+  it('does not present an incomplete total when a legacy appearance has no stored points', () => {
+    const one = result(1, 'a', ['Cy', 'Al']);
+    Reflect.deleteProperty(one.participants[1]!, 'points');
+    expect(computeLeaguePlayerStats('Al', [one, result(2, 'a', ['Al', 'Cy'])]).pointsHistory)
+      .toMatchObject([{ points: null, cumulative: null }, { points: 10, cumulative: null }]);
+  });
 
   it('preselects the previous and active seasons by date without changing their order in storage', () => {
     const original = structuredClone(league);

@@ -160,11 +160,11 @@ The last ten finishes start with the most recent. Expand career history for date
 
 ### 3. Compare two seasons
 
-Open Leagues → Standings, tap a name and choose Compare seasons. The league needs at least two seasons. If a player is missing, choose All Seasons first. The previous season usually appears on the left and the active one on the right. With no active season, the two most recent ones appear. Choosing the opposite season swaps the columns. Your active season and standings filter stay the same.
+Open Leagues → Standings, tap a name and choose Compare seasons. The league needs at least two seasons. If a player is missing, choose All Seasons first. The previous season usually appears on the left and the active one on the right. With no active season, the two most recent ones appear. Choosing the opposite season swaps the columns. Numbers distinguish seasons with the same name. Your active season and standings filter stay the same.
 
 ### 4. Read scores and personal records
 
-Current league rules determine rank and points. The difference is season B minus season A. Recorded points show the original total from game days. A change in the scoring scale can turn 36 recorded points into 34. Dropping 14 points then leaves 20. League adjustments apply to each season you played in. Win rate includes every appearance, even guest appearances and dropped scores. A personal record shows the game and date you first achieved it. A streak shows the last win in the run. Skipping a game does not break the streak. A dash for KOs means counts are unavailable.
+Current league rules determine rank and points. The difference is season B minus season A. Recorded points show the original total from game days. A change in the scoring scale can turn 36 recorded points into 34. Dropping 14 points then leaves 20. Finishes outside the current scale earn zero points. League adjustments apply to each season you played in. Win rate includes every appearance, even guest appearances and dropped scores. A personal record shows the game and date you first achieved it. A streak shows the last win in the run. Skipping a game does not break the streak. A dash for KOs means counts are unavailable.
 
 ### 5. Compare records and show them on TV
 
@@ -491,6 +491,10 @@ For a yearly league with monthly tournaments: create a league, then create and a
 ### Ranking Algorithms
 
 Three ranking modes: standard points, ELO rating (with configurable K-factor), and weighted points with decay (recent tournaments count more). Head-to-head matrix available as NxN heatmap.
+
+### Check amounts by currency
+
+For a league with multiple currencies, select a currency in Standings, Finances or Charts. The choice affects monetary values only. Rank, wins and appearances still cover all selected games. Older games without a currency use euros. Game Days shows each game in its own currency. Changing just the date, label, venue or notes preserves the recorded results.
 
 ### Game Day Editor
 

@@ -81,3 +81,9 @@ export function breakLabel(label: string | undefined, t = moduleT): string {
 export function calendarDate(value: string): Date {
   return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value);
 }
+
+/** A manually recorded game can lack a calendar date. */
+export function gameDayDate(value: string, language: string) {
+  const date = calendarDate(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleDateString(language) : null;
+}

@@ -225,3 +225,94 @@ test('compare a former player from all seasons without assigning a rank for an a
   await expect(filter).toHaveValue('b');
   await expect(page.getByRole('button', { name: 'Cy', exact: true })).toHaveCount(0);
 });
+
+
+test('compare identically named seasons and keep missing game details readable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const seasons = ['one', 'two'].map(id => ({ id, name: 'Liga', startDate: '2026-01-01' }));
+    localStorage.setItem('poker-timer-leagues', JSON.stringify([{
+      id: 'legacy', name: 'Club', seasons, activeSeasonId: 'two', createdAt: '2026-01-01',
+      pointSystem: { entries: [{ place: 1, points: 10 }] },
+    }]));
+    localStorage.setItem('poker-timer-gamedays', JSON.stringify(seasons.map(({ id }, index) => ({
+      id: 'g' + id, leagueId: 'legacy', seasonId: id, date: index ? '' : '2026-01-02', label: 'Round ' + id,
+      totalPrizePool: 20, totalBuyIns: 20, cashBalance: 0,
+      participants: ['Al', 'Bo'].map((name, i) => ({ name, place: i + 1,
+        points: index ? undefined : i ? 0 : 10, buyIn: 10, rebuys: 0, addOnCost: 0,
+        payout: i ? 0 : 20, netBalance: i ? -10 : 10 })),
+    }))));
+  });
+  await goToSetup(page);
+  await page.getByTestId('header-more').click();
+  await page.getByTestId('header-menu-league').click();
+  await page.getByRole('button', { name: 'Al', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Al' });
+  await expect(dialog.getByTestId('career-profile')).toBeVisible();
+  expect.soft(await dialog.innerText()).not.toMatch(/NaN|Invalid Date/);
+  await dialog.getByRole('button', { name: 'Saisonvergleich' }).click();
+  const panel = dialog.getByTestId('season-comparison');
+  await expect(panel).toBeVisible();
+  const options = await panel.getByLabel('Saison A').getByRole('option').allTextContents();
+  expect.soft(new Set(options).size).toBe(2);
+  const headers = await panel.getByRole('columnheader').allTextContents();
+  expect.soft(headers[1]).not.toBe(headers[2]);
+  expect.soft(await panel.innerText()).not.toMatch(/NaN|Invalid Date/);
+  await expect(panel.getByRole('rowheader', { name: 'Bester Platz' }).locator('..')).toContainText('Round two');
+});
+
+test('compare seasons across currencies while league payments stay separate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSeasons(page);
+  const currency = page.getByTestId('stats-currency');
+  const player = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Al', exact: true }) });
+  await expect(currency).toBeVisible();
+  await currency.selectOption('EUR');
+  await expect(player).toContainText('30,00 €');
+  await expect(player).toContainText('+10,00 €');
+  await currency.selectOption('USD');
+  await expect(player).toContainText('-10,00 $');
+  await expect(player).not.toContainText('€');
+  await player.getByRole('button', { name: 'Al', exact: true }).click();
+  await page.getByRole('button', { name: 'Saisonvergleich' }).click();
+  await expect(page.getByTestId('season-delta')).toContainText('+3');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Finanzen', exact: true }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Round 6' })).toContainText('20,00 $');
+  await expect(page.getByRole('row').filter({ hasText: 'Round 7' })).toHaveCount(0);
+  await currency.selectOption('EUR');
+  await expect(page.getByRole('row').filter({ hasText: 'Round 7' })).toContainText('20,00 €');
+  await expect(page.getByRole('row').filter({ hasText: 'Round 6' })).toHaveCount(0);
+});
+
+
+test('editing a game in the all-seasons view keeps its original season and currency', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSeasons(page);
+  const scope = page.getByRole('combobox', { name: 'Alle Saisons' });
+  await scope.selectOption('all');
+  await page.getByRole('button', { name: 'Spieltage', exact: true }).click();
+  const dollars = page.getByRole('button', { name: /Round 6/ });
+  await dollars.click();
+  const edit = page.getByRole('button', { name: 'Bearbeiten', exact: true });
+  const save = page.getByRole('button', { name: 'Spieltag speichern' });
+  await edit.click();
+  await expect(save).toBeVisible();
+  expect.soft(await page.getByRole('dialog').innerText()).toContain('$');
+  await save.click();
+  await expect.soft(dollars).toContainText('20,00 $');
+  await page.getByRole('button', { name: /Round 1/ }).click();
+  await edit.click();
+  await save.click();
+  await scope.selectOption('a');
+  await expect.soft(page.getByRole('button', { name: /Round 1/ })).toBeVisible();
+  await scope.selectOption('b');
+  await page.getByRole('button', { name: /Round 3/ }).click();
+  await edit.click();
+  await save.click();
+  await page.getByRole('button', { name: 'Tabelle', exact: true }).click();
+  await page.getByRole('button', { name: 'Al', exact: true }).click();
+  await page.getByRole('button', { name: 'Saisonvergleich' }).click();
+  const recorded = page.getByRole('rowheader', { name: 'Erfasste Punkte' }).locator('..');
+  await expect(recorded.getByRole('cell')).toHaveText(['17', '36']);
+});

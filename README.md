@@ -9,7 +9,7 @@
 [![Version](https://img.shields.io/badge/Version-7.20.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1716%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1721%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -121,6 +121,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Re-Entry | Spieler können sich nach Elimination neu einkaufen (neuer Stack, separate Statistik) |
 | Seat-Locking | Bestimmte Sitzplätze an Tischen sperren (Multi-Table) |
 | Liga-Erstellung | Neues Liga-Erstellungs-Modal: Name, flexibles Punktesystem (Plätze 1–N, Punkte frei konfigurierbar), Vorlagen (Standard, Einfach, Top 10), Ranking-Algorithmus direkt bei Erstellung wählbar |
+| Ligawährungen | Die Geldspalten und der Finanzbericht folgen der gewählten Währung. Die sportliche Wertung bleibt unverändert. |
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
 | Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
 | Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 17 Kapiteln, 55 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
@@ -266,6 +267,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Re-Entry | Players can re-enter after elimination (fresh stack, separate stats) |
 | Seat Locking | Lock specific seats at tables (multi-table) |
 | League Creation | New league creation modal: name, flexible point system (places 1–N, fully configurable), presets (Standard, Simple, Top 10), ranking algorithm selectable at creation |
+| League currencies | Financial columns and the finance report follow the selected currency. The sporting results stay the same. |
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
 | Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
 | Help Center | [User guide](docs/manual.en.md) with 17 chapters, 55 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
@@ -313,13 +315,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1716_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1721_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1716 Tests / Unit tests
+- **Vitest 5** — 1721 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -355,9 +357,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1716 Tests
+npm run test        # 1721 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 123 × Chromium + 123 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 126 × Chromium + 126 × WebKit
 ```
 
 ---
@@ -459,7 +461,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1716 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1721 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
@@ -470,9 +472,9 @@ e2e/
 
 ## Änderungen in 7.20.0 / Changes in 7.20.0
 
-Öffne **Ligen → Tabelle → Name → Saisonvergleich**. Ab zwei Saisons kannst du dieselbe Person über zwei Zeiträume vergleichen. Wenn ein Name fehlt, wähle zuvor **Alle Saisons**. Die Auswahl im Profil ändert weder die aktive Saison noch die gespeicherten Spieltage. Die aktuellen Ligaregeln bestimmen den Rang. Bei Änderungen siehst du die erfassten und die neu gewerteten Punkte getrennt. Persönliche Rekorde zählen auch Gastspiele und Streichergebnisse.
+Öffne **Ligen → Tabelle → Name → Saisonvergleich**. Ab zwei Saisons kannst du dieselbe Person über zwei Zeiträume vergleichen. Wenn ein Name fehlt, wähle zuvor **Alle Saisons**. Die Auswahl im Profil ändert weder die aktive Saison noch die gespeicherten Spieltage. Die aktuellen Ligaregeln bestimmen den Rang. Bei Änderungen siehst du die erfassten und die neu gewerteten Punkte getrennt. Persönliche Rekorde zählen auch Gastspiele und Streichergebnisse. Bei mehreren Währungen kannst du die Geldbeträge in Tabelle, Finanzen und Diagrammen getrennt ansehen.
 
-Go to **Leagues → Standings → player name → Compare seasons**. Once a league has two seasons, select any two to compare a player's results. If a name is missing, choose **All Seasons** first. The comparison leaves the active season and saved games unchanged. Current league rules determine rank. When scoring changes, you can see both recorded and recalculated points. Personal records include guest appearances and dropped scores.
+Go to **Leagues → Standings → player name → Compare seasons**. Once a league has two seasons, select any two to compare a player's results. If a name is missing, choose **All Seasons** first. The comparison leaves the active season and saved games unchanged. Current league rules determine rank. When scoring changes, you can see both recorded and recalculated points. Personal records include guest appearances and dropped scores. For leagues with multiple currencies, view amounts separately in Standings, Finances and Charts.
 
 [Prüfbericht / Test results](docs/pruefbericht-7.20.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
 

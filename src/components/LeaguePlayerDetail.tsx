@@ -4,7 +4,7 @@ import { SeasonComparison } from './SeasonComparison';
 import { useMemo, useState } from 'react';
 import type { GameDay, League } from '../domain/types';
 import type { LeaguePlayerStats } from '../domain/league';
-import { calendarDate, defaultSeasonPair, computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
+import { gameDayDate, defaultSeasonPair, computeLeaguePlayerStats, computePlayerBadges, computeRivalries } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -68,7 +68,7 @@ export function LeaguePlayerDetail({ league, playerName, gameDays: selected, all
               {playerName}
             </h2>
             {!comparing && <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-              {totalGames} {t('league.playerDetail.gameDays')} · {totalPoints} {t('league.standings.points')}
+              {totalGames} {t('league.playerDetail.gameDays')} · {totalPoints ?? '—'} {t('league.standings.points')}
             </p>}
           </div>
           <button
@@ -191,9 +191,9 @@ export function LeaguePlayerDetail({ league, playerName, gameDays: selected, all
                   <tbody>
                     {stats.pointsHistory.map((ph) => (
                       <tr key={ph.gameDayId} className="border-b border-gray-100 dark:border-gray-800/30 last:border-b-0">
-                        <td className="px-3 py-1.5 text-gray-600 dark:text-gray-300">{calendarDate(ph.date).toLocaleDateString(language)}</td>
-                        <td className="px-3 py-1.5 text-right font-medium" style={{ color: 'var(--accent-text)' }}>{ph.points}</td>
-                        <td className="px-3 py-1.5 text-right font-bold text-gray-900 dark:text-white">{ph.cumulative}</td>
+                        <td className="px-3 py-1.5 text-gray-600 dark:text-gray-300">{gameDayDate(ph.date, language) ?? '—'}</td>
+                        <td className="px-3 py-1.5 text-right font-medium" style={{ color: 'var(--accent-text)' }}>{ph.points ?? '—'}</td>
+                        <td className="px-3 py-1.5 text-right font-bold text-gray-900 dark:text-white">{ph.cumulative ?? '—'}</td>
                       </tr>
                     ))}
                   </tbody>

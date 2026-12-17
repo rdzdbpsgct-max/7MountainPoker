@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { calendarDate, playerSeasonSummary } from '../domain/logic';
+import { gameDayDate, playerSeasonSummary, seasonLabel } from '../domain/logic';
 import type { GameDay, League } from '../domain/types';
 import { useTranslation } from '../i18n';
 
@@ -16,6 +16,7 @@ interface Props {
 
 export function SeasonComparison({ league, days, name, pair, onChange }: Props) {
   const { t, language } = useTranslation();
+  const seasons = league.seasons ?? [];
   const summaries = useMemo(() => pair.map(id => playerSeasonSummary(league, days, id, name)),
     [league, days, name, pair]);
   const [a, b] = summaries;
@@ -58,7 +59,7 @@ export function SeasonComparison({ league, days, name, pair, onChange }: Props) 
             </label>
             <select id={'comparison-' + i} className="desk-field text-gray-900 dark:text-gray-100" value={id}
               onChange={event => choose(i, event.target.value)}>
-              {league.seasons?.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              {seasons.map(s => <option key={s.id} value={s.id}>{seasonLabel(seasons, s.id)}</option>)}
             </select>
             {!summaries[i] && <span role="status" className="block mt-1">{t('comparison.absent')}</span>}
           </div>
@@ -77,7 +78,7 @@ export function SeasonComparison({ league, days, name, pair, onChange }: Props) 
               <th scope="col" className="w-[32%] sm:w-[36%] py-2 pl-2 text-left font-medium">{t('comparison.metric')}</th>
               {pair.map(id => (
                 <th scope="col" key={id} className="py-2 px-0.5 font-medium sm:px-1 sm:font-semibold">
-                  {league.seasons?.find(s => s.id === id)?.name}
+                  {seasonLabel(seasons, id)}
                 </th>
               ))}
             </tr>
@@ -89,13 +90,14 @@ export function SeasonComparison({ league, days, name, pair, onChange }: Props) 
                 {summaries.map((row, i) => {
                   const value = row?.[key];
                   const day = key === 'bestPlace' || key === 'bestWins' || key === 'mostKOs' ? row?.bestDays[key] : undefined;
+                  const date = day && gameDayDate(day.date, language);
                   return (
                     <td key={pair[i]} className="py-2 px-0.5 sm:px-1 align-middle font-semibold last:bg-gray-50 dark:last:bg-gray-900/40">
                       {value == null ? '—' : key === 'winRate' ? percent.format(value) : number.format(value)}
                       {day && (
                         <div className="mt-1 text-xs font-normal text-gray-600 dark:text-gray-300">
                           {day.label && <span className="block">{day.label}</span>}
-                          <time dateTime={day.date}>{calendarDate(day.date).toLocaleDateString(language)}</time>
+                          {date ? <time dateTime={day.date}>{date}</time> : t('comparison.undated')}
                         </div>
                       )}
                     </td>

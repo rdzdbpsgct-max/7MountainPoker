@@ -11,7 +11,10 @@ All notable changes to the 7Mountain Poker app.
 - Der Vergleich zeigt Rang, Punkte, Teilnahmen, Siege, Siegquote und den Spieltag des besten Platzes, der längsten Siegesserie und der meisten K. o. Bei gleicher Bestleistung steht der erste passende Spieltag. Eine Pause zwischen zwei Teilnahmen beendet keine Serie.
 - Die aktuellen Ligaregeln bestimmen die Tabelle. Erfasste Punkte, neue Wertung, Streichungen und Korrekturen bleiben nachvollziehbar. Ohne Teilnahme entfallen Rang und Punktedifferenz. Die Ansicht summiert keine Geldbeträge. [Prüfbericht](docs/pruefbericht-7.20.0.md)
 
-**English** · Open a player in league standings to compare any two seasons. Review rank, points, appearances, wins, win rate and dates for personal records. Skipped games preserve winning streaks. Current league rules determine the standings. The view separates original scores, rescoring, dropped points and adjustments. Missing appearances have no rank or points difference. The comparison leaves saved results and the active season unchanged and includes no financial totals.
+- Früher vergütete Plätze außerhalb der aktuellen Punkteskala zählen mit null. Doppelte Namenszeilen eines Spieltags zählen einmal. Die App nummeriert gleichnamige Saisons und kennzeichnet fehlende Daten.
+- Bei mehreren Währungen lassen sich die Geldspalten, der Finanzbericht und das Bilanzdiagramm je Währung anzeigen. Bearbeitete Spieltage behalten Saison und Währung. Reine Änderungen an den Angaben zum Spieltag lassen frühere Ergebnisse unangetastet.
+
+**English** · Open a player in league standings to compare any two seasons. Review rank, points, appearances, wins, win rate and dates for personal records. Skipped games preserve winning streaks. Current league rules determine the standings. The view separates original scores, rescoring, dropped points and adjustments. Missing appearances have no rank or points difference. The comparison leaves saved results and the active season unchanged and includes no financial totals. League amounts are separate by currency. Editing a game preserves its season and currency. Finishes outside the current points scale count as zero. Each name counts once per game. Numbers distinguish seasons that share a name.
 
 ## 7.19.0 — 17.12.2026 · Spieleraktionen und Kasse / Player actions and payments
 

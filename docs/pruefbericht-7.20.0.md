@@ -4,7 +4,7 @@
 
 ## Vorher und nachher
 
-**Bestanden** · Auf 7.19.0 liefen 57 gezielte Tests und je sechs Browserfälle für Profile und Datenqualität. Die neuen Gegenproben zeigten die fehlenden Rekorddaten, die fehlende Berechnung und die fehlende Auswahl im Profil. In 7.20.0 bestehen 70 gezielte Tests und je neun Browserfälle. Alle Beispiele verwenden erfundene Daten in getrennten Profilen.
+**Bestanden** · Auf 7.19.0 liefen 57 gezielte Tests und je sechs Browserfälle für Profile und Datenqualität. Die neuen Gegenproben zeigten die fehlenden Rekorddaten, die fehlende Berechnung und die fehlende Auswahl im Profil. In 7.20.0 bestehen 75 gezielte Tests und je zwölf Browserfälle. Alle Beispiele verwenden erfundene Daten in getrennten Profilen.
 
 ## Handrechnung für eine Person
 
@@ -32,10 +32,24 @@ Am ersten Spieltag von B standen früher 12 Punkte für den Sieg. Heute gelten 1
 - **Bestanden** · Deutscher Dialog bei 320 × 568 und 390 × 844 Pixeln, Wechsel auf 844 × 390 sowie englische Laptopansicht bei 1280 × 720. Nach einem Wechsel war der Name bei zuvor gescrolltem Profil verdeckt und ein Teilnahmehinweis brach in drei Zeilen um. Die neue Ansicht beginnt oben und der Hinweis steht direkt unter der Auswahl. Die Tastaturprobe prüft die Fokusrückgabe. Nach dem Neuladen bleibt die aktive Saison erhalten.
 - **Bestanden** · Ergänzende Sichtprüfung bei 768 × 1024, dunklem und hellem Farbschema. Die automatisierte Prüfung des Vergleichsdialogs mit axe nach WCAG 2.1 A/AA ergab in diesen Testprofilen keine Treffer. Offline-Neustart nach abgeschlossener Installation in Chromium und WebKit mit deutscher und englischer Oberfläche. Beide Spalten zeigten erneut 50 %.
 
+## Korrekturen nach der unabhängigen Prüfung
+
+Alle folgenden Gegenproben schlugen vor ihrer Korrektur fehl und bestanden anschließend.
+
+| Fall | Geprüftes Ergebnis |
+|---|---|
+| Wechsel von Standard auf Einfach | Bei vier Personen und gleicher Platzierung ergeben Platz vier und die verkürzte Skala in beiden Saisons null Punkte und Rang vier. Der frühere Wert vier steht weiterhin in der Historie. Der Test läuft für Punkte und gewichtete Punkte. |
+| Doppelte Zeile in älteren Importen | Im selben Spieltag zählt nach Bereinigung von Großschreibung und Randabständen die erste Zeile. Platz zwei ergibt drei Punkte, eine Teilnahme und keinen Sieg. Beide gespeicherten Zeilen bleiben erhalten. |
+| Fehlende Punkte im Profil | Ein Strich ersetzt den fehlenden Wert und die unvollständige Summe. Spätere bekannte Einzelergebnisse bleiben lesbar. |
+| Gleichnamige Saisons | Auch mit identischem Startdatum unterscheiden sich die Einträge in der Auswahl und den Spaltenüberschriften. |
+| Undatierter Spieltag | Der Name des Rekordspieltags bleibt erhalten. Die Oberfläche zeigt „Ohne Datum“. |
+| Mehrere Währungen in der Liga | Für dieselbe Person erscheinen +10 € oder −10 $. Die Differenz von +3 Punkten gilt in beiden Ansichten. Der Finanzbericht zeigt nur die Spieltage der gewählten Währung. |
+| Spieltag unter „Alle Saisons“ erneut speichern | Der ältere Spieltag bleibt in A, der Dollar-Spieltag bleibt in Dollar. Durch erneutes Speichern ohne Änderungen bleiben 36 erfasste Punkte bestehen. |
+
 ## Umfang und Grenzen
 
-- **Bestanden** · Neuinstallation, Lint, Übersetzungskontrolle von 236 Quelldateien und 1.960 englischen Schlüsseln. Je Sprache 17 Kapitel, 55 FAQ und 14 Tastenkürzel. 1.716 Unit- und Komponententests in 43 Dateien. Die Testumgebung jsdom meldet weiterhin den fehlenden Canvas-Kontext.
-- **Bestanden** · Beide Produktionsbuilds und je 123 Fälle in Chromium und WebKit ohne automatische Wiederholungen. Die Prüfungen für Pull Requests enthalten die beiden erweiterten Testsuiten bereits.
+- **Bestanden** · Neuinstallation, Lint, Übersetzungskontrolle von 236 Quelldateien und 1.962 englischen Schlüsseln. Je Sprache 17 Kapitel, 55 FAQ und 14 Tastenkürzel. 1.721 Unit- und Komponententests in 43 Dateien. Die Testumgebung jsdom meldet weiterhin den fehlenden Canvas-Kontext.
+- **Bestanden** · Beide Produktionsbuilds und je 126 Fälle in Chromium und WebKit ohne automatische Wiederholungen. Die Prüfungen für Pull Requests enthalten die beiden erweiterten Testsuiten bereits.
 - **Bestanden** · Die Produktionsabhängigkeiten hatten bei der Paketprüfung keine Treffer. Beide Prüfungen bestanden die Schwelle „hoch“.
 - **Offen** · Vier moderate Meldungen in der Entwicklungskette von Workbox über `glob` und `minimatch`. Die vorgeschlagene automatische Korrektur würde das PWA-Plug-in inkompatibel wechseln. Die Abhängigkeiten blieben unverändert.
 - **Offen** · Die [Geräteproben](superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md#geräteproben-mit-gesondertem-nachweis) mit echten Mobilgeräten und Screenreadern sowie mehrstündigem Betrieb vor Ort erfordern einen getrennten Nachweis.
