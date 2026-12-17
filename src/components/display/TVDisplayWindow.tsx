@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import type { DisplayStatePayload, DisplayMessage } from '../../domain/displayChannel';
-import { createDisplayChannel, deserializeColorUpMap, isDisplayMessage, sendDisplayMessage, withDisplayContract } from '../../domain/displayChannel';
+import { type DisplayClock, receiveDisplayClock, applyDisplayTick, createDisplayChannel, deserializeColorUpMap, isDisplayMessage, sendDisplayMessage, withDisplayContract } from '../../domain/displayChannel';
 import { sanitizeBranding } from '../../domain/branding';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
@@ -18,29 +18,22 @@ export function TVDisplayWindow() {
   const { t } = useTranslation();
   // The TV window is meant to stay on for the whole evening.
   useWakeLock(true);
-  const channelRef = useRef<BroadcastChannel | null>(null);
 
   // Full display state from admin
   const [state, setState] = useState<DisplayStatePayload | null>(null);
 
   // Call the Clock overlay
-  const [ctcPayload, setCtcPayload] = useState<{
-    durationSeconds: number;
-    soundEnabled: boolean;
-    voiceEnabled: boolean;
-  } | null>(null);
-
-  // Timer tick overlay (applied on top of last full-state for smooth updates)
-  const [timerTick, setTimerTick] = useState<{
-    remainingSeconds: number;
-    status: string;
-    currentLevelIndex: number;
-  } | null>(null);
+  const [ctcPayload, setCtcPayload] = useState<DisplayClock | null>(null);
 
   // Connect to BroadcastChannel on mount
   useEffect(() => {
     const channel = createDisplayChannel();
-    channelRef.current = channel;
+    const request = () => sendDisplayMessage(channel, withDisplayContract({ type: 'request-state' }));
+    // A cold popup may register before its opener has installed the listener.
+    const retry = setInterval(request, 1000);
+    const refresh = () => { if (!document.hidden) request(); };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
 
     channel.onmessage = (event: MessageEvent<DisplayMessage | unknown>) => {
       const rawMsg = event.data;
@@ -49,13 +42,13 @@ export function TVDisplayWindow() {
       switch (msg.type) {
         case 'full-state':
           setState(msg.payload);
-          setTimerTick(null); // Reset tick overlay on full-state
+          clearInterval(retry);
           break;
         case 'timer-tick':
-          setTimerTick(msg.payload);
+          setState(previous => applyDisplayTick(previous, msg.payload));
           break;
         case 'call-the-clock':
-          setCtcPayload(msg.payload);
+          setCtcPayload(receiveDisplayClock(msg.payload));
           break;
         case 'call-the-clock-dismiss':
           setCtcPayload(null);
@@ -66,13 +59,12 @@ export function TVDisplayWindow() {
       }
     };
 
-    // Request full state from admin window (solves race condition where
-    // admin sends full-state before TV window listener is ready)
-    sendDisplayMessage(channel, withDisplayContract({ type: 'request-state' }));
-
+    request();
     return () => {
+      clearInterval(retry);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
       channel.close();
-      channelRef.current = null;
     };
   }, []);
 
@@ -106,23 +98,13 @@ export function TVDisplayWindow() {
     );
   }
 
-  // Build effective timer state (apply tick overlay if newer)
-  const effectiveTimerState = timerTick
-    ? {
-        ...state.timerState,
-        remainingSeconds: timerTick.remainingSeconds,
-        status: timerTick.status as 'running' | 'stopped',
-        currentLevelIndex: timerTick.currentLevelIndex,
-      }
-    : state.timerState;
-
   // Reconstruct colorUpMap from serialized schedule
   const colorUpMap = deserializeColorUpMap(state.colorUpSchedule);
 
   return (
     <>
       <DisplayMode
-        timerState={effectiveTimerState}
+        timerState={state.timerState}
         levels={state.levels}
         chipConfig={state.chipConfig}
         colorUpMap={colorUpMap}
@@ -157,9 +139,7 @@ export function TVDisplayWindow() {
       {ctcPayload && (
         <Suspense fallback={null}>
           <CallTheClock
-            durationSeconds={ctcPayload.durationSeconds}
-            soundEnabled={ctcPayload.soundEnabled}
-            voiceEnabled={ctcPayload.voiceEnabled}
+            {...ctcPayload}
             onClose={() => setCtcPayload(null)}
           />
         </Suspense>

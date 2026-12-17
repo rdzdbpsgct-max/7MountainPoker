@@ -1,3 +1,4 @@
+import { publicFields } from './desk';
 import { validHighlights, type SeasonHighlight } from './career';
 import type {
   TimerState,
@@ -72,10 +73,41 @@ export interface DisplayStatePayload {
 export const DISPLAY_CONTRACT_NAME = 'display-sync' as const;
 export const DISPLAY_CONTRACT_VERSION = 1 as const;
 
+type DisplayTick = Pick<TimerState, 'remainingSeconds' | 'status' | 'currentLevelIndex'>;
+
+export function applyDisplayTick(state: DisplayStatePayload | null, tick: DisplayTick): DisplayStatePayload | null {
+  if (!state?.levels[tick.currentLevelIndex]) return state;
+  const previous = state.timerState;
+  if (previous.status === tick.status && previous.currentLevelIndex === tick.currentLevelIndex
+    && previous.remainingSeconds === tick.remainingSeconds) return state;
+  const { remainingSeconds, currentLevelIndex, status } = tick;
+  return { ...state, timerState: { ...previous, remainingSeconds, currentLevelIndex, status } };
+}
+
+interface ClockPayload {
+  durationSeconds: number;
+  remainingSeconds?: number | undefined;
+  soundEnabled: boolean;
+  voiceEnabled: boolean;
+}
+export type DisplayClock = Omit<ClockPayload, 'remainingSeconds'> & { endsAt: number };
+
+export function displayClockMessage(clock: DisplayClock | null, now = Date.now()): DisplayMessage {
+  if (!clock || clock.endsAt <= now) return withDisplayContract({ type: 'call-the-clock-dismiss' });
+  const { durationSeconds, soundEnabled, voiceEnabled } = clock;
+  const remainingSeconds = Math.min(durationSeconds, (clock.endsAt - now) / 1000);
+  return withDisplayContract({ type: 'call-the-clock', payload: { durationSeconds, remainingSeconds, soundEnabled, voiceEnabled } });
+}
+
+// Transport a relative duration, as an external device may have a different system clock.
+export function receiveDisplayClock({ remainingSeconds, ...clock }: ClockPayload): DisplayClock {
+  return { ...clock, endsAt: Date.now() + (remainingSeconds ?? clock.durationSeconds) * 1000 };
+}
+
 type DisplayMessageBody =
   | { type: 'full-state'; payload: DisplayStatePayload }
-  | { type: 'timer-tick'; payload: { remainingSeconds: number; status: string; currentLevelIndex: number } }
-  | { type: 'call-the-clock'; payload: { durationSeconds: number; soundEnabled: boolean; voiceEnabled: boolean } }
+  | { type: 'timer-tick'; payload: DisplayTick }
+  | { type: 'call-the-clock'; payload: ClockPayload }
   | { type: 'call-the-clock-dismiss' }
   | { type: 'request-state' }
   | { type: 'close' };
@@ -85,7 +117,35 @@ export type DisplayMessage = DisplayMessageBody & {
   version: typeof DISPLAY_CONTRACT_VERSION;
 };
 
+// Imported schedules and seating plans can carry extra fields at any depth.
+function displayField(key: string, value: unknown) {
+  if (key === 'netBalance' || key === 'dealPayout' || key === 'payments' || key === 'mysteryPool') return undefined;
+  return publicFields(key, value);
+}
+
+function containsPrivateField(value: unknown, depth = 0): boolean {
+  if (!isRecord(value)) return false;
+  return depth > 12 || Object.entries(value).some(([key, child]) =>
+    (child !== undefined && displayField(key, child) === undefined) || containsPrivateField(child, depth + 1));
+}
+
+function highlightsEnabled(screens: unknown) {
+  return Array.isArray(screens) && screens.some(s => s?.id === 'highlights' && s.enabled === true);
+}
+
 export function withDisplayContract(msg: DisplayMessageBody): DisplayMessage {
+  if (msg.type === 'full-state') {
+    const snapshot = { ...msg.payload };
+    if (!highlightsEnabled(snapshot.displayScreens)) delete snapshot.highlights;
+    // Both transports use the same public JSON representation. Never mutate the checkpoint.
+    msg = { type: 'full-state', payload: JSON.parse(JSON.stringify(snapshot, displayField)) };
+  } else if (msg.type === 'timer-tick') {
+    const { remainingSeconds, status, currentLevelIndex } = msg.payload;
+    msg = { type: 'timer-tick', payload: { remainingSeconds, status, currentLevelIndex } };
+  } else if (msg.type === 'call-the-clock') {
+    const { durationSeconds, remainingSeconds, soundEnabled, voiceEnabled } = msg.payload;
+    msg = { type: 'call-the-clock', payload: { durationSeconds, remainingSeconds, soundEnabled, voiceEnabled } };
+  }
   return {
     ...msg,
     contract: DISPLAY_CONTRACT_NAME,
@@ -113,7 +173,11 @@ function validFullState(v: unknown) {
     && [v.activePlayerCount, v.totalPlayerCount, v.averageStack, v.buyIn, v.tournamentElapsed, v.dealerIndex].every(nonnegative)
     && isRecord(v.payout) && Array.isArray(v.payout.entries) && isRecord(v.rebuy) && isRecord(v.addOn) && isRecord(v.bounty)
     && (v.tables === undefined || (Array.isArray(v.tables) && v.tables.every(t => isRecord(t) && Array.isArray(t.seats))))
-    && (v.highlights === undefined || validHighlights(v.highlights))
+    && (v.displayScreens === undefined || (Array.isArray(v.displayScreens) &&
+      v.displayScreens.every(s => isRecord(s) && typeof s.id === 'string' && typeof s.enabled === 'boolean')))
+    && (v.displayLayout === undefined || ['standard', 'compact', 'ultra-large', 'timer-only'].includes(String(v.displayLayout)))
+    && (v.highlights === undefined || (highlightsEnabled(v.displayScreens) && validHighlights(v.highlights)))
+    && !containsPrivateField(v)
     && (v.leagueStandings === undefined || (Array.isArray(v.leagueStandings) && v.leagueStandings.every(s =>
       isRecord(s) && typeof s.name === 'string' && Number.isFinite(s.points) && s.netBalance === undefined)))
     && (v.colorUpSchedule === undefined || (Array.isArray(v.colorUpSchedule) && v.colorUpSchedule.every(e => isRecord(e) && Array.isArray(e.denoms))));
@@ -129,10 +193,14 @@ export function isDisplayMessage(value: unknown): value is DisplayMessage {
     case 'full-state':
       return validFullState(value.payload);
     case 'timer-tick':
-      return clock(value.payload);
+      return clock(value.payload) && isRecord(value.payload)
+        && Object.keys(value.payload).every(k => ['status', 'remainingSeconds', 'currentLevelIndex'].includes(k));
     case 'call-the-clock':
       return isRecord(value.payload)
+        && Object.keys(value.payload).every(k => ['durationSeconds', 'remainingSeconds', 'soundEnabled', 'voiceEnabled'].includes(k))
         && nonnegative(value.payload.durationSeconds)
+        && (value.payload.remainingSeconds === undefined || (nonnegative(value.payload.remainingSeconds)
+          && Number(value.payload.remainingSeconds) <= Number(value.payload.durationSeconds)))
         && typeof value.payload.soundEnabled === 'boolean'
         && typeof value.payload.voiceEnabled === 'boolean';
     case 'call-the-clock-dismiss':

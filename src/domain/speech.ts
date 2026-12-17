@@ -63,6 +63,7 @@ type QueueItem =
 
 let speechQueue: QueueItem[] = [];
 let isSpeaking = false;
+let speechGeneration = 0;
 
 // ---------------------------------------------------------------------------
 // Voice selection (Web Speech API fallback)
@@ -119,37 +120,32 @@ function processQueue(): void {
   if (isSpeaking || speechQueue.length === 0) return;
 
   const next = speechQueue.shift()!;
+  const generation = speechGeneration;
   isSpeaking = true;
-
-  if (next.mode === 'audio') {
-    // Wrap playAudioSequence in a 30s timeout to prevent permanent queue stall
-    const audioTimeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('[speech] Audio playback timeout after 30s')), 30_000)
-    );
-    Promise.race([playAudioSequence(next.files), audioTimeout])
-      .then(() => {
-        isSpeaking = false;
-        processQueue();
-      })
-      .catch((err) => {
-        // MP3 failed or timed out — try Web Speech API fallback
-        console.error('[speech] MP3 playback failed, falling back to Web Speech API:', err, 'files:', next.files);
-        if (next.fallbackText) {
-          speakUtterance(next.fallbackText, next.fallbackOptions, () => {
-            isSpeaking = false;
-            processQueue();
-          });
-        } else {
-          isSpeaking = false;
-          processQueue();
-        }
-      });
-  } else {
-    speakUtterance(next.text, next.options, () => {
-      isSpeaking = false;
-      processQueue();
-    });
+  const finish = () => {
+    if (generation !== speechGeneration) return;
+    isSpeaking = false;
+    processQueue();
+  };
+  if (next.mode === 'speech') {
+    speakUtterance(next.text, next.options, finish);
+    return;
   }
+
+  let timeout: ReturnType<typeof setTimeout>;
+  const audioTimeout = new Promise<never>((_, reject) => {
+    timeout = setTimeout(() => {
+      if (generation === speechGeneration) cancelAudioPlayback();
+      reject(new Error('[speech] Audio playback timeout after 30s'));
+    }, 30_000);
+  });
+  Promise.race([playAudioSequence(next.files), audioTimeout])
+    .then(finish, () => {
+      if (generation !== speechGeneration) return;
+      if (next.fallbackText) speakUtterance(next.fallbackText, next.fallbackOptions, finish);
+      else finish();
+    })
+    .finally(() => clearTimeout(timeout));
 }
 
 function speakUtterance(
@@ -209,6 +205,7 @@ function enqueue(item: QueueItem): void {
  * Cancel any currently playing announcement (audio + speech) and clear queue.
  */
 export function cancelSpeech(): void {
+  speechGeneration++;
   speechQueue = [];
   isSpeaking = false;
   cancelAudioPlayback();

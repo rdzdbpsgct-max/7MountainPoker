@@ -889,6 +889,11 @@ const de = {
   // --- Display Mode (TV) ---
   'display.exit': 'TV-Modus beenden (T)',
   'display.playersRemaining': 'Spieler',
+  'display.previousPage': 'Vorherige TV-Seite',
+  'display.nextPage': 'Nächste TV-Seite',
+  'display.clockPaused': 'Uhr pausiert',
+  'display.news': 'Das TV-Fenster übernimmt beim erneuten Öffnen den aktuellen Spielstand. Große Blinds bleiben in einer Zeile. Mit den Pfeilen blätterst du durch Spieler und Tische. Spieltags- und Seriennotizen bleiben beim Teilen privat.',
+  'display.page': 'Seite {current} von {total}',
   'display.nextLevel': 'Nächstes',
   'display.ante': 'Ante',
   'display.break': 'Pause',
@@ -3025,6 +3030,11 @@ const en: Record<TranslationKey, string> = {
   // --- Display Mode (TV) ---
   'display.exit': 'Exit TV Mode (T)',
   'display.playersRemaining': 'Players',
+  'display.previousPage': 'Previous display page',
+  'display.nextPage': 'Next display page',
+  'display.clockPaused': 'Timer paused',
+  'display.news': 'Reopen the TV window to see the current game. Large blinds stay on one line. Use the arrows to browse players and tables. Game day and series notes stay private when you share files.',
+  'display.page': 'Page {current} of {total}',
   'display.nextLevel': 'Next',
   'display.ante': 'Ante',
   'display.break': 'Break',

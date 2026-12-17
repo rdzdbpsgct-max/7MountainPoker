@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useEffectEvent, useRef } from 'react';
 import { playBeep } from '../domain/sounds';
 import { announceCallTheClock, announceCallTheClockExpired, announceCallTheClockCountdown } from '../domain/speech';
 import { useTranslation } from '../i18n';
@@ -6,30 +6,27 @@ import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface Props {
   durationSeconds: number;
+  endsAt?: number | undefined;
   soundEnabled: boolean;
   voiceEnabled: boolean;
   onClose: () => void;
 }
 
-export function CallTheClock({ durationSeconds, soundEnabled, voiceEnabled, onClose }: Props) {
+export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabled, onClose }: Props) {
   const { t } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
-  const [remaining, setRemaining] = useState(durationSeconds);
-  const startRef = useRef(0);
+  const [localEnd] = useState(() => Date.now() + durationSeconds * 1000);
+  const deadline = endsAt ?? localEnd;
+  const [remaining, setRemaining] = useState(() => Math.max(0, (deadline - Date.now()) / 1000));
   const lastBeepRef = useRef(-1);
-  const closeFiredRef = useRef(false);
 
-  // Drift-free countdown using wall-clock (250ms tick — sufficient for whole-second display)
+  // The host and the displays can mount at different times during one decision.
   useEffect(() => {
-    startRef.current = Date.now();
-    if (voiceEnabled) announceCallTheClock(durationSeconds, t);
-    const tick = () => {
-      const elapsed = (Date.now() - startRef.current) / 1000;
-      setRemaining(Math.max(0, durationSeconds - elapsed));
-    };
+    if (voiceEnabled && deadline - Date.now() > (durationSeconds - 1) * 1000) announceCallTheClock(durationSeconds, t);
+    const tick = () => setRemaining(Math.max(0, (deadline - Date.now()) / 1000));
     const id = setInterval(tick, 250);
     return () => clearInterval(id);
-  }, [durationSeconds, voiceEnabled, t]);
+  }, [deadline, durationSeconds, voiceEnabled, t]);
 
   // Tension beeps + voice countdown in last 10 seconds
   useEffect(() => {
@@ -44,18 +41,16 @@ export function CallTheClock({ durationSeconds, soundEnabled, voiceEnabled, onCl
     }
   }, [remaining, soundEnabled, voiceEnabled]);
 
-  // Auto-close at 0 — fire only once
+  // Timer renders replace the parent's callback. Keep an existing close timeout alive.
+  const close = useEffectEvent(onClose);
+  const expired = remaining <= 0;
   useEffect(() => {
-    if (remaining <= 0 && !closeFiredRef.current) {
-      closeFiredRef.current = true;
-      if (soundEnabled) {
-        playBeep(440, 500);
-      }
-      if (voiceEnabled) announceCallTheClockExpired(t);
-      const timeout = setTimeout(onClose, 1500);
-      return () => clearTimeout(timeout);
-    }
-  }, [remaining, soundEnabled, voiceEnabled, t, onClose]);
+    if (!expired) return;
+    if (soundEnabled) playBeep(440, 500);
+    if (voiceEnabled) announceCallTheClockExpired(t);
+    const timeout = setTimeout(() => close(), 1500);
+    return () => clearTimeout(timeout);
+  }, [expired, soundEnabled, voiceEnabled, t]);
 
   // Close on C key (Escape handled by useDialogA11y)
   useEffect(() => {

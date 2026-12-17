@@ -219,6 +219,10 @@ Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 
 ## 7. Versionierung & Changelog
 
+### Web 7.21.0
+
+Der öffentliche JSON-Filter entfernt `notes` auch in verschachtelten Daten. Vollständige lokale Sicherungen bleiben privat und behalten Notizen. Hülle und Version `v: 1` bleiben unverändert.
+
 ### Web 7.9.0
 
 - Hülle weiterhin v1. Die Herkunft nennt die gebaute App-Version. Geteilte Resultate können zusätzlich `totalCost`, `entryCount` und `addOnCount` enthalten.

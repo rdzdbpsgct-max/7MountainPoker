@@ -139,7 +139,7 @@ const TickerBanner = memo(function TickerBanner({ items }: { items: string[] }) 
     <div ref={containerRef} className="border-t border-gray-800/60 overflow-hidden bg-gray-900/80">
       <div
         ref={trackRef}
-        className="whitespace-nowrap py-2.5 text-base text-gray-200 font-semibold tracking-wide"
+        className="whitespace-nowrap py-[0.9vh] text-[max(1rem,2.1vh)] text-gray-200 font-semibold tracking-wide"
         style={{ display: 'flex', willChange: 'transform' }}
       >
         {Array.from({ length: copies }, (_, c) => (
@@ -204,8 +204,8 @@ export function DisplayMode({
   }, []);
 
   // In portrait, shift more space to the timer (70/30 split)
-  const layoutConfig = isPortrait
-    ? { ...baseLayoutConfig, timerFlex: Math.max(baseLayoutConfig.timerFlex, 7), secondaryFlex: Math.min(baseLayoutConfig.secondaryFlex, 3) }
+  const layoutConfig = isPortrait && baseLayoutConfig.showSecondary
+    ? { ...baseLayoutConfig, timerFlex: 70, secondaryFlex: 30 }
     : baseLayoutConfig;
 
   const rotationIntervalMs = (displayRotationInterval ?? DEFAULT_ROTATION_INTERVAL) * 1000;
@@ -245,61 +245,54 @@ export function DisplayMode({
     return () => clearInterval(id);
   }, [burnInEnabled]);
 
-  const screensRef = useRef(secondaryScreens);
-  useEffect(() => {
-    screensRef.current = secondaryScreens;
-  }, [secondaryScreens]);
+  // The keyboard, pin button and rotation share one sequence, including overflow pages.
+  const playersPerPage = isPortrait ? 6 : 15;
+  const tablesPerPage = isPortrait ? 1 : 2;
+  const slides = useMemo(() => secondaryScreens.flatMap(screen => {
+    const count = screen === 'players' ? Math.ceil(players.length / playersPerPage)
+      : screen === 'seating' ? Math.ceil((tables?.length ?? 0) / tablesPerPage) : 1;
+    const pages = Math.max(1, count);
+    return Array.from({ length: pages }, (_, page) => ({ screen, page, pages }));
+  }), [secondaryScreens, players.length, playersPerPage, tables?.length, tablesPerPage]);
 
-  const [chosenScreen, setActiveSecondary] = useState<SecondaryScreen>('players');
-  const activeSecondary = secondaryScreens.includes(chosenScreen) ? chosenScreen : secondaryScreens[0]!;
-  // Rotation can be paused / a screen pinned (WCAG 2.2.2), e.g. payouts during the bubble.
+  const [chosen, setChosen] = useState({ screen: 'players' as SecondaryScreen, page: 0 });
+  const selected = slides.find(s => s.screen === chosen.screen && s.page === chosen.page)
+    ?? slides.find(s => s.screen === chosen.screen) ?? slides[0]!;
+  const { screen: activeSecondary, page, pages } = selected;
   const [rotationPaused, setRotationPaused] = useState(false);
+  const slidesRef = useRef(slides);
+  useLayoutEffect(() => { slidesRef.current = slides; }, [slides]);
+  const advance = useCallback((step: number) => {
+    setChosen(prev => {
+      const current = slidesRef.current;
+      const i = current.findIndex(s => s.screen === prev.screen && s.page === prev.page);
+      const start = i < 0 ? Math.max(0, current.findIndex(s => s.screen === prev.screen)) : i;
+      return current[(start + step + current.length) % current.length]!;
+    });
+  }, []);
 
-  // Auto-rotate secondary area at configured interval
   useEffect(() => {
-    if (secondaryScreens.length <= 1 || rotationPaused) return;
-    const id = setInterval(() => {
-      setActiveSecondary((prev) => {
-        const screens = screensRef.current;
-        const idx = Math.max(0, screens.indexOf(prev));
-        return screens[(idx + 1) % screens.length]!;
-      });
-    }, rotationIntervalMs);
+    if (slides.length <= 1 || rotationPaused || !layoutConfig.showSecondary) return;
+    const id = setInterval(() => advance(1), rotationIntervalMs);
     return () => clearInterval(id);
-  }, [secondaryScreens.length, rotationIntervalMs, rotationPaused]);
+  }, [slides.length, rotationIntervalMs, rotationPaused, layoutConfig.showSecondary, advance]);
 
-  // Keyboard: Arrow keys for manual secondary navigation, T/Escape to exit
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.code === 'ArrowRight' || e.code === 'ArrowDown') {
-        e.preventDefault();
-        setActiveSecondary((prev) => {
-          const screens = screensRef.current;
-          const idx = Math.max(0, screens.indexOf(prev));
-          return screens[(idx + 1) % screens.length]!;
-        });
-      } else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') {
-        e.preventDefault();
-        setActiveSecondary((prev) => {
-          const screens = screensRef.current;
-          const idx = Math.max(0, screens.indexOf(prev));
-          return screens[(idx - 1 + screens.length) % screens.length]!;
-        });
-      } else if (e.code === 'KeyP') {
-        e.preventDefault();
-        setRotationPaused((p) => !p);
-      } else if (e.code === 'KeyT' || e.code === 'Escape') {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'KeyT' || e.code === 'Escape') {
         e.preventDefault();
         onExit();
+      } else if (e.code === 'KeyP') {
+        e.preventDefault();
+        setRotationPaused(p => !p);
+      } else if (['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'].includes(e.code)) {
+        e.preventDefault();
+        advance(e.code === 'ArrowLeft' || e.code === 'ArrowUp' ? -1 : 1);
       }
-    },
-    [onExit],
-  );
-
-  useEffect(() => {
+    };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleKeyDown]);
+  }, [advance, onExit]);
 
   // Ticker banner items (must be before early return to satisfy hook rules)
   const tagline = branding?.tagline;
@@ -323,7 +316,7 @@ export function DisplayMode({
       if (nLvl.type === 'break') {
         items.push(`${t('display.nextLevel')}: ${breakLabel(nLvl.label, t)}`);
       } else {
-        items.push(`${t('display.nextLevel')}: ${getBlindsText(nLvl, t)}`);
+        items.push(`${t('display.nextLevel')}: ${getBlindsText(nLvl, t, language)}`);
       }
     }
     if (rebuy.enabled && isRebuyActive(rebuy, timerState.currentLevelIndex, levels, tournamentElapsed)) {
@@ -344,13 +337,11 @@ export function DisplayMode({
   const nextIdx = timerState.currentLevelIndex + 1;
   const nextLevel = nextIdx < levels.length ? levels[nextIdx] : null;
 
-  const blindsStyle = layoutConfig.blindsFontScale !== 1
-    ? { fontSize: `clamp(${3 * layoutConfig.blindsFontScale}rem, ${10 * layoutConfig.blindsFontScale}vw, ${7 * layoutConfig.blindsFontScale}rem)` }
-    : undefined;
-
-  const timerStyle = layoutConfig.timerFontScale !== 1
-    ? { fontSize: `clamp(${4 * layoutConfig.timerFontScale}rem, ${12 * layoutConfig.timerFontScale}vw, ${8 * layoutConfig.timerFontScale}rem)` }
-    : undefined;
+  // Bound both dimensions. Tabular digits must fit on one line even with ten-digit blinds.
+  const blinds = getBlindsText({ ...currentLevel, ante: undefined }, t, language);
+  const time = formatTime(remaining);
+  const blindsStyle = { fontSize: 'min(' + 13.5 * layoutConfig.blindsFontScale + 'dvh, ' + 128 / blinds.length + 'vw)' };
+  const timerStyle = { fontSize: 'min(' + 17 * layoutConfig.timerFontScale + 'dvh, ' + 134 / time.length + 'vw)' };
 
   return (
     <div
@@ -361,8 +352,8 @@ export function DisplayMode({
       data-testid="display-root"
     >
       {/* Top bar: club branding + tournament name + players + exit */}
-      <div className="flex items-center justify-between px-6 py-2 border-b border-gray-800/60">
-        <div className="flex items-center gap-3 min-w-0 max-w-[55vw]">
+      <div className="flex items-center justify-between px-[2vw] py-1 border-b border-gray-800/60">
+        <div className="hidden sm:flex items-center gap-3 min-w-0 overflow-hidden max-w-[55vw]">
           {branding?.logoDataUrl && (
             <img src={branding.logoDataUrl} alt="" className="h-8 w-auto max-w-24 object-contain shrink-0" data-testid="display-logo" />
           )}
@@ -370,13 +361,13 @@ export function DisplayMode({
             <span className="text-base font-semibold text-gray-200 truncate shrink-0 max-w-[25vw]">{branding.clubName}</span>
           )}
           {branding?.clubName && <span className="text-gray-600" aria-hidden="true">·</span>}
-          <h1 className="text-base font-bold text-gray-300 tracking-tight truncate">
+          <h1 className="text-[max(1rem,2.1vh)] font-bold text-gray-300 tracking-tight truncate">
             {tournamentName || t('app.title')}
           </h1>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex w-full sm:w-auto shrink-0 justify-between items-center gap-1 lg:gap-3">
           {/* Secondary screen indicator dots */}
-          {secondaryScreens.length > 1 && (
+          {layoutConfig.showSecondary && slides.length > 1 && (
             <div className="flex items-center gap-1">
               <button
                 type="button"
@@ -385,10 +376,17 @@ export function DisplayMode({
                 aria-pressed={rotationPaused}
                 aria-label={rotationPaused ? t('display.resumeRotation') : t('display.pauseRotation')}
                 title={rotationPaused ? t('display.resumeRotation') : t('display.pauseRotation')}
-                className={`min-w-8 min-h-8 px-2 rounded-md text-xs font-semibold transition-colors ${rotationPaused ? 'bg-amber-500 text-gray-900' : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800'}`}
+                className={`min-w-11 min-h-11 px-2 rounded-md text-xs font-semibold transition-colors ${rotationPaused ? 'bg-amber-500 text-gray-900' : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800'}`}
               >
-                {rotationPaused ? `📌 ${t('display.pinned')}` : '⏸'}
+                {rotationPaused ? '▶' : '⏸'}
               </button>
+              <button type="button" className={'min-w-11 min-h-11 ' + (pages === 1 ? 'lg:hidden' : '')}
+                onClick={() => advance(-1)} aria-label={t('display.previousPage')}>←</button>
+              {pages > 1 && <span className="shrink-0 text-gray-200 text-[min(3.2vw,max(14px,1.9vh))] tabular-nums" data-testid="tv-page">
+                {t('display.page', { current: page + 1, total: pages })}
+              </span>}
+              <button type="button" className={'min-w-11 min-h-11 ' + (pages === 1 ? 'lg:hidden' : '')}
+                onClick={() => advance(1)} aria-label={t('display.nextPage')}>→</button>
               {secondaryScreens.map((s) => {
                 const screenLabels: Record<SecondaryScreen, string> = {
                   players: t('display.screen.players'),
@@ -406,8 +404,8 @@ export function DisplayMode({
                   <button
                     key={s}
                     type="button"
-                    onClick={() => { setActiveSecondary(s); setRotationPaused(true); }}
-                    className="min-w-6 min-h-8 flex items-center justify-center group"
+                    onClick={() => { setChosen({ screen: s, page: 0 }); setRotationPaused(true); }}
+                    className="min-w-11 min-h-11 hidden lg:flex items-center justify-center group"
                     aria-label={`${screenLabels[s]} – ${t('display.pinScreen')}`}
                     aria-current={s === activeSecondary ? 'true' : undefined}
                   >
@@ -420,68 +418,53 @@ export function DisplayMode({
               })}
             </div>
           )}
-          <span className="text-gray-400 text-sm font-medium tabular-nums">
+          <span className="hidden xl:inline text-gray-400 text-sm font-medium tabular-nums">
             {activePlayerCount}/{totalPlayerCount} {t('display.playersRemaining')}
           </span>
           <button
             onClick={onExit}
-            className="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg text-xs font-medium transition-colors border border-gray-700/50"
+            aria-label={t('display.exit')}
+            className="min-w-11 min-h-11 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg text-xs font-medium transition-colors border border-gray-700/50"
           >
-            {t('display.exit')}
+            <span className="hidden sm:inline">{t('display.exit')}</span>
+            <span aria-hidden="true" className="sm:hidden text-lg">×</span>
           </button>
         </div>
       </div>
 
-      {/* TIMER — always visible (top ~55% of screen) */}
-      <div className="flex flex-col items-center justify-center px-6 py-3" style={{ flex: layoutConfig.timerFlex }}>
-        {/* Banners */}
-        <div className="flex items-center gap-3 mb-2 min-h-[2.5rem]">
-          {isLastHand && (
-            <div className="px-6 py-1.5 bg-amber-900/40 border-2 border-amber-500 rounded-xl text-center animate-addon-pulse">
-              <p className="text-amber-300 text-lg font-bold tracking-wider">{t('game.lastHand')}</p>
-            </div>
+      {/* Keep the current action and the level in one row. */}
+      <div className="flex flex-col items-center justify-center px-[2vw] py-[1vh]" style={{ flex: layoutConfig.timerFlex }}>
+        <div className="flex items-center justify-center max-w-full gap-[1vw] font-bold uppercase tracking-wider mb-[0.5vh] text-[min(2.8vh,3.2vw)]">
+          <span data-testid="tv-level" className="truncate text-[var(--accent-400)]">
+            {isBreak ? t('display.break') : label}
+          </span>
+          {timerState.status !== 'running' && (
+            <span className="text-amber-300">{t(timerState.status === 'paused' ? 'display.clockPaused' : 'timer.stopped')}</span>
           )}
-          {isBubble && (
-            <div className="px-6 py-1.5 bg-red-900/40 border-2 border-red-500 rounded-xl text-center animate-bubble-pulse">
-              <p className="text-red-300 text-lg font-bold tracking-wider">{t('bubble.bubble')}</p>
-            </div>
-          )}
-          {isHandForHand && (
-            <div className="px-6 py-1.5 bg-red-900/40 border-2 border-red-500 rounded-xl text-center animate-bubble-pulse">
-              <p className="text-red-300 text-lg font-bold tracking-wider">{t('display.handForHand')}</p>
-            </div>
-          )}
+          {isLastHand && <span className="text-amber-300">{t('game.lastHand')}</span>}
+          {isBubble && <span className="text-red-300">{t('bubble.bubble')}</span>}
+          {isHandForHand && <span className="text-red-300">{t('display.handForHand')}</span>}
         </div>
-
-        {/* Level label */}
-        <p
-          className={`font-bold uppercase tracking-wider text-xl sm:text-2xl ${
-            isBreak ? 'text-amber-400' : ''
-          }`}
-          style={isBreak ? undefined : { color: 'var(--accent-400)' }}
-        >
-          {label}
-        </p>
 
         {/* Blinds */}
         {currentLevel.type === 'level' && (
-          <div className="text-center">
-            <p className="text-[3rem] sm:text-[5rem] lg:text-[7rem] font-bold tabular-nums tracking-wide leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.08)]" style={blindsStyle}>
-              {currentLevel.smallBlind ?? 0} / {currentLevel.bigBlind ?? 0}
+          <div className="max-w-full text-center">
+            <p data-testid="tv-blinds" className="font-bold tabular-nums whitespace-nowrap tracking-wide leading-none" style={blindsStyle}>
+              {blinds}
             </p>
             {currentLevel.ante != null && currentLevel.ante > 0 && (
-              <p className="text-gray-400 font-semibold text-lg sm:text-2xl mt-1">
-                {t('display.ante')} {currentLevel.ante}
+              <p className="text-gray-300 font-semibold text-[min(3vh,4vw)]">
+                {t('display.ante')} {currentLevel.ante.toLocaleString(language)}
               </p>
             )}
           </div>
         )}
-        {isBreak && (
-          <p className="text-amber-300 font-semibold text-3xl sm:text-5xl">{breakLabel(currentLevel.label, t)}</p>
+        {isBreak && label !== t('display.break') && (
+          <p className="max-w-[94vw] truncate text-amber-300 font-semibold text-[min(6vh,6vw)]" title={label}>{label}</p>
         )}
 
         {/* Timer */}
-        <p className={`font-mono font-bold tabular-nums text-[4rem] sm:text-[6rem] lg:text-[8rem] leading-none ${
+        <p data-testid="tv-time" data-status={timerState.status} className={`font-mono font-bold tabular-nums whitespace-nowrap leading-none ${
           isCountdown
             ? 'text-red-500 animate-countdown-pulse'
             : timerState.status === 'paused'
@@ -490,11 +473,11 @@ export function DisplayMode({
             ? 'text-gray-500'
             : 'animate-timer-glow'
         }`} style={timerStyle}>
-          {formatTime(remaining)}
+          {time}
         </p>
 
         {/* Progress bar */}
-        <div className="w-full max-w-3xl h-2.5 bg-gray-800 rounded-full overflow-hidden mt-2">
+        <div className="w-[min(80vw,105vh)] h-[1vh] bg-gray-800 rounded-full overflow-hidden mt-[0.8vh]">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               isBreak
@@ -513,13 +496,13 @@ export function DisplayMode({
 
         {/* Next level */}
         {layoutConfig.showNextLevel && nextLevel && (
-          <div className="text-center mt-1">
-            <span className="text-gray-500 text-xs uppercase tracking-wider">{t('display.nextLevel')}: </span>
+          <div className="max-w-full text-center mt-[0.6vh] text-[min(2.5vh,3vw)]">
+            <span className="text-gray-400 uppercase tracking-wider">{t('display.nextLevel')}: </span>
             {nextLevel.type === 'break' ? (
-              <span className="text-amber-500/70 font-medium text-sm">{t('display.break')} ({formatTime(nextLevel.durationSeconds)})</span>
+              <span className="text-amber-300 font-semibold">{t('display.break')} ({formatTime(nextLevel.durationSeconds)})</span>
             ) : (
-              <span className="text-gray-400 font-medium text-sm">
-                {getBlindsText(nextLevel, t)} ({formatTime(nextLevel.durationSeconds)})
+              <span className="text-gray-200 font-semibold">
+                {getBlindsText(nextLevel, t, language)} ({formatTime(nextLevel.durationSeconds)})
               </span>
             )}
           </div>
@@ -530,9 +513,9 @@ export function DisplayMode({
       {layoutConfig.showSecondary && (
         <>
           <div className="border-t border-gray-800/60" />
-          <div className="overflow-hidden px-6 py-3 animate-fade-in" style={{ flex: layoutConfig.secondaryFlex }} key={activeSecondary}>
+          <div data-testid="tv-secondary" className="min-h-0 overflow-hidden px-[2vw] py-[0.6vh] animate-fade-in" style={{ flex: layoutConfig.secondaryFlex }} key={activeSecondary}>
             {activeSecondary === 'players' && (
-              <PlayersScreen players={players} />
+              <PlayersScreen players={players} page={page} perPage={playersPerPage} />
             )}
             {activeSecondary === 'stats' && (
               <StatsScreen
@@ -566,11 +549,11 @@ export function DisplayMode({
             {activeSecondary === 'schedule' && (
               <ScheduleScreen levels={levels} currentLevelIndex={timerState.currentLevelIndex} />
             )}
-            {activeSecondary === 'chips' && chipConfig && colorUpMap && (
-              <ChipsScreen chipConfig={chipConfig} colorUpMap={colorUpMap} currentLevelIndex={timerState.currentLevelIndex} levels={levels} />
+            {activeSecondary === 'chips' && chipConfig && (
+              <ChipsScreen chipConfig={chipConfig} colorUpMap={colorUpMap ?? new Map()} currentLevelIndex={timerState.currentLevelIndex} levels={levels} />
             )}
             {activeSecondary === 'seating' && (
-              <SeatingScreen players={players} dealerIndex={dealerIndex} tables={tables} showDealerBadges={showDealerBadges} />
+              <SeatingScreen page={page} perPage={tablesPerPage} players={players} dealerIndex={dealerIndex} tables={tables} showDealerBadges={showDealerBadges} />
             )}
             {activeSecondary === 'highlights' && highlights && (
               <SeasonHighlights rows={highlights} leagueName={leagueName} />
@@ -602,13 +585,11 @@ export function DisplayMode({
       {layoutConfig.showTicker && <TickerBanner items={tickerItems} />}
 
       {/* Bottom bar: rotation hint */}
-      {layoutConfig.showRotationHint && (
+      {layoutConfig.showRotationHint && slides.length > 1 && (
         <div className="px-6 py-1 border-t border-gray-800/60 text-center">
           <p className="text-gray-400 text-2xs">
-            {secondaryScreens.length > 1
-              ? `${rotationPaused ? t('display.pinned') : t('display.rotationHint', { n: rotationIntervalMs / 1000 })} · ← → ${t('display.navigate')} · P ${t('display.pauseKey')}`
-              : `← → ${t('display.navigate')}`
-            }
+            {rotationPaused ? t('display.pinned') : t('display.rotationHint', { n: rotationIntervalMs / 1000 })}
+            <span className="hidden sm:inline"> · ← → {t('display.navigate')} · P {t('display.pauseKey')}</span>
           </p>
         </div>
       )}

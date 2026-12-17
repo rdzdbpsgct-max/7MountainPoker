@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.20.0 · Handbuch
+# 7Mountain Poker 7.21.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -306,7 +306,7 @@ L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe bei mehrere
 
 ### Call the Clock
 
-Taste C startet einen Shot-Clock-Countdown (Standard: 60 Sekunden, konfigurierbar 10–300s). In den letzten 10 Sekunden ertönen Spannungs-Beeps. Dauer einstellbar in den Einstellungen.
+Drücke C oder wähle „Uhr ansagen“. Die Entscheidungsfrist beträgt standardmäßig 30 Sekunden. In den Einstellungen kannst du 10 bis 300 Sekunden wählen. In den letzten zehn Sekunden hörst du je nach Einstellung Ansagen oder Signaltöne. Nach dem Wiederverbinden zeigt der TV die verbleibende Zeit.
 
 ### Pausen-Steuerung
 
@@ -396,7 +396,7 @@ Fullscreen-Anzeige für TV, Beamer oder andere Geräte
 
 ### Aktivieren
 
-Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster öffnen“ oder drücke T. Ziehe das Anzeigefenster auf den angeschlossenen Monitor oder Beamer. Das funktioniert auch offline. Falls sich kein Fenster öffnet, erlaube Pop-ups für die App.
+Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster öffnen“ oder drücke T. Ziehe das Anzeigefenster auf den angeschlossenen Monitor oder Beamer. Das funktioniert auch offline. Falls sich kein Fenster öffnet, erlaube Pop-ups für die App. Nach dem Schließen öffnest du es am Hauptgerät erneut. Level, Blinds und Uhr werden abgeglichen. Die Anzeige fordert die Daten bei Bedarf nochmals an.
 
 ### Layout-Varianten
 
@@ -406,13 +406,17 @@ Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster
 
 Je nach Layout und Daten wechseln bis zu zehn Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, optionale Saisonhighlights, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.
 
+### Was sehen die Gäste?
+
+Die Anzeige zeigt Uhr und Blinds sowie je nach Auswahl Namen, Sitzplätze und Preisgeld. Lange Namen können gekürzt erscheinen. Saisonhighlights schaltest du unter TV / Display ein. Buchungen, Warteliste und private Entscheidungen bleiben am Hauptgerät. Eine Kassenfreigabe erteilst du gesondert.
+
 ### Anzeige auf einem anderen Gerät
 
 Für ein eigenständiges Tablet, einen Laptop oder einen Smart-TV brauchst du zur Kopplung Internet. Wähle „Geräte online verbinden“ und nutze die Einladung unter „Auf anderem Gerät anzeigen“. Prüfe den Kurzcode am Hauptgerät und gib die Anzeige frei.
 
 ### Navigation
 
-Pfeiltasten (← →) wechseln die Screens manuell. Escape oder T beendet den TV-Modus. Indikator-Punkte zeigen den aktuellen Screen.
+Die Pfeiltasten wechseln Ansicht und Seite. Im Querformat zeigt eine Seite bis zu 15 Personen oder zwei Tische, im Hochformat bis zu sechs Personen oder einen Tisch. Auf dem Touchscreen nutzt du die Pfeile oben. Mit P hältst du den Wechsel an oder setzt ihn fort. Ein Punkt heftet die gewählte Ansicht an. Escape oder T schließt das Fenster.
 
 ### Kabellose Verbindungen
 
@@ -426,7 +430,7 @@ Professionelle Ansagen und Sound-Effekte
 
 ### Sprachansagen
 
-Aktiviere Ansagen über das Mikrofon. Unter Datensicherung kannst du die aktuelle Sprache für den Offline-Betrieb herunterladen. Wiederhole den Download, um fehlende Dateien zu ergänzen.
+Aktiviere Ansagen über das Mikrofon. Unter Datensicherung kannst du die aktuelle Sprache für den Offline-Betrieb herunterladen. Wiederhole den Download, um fehlende Dateien zu ergänzen. Bei fehlenden Aufnahmen kann eine passende installierte Stimme einspringen. Ist keine verfügbar, läuft das Spiel ohne diese Ansage weiter.
 
 ### Sound-Effekte
 
@@ -654,7 +658,7 @@ Ja: Setup → Struktur → Auszahlung → „Hausgebühr, Added Money & Garantie
 
 ### Ich höre keinen Ton / keine Ansagen — was tun?
 
-Im Setup unter „Start → Audio & Ansagen" (und im Spiel unter ⚙️) gibt es den Button „🔊 Ton testen". Bleibt es still, hat der Browser den Ton blockiert: einmal irgendwo auf die Seite tippen — im Spiel erscheint dafür auch ein gelber Hinweis. Auf dem iPhone den Stummschalter prüfen. Ton und Ansagen kommen immer vom Gerät, auf dem der Timer läuft, nicht vom Fernseher.
+Wähle am Hauptgerät „Ton testen“ unter Audio & Ansagen und prüfe Lautstärke, Stummschalter und Mikrofon-Schaltfläche. Tippe auf die Seite, falls der Browser die Wiedergabe blockiert. Fehlen einzelne Ansagen, lade unter Datensicherung das Sprachpaket für die aktive Sprache erneut. Uhr und Levelwechsel funktionieren auch ohne Ton.
 
 ### Kann ich die Tastenkürzel abschalten?
 
@@ -710,7 +714,7 @@ Wähle im Setup über DE/EN die Sprache für Texte und Ansagen. Wenn du die Spra
 
 ### Wie teile ich Turnierergebnisse?
 
-Nach Turnierende: "Text kopieren" für WhatsApp, "CSV" für Tabellenkalkulation, "Screenshot" für ein Bild, "PDF" für professionelle Dokumente, oder QR-Code zum Teilen mit anderen App-Nutzern.
+Im Ergebnis kannst du den Rückblick teilen, den Text kopieren oder CSV, PDF und QR-Code nutzen. Öffentliche Dateien lassen Buchungen und private Notizen weg. Auch Spieltags- und Seriennotizen bleiben beim Teilen auf deinem Gerät. Verwende für den eigenen Gerätewechsel eine vollständige Datensicherung und behandle sie vertraulich.
 
 ### Wie funktioniert die Liga?
 

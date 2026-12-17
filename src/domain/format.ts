@@ -36,12 +36,11 @@ export function getLevelLabel(level: Level, index: number, levels: Level[], t = 
 }
 
 /** Returns formatted blinds string like "100 / 200 - Ante 25". Returns empty string for breaks. */
-export function getBlindsText(level: Level, t = moduleT): string {
+export function getBlindsText(level: Level, t = moduleT, locale?: string): string {
   if (level.type === 'break') return '';
-  const parts = [`${level.smallBlind ?? 0} / ${level.bigBlind ?? 0}`];
-  if (level.ante && level.ante > 0) {
-    parts.push(`${t('logic.ante')} ${level.ante}`);
-  }
+  const number = (value: number) => locale ? value.toLocaleString(locale, { maximumFractionDigits: 20 }) : String(value);
+  const parts = [number(level.smallBlind ?? 0) + ' / ' + number(level.bigBlind ?? 0)];
+  if (level.ante && level.ante > 0) parts.push(t('logic.ante') + ' ' + number(level.ante));
   return parts.join(' - ');
 }
 

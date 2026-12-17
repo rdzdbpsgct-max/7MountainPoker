@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { startTournamentFast } from './helpers';
 
 test.describe('Display Modes', () => {
@@ -94,3 +94,220 @@ test('local TV and both sharing dialogs stay local until online pairing is reque
   await expect(page.getByTestId('pairing-start')).toBeVisible();
   await expect(page.getByRole('button', { name: 'QR-Code' })).toHaveCount(0);
 });
+
+
+test('TV reconnects to the current level, running and paused, without desk data', async ({ page }) => {
+  await startTournamentFast(page);
+  await page.getByTestId('payments-toggle').click();
+  const paid = page.locator('[data-testid^="pay-toggle-"]').first();
+  await paid.click();
+  await expect(paid).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('payments-toggle').click();
+  await page.getByRole('button', { name: 'Turnierleitung', exact: true }).click();
+  const desk = page.getByRole('dialog', { name: 'Turnierleitung' });
+  await desk.getByText('Regeln', { exact: true }).click();
+  await desk.getByLabel('Private Entscheidung der Turnierleitung').fill('PrivateRuling721');
+  await desk.getByText('Entscheidung festhalten', { exact: true }).click();
+  await expect(desk).toContainText('PrivateRuling721');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const channel = new BroadcastChannel('poker-timer-sync');
+    channel.onmessage = ({ data }) => {
+      if (data.type === 'full-state') sessionStorage.setItem('test-tv', JSON.stringify(data.payload));
+    };
+  });
+
+  async function open() {
+    const popup = page.waitForEvent('popup', { timeout: 5000 });
+    await page.getByRole('button', { name: 'TV-Fenster öffnen (T)' }).click();
+    const tv = await popup;
+    await expect(tv.getByTestId('display-root')).toBeVisible();
+    return tv;
+  }
+  async function check(tv: Page, running: boolean) {
+    await expect(tv.getByTestId('tv-level')).toHaveText(await page.getByTestId('level-label').textContent() ?? '');
+    await expect(tv.getByTestId('tv-blinds')).toHaveText(await page.locator('.game-blinds').innerText());
+    const clock = tv.getByTestId('tv-time');
+    await expect(clock).toHaveAttribute('data-status', running ? 'running' : 'paused');
+    const seconds = (value: string) => value.split(':').reduce((n, part) => n * 60 + Number(part), 0);
+    await expect.poll(async () => Math.abs(seconds(await page.locator('.game-digits').innerText()) -
+      seconds(await clock.innerText()))).toBeLessThanOrEqual(running ? 1 : 0);
+    await expect(tv.getByTestId('display-root')).not.toContainText('PrivateRuling721');
+    const message = await page.evaluate(() => sessionStorage.getItem('test-tv'));
+    expect(message).toContain('tournamentName');
+    expect(message).not.toMatch(/PrivateRuling721|paidAmount|desk"|ledgerId|entryPayments|highlights":|dealPayout/);
+  }
+
+  const first = await open();
+  await first.close();
+  await page.getByTitle('Nächstes Level (N)').click();
+  const running = await open();
+  await check(running, true);
+  const started = await running.getByTestId('tv-time').innerText();
+  await expect(running.getByTestId('tv-time')).not.toHaveText(started);
+  await page.getByTestId('play-pause').click();
+  await check(running, false);
+  await running.close();
+  const paused = await open();
+  await check(paused, false);
+  await paused.reload();
+  await check(paused, false);
+});
+
+test('TV reload restores just the remaining decision time and removes an expired clock', async ({ page }) => {
+  await page.clock.install();
+  await startTournamentFast(page);
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'TV-Fenster öffnen (T)' }).click();
+  const tv = await popup;
+  await expect(tv.getByTestId('display-root')).toBeVisible();
+  const countdown = (p: Page) => p.getByRole('dialog', { name: 'Call the Clock' }).locator('.tabular-nums');
+  await page.getByTitle('Uhr ansagen', { exact: true }).click();
+  await expect(countdown(page)).toBeVisible();
+  await expect(countdown(tv)).toBeVisible();
+  await page.clock.fastForward(12_000);
+  await expect.poll(async () => Number(await countdown(page).innerText())).toBeLessThanOrEqual(18);
+  await tv.reload();
+  await expect(countdown(tv)).toBeVisible();
+  await expect.poll(async () => Math.abs(Number(await countdown(page).innerText()) -
+    Number(await countdown(tv).innerText()))).toBeLessThanOrEqual(1);
+  await page.clock.fastForward(19_000);
+  await expect(countdown(page)).toHaveCount(0);
+  await expect(countdown(tv)).toHaveCount(0);
+  await tv.reload();
+  await expect(tv.getByTestId('display-root')).toBeVisible();
+  await expect(countdown(tv)).toHaveCount(0);
+});
+
+test('TV requests the current state again when the first request was lost', async ({ page }) => {
+  await page.addInitScript(() => {
+    const monitor = new BroadcastChannel('poker-timer-sync');
+    monitor.onmessage = ({ data }) => {
+      if (data.type === 'request-state') sessionStorage.setItem('requests', String(Number(sessionStorage.getItem('requests')) + 1));
+    };
+  });
+  await page.goto('/#display');
+  await expect.poll(() => page.evaluate(() => Number(sessionStorage.getItem('requests')))).toBeGreaterThanOrEqual(2);
+});
+
+for (const width of [1280, 1920, 3840]) {
+  test('TV fits large blinds, seating changes and breaks at ' + width, async ({ page, browserName }) => {
+    const height = width * 9 / 16;
+    await page.setViewportSize({ width, height });
+    await page.goto('/#display');
+    await expect(page.getByText('Warten auf Verbindung...')).toBeVisible();
+    const screen = page.getByTestId('display-root');
+    const blinds = screen.getByText('500.000.000 / 1.000.000.000', { exact: true });
+    const timer = screen.locator('.font-mono.font-bold.tabular-nums');
+    async function send(phase: 'seating' | 'highlights' | 'break' | 'players' | 'chips', layout = 'standard') {
+      await page.evaluate(({ phase, layout }) => {
+        const name = 'Maximilian Alexander von Beispielhausen'.repeat(3);
+        const players = Array.from({ length: 24 }, (_, i) => ({
+          id: String(i), name: (i + 1) + '. ' + name, status: 'active', rebuys: 0, addOn: false,
+          placement: null, eliminatedBy: null, knockouts: 0,
+        }));
+        const channel = new BroadcastChannel('poker-timer-sync');
+        const paused = phase === 'break';
+        channel.postMessage({ contract: 'display-sync', version: 1, type: 'full-state', payload: {
+          timerState: { remainingSeconds: paused ? 298 : 7, currentLevelIndex: paused ? 1 : 0,
+            status: paused ? 'paused' : 'running', startedAt: null, remainingAtStart: null },
+          levels: [
+            { type: 'level', durationSeconds: 600, smallBlind: 500000000, bigBlind: 1000000000, ante: 1000000000 },
+            { type: 'break', durationSeconds: 300, label: 'Chipwechsel ' + name },
+            { type: 'level', durationSeconds: 600, smallBlind: 1000000000, bigBlind: 2000000000 },
+          ],
+          tournamentName: name, players, activePlayerCount: 24, totalPlayerCount: 24, buyIn: 10,
+          averageStack: 5000000000, tournamentElapsed: 593, dealerIndex: 0, isBubble: true, isHandForHand: true,
+          payout: { entries: [] }, rebuy: { enabled: false, rebuyCost: 0 }, addOn: {}, bounty: {},
+          tables: ['Nord', 'West', 'Süd'].map((side, j) => ({ id: side, name: side + ' ' + name,
+            status: 'active', dealerSeat: 1, maxSeats: 8, seats: Array.from({ length: 8 }, (_, i) => ({
+              seatNumber: i + 1, playerId: String(8 * (paused && j < 2 ? 1 - j : j) + i),
+            })),
+          })),
+          chipConfig: { enabled: true, colorUpEnabled: false, colorUpSchedule: [],
+            denominations: [{ id: 'blue', label: 'ChipNord', color: '#0000ff', value: 500 }] },
+          leagueName: name, displayLayout: layout, branding: { burnInShift: false },
+          displayScreens: [{ id: phase === 'break' ? 'seating' : phase, enabled: true }],
+          highlights: phase === 'highlights' ? ['wins', 'bestWins', 'mostKOs'].map(metric =>
+            ({ metric, value: 17, others: 2, name })) : undefined,
+        } });
+        channel.close();
+      }, { phase, layout });
+    }
+    async function capture(label: string) {
+      if (process.env.TV_CAPTURE_DIR) await page.screenshot({
+        path: process.env.TV_CAPTURE_DIR + '/' + browserName + '-' + width + '-' + label + '.png', animations: 'disabled',
+      });
+    }
+    async function fits() {
+      for (const element of [timer, blinds]) {
+        const size = await element.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return { x: box.x, right: box.right, bottom: box.bottom, height: box.height,
+            font: parseFloat(getComputedStyle(el).fontSize), overflow: el.scrollWidth - el.clientWidth };
+        });
+        expect.soft(size.x).toBeGreaterThanOrEqual(0);
+        expect.soft(size.right).toBeLessThanOrEqual(width);
+        expect.soft(size.bottom).toBeLessThanOrEqual(height);
+        expect.soft(size.height).toBeLessThan(size.font * 1.2);
+        expect.soft(size.overflow).toBeLessThanOrEqual(1);
+      }
+    }
+    await send('seating');
+    await expect(timer).toHaveText('00:07');
+    await expect(screen.getByText(/^Nord /)).toBeVisible();
+    await capture('seating');
+    await expect(page.getByTestId('tv-page')).toHaveText('Seite 1 von 2');
+    await expect(screen.getByText(/^16\. Maximilian/)).toBeInViewport({ ratio: 0.99 });
+    await fits();
+    await page.getByRole('button', { name: 'Nächste TV-Seite' }).click();
+    await expect(screen.getByText(/^Süd /)).toBeVisible();
+    await expect(screen.getByText(/^24\. Maximilian/)).toBeInViewport({ ratio: 0.99 });
+    await send('players');
+    await expect(screen.getByRole('listitem').first()).toContainText('1. Maximilian');
+    await page.keyboard.press('ArrowRight');
+    await expect(screen.getByRole('listitem').last()).toContainText('24. Maximilian');
+    await send('highlights');
+    await expect(page.getByTestId('season-highlights')).toBeVisible();
+    await capture('highlights');
+    await expect(page.getByTestId('season-highlights').locator('dd').last()).toBeInViewport({ ratio: 0.99 });
+    await send('chips');
+    await expect(screen.getByText('ChipNord', { exact: true })).toBeVisible();
+    await send('break');
+    await expect(timer).toHaveText('04:58');
+    await expect(screen.getByText(/^Nord /).locator('../..')).toContainText('9. Maximilian');
+    await capture('break');
+    await expect.soft(screen).toContainText('Uhr pausiert');
+    await expect(screen.getByText(/^Chipwechsel /, { exact: true })).toHaveCount(1);
+    await expect.soft(screen).toContainText('1.000.000.000 / 2.000.000.000');
+    for (const layout of ['compact', 'ultra-large', 'timer-only']) {
+      await send('seating', layout);
+      await expect(blinds).toBeVisible();
+      if (layout !== 'timer-only') await expect(screen.getByText(/^16\. Maximilian/)).toBeInViewport({ ratio: 0.99 });
+      await capture(layout);
+      await fits();
+    }
+
+    // Rotate the same display. A visible clock alone does not guarantee that the last row fits.
+    if (width === 1280) {
+      await send('players');
+      await expect(page.getByTestId('tv-page')).toHaveText('Seite 2 von 2');
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.getByTestId('tv-page')).toHaveText('Seite 1 von 2');
+      for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(viewport);
+        await send('players');
+        const people = screen.getByRole('listitem');
+        await expect(people).toHaveCount(6);
+        await expect(people.last()).toContainText('6. Maximilian');
+        await expect.soft(people.last()).toBeInViewport({ ratio: 0.99 });
+        await expect(timer).toBeInViewport({ ratio: 0.99 });
+        await expect(blinds).toBeInViewport({ ratio: 0.99 });
+        await send('seating');
+        await expect(page.getByTestId('tv-page')).toHaveText('Seite 1 von 3');
+        await expect.soft(screen.getByText(/^8\. Maximilian/)).toBeInViewport({ ratio: 0.99 });
+        await expect(page.getByRole('button', { name: 'Nächste TV-Seite' })).toBeInViewport({ ratio: 0.99 });
+      }
+    }
+  });
+}

@@ -87,6 +87,13 @@ test('English local TV shows translated controls', async ({ page }) => {
   await expect(tv.getByTestId('display-root')).toBeVisible();
   await expect(tv.getByTestId('display-rotation-toggle')).toHaveAttribute('aria-label', 'Pause rotation');
   await checkText(tv);
+  await tv.setViewportSize({ width: 320, height: 568 });
+  const next = tv.getByRole('button', { name: 'Next display page' });
+  await expect(next).toBeInViewport({ ratio: 0.99 });
+  await next.click();
+  await expect(tv.getByRole('button', { name: 'Exit TV Mode (T)' })).toBeInViewport({ ratio: 0.99 });
+  await expect(tv.getByTestId('tv-time')).toBeInViewport({ ratio: 0.99 });
+  await expect(tv.getByTestId('tv-blinds')).toBeInViewport({ ratio: 0.99 });
   await tv.close();
 });
 

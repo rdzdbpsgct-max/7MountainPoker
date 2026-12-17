@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import type { DisplayStatePayload } from '../domain/displayChannel';
-import { withDisplayContract } from '../domain/displayChannel';
+import type { DisplayClock, DisplayStatePayload } from '../domain/displayChannel';
+import { displayClockMessage, withDisplayContract } from '../domain/displayChannel';
 import type { RemoteHost } from '../domain/remote';
 
 interface UseDisplaySessionOptions {
@@ -11,10 +11,7 @@ interface UseDisplaySessionOptions {
   remainingSeconds: number;
   timerStatus: 'stopped' | 'running' | 'paused';
   currentLevelIndex: number;
-  showCallTheClock: boolean;
-  callTheClockSeconds: number;
-  soundEnabled: boolean;
-  voiceEnabled: boolean;
+  decisionClock: DisplayClock | null;
 }
 
 interface UseDisplaySessionReturn {
@@ -29,10 +26,7 @@ export function useDisplaySession({
   remainingSeconds,
   timerStatus,
   currentLevelIndex,
-  showCallTheClock,
-  callTheClockSeconds,
-  soundEnabled,
-  voiceEnabled,
+  decisionClock,
 }: UseDisplaySessionOptions): UseDisplaySessionReturn {
   // Refs for values that change every tick — excluded from interval deps to avoid teardown
   const remainingRef = useRef(remainingSeconds);
@@ -48,13 +42,10 @@ export function useDisplaySession({
     if (!enabled || !host) return;
     host.setDisplaySnapshot(() => [
       withDisplayContract({ type: 'full-state', payload: buildFullStatePayload() }),
-      ...(showCallTheClock ? [withDisplayContract({
-        type: 'call-the-clock',
-        payload: { durationSeconds: callTheClockSeconds, soundEnabled, voiceEnabled },
-      })] : []),
+      displayClockMessage(decisionClock),
     ]);
     return () => host.setDisplaySnapshot(undefined);
-  }, [enabled, hostRef, buildFullStatePayload, showCallTheClock, callTheClockSeconds, soundEnabled, voiceEnabled]);
+  }, [enabled, hostRef, buildFullStatePayload, decisionClock]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -80,15 +71,8 @@ export function useDisplaySession({
   useEffect(() => {
     const host = hostRef.current;
     if (!enabled || !host || host.displayCount === 0) return;
-    if (showCallTheClock) {
-      host.sendDisplayState(withDisplayContract({
-        type: 'call-the-clock',
-        payload: { durationSeconds: callTheClockSeconds, soundEnabled, voiceEnabled },
-      }));
-    } else {
-      host.sendDisplayState(withDisplayContract({ type: 'call-the-clock-dismiss' }));
-    }
-  }, [enabled, hostRef, showCallTheClock, callTheClockSeconds, soundEnabled, voiceEnabled]);
+    host.sendDisplayState(displayClockMessage(decisionClock));
+  }, [enabled, hostRef, decisionClock]);
 
   return { displayCount };
 }

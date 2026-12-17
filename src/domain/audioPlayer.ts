@@ -6,7 +6,8 @@ import { getSharedAudioContext, initSharedAudioContext } from './audioContext';
 
 let scheduledSources: AudioBufferSourceNode[] = [];
 let currentHtmlAudio: HTMLAudioElement | null = null;
-let cancelRequested = false;
+// Starting a new sequence must never re-enable a cancelled fetch or fallback.
+let playbackGeneration = 0;
 let audioLanguage: Language = 'de';
 let audioVolume = 1.0;
 
@@ -95,7 +96,7 @@ function trimTrailingSilence(ctx: AudioContext, buffer: AudioBuffer): AudioBuffe
 // Web Audio API playback (gapless, precise scheduling)
 // ---------------------------------------------------------------------------
 
-function playWithWebAudio(files: string[], basePath: string): Promise<void> {
+function playWithWebAudio(files: string[], basePath: string, generation: number): Promise<void> {
   const ctx = getSharedAudioContext();
   if (!ctx) return Promise.reject(new Error('AudioContext not available'));
 
@@ -119,7 +120,7 @@ function playWithWebAudio(files: string[], basePath: string): Promise<void> {
 
     return Promise.all(decodePromises);
   }).then((rawBuffers) => {
-    if (cancelRequested) return;
+    if (generation !== playbackGeneration) return;
 
     // Trim trailing silence from each buffer
     const buffers = rawBuffers.map((buf) => trimTrailingSilence(ctx, buf));
@@ -152,9 +153,9 @@ function playWithWebAudio(files: string[], basePath: string): Promise<void> {
       const safeResolve = () => {
         if (resolved) return;
         resolved = true;
-        scheduledSources = [];
+        if (generation === playbackGeneration) scheduledSources = [];
         gainNode.disconnect();
-        if (!cancelRequested) resolve();
+        resolve();
       };
 
       if (lastSource) lastSource.onended = safeResolve;
@@ -169,14 +170,15 @@ function playWithWebAudio(files: string[], basePath: string): Promise<void> {
 // HTMLAudioElement fallback (sequential, maximum compatibility)
 // ---------------------------------------------------------------------------
 
-function playWithHtmlAudio(files: string[], basePath: string): Promise<void> {
+function playWithHtmlAudio(files: string[], basePath: string, generation: number): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     let index = 0;
 
     let anyPlayed = false;
 
     function playNext(): void {
-      if (cancelRequested || index >= files.length) {
+      if (generation !== playbackGeneration) return resolve();
+      if (index >= files.length) {
         currentHtmlAudio = null;
         if (anyPlayed) {
           resolve();
@@ -192,42 +194,26 @@ function playWithHtmlAudio(files: string[], basePath: string): Promise<void> {
       index++;
 
       let done = false;
-      const safeNext = () => {
+      const finish = (played: boolean) => {
         if (done) return;
         done = true;
-        if (safetyTimer) clearTimeout(safetyTimer);
+        clearTimeout(safetyTimer);
+        audio.onended = null;
+        audio.onerror = null;
+        if (!played) {
+          // A pending play() may otherwise start long after the countdown was cancelled.
+          audio.pause();
+          audio.removeAttribute('src');
+        }
+        if (generation !== playbackGeneration) return resolve();
         currentHtmlAudio = null;
-        anyPlayed = true;
+        anyPlayed ||= played;
         playNext();
       };
-
-      audio.onended = safeNext;
-
-      audio.onerror = () => {
-        if (done) return;
-        done = true;
-        if (safetyTimer) clearTimeout(safetyTimer);
-        currentHtmlAudio = null;
-        console.warn('[audioPlayer] HTMLAudioElement skipping failed file:', files[index - 1]);
-        playNext(); // Continue with remaining files instead of aborting
-      };
-
-      // Safety timeout: if onended never fires, force next after 15s
-      const safetyTimer = setTimeout(() => {
-        if (!done) {
-          console.warn('[audioPlayer] HTMLAudioElement onended timeout, forcing next:', files[index - 1]);
-          safeNext();
-        }
-      }, 15_000);
-
-      audio.play().catch(() => {
-        if (done) return;
-        done = true;
-        if (safetyTimer) clearTimeout(safetyTimer);
-        currentHtmlAudio = null;
-        console.warn('[audioPlayer] HTMLAudioElement play() rejected, skipping:', files[index - 1]);
-        playNext(); // Continue with remaining files
-      });
+      const safetyTimer = setTimeout(() => finish(false), 15_000);
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      audio.play().catch(() => finish(false));
     }
 
     playNext();
@@ -268,7 +254,7 @@ export function playAudioSequence(files: string[]): Promise<void> {
     return Promise.reject(new Error('Audio not available'));
   }
 
-  cancelRequested = false;
+  const generation = playbackGeneration;
   const basePath = getBasePath();
 
   // Resolve all file paths to full URLs
@@ -276,8 +262,8 @@ export function playAudioSequence(files: string[]): Promise<void> {
 
   // Try Web Audio API first (gapless playback)
   // Pass empty basePath since files are already resolved
-  return playWithWebAudio(resolvedFiles, '').catch((webAudioErr) => {
-    if (cancelRequested) return;
+  return playWithWebAudio(resolvedFiles, '', generation).catch((webAudioErr) => {
+    if (generation !== playbackGeneration) return;
 
     console.warn(
       '[audioPlayer] Web Audio API failed, trying HTMLAudioElement fallback:',
@@ -285,7 +271,7 @@ export function playAudioSequence(files: string[]): Promise<void> {
     );
 
     // Fallback: HTMLAudioElement (sequential, no gapless but maximum compat)
-    return playWithHtmlAudio(resolvedFiles, '');
+    return playWithHtmlAudio(resolvedFiles, '', generation);
   });
 }
 
@@ -293,7 +279,7 @@ export function playAudioSequence(files: string[]): Promise<void> {
  * Stop any currently playing audio immediately.
  */
 export function cancelAudioPlayback(): void {
-  cancelRequested = true;
+  playbackGeneration++;
 
   // Stop Web Audio API sources
   for (const source of scheduledSources) {
@@ -309,7 +295,7 @@ export function cancelAudioPlayback(): void {
   if (currentHtmlAudio) {
     try {
       currentHtmlAudio.pause();
-      currentHtmlAudio.currentTime = 0;
+      currentHtmlAudio.removeAttribute('src');
     } catch {
       // already stopped
     }

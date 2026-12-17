@@ -3,6 +3,8 @@ import { findChipLeader } from '../../domain/logic';
 import { useTranslation } from '../../i18n';
 
 interface Props {
+  page: number;
+  perPage: number;
   players: Player[];
   dealerIndex: number;
   tables?: Table[] | undefined;
@@ -35,24 +37,24 @@ function TableCard({
 
   return (
     <div
-      className={`rounded-xl border px-3 py-2 ${
+      className={`min-w-0 w-full rounded-xl border px-[1vw] py-[0.6vh] ${
         isDissolved
           ? 'opacity-40 border-dashed border-gray-600 bg-gray-900/30'
           : 'border-gray-700/40 bg-gray-800/60'
       }`}
     >
       {/* Table header */}
-      <div className="flex items-center justify-between mb-2">
-        <span className={`text-sm font-bold ${isDissolved ? 'text-gray-500' : ''}`} style={isDissolved ? undefined : { color: 'var(--accent-400)' }}>
+      <div className="flex items-center justify-between gap-3 mb-[0.3vh]">
+        <span title={table.name} className={`truncate text-[2.25vh] font-bold ${isDissolved ? 'text-gray-500' : ''}`} style={isDissolved ? undefined : { color: 'var(--accent-400)' }}>
           {table.name}
         </span>
-        <span className="text-xs text-gray-500">
+        <span className="shrink-0 text-[1.8vh] text-gray-300">
           {isDissolved ? t('multiTable.dissolved') : t('multiTable.playerCount', { n: activeCount })}
         </span>
       </div>
 
       {/* Seat grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+      <div className={'grid gap-[0.25vh] ' + (seatPlayers.length > 12 ? 'grid-cols-5' : 'grid-cols-3')}>
         {seatPlayers.map(({ seatNumber, player }) => {
           const isActive = player?.status === 'active';
           const isEliminated = player?.status === 'eliminated';
@@ -65,7 +67,7 @@ function TableCard({
           return (
             <div
               key={seatNumber}
-              className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs ${
+              className={`flex items-center gap-[0.4vw] px-[0.3vw] py-[0.2vh] rounded-lg text-[min(2.15vh,3.2vw)] ${
                 isEmpty
                   ? 'text-gray-600'
                   : isEliminated
@@ -74,7 +76,7 @@ function TableCard({
               }`}
             >
               {/* Seat number */}
-              <span className="font-mono text-gray-500 w-5 shrink-0">{seatNumber}</span>
+              <span className="font-mono text-gray-400 w-[2ch] shrink-0">{seatNumber}</span>
 
               {/* Status dot / empty dash */}
               {isEmpty ? (
@@ -87,7 +89,7 @@ function TableCard({
                   )}
 
                   {/* Player name */}
-                  <span
+                  <span title={player.name}
                     className={`truncate ${
                       isActive ? 'font-medium' : 'line-through text-gray-500'
                     }`}
@@ -116,71 +118,39 @@ function TableCard({
   );
 }
 
-export function SeatingScreen({ players, dealerIndex, tables, showDealerBadges = true }: Props) {
+export function SeatingScreen({ page, perPage, players, dealerIndex, tables, showDealerBadges = true }: Props) {
   const { t } = useTranslation();
   const chipLeaderId = findChipLeader(players);
 
   const activeTables = tables?.filter((tbl) => tbl.status === 'active') ?? [];
   const dissolvedTables = tables?.filter((tbl) => tbl.status === 'dissolved') ?? [];
-  const hasMultipleTables = activeTables.length > 0;
-
-  if (hasMultipleTables) {
-    return (
-      <div className="w-full max-w-3xl mx-auto h-full flex flex-col">
-        <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3 text-center">
-          {t('display.seating')}
-        </h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 flex-1 content-start overflow-auto">
-          {activeTables.map((tbl) => (
-            <TableCard
-              key={tbl.id}
-              table={tbl}
-              players={players}
-              dealerIndex={dealerIndex}
-              chipLeaderId={chipLeaderId}
-              showDealerBadges={showDealerBadges}
-            />
-          ))}
-          {dissolvedTables.map((tbl) => (
-            <TableCard
-              key={tbl.id}
-              table={tbl}
-              players={players}
-              dealerIndex={dealerIndex}
-              chipLeaderId={chipLeaderId}
-              isDissolved
-              showDealerBadges={showDealerBadges}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // Single table: either single active multi-table or plain player list
-  const singleTable = activeTables.length === 1 ? activeTables[0] : null;
-
-  const seatData = singleTable
-    ? singleTable.seats
-    : players.map((p, i) => ({ seatNumber: i + 1, playerId: p.id }));
-
-  const tableName = singleTable?.name ?? '';
-  const dealerSeat = singleTable?.dealerSeat ?? null;
-
+  const start = page * perPage;
+  const visible = [...activeTables, ...dissolvedTables].slice(start, start + perPage);
   return (
-    <div className="w-full max-w-3xl mx-auto h-full flex flex-col">
-      <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3 text-center">
+    <div className="w-full max-w-[92vw] mx-auto h-full flex flex-col justify-center">
+      <h2 className="text-[2vh] font-bold text-gray-300 uppercase tracking-wider mb-[0.4vh] text-center">
         {t('display.seating')}
-        {tableName && <span className="ml-2" style={{ color: 'var(--accent-400)' }}>{tableName}</span>}
       </h2>
-      <div className="flex-1 flex items-center justify-center">
-        <TableCard
-          table={{ name: tableName, seats: seatData, dealerSeat }}
-          players={players}
-          dealerIndex={dealerIndex}
-          chipLeaderId={chipLeaderId}
-          showDealerBadges={showDealerBadges}
-        />
+      <div className={'grid gap-[1vw] min-h-0 overflow-auto ' + (visible.length > 1 ? 'grid-cols-2' : 'grid-cols-1')}>
+        {visible.length ? visible.map(tbl => (
+          <TableCard
+            key={tbl.id}
+            table={tbl}
+            players={players}
+            dealerIndex={dealerIndex}
+            chipLeaderId={chipLeaderId}
+            isDissolved={tbl.status === 'dissolved'}
+            showDealerBadges={showDealerBadges}
+          />
+        )) : (
+          <TableCard
+            table={{ name: '', seats: players.map((p, i) => ({ seatNumber: i + 1, playerId: p.id })), dealerSeat: null }}
+            players={players}
+            dealerIndex={dealerIndex}
+            chipLeaderId={chipLeaderId}
+            showDealerBadges={showDealerBadges}
+          />
+        )}
       </div>
     </div>
   );

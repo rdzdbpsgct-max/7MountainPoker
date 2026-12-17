@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.20.0 · User guide
+# 7Mountain Poker 7.21.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -306,7 +306,7 @@ Press L to announce the last hand or H for hand-for-hand play. With multiple tab
 
 ### Call the Clock
 
-Press C to start a shot clock countdown (default: 60 seconds, configurable 10–300s). Tension beeps play in the last 10 seconds. Duration adjustable in settings.
+Press C or select “Call the Clock”. The decision timer defaults to 30 seconds. Choose a duration from 10 to 300 seconds in settings. During the final ten seconds you hear a countdown or beeps depending on your settings. A reconnected display shows the time left.
 
 ### Break Controls
 
@@ -396,7 +396,7 @@ Fullscreen display for TV, projector, or other devices
 
 ### Activate
 
-In the game, open 📡 “Share / Display” and choose “Open second window” or press T. Move the display window to your connected monitor or projector. This also works offline. If no window opens, allow pop-ups for the app.
+In the game, open 📡 “Share / Display” and choose “Open second window” or press T. Move the display window to your connected monitor or projector. This also works offline. If no window opens, allow pop-ups for the app. Reopen the window from the host to sync the level, blinds and clock. The display requests the data again if needed.
 
 ### Layout Variants
 
@@ -406,13 +406,17 @@ In the game, open 📡 “Share / Display” and choose “Open second window”
 
 Depending on layout and available data, up to ten screens rotate through players, stats, payouts, blinds, chips, seating, league, optional season highlights, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.
 
+### What can guests see?
+
+Guests see the clock and blinds. Depending on your settings they can also see names, seats and prize money. Long names may be shortened. Enable season highlights in TV / Display. The ledger, waiting list and private rulings stay on the host. Cashier access requires separate approval.
+
 ### Display on another device
 
 Pairing a separate tablet, laptop or smart TV needs internet access. Choose “Connect devices online” and use the invitation under “Display on another device”. Check the short code on the host and approve the display.
 
 ### Navigation
 
-Arrow keys (← →) switch screens manually. Escape or T exits TV mode. Indicator dots show the current screen.
+Use the arrow keys to move between screens and pages. Landscape pages show up to 15 players or two tables. Portrait pages show up to six players or one table. On a touchscreen use the arrows at the top. Press P to pause or resume rotation. Select a dot to pin a screen. Escape or T closes the window.
 
 ### Wireless Connections
 
@@ -426,7 +430,7 @@ Professional announcements and sound effects
 
 ### Voice Announcements
 
-Enable voice with the microphone button. Open Data backup to download the current language for offline use. Repeat the download to repair missing files.
+Enable voice with the microphone button. Open Data backup to download the current language for offline use. Repeat the download to repair missing files. If a recording is missing, a matching voice installed on the device can take over. If none is available, play continues without that announcement.
 
 ### Sound Effects
 
@@ -654,7 +658,7 @@ Yes: setup → structure → payout → "House fee, added money & guarantee". Th
 
 ### I hear no sound / no announcements — what can I do?
 
-In setup under "Start → Audio & announcements" (and in game under ⚙️) there is a "🔊 Test sound" button. If it stays silent the browser blocked audio: tap anywhere on the page once — a yellow notice appears in game mode for this. On iPhone, check the mute switch. Sound and announcements always come from the device running the timer, not from the TV.
+On the host, choose “Test sound” under Audio & announcements and check the volume, mute switch and microphone button. Tap the page if your browser blocks playback. For missing announcements, download the active language pack again under Data backup. The clock and level changes work without sound.
 
 ### Can I turn off the keyboard shortcuts?
 
@@ -710,7 +714,7 @@ Select DE/EN in setup to change the language for text and announcements. If you 
 
 ### How do I share tournament results?
 
-After tournament: "Copy text" for WhatsApp, "CSV" for spreadsheets, "Screenshot" for an image, "PDF" for professional documents, or QR code to share results with other app users.
+Share the recap, copy the text or use CSV, PDF or a QR code from the results. Public files omit payment records and private notes. Game day and series notes stay on your device when you share files. To move your own data to another device, use a full backup and keep it private.
 
 ### How does the league work?
 
