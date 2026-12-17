@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.18.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.19.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1688%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1697%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -98,7 +98,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Große Turniere | 48 Startplätze, optional 96. Ab 21 Personen automatisch Achtertische oder eigener Sitzplan. Suche, Tischfilter und Tastaturnavigation. |
 | Saisonfinale und Meisterhistorie | Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte. |
 | Favoriten und mobile Turnierleitung | Markiere Vorlagen mit einem Stern. Unter „Basis“ findest du sie zusammen mit dem nächsten Ligaspieltag. Starte aus der Vorschau oder lade den Entwurf zum Bearbeiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen. |
-| Turnierleitung | Lokales Kassenjournal mit Teilbeträgen, Storno, Belegen und Auszahlungen. Warteliste, Sitzkarten, Tischvorschau, Handfreigabe und private Entscheidungen. |
+| Turnierleitung | Suche und Uhr in der Kasse. Teilzahlungen, Stornobelege mit Originalverweis und gesicherte Auszahlungen. Warteliste, Sitzkarten, Tischvorschau, Handfreigaben und private Entscheidungen. |
 | [Gewinnverlauf](docs/handbuch.de.md#career) | Statistik nach Währung filtern, Bilanz und ROI mit allen Einstiegen prüfen und mehrere Spieler je Turnier vergleichen. |
 | [Gerätewechsel](docs/handbuch.de.md#device-transfer) | Während des Spiels mit aktuellem Timer exportieren. Getrennte Anzeigen für bestätigte Sicherung, Probe und Import. Automatische Dateiprobe, optionaler Codevergleich und Gegenüberstellung von Gerät und Datei vor dem Ersetzen. |
 | [Offline-Prüfung](docs/handbuch.de.md#offline-check) | App-Dateien und lokalen Speicher prüfen. Für vollständige Bereitschaft auch das aktive Sprachpaket und den lokalen TV-Kanal testen. |
@@ -132,7 +132,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Turnierdauer-Prognose | Geschätzte Turnierdauer basierend auf Spieleranzahl und Blindstruktur |
 | Undo/Redo | Alle Turnieraktionen rückgängig machen (Cmd+Z / Cmd+Shift+Z) — Elimination, Rebuy, Add-On, Reinstate, Dealer, Late Reg, Re-Entry, Stack-Änderungen |
 | ICM-Rechner | Independent Chip Model Equity-Berechnung — exakt (≤10 Spieler) oder Monte Carlo (>10 Spieler). Modal im Spielmodus |
-| Deal-Making | Chop-Rechner am Final Table (2–6 Spieler) — ICM Chop, Chip Chop oder Even Split. Manuelle Anpassung, Deal-Bestätigung mit Auszahlung. Deal-Banner (🤝) auf Ergebnis-Screen mit Methode und vereinbarten Beträgen. Geteilte Platzierung bei gleichem Payout |
+| Deal-Making | Zwei bis sechs Aktive teilen das restliche Preisgeld über ICM, Chip Chop oder Even Split. Vergebene Preise bleiben reserviert. Manuelle Beträge werden centgenau geprüft. |
 | Liga-Charts | SVG-Diagramme im Liga-Modus — kumulative Punkte, Platzierungsverlauf und Finanzbilanz über alle Spieltage |
 | Cloud Export | Einheitlicher Export (JSON/CSV/Text) über Web Share API, File System Access API oder Download |
 | Multi-Controller | Mehrere Smartphones gleichzeitig als Fernsteuerung verbinden |
@@ -242,7 +242,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
 | League extras & TV branding | Drop results (best N count), qualification spots "Q", badges & nemesis, club logo/tagline/sponsor slide on TV, burn-in protection, paste player list, starting-stack split, final-table redraw |
 | Large fields | 48 starting seats, optionally 96. Automatic tables of eight for 21 or more players or a custom layout. Search, table filters and keyboard navigation. |
-| Tournament director | Local ledger with partial payments, linked reversals, receipts and payouts. Waiting list, seat cards, move previews, hand confirmations and private rulings. |
+| Tournament director | Search and timer controls in the ledger. Partial payments, traceable reversals and payout protection. Waiting list, seat cards, move previews, hand confirmations and private rulings. |
 | [Profit chart](docs/manual.en.md#career) | Filter statistics by currency, review balances and ROI including every entry and compare players by tournament. |
 | [Moving devices](docs/manual.en.md#device-transfer) | Export the current timer during play. Separate indicators for confirmed backup, trial and import. Automatic restore trial, optional code comparison and side-by-side review before replacing data. |
 | [Offline check](docs/manual.en.md#offline-check) | Verify app files and local storage. Full readiness also checks the active voice pack and local TV channel. |
@@ -276,7 +276,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Duration Estimate | Estimated tournament duration based on player count and blind structure |
 | Undo/Redo | Undo any tournament action (Cmd+Z / Cmd+Shift+Z) — elimination, rebuy, add-on, reinstate, dealer, late reg, re-entry, stack changes |
 | ICM Calculator | Independent Chip Model equity calculation — exact (≤10 players) or Monte Carlo (>10 players). Modal in game mode |
-| Deal-Making | Chop calculator at final table (2–6 players) — ICM Chop, Chip Chop, or Even Split. Manual adjustment, deal confirmation with payout. Deal banner (🤝) on results screen with method and agreed amounts. Shared placement for equal payouts |
+| Deal-Making | Two to six players split the remaining prizes by ICM, chip count or even split. Earned prizes stay reserved. Manual splits must match to the cent. |
 | League Charts | SVG charts in league mode — cumulative points, placement history, and financial balance across all game days |
 | Cloud Export | Unified export (JSON/CSV/text) via Web Share API, File System Access API, or download |
 | Multi-Controller | Connect multiple smartphones as remote controllers simultaneously |
@@ -311,13 +311,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1688_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1697_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1688 Tests / Unit tests
+- **Vitest 5** — 1697 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -353,9 +353,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1688 Tests
+npm run test        # 1697 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 113 × Chromium + 113 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 118 × Chromium + 118 × WebKit
 ```
 
 ---
@@ -455,7 +455,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1688 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1697 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
@@ -463,6 +463,14 @@ e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.19.0 / Changes in 7.19.0
+
+Prüfe vor dem Nachrücken oder Wiedereinstieg Namen, Platz und Betrag. Suche und Scrollposition bleiben in der Turnierleitung je Bereich erhalten. Ein zweiter Tipp hebt eine Zahlung nicht auf. Storniere einzelne Buchungen in der Kasse oder bestätige einen Gesamtstorno am Hauptgerät. Die gekoppelte Kasse kann offene Beträge bar buchen. Beim Deal bleibt der Gewinn für bereits ausgeschiedene Spieler reserviert.
+
+Review the player, seat and amount before confirming admission or re-entry. The director remembers each section’s search and scroll position. A second tap keeps a payment intact. Reverse one payment in the ledger or confirm a full reversal on the host. A paired cashier can collect outstanding cash. Deals reserve prizes earned by eliminated players.
+
+[Prüfbericht / Test results](docs/pruefbericht-7.19.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
 
 ## Änderungen in 7.18.0 / Changes in 7.18.0
 

@@ -3,7 +3,7 @@ import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, Tabl
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
-import { moneyDigits, freeSeats, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
+import { moneyDigits, freeSeats, seatPlayerAtSmallestTable, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
 import { NumberStepper } from './NumberStepper';
@@ -45,7 +45,7 @@ interface Props {
   onOpenFeatureGate?: ((feature: AppFeature) => void) | undefined;
   onAcceptDeal?: ((payouts: Map<string, number>, method: string) => void) | undefined;
   /** Payment tracking: mark the open amount of an entry as paid (or reset it) */
-  onTogglePaid?: ((playerId: string) => void) | undefined;
+  onTogglePaid?: ((playerId: string, action?: 'clear') => void) | undefined;
 }
 
 export const PlayerPanel = memo(function PlayerPanel({
@@ -98,7 +98,8 @@ export const PlayerPanel = memo(function PlayerPanel({
   const paymentConfig = { buyIn, rebuy: rebuyConfig, addOn: addOnConfig, bounty: bountyConfig };
   const paymentSummary = onTogglePaid ? computePaymentSummary(players, paymentConfig) : null;
 
-  const prizePool = computePrizePool(players, buyIn, rebuyConfig.rebuyCost, addOnConfig.enabled ? addOnConfig.cost : 0, rebuyConfig.separatePot, payout);
+  const prizePool = computePrizePool(players, buyIn, rebuyConfig.enabled ? rebuyConfig.rebuyCost : undefined,
+    addOnConfig.enabled ? addOnConfig.cost : undefined, rebuyConfig.separatePot, payout);
 
   const nameSizeClass = (() => {
     const maxLen = players.reduce((max, p) => Math.max(max, p.name.length), 0);
@@ -131,18 +132,30 @@ export const PlayerPanel = memo(function PlayerPanel({
   const searchRef = useRef<HTMLInputElement>(null);
   const [playerFilter, setPlayerFilter] = useState('');
   const [scope, setScope] = useState('');
+  // Keep settled rows under the pointer until this payment view closes.
+  const [paidHere, setPaidHere] = useState<string[]>([]);
+  const [clearing, setClearing] = useState<Player>();
+  const [returning, setReturning] = useState<Player>();
+  const seat = returning && tables?.length ? seatPlayerAtSmallestTable(tables, players, returning.id) : null;
+  const returnSeat = seat ? tables?.find(table => table.id === seat.tableId)?.name + ' · #' + seat.seatNumber : t('desk.single');
+  const returnCost = returning && computePlayerDue({ ...returning, rebuys: 0, addOn: false }, paymentConfig);
+  const closePayments = () => {
+    setClearing(undefined);
+    setPaidHere([]);
+    setShowPayments(false);
+  };
   const showFilter = players.length >= 10;
   const filterLower = showFilter ? playerFilter.trim().toLowerCase() : '';
   const tableFilter = tables?.find(table => table.status === 'active' && 'table-' + table.id === scope);
-  const matches = (p: Player) => {
+  const matches = (p: Player, payments = false) => {
     if (!showFilter) return true;
     if (filterLower && !p.name.toLowerCase().includes(filterLower)) return false;
-    if (scope === 'open') return computePlayerOpen(p, paymentConfig) > 0;
+    if (scope === 'open') return (payments && paidHere.includes(p.id)) || computePlayerOpen(p, paymentConfig) > 0;
     if (scope === 'active' || scope === 'eliminated') return p.status === scope;
     return !tableFilter || tableFilter.seats.some(seat => seat.playerId === p.id);
   };
-  const activePlayers = allActivePlayers.filter(matches);
-  const eliminatedPlayers = allEliminatedPlayers.filter(matches);
+  const activePlayers = allActivePlayers.filter(p => matches(p));
+  const eliminatedPlayers = allEliminatedPlayers.filter(p => matches(p));
 
   const handleEliminate = (playerId: string) => {
     if (bountyConfig.enabled) {
@@ -230,7 +243,7 @@ export const PlayerPanel = memo(function PlayerPanel({
           ref={searchRef}
           aria-describedby="roster-keys"
           value={playerFilter}
-          onChange={(e) => setPlayerFilter(e.target.value)}
+          onChange={(e) => { setClearing(undefined); setReturning(undefined); setPlayerFilter(e.target.value); }}
           placeholder={t('playerPanel.searchPlayers')}
           aria-label={t('playerPanel.searchPlayers')}
           className="w-full min-h-11 px-2 py-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] mb-2"
@@ -238,7 +251,7 @@ export const PlayerPanel = memo(function PlayerPanel({
       )}
 
       {showFilter && (
-        <select className="desk-field mb-2 dark:text-gray-100" aria-label={t('desk.filter')} value={scope} onChange={e => setScope(e.target.value)}>
+        <select className="desk-field mb-2 dark:text-gray-100" aria-label={t('desk.filter')} value={scope} onChange={e => { setPaidHere([]); setClearing(undefined); setScope(e.target.value); }}>
           <option value="">{t('desk.all')}</option>
           <option value="active">{t('desk.seated')}</option>
           <option value="eliminated">{t('desk.out')}</option>
@@ -250,7 +263,7 @@ export const PlayerPanel = memo(function PlayerPanel({
 
       {!showPayments && paymentSummary && paymentSummary.openCount > 0 &&
         <button className="desk-btn w-full mb-2 text-xs" data-testid="open-reminder"
-          title={t('home.payments')} onClick={() => { setPlayerFilter(''); setScope(''); setShowPayments(true); }}>
+          title={t('home.payments')} onClick={() => setShowPayments(true)}>
           {t(paymentSummary.openCount === 1 ? 'home.single' : 'home.balance', {
             amount: paymentSummary.open.toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + sym,
             n: paymentSummary.openCount,
@@ -264,7 +277,7 @@ export const PlayerPanel = memo(function PlayerPanel({
               💶 {t('payments.title')}
             </h3>
             <button type="button" className="desk-btn order-last shrink-0" aria-label={t('common.close')}
-              onClick={() => setShowPayments(false)}>×</button>
+              onClick={closePayments}>×</button>
             <span className="text-xs tabular-nums text-gray-700 dark:text-gray-300">
               {paymentSummary.open > 0
                 ? t('payments.openSummary', { amount: `${paymentSummary.open.toLocaleString(language, moneyDigits)} ${sym}`, n: paymentSummary.openCount })
@@ -272,19 +285,26 @@ export const PlayerPanel = memo(function PlayerPanel({
             </span>
           </div>
           <ul className="space-y-1" role="list">
-            {players.filter(matches).map(player => {
+            {players.filter(p => matches(p, true)).map(player => {
               const name = player.originalPlayerId || player.reEntryCount
                 ? t('settle.entry', { name: player.name, n: entryNumbers.get(player.id) ?? 1 }) : player.name;
               const open = computePlayerOpen(player, paymentConfig);
               const due = computePlayerDue(player, paymentConfig);
               return (
-                <li key={player.id} className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-gray-100/60 dark:bg-gray-800/30">
-                  <span className={`text-sm truncate ${player.status === 'eliminated' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
+                <li key={player.id} className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-gray-100/60 dark:bg-gray-800/30">
+                  <span className={`text-sm min-w-0 break-words ${player.status === 'eliminated' ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200'}`}>
                     {name}
                   </span>
                   <button
                     type="button"
-                    onClick={() => onTogglePaid(player.id)}
+                    disabled={!open && !player.paidAmount}
+                    onClick={() => {
+                      setClearing(open > 0 || clearing === player ? undefined : player);
+                      if (open > 0) {
+                        if (scope === 'open') setPaidHere(ids => [...ids, player.id]);
+                        onTogglePaid(player.id);
+                      }
+                    }}
                     data-testid={`pay-toggle-${player.id}`}
                     aria-pressed={open === 0}
                     aria-label={open > 0
@@ -300,6 +320,13 @@ export const PlayerPanel = memo(function PlayerPanel({
                       ? `${t('payments.open')} ${open.toLocaleString(language, moneyDigits)} ${sym}`
                       : `✓ ${due.toLocaleString(language, moneyDigits)} ${sym}`}
                   </button>
+                  {clearing === player && !open && <div className="w-full space-y-1">
+                    <button className="desk-primary text-sm break-words" data-testid="confirm-clear-entry"
+                      onClick={() => { setClearing(undefined); onTogglePaid(player.id, 'clear'); }}>
+                      {t('desk.clearEntry', { name, amount: (player.paidAmount ?? 0).toLocaleString(language, moneyDigits) + ' ' + sym })}
+                    </button>
+                    <button className="desk-btn" onClick={() => setClearing(undefined)}>{t('app.cancel')}</button>
+                  </div>}
                 </li>
               );
             })}
@@ -328,7 +355,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             )}
             {onTogglePaid && (
               <button
-                onClick={() => setShowPayments((v) => !v)}
+                onClick={() => showPayments ? closePayments() : setShowPayments(true)}
                 aria-pressed={showPayments}
                 data-testid="payments-toggle"
                 className={`min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium transition-colors border ${
@@ -653,7 +680,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                     )}
                     {onReEntryPlayer && lateRegOpen && canReEntry(player, rebuyConfig, players) && (
                       <button
-                        onClick={() => onReEntryPlayer(player.id)}
+                        onClick={() => setReturning(returning === player ? undefined : player)}
                         disabled={!hasSeat}
                         className="disabled:opacity-50 min-h-11 min-w-11 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200"
                         style={{ backgroundColor: 'color-mix(in srgb, var(--accent-600) 30%, transparent)', color: 'var(--accent-text)', border: '1px solid color-mix(in srgb, var(--accent-600) 20%, transparent)' }}
@@ -673,6 +700,15 @@ export const PlayerPanel = memo(function PlayerPanel({
                       </button>
                     )}
                   </div>
+                  {returning === player && onReEntryPlayer && lateRegOpen && canReEntry(player, rebuyConfig, players) &&
+                    <div className="space-y-1">
+                      <button className="desk-primary text-sm break-words" disabled={!hasSeat || (multiTableActive && !seat)}
+                        onClick={() => { setReturning(undefined); onReEntryPlayer(player.id); }}>
+                        {t('desk.confirmReturn')} · {t('settle.entry', { name: player.name, n: (entryNumbers.get(player.id) ?? 1) + 1 })}
+                        {' · '}{returnSeat} · {returnCost?.toLocaleString(language, moneyDigits)} {sym}
+                      </button>
+                      <button className="desk-btn" onClick={() => setReturning(undefined)}>{t('app.cancel')}</button>
+                    </div>}
                 </li>
               ))}
           </ul>
@@ -687,6 +723,7 @@ export const PlayerPanel = memo(function PlayerPanel({
     {showDealMaker && onAcceptDeal && (
       <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
         <DealMaker
+          key={JSON.stringify([prizePool, allActivePlayers.map(p => [p.id, p.chips])])}
           onClose={() => setShowDealMaker(false)}
           players={players}
           payout={payout}

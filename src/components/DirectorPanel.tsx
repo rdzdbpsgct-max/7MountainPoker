@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CURRENCY_SYMBOLS, type Table, type TableMove, type TournamentConfig } from '../domain/types';
+import { readyForNextHand } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { BottomSheet } from './BottomSheet';
 import { CashDesk } from './CashDesk';
@@ -10,6 +11,7 @@ import { RulesDesk } from './RulesDesk';
 
 interface Props {
   paused: boolean;
+  onToggleTimer: () => void;
   config: TournamentConfig;
   index: number;
   checkpoint: { saved: string; failed: boolean; retry: () => void; rescue: () => void };
@@ -20,9 +22,28 @@ interface Props {
 
 const tabs = ['journal','registration','seats','rules'] as const;
 
-export function DirectorPanel({ paused, config, index, checkpoint, onChange, onUpdateTables, onTableMoves }: Props) {
+type Tab = typeof tabs[number];
+
+export function DirectorPanel({ paused, onToggleTimer, config, index, checkpoint, onChange, onUpdateTables, onTableMoves }: Props) {
   const { t, language } = useTranslation();
-  const [tab, setTab] = useState<typeof tabs[number]>();
+  const [tab, setTab] = useState<Tab>();
+  const [lastTab, setLastTab] = useState<Tab>('journal');
+  const [search, setSearch] = useState({ journal: '', registration: '', seats: '', rules: '' });
+  const [entryId, setEntryId] = useState('');
+  const scroll = useRef<HTMLDivElement>(null);
+  const positions = useRef<Partial<Record<Tab, number>>>({});
+  const changeTab = (next?: Tab) => {
+    if (tab && scroll.current) positions.current[tab] = scroll.current.scrollTop;
+    if (next) setLastTab(next);
+    setTab(next);
+  };
+  useLayoutEffect(() => {
+    if (tab && scroll.current) scroll.current.scrollTop = positions.current[tab] ?? 0;
+  }, [tab]);
+  const filter = {
+    query: tab ? search[tab] : '',
+    onQuery: (value: string) => { if (tab) setSearch(prev => ({ ...prev, [tab]: value })); },
+  };
   const symbol = CURRENCY_SYMBOLS[config.currency];
   const status = checkpoint.failed ?
     <div><button className="desk-btn" onClick={checkpoint.retry}>{t('desk.retry')}</button>
@@ -30,23 +51,27 @@ export function DirectorPanel({ paused, config, index, checkpoint, onChange, onU
     <span className="text-xs text-gray-600 dark:text-gray-300">{checkpoint.saved ?
       t('desk.saved') + ' · ' + new Date(checkpoint.saved).toLocaleTimeString(language) : t('desk.saving')}</span>;
   return <div className="mb-3 text-center print:hidden">
-    <button className="desk-btn w-full" onClick={() => setTab('journal')}>{t('desk.title')}</button>
+    <button className="desk-btn w-full" onClick={() => changeTab(lastTab === 'seats' && !config.tables?.length ? 'journal' : lastTab)}>{t('desk.title')}</button>
     {!tab && status}
-    {tab && createPortal(<BottomSheet ariaLabelledBy="director-title" onClose={() => setTab(undefined)}>
+    {tab && createPortal(<BottomSheet ariaLabelledBy="director-title" onClose={() => changeTab()}>
       <header className="px-4 pt-3 pb-2 text-gray-900 dark:text-gray-100 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex items-center justify-between gap-2">
-          <div><h2 id="director-title" className="font-bold text-lg">{t('desk.title')}</h2>{status}</div>
-          <button className="desk-btn" onClick={() => setTab(undefined)}>{t('common.close')}</button>
+        <div className="flex items-center gap-1">
+          <h2 id="director-title" className="flex-1 min-w-0 font-bold text-base sm:text-lg">{t('desk.title')}</h2>
+          <button type="button" className="desk-btn shrink-0" aria-label={t('home.clock')}
+            data-testid="director-clock" aria-pressed={!paused} disabled={paused && !readyForNextHand(config)}
+            onClick={onToggleTimer}>{paused ? '▶' : 'Ⅱ'}</button>
+          <button className="desk-btn shrink-0 whitespace-nowrap px-2 text-sm" onClick={() => changeTab()}>{t('common.close')}</button>
         </div>
+        {status}
         <div className="grid grid-cols-2 sm:flex flex-wrap gap-1 mt-2 text-sm">
           {tabs.filter(k => k !== 'seats' || config.tables?.length).map(k =>
-            <button className="desk-btn" aria-pressed={tab === k} key={k} onClick={() => setTab(k)}>{t(`desk.${k}`)}</button>)}
+            <button className="desk-btn" aria-pressed={tab === k} key={k} onClick={() => changeTab(k)}>{t(`desk.${k}`)}</button>)}
         </div>
       </header>
-      <div className="p-4 overflow-y-auto overscroll-contain text-sm text-gray-900 dark:text-gray-100">
-        {tab === 'journal' && <CashDesk config={config} symbol={symbol} onChange={onChange} committed={!!checkpoint.saved} />}
-        {tab === 'registration' && <RegistrationDesk config={config} index={index} symbol={symbol} onChange={onChange} />}
-        {tab === 'seats' && <SeatingDesk config={config} onChange={onChange} onUpdateTables={onUpdateTables} onTableMoves={onTableMoves} />}
+      <div ref={scroll} data-testid="desk-content" className="p-4 overflow-y-auto overscroll-contain text-sm text-gray-900 dark:text-gray-100">
+        {tab === 'journal' && <CashDesk {...filter} id={entryId} onEntry={setEntryId} config={config} symbol={symbol} onChange={onChange} committed={!!checkpoint.saved} />}
+        {tab === 'registration' && <RegistrationDesk {...filter} config={config} index={index} symbol={symbol} onChange={onChange} />}
+        {tab === 'seats' && <SeatingDesk {...filter} config={config} onChange={onChange} onUpdateTables={onUpdateTables} onTableMoves={onTableMoves} />}
         {tab === 'rules' && <RulesDesk paused={paused} config={config} index={index} onChange={onChange} />}
       </div>
     </BottomSheet>, document.body)}

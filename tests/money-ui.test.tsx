@@ -5,6 +5,7 @@ import { LanguageProvider } from '../src/i18n';
 import { ThemeProvider } from '../src/theme';
 import { SettlementPanel } from '../src/components/SettlementPanel';
 import { BountyEditor } from '../src/components/BountyEditor';
+import { DealMaker } from '../src/components/DealMaker';
 import { PlayerPanel } from '../src/components/PlayerPanel';
 import { PayoutEditor } from '../src/components/PayoutEditor';
 import { computePrizePoolBreakdown } from '../src/domain/logic';
@@ -99,6 +100,40 @@ describe('PlayerPanel payment tracking', () => {
     expect(screen.getByRole('button', { name: /[+] (Spieler|Player)/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Wiedereinstieg|Re-Entry/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Zurück|Undo/ })).toBeDisabled();
+  });
+
+  it('previews the next unlocked seat and the new entry cost including bounty', () => {
+    const reEnter = vi.fn();
+    const eliminated: Player = { ...players[0]!, id: 'guest', name: 'Carol', status: 'eliminated', placement: 3, addOn: true };
+    wrap(<PlayerPanel players={[...players, eliminated]} dealerIndex={0} buyIn={20} payout={payout} rebuyActive={false}
+      rebuyConfig={{ ...rebuy, reEntryEnabled: true }} addOnConfig={addOn} addOnWindowOpen={false}
+      bountyConfig={{ ...bounty, enabled: true }} onUpdateRebuys={vi.fn()} onUpdateAddOn={vi.fn()}
+      onEliminatePlayer={vi.fn()} onReinstatePlayer={vi.fn()} onAdvanceDealer={vi.fn()} lateRegOpen onReEntryPlayer={reEnter}
+      tables={[{ id: 't', status: 'active', name: 'North', maxSeats: 4, dealerSeat: null, seats: [
+        { seatNumber: 1, playerId: 'p1' }, { seatNumber: 2, playerId: null, locked: true },
+        { seatNumber: 3, playerId: 'p2' }, { seatNumber: 4, playerId: null },
+      ] }]} />);
+    fireEvent.click(screen.getByRole('button', { name: /Wiedereinstieg|Re-Entry/ }));
+    expect(reEnter).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Carol.*2.*North.*#4.*25,00 €/ }));
+    expect(reEnter).toHaveBeenCalledExactlyOnceWith('guest');
+  });
+
+  it('reserves an eliminated prize and requires the exact remaining cents in the deal dialog', () => {
+    const accept = vi.fn();
+    const out: Player = { ...players[0]!, id: 'guest', name: 'Carol', status: 'eliminated', placement: 3 };
+    wrap(<DealMaker onClose={vi.fn()} onAcceptDeal={accept} players={[...players, out]} prizePool={33.5}
+      payout={{ mode: 'percent', entries: [{ place: 1, value: 50 }, { place: 2, value: 30 }, { place: 3, value: 20 }] }} />);
+    expect(screen.getByText(/reserviert.*6,70/)).toBeVisible();
+    const confirm = screen.getByRole('button', { name: 'Deal bestätigen' });
+    const first = screen.getByLabelText('Alice');
+    fireEvent.change(first, { target: { value: '13.41' } });
+    fireEvent.blur(first);
+    expect(confirm).toBeDisabled();
+    fireEvent.change(first, { target: { value: '13.40' } });
+    fireEvent.blur(first);
+    fireEvent.click(confirm);
+    expect(accept).toHaveBeenCalledExactlyOnceWith(new Map([['p1', 13.4], ['p2', 13.4]]), 'icm');
   });
 
   it('shows the open count and toggles a payment', () => {

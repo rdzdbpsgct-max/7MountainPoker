@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.18.0 · User guide
+# 7Mountain Poker 7.19.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -96,15 +96,15 @@ Open Players → Tournament director for the ledger, registration, seating and h
 
 ### 1. Seats and waiting list
 
-Choose 20, 48 or 96 seats before starting. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration for new arrivals. Under Registration, import names from the first CSV column or paste a list. Check the seat, stack and payment before admission.
+Choose 20, 48 or 96 seats before starting. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration. Under Registration, import names from the first CSV column or paste a list. Players on the waiting list have no seat or fee due. Preview the seat and check the name, table, seat, stack and amount. Tick the cash box only if you received the money. Confirm admission.
 
 ### 2. Record payments
 
-In Ledger, choose the entry, deposit and payment method. A €6.50 cash deposit on a €10 entry leaves €3.50 outstanding. Record the remainder separately as digital when received. Compare the cash balance with the physical cash. Print the receipt after saving.
+Search the ledger by name, table or seat and check the entry. Switching players clears an unfinished amount. For a €10 entry, try recording €6 in cash followed by €4 digitally. Compare expected cash with the physical cash. Print the receipt after saving. Ledger, Registration and Tables each remember your search and scroll position. Use the button next to the heading to pause or resume the timer.
 
 ### 3. Fix a mistake
 
-Reverse an incorrect entry against the original and record the correct amount. Use a refund for money actually returned. Payments and confirmed admissions reset undo history. Restarting the app will not reverse a payment.
+Choose Reversal on the incorrect payment. Check the number, name, amount and method. Reversing just the €4 leaves €6 paid and €4 due. The reversal receipt references the original. Record money actually returned as a refund. To clear all payments for a fully paid entry, tap its paid amount in the player list on the host and confirm the full reversal. Payments and confirmed admissions reset undo history.
 
 ### 4. Move players
 
@@ -264,7 +264,7 @@ Set table sizes and seats in setup. A complete seating plan is preserved at the 
 
 ### Re-Entry
 
-Enable re-entry in the rebuy settings and open late registration. Choose re-entry for an eliminated player. Each new entry has its own fee and payment status. Multi-table tournaments need a free seat.
+Enable re-entry in the rebuy settings and open late registration. Choose Re-Entry for the eliminated player. Review the name, entry number, seat and fee including any bounty. Confirm to create a new entry with its own payment status. A seat must be available.
 
 ### Late Registration
 
@@ -318,7 +318,7 @@ The Independent Chip Model calculator computes each player's equity based on chi
 
 ### Deal-Making / Chop Calculator
 
-At the final table (2–6 players), open the deal modal via the "Deal" button in the player panel. Three methods: ICM Chop (equity-based), Chip Chop (proportional to stacks), and Even Split (equal division). Payouts are manually adjustable via stepper. On confirmation, all players are paid out with the agreed amounts.
+With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. Confirming the deal ends the game. Record actual payouts separately in settlement.
 
 ### Side Pot Calculator
 
@@ -578,7 +578,7 @@ In hand-for-hand play, the paused clock stays locked until all occupied tables c
 
 ### Where are the ledger and waiting list?
 
-Open Tournament director under Players. The paid button records the outstanding amount as cash. Use the ledger for partial or digital payments. Print a receipt after saving. Reversals keep the original transaction. Payments and confirmed admissions reset the undo history.
+Open Tournament director under Players. Use Ledger for partial and digital payments. Find the waiting list under Registration. Each section remembers its search and scroll position during the game. You can operate the timer from here.
 
 ### How do I seat someone from the waiting list?
 
@@ -614,7 +614,7 @@ Use one main window to manage the tournament. Supported browsers prevent simulta
 
 ### How does settlement handle a correction?
 
-Payments belong to individual entries. A correction updates the same result and game day. Starting a new tournament clears payments.
+Payments belong to individual entries. A correction updates the same result and game day. Starting a new tournament clears payments. Before paying out, check the place, name, amount and payment method in settlement. Wait for the local save. If it fails, check the ledger and retry. A paid prize stays locked until you reverse it.
 
 ### Can weak results be dropped in a season-long league?
 
@@ -634,7 +634,7 @@ Open “Settle up” after the tournament. Recorded payments are credited once. 
 
 ### How do I keep track of who has paid?
 
-Open 💶 in the player panel. Tap an outstanding amount to mark it paid. A rebuy or add-on increases the amount due. Each re-entry is tracked separately. To record payments on a second device, use the Cashier role.
+Open 💶 in the player panel. Tap an outstanding amount to record cash. Rebuys and add-ons increase the amount due. Each re-entry counts separately. A second tap asks for confirmation before reversing payments. The Cashier role on a paired device can record outstanding amounts as cash. Make corrections on the host.
 
 ### Can I set a house fee, added money or a guaranteed prize pool?
 

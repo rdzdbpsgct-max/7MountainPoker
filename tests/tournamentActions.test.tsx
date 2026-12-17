@@ -458,12 +458,13 @@ describe('useTournamentActions', () => {
       });
       expect(game.onAppendEvent).not.toHaveBeenCalled();
       expect(game.setConfig).not.toHaveBeenCalled();
-      const open = renderActions(makeConfig());
+      const initial = makeConfig();
+      const open = renderActions(initial);
       act(() => open.result.current.addLatePlayer(' Alice '));
       expect(open.setConfig).not.toHaveBeenCalled();
       expect(open.onAppendEvent).not.toHaveBeenCalled();
       act(() => open.result.current.addLatePlayer(' New '));
-      expect(open.applyUpdate(makeConfig()).players.at(-1)?.name).toBe('New');
+      expect(open.applyUpdate(initial).players.at(-1)?.name).toBe('New');
     });
 
     it('rejects late additions, re-entries and reinstatements if no seat is free', () => {
@@ -478,6 +479,35 @@ describe('useTournamentActions', () => {
       });
       expect(game.onAppendEvent).not.toHaveBeenCalled();
       expect(game.setConfig).not.toHaveBeenCalled();
+    });
+
+    it('admits a re-entry once when the same confirmation fires twice before a render', () => {
+      const config = makeConfig({
+        players: [makePlayer({ id: 'p1', status: 'eliminated', placement: 3 }), makePlayer({ id: 'p2' })],
+      });
+      const game = renderActions(config);
+      const confirm = game.result.current.handleReEntry;
+      act(() => { confirm('p1'); confirm('p1'); });
+      expect(game.onAppendEvent).toHaveBeenCalledTimes(1);
+      expect(game.setConfig).toHaveBeenCalledTimes(1);
+      expect(game.applyUpdate(config).players).toHaveLength(3);
+      const newer = { ...config, name: 'Updated' };
+      expect(game.applyUpdate(newer)).toBe(newer);
+    });
+
+    it('commits one waitlist event and no stale change on repeated desk confirmation', () => {
+      const config = makeConfig({ desk: { tournament: 'round', rows: [], queue: [] } });
+      const game = renderActions(config);
+      const next = { ...config, players: [...config.players, makePlayer({ id: 'guest' })] };
+      act(() => {
+        game.result.current.changeDesk({ ...next, desk: undefined });
+        game.result.current.changeDesk(next);
+        game.result.current.changeDesk(next);
+      });
+      expect(game.onAppendEvent).toHaveBeenCalledTimes(1);
+      expect(game.setConfig).toHaveBeenCalledTimes(1);
+      expect(game.applyUpdate(config)).toBe(next);
+      expect(game.applyUpdate(next)).toBe(next);
     });
 
     it('calls reEnterPlayer and adds re-entry player', () => {
@@ -504,9 +534,29 @@ describe('useTournamentActions', () => {
     });
   });
 
-  // -----------------------------------------------------------------------
-  // reinstatePlayer
-  // -----------------------------------------------------------------------
+  it('reserves the third prize before accepting a deal and rejects even a one-cent excess', () => {
+    const config = makeConfig({
+      payout: { mode: 'percent', rakePerEntry: 0.5,
+        entries: [{ place: 1, value: 50 }, { place: 2, value: 30 }, { place: 3, value: 20 }] },
+      addOn: { enabled: true, cost: 5, chips: 10000 },
+    });
+    config.players[0]!.addOn = true;
+    Object.assign(config.players[2]!, { status: 'eliminated', placement: 3 });
+    const game = renderActions(config);
+    const confirm = game.result.current.acceptDeal;
+    for (const amount of [13.5, 10.81, 10.79, -1, NaN]) {
+      act(() => confirm(new Map([['p1', 16], ['p2', amount]]), 'even'));
+    }
+    expect(game.onAppendEvent).not.toHaveBeenCalled();
+    expect(game.setConfig).not.toHaveBeenCalled();
+    const proposed = new Map([['p1', 16], ['p2', 10.8]]);
+    act(() => { confirm(proposed, 'even'); confirm(proposed, 'even'); });
+    expect(game.onAppendEvent).toHaveBeenCalledTimes(1);
+    expect(game.setConfig).toHaveBeenCalledTimes(1);
+    const result = logicMod.buildTournamentResult(game.applyUpdate(config), 100, 1);
+    expect(result.players.map(p => p.payout)).toEqual([16, 10.8, 6.7]);
+  });
+
   describe('reinstatePlayer', () => {
     it('restores eliminated player to active status', () => {
       const config = makeConfig({

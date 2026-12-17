@@ -1,10 +1,10 @@
 import { collectStartIssues } from '../src/domain/startValidation';
 import {
-  prepareField, releaseHand, resetSeatChecks, decodeTemplate7mpx,
+  balanceTables, cents, prepareField, releaseHand, resetSeatChecks, decodeTemplate7mpx,
   createFullBackup, parseFullBackup, removePlayerFromTable, reEnterPlayer, seatPlayerAtSmallestTable,
   admission, book, booking, buildTournamentResult, computeEntryPaymentCents, computeSettlement,
   createTable, defaultConfig, defaultPlayers, defaultSettings, distributePlayersToTables, encodeResult7mpx,
-  encodeTemplate7mpx, freeSeats, freshTournament, journalCash, loadCheckpoint, markPaid, parseCents,
+  encodeTemplate7mpx, freeSeats, freshTournament, journalCash, loadCheckpoint, markPaid, clearEntryPayments, parseCents,
   planTables, readyForNextHand, recordPrize, register, reversal, saveCheckpoint, startDesk, validDesk,
 } from '../src/domain/logic';
 import type { TournamentConfig } from '../src/domain/types';
@@ -157,13 +157,29 @@ describe('registration and seating', () => {
   });
 });
 
+it('does not undo a payment on a repeated command or allow a mismatched receipt', () => {
+  const g = game();
+  const p = g.players[0]!;
+  const paid = markPaid(g, p.id);
+  expect(markPaid(paid, p.id)).toBe(paid);
+  const first = booking('deposit', 500, 'cash', p);
+  expect(book(g, { ...first, name: 'Other' })).toBe(g);
+  const partial = book(g, first);
+  const second = book(partial, booking('deposit', 500, 'cash', p));
+  expect(second.desk?.rows).toHaveLength(2);
+  expect(second.players[0]?.paidAmount).toBe(10);
+});
+
 it('clears mixed payments with links to the original methods', () => {
   const g = game();
   const p = g.players[0]!;
   const partial = book(g, booking('deposit', 600, 'digital', p));
   const paid = markPaid(partial, p.id);
   expect(journalCash(paid.desk!)).toBe(400);
-  const cleared = markPaid(paid, p.id);
+  expect(clearEntryPayments(partial, p.id)).toBe(partial);
+  const cleared = clearEntryPayments(paid, p.id);
+  expect(clearEntryPayments(cleared, p.id)).toBe(cleared);
+  expect(cleared.desk!.rows.slice(2).map(row => row.original)).toEqual(paid.desk!.rows.map(row => row.id).reverse());
   expect(journalCash(cleared.desk!)).toBe(0);
   expect(cleared.desk!.rows.map(r => r.method)).toEqual(['digital','cash','cash','digital']);
   expect(recover(cleared)?.players[0]?.paidAmount).toBe(0);
@@ -276,4 +292,96 @@ describe('large fields and rule exceptions', () => {
     expect(resetSeatChecks(next.desk)?.chipsChecked).toEqual([100]);
     expect(resetSeatChecks(next.desk)?.hand?.ready).toEqual([]);
   });
+});
+
+it('reconciles add-on, bounty, deal, rake, refund and both payout methods to the cent', () => {
+  let g = game();
+  g.payout = { ...g.payout, rakePerEntry: 0.5 };
+  g.bounty = { enabled: true, type: 'fixed', amount: 2 };
+  g.addOn = { enabled: true, cost: 5, chips: 10000 };
+  const [a, b, c] = g.players;
+  Object.assign(a!, { status: 'eliminated', placement: 1, dealPayout: 16, addOn: true, knockouts: 1 });
+  Object.assign(b!, { status: 'eliminated', placement: 2, dealPayout: 10.8 });
+  Object.assign(c!, { status: 'eliminated', placement: 3, eliminatedBy: a!.id });
+  g = book(g, booking('deposit', 1700, 'cash', a));
+  g = book(g, booking('deposit', 1200, 'digital', b));
+  g = book(g, booking('deposit', 1200, 'cash', c));
+  g = book(g, booking('refund', 100, 'cash', c));
+  g = book(g, booking('deposit', 100, 'digital', c));
+  let result = buildTournamentResult(g, 600, 1);
+  expect(result).toMatchObject({ dealApplied: true, prizePool: 33.5, rake: 1.5, totalAddOns: 1 });
+  expect(result.players.map(p => p.bountyEarned)).toEqual([4, 2, 0]);
+  expect(computeSettlement(result).payments).toEqual({ paid: 41, open: 0 });
+  expect(result.players.reduce((sum, p) => sum + cents(p.netBalance), cents(result.rake!))).toBe(0);
+  expect(result.players.map(p => p.payout)).toEqual([16, 10.8, 6.7]);
+  for (const [i, amount] of [2000, 1280, 670].entries()) {
+    const p = result.players[i]!;
+    const row = { ...booking('deposit', 1, i === 1 ? 'digital' : 'cash'), kind: 'prize' as const,
+      name: p.name, person: p.ledgerId!, amount: -amount };
+    result = recordPrize(result, row);
+    expect(recordPrize(result, { ...row, id: 'repeat' })).toBe(result);
+    const settlement = computeSettlement(result);
+    expect(settlement.balances.reduce((sum, p) => sum + cents(p.net), cents(settlement.bank))).toBe(0);
+  }
+  expect(journalCash(result.desk!)).toBe(130);
+  expect(result.desk!.rows.reduce((sum, row) => sum + row.amount, 0)).toBe(150);
+  expect(computeSettlement(result).transfers).toEqual([]);
+});
+
+it('seats number 21 once, rebalances, breaks a table and respects reserved seats through the final', () => {
+  let g = game(20);
+  g.fieldLimit = 20;
+  const tables = ['A','B','C'].map(name => createTable(name, 8));
+  tables[0]!.seats[7]!.locked = true;
+  g.tables = distributePlayersToTables(g.players.map(p => p.id), tables);
+  const pinned = g.tables[0]!.seats[0]!;
+  pinned.locked = true;
+  g = register(g, ['Guest'], 'waiting');
+  const id = g.desk!.queue[0]!.id;
+  expect(admission(g, id, 0, true)).toBe(g);
+  expect(g.desk!.rows).toHaveLength(0);
+  const verify = () => {
+    const active = g.players.filter(p => p.status === 'active').map(p => p.id);
+    const occupied = g.tables!.flatMap(t => t.seats.map(s => s.playerId).filter(Boolean));
+    expect(occupied.sort()).toEqual(active.sort());
+    expect(g.tables![0]!.seats[0]!).toEqual(pinned);
+    expect(g.tables![0]!.seats[7]!.playerId).toBeNull();
+    expect(g.desk!.rows.filter(row => row.entry === id)).toHaveLength(1);
+    expect(readyForNextHand(g)).toBe(false);
+  };
+  const ready = () => {
+    g.desk = { ...g.desk!, hand: { round: 1, ready: g.tables!.map(t => t.id) }, chipsChecked: [-1, 25] };
+    expect(readyForNextHand(g)).toBe(true);
+  };
+  function eliminate(index: number) {
+    const target = g.tables![index]!.seats.find(s => s.playerId && !s.locked && s.playerId !== id)!;
+    const placement = g.players.filter(p => p.status === 'active').length;
+    g = { ...g, tables: removePlayerFromTable(g.tables!, target.playerId!), players: g.players.map(p =>
+      p.id === target.playerId ? { ...p, status: 'eliminated', placement } : p) };
+  }
+  eliminate(1);
+  ready();
+  g = admission(g, id, 0, true);
+  expect(admission(g, id, 0, true)).toBe(g);
+  expect(g.desk!.chipsChecked).toEqual([25]);
+  verify();
+  for (let i = 0; i < 4; i++) eliminate(0);
+  ready();
+  const balanced = balanceTables(g.tables!, g.players);
+  expect(balanced.moves.length).toBeGreaterThan(0);
+  g = { ...g, tables: balanced.tables, desk: resetSeatChecks(g.desk) };
+  verify();
+  expect(planTables(g, tables[2]!.id)).toBeNull();
+  eliminate(2);
+  ready();
+  const broken = planTables(g, tables[2]!.id)!;
+  expect(broken.source).toBe('C');
+  g = { ...g, tables: broken.tables, desk: resetSeatChecks(g.desk) };
+  verify();
+  for (let i = 0; i < 8; i++) eliminate(i % 2);
+  ready();
+  const final = planTables(g, undefined, () => 0.5)!;
+  g = { ...g, tables: final.tables, desk: resetSeatChecks(g.desk) };
+  expect(g.tables!.filter(t => t.status === 'active')).toHaveLength(1);
+  verify();
 });

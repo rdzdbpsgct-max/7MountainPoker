@@ -12,7 +12,7 @@ import {
   fallbackUpdatedAt,
   loadAudioBytes,
   storageMode,
-  markPaid, readyForNextHand, resetSeatChecks,
+  clearEntryPayments, markPaid, readyForNextHand, resetSeatChecks,
   isTournamentFinished,
   saveTemplate,
   saveAtomically,
@@ -422,18 +422,7 @@ function App() {
       hand: active ? { round: 1, ready: [] } : undefined } });
   }, [timer, settings.voiceEnabled, t, handForHandActive, setHandForHandActive]);
 
-  const changeDesk = useCallback((next: TournamentConfig) => {
-    if (next === config || next.desk?.tournament !== config.desk?.tournament) return;
-    // Snapshots only contain players and tables. Never let undo erase a receipt.
-    if (next.desk?.rows !== config.desk?.rows || next.players !== config.players) setUndoStack(new UndoStack());
-    if (next.players.length > config.players.length) {
-      const player = next.players[next.players.length - 1]!;
-      handleAppendEvent(createEvent('late_registration', timer.timerState.currentLevelIndex,
-        { playerId: player.id, playerName: player.name }));
-    }
-    setConfig(prev => prev === config ? next : prev);
-  }, [config, handleAppendEvent, setUndoStack, timer.timerState.currentLevelIndex]);
-  const togglePlayerPaid = useCallback((id: string) => changeDesk(markPaid(config, id)), [changeDesk, config]);
+  const clearDeskUndo = useCallback(() => setUndoStack(new UndoStack()), [setUndoStack]);
 
   const handleNextHand = useCallback(() => {
     timer.start();
@@ -452,6 +441,7 @@ function App() {
     reinstatePlayer,
     eliminatePlayer,
     acceptDeal,
+    changeDesk,
   } = useTournamentActions({
     config,
     setConfig,
@@ -462,7 +452,12 @@ function App() {
     currentLevelIndex: timer.timerState.currentLevelIndex,
     onAppendEvent: handleAppendEvent,
     onPushUndo: pushUndoSnapshot,
+    onClearUndo: clearDeskUndo,
   });
+
+  const togglePlayerPaid = useCallback((id: string, action?: 'clear') => {
+    changeDesk(action === 'clear' ? clearEntryPayments(config, id) : markPaid(config, id));
+  }, [changeDesk, config]);
 
   // Keyboard shortcuts (only in game mode)
   const handleResetLevelShortcut = useCallback(() => {

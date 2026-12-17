@@ -1,7 +1,8 @@
-import { useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import type { TournamentConfig, TableMove, TournamentEvent } from '../domain/types';
 import {
   canReEntry,
+  computePrizePool, dealBudget,
   freeSeats, resetSeatChecks,
   canReinstate,
   isLateRegistrationOpen,
@@ -42,6 +43,7 @@ interface UseTournamentActionsParams {
   setRecentTableMoves: React.Dispatch<React.SetStateAction<TableMove[]>>;
   currentLevelIndex: number;
   onAppendEvent: (event: TournamentEvent) => void;
+  onClearUndo?: (() => void) | undefined;
   /** Push a snapshot onto the undo stack before a mutation. */
   onPushUndo?: (actionKey: string) => void;
 }
@@ -56,6 +58,7 @@ export function useTournamentActions({
   currentLevelIndex,
   onAppendEvent,
   onPushUndo,
+  onClearUndo,
 }: UseTournamentActionsParams) {
   // Stable ref for push-undo callback (avoids re-creating all action callbacks on undo stack change)
   const pushUndoRef = useRef(onPushUndo);
@@ -167,13 +170,35 @@ export function useTournamentActions({
     onAppendEvent(createEvent('dealer_advanced', currentLevelIndex, {}));
   }, [setConfig, pushUndo, currentLevelIndex, onAppendEvent]);
 
+  // A rendered preview authorizes one mutation. Consume it before emitting
+  // events or changing undo history, even if React has not rendered again yet.
+  const available = useRef<TournamentConfig | null>(null);
+  useLayoutEffect(() => {
+    available.current = config;
+    return () => { available.current = null; };
+  }, [config]);
+
+  const changeDesk = useCallback((next: TournamentConfig) => {
+    if (available.current !== config || next === config || !config.desk ||
+        next.desk?.tournament !== config.desk.tournament) return;
+    available.current = null;
+    // Snapshots only contain players and tables. Never let undo erase a receipt.
+    if (next.desk.rows !== config.desk.rows || next.players !== config.players) onClearUndo?.();
+    if (next.players.length > config.players.length) {
+      const player = next.players[next.players.length - 1]!;
+      onAppendEvent(createEvent('late_registration', currentLevelIndex,
+        { playerId: player.id, playerName: player.name }));
+    }
+    setConfig(prev => prev === config ? next : prev);
+  }, [config, currentLevelIndex, onAppendEvent, onClearUndo, setConfig]);
+
   // Commit an admission only when the player can be seated. Failed attempts
   // must not change the prize pool or leave events and undo entries behind.
   const admitPlayer = useCallback((
     players: TournamentConfig['players'], playerId: string, action: string, event: TournamentEvent,
   ) => {
     let tables = config.tables;
-    if (!freeSeats(config)) return;
+    if (available.current !== config || !freeSeats(config)) return;
     if (tables?.length) {
       const result = seatPlayerAtSmallestTable(tables, players, playerId);
       if (!result) return;
@@ -183,8 +208,9 @@ export function useTournamentActions({
     const seatedPlayers = tracked
       ? players.map(p => p.id === playerId ? { ...p, chips: config.startingChips } : p)
       : players;
+    available.current = null;
     pushUndo(action);
-    setConfig(prev => ({ ...prev, players: seatedPlayers, tables, desk: resetSeatChecks(prev.desk) }));
+    setConfig(prev => prev === config ? { ...prev, players: seatedPlayers, tables, desk: resetSeatChecks(prev.desk) } : prev);
     onAppendEvent(event);
   }, [config, onAppendEvent, pushUndo, setConfig]);
 
@@ -352,9 +378,24 @@ export function useTournamentActions({
 
   /** Accept a deal: eliminate all active players with agreed payouts. */
   const acceptDeal = useCallback((payoutMap: Map<string, number>, method: string) => {
+    const active = config.players.filter(p => p.status === 'active');
+    if (available.current !== config || active.length < 2 || payoutMap.size !== active.length) return;
+    const pool = computePrizePool(config.players, config.buyIn,
+      config.rebuy.enabled ? config.rebuy.rebuyCost : undefined,
+      config.addOn.enabled ? config.addOn.cost : undefined, config.rebuy.separatePot, config.payout);
+    const { remaining } = dealBudget(config.payout, pool, active.length);
+    let sum = 0;
+    for (const player of active) {
+      const amount = payoutMap.get(player.id);
+      if (amount === undefined || !Number.isFinite(amount) || amount < 0 || fromCents(cents(amount)) !== amount) return;
+      sum += cents(amount);
+    }
+    if (sum !== cents(remaining)) return;
+    available.current = null;
     pushUndo('deal.accepted');
     const timestamp = Date.now();
     setConfig((prev) => {
+      if (prev !== config) return prev;
       const activePlayers = prev.players.filter((p) => p.status === 'active');
       // Assign placements: deal players share top places (1, 2, 3, ...),
       // sorted by payout descending, then by name for tie-breaking.
@@ -390,9 +431,10 @@ export function useTournamentActions({
       return { ...prev, players: updatedPlayers };
     });
     onAppendEvent(createEvent('deal_accepted', currentLevelIndex, { method }));
-  }, [setConfig, pushUndo, onAppendEvent, currentLevelIndex]);
+  }, [config, setConfig, pushUndo, onAppendEvent, currentLevelIndex]);
 
   return {
+    changeDesk,
     updatePlayerStack,
     initStacks,
     clearStacks,

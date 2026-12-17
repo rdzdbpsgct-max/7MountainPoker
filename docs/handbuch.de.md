@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.18.0 · Handbuch
+# 7Mountain Poker 7.19.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -96,15 +96,15 @@ Kasse, Anmeldung, Tischwechsel und Hand für Hand findest du unter Spieler → T
 
 ### 1. Plätze und Warteliste
 
-Wähle vor dem Start 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Für Nachrücker aktiviere die Nachmeldung. Übernimm unter Anmeldung Namen aus der ersten CSV-Spalte oder aus einer Liste. Prüfe freien Platz, Stack und Zahlung vor der Aufnahme.
+Wähle vor dem Start 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Aktiviere die Nachmeldung. Übernimm unter Anmeldung Namen aus der ersten CSV-Spalte oder aus einer Liste. Wer wartet, hat noch keinen Sitz und keinen fälligen Einsatz. Wähle „Platz prüfen“. Kontrolliere Namen, Tisch, Platz, Stack und Betrag. Setze das Häkchen für Barzahlung nur bei Geldeingang. Bestätige dann die Aufnahme.
 
 ### 2. Zahlungen buchen
 
-Wähle unter Kasse den Einstieg, die Einzahlung und die Geldart. Bei 10 € Buy-in und 6,50 € bar bleiben 3,50 € offen. Buche diese bei Eingang separat als unbar. Vergleiche den Bargeldbestand mit den Scheinen und Münzen. Drucke den Beleg nach dem Speichern.
+Suche in der Kasse nach Name, Tisch oder Platz und prüfe den Einstieg. Beim Wechsel der Person wird ein angefangener Betrag gelöscht. Bei 10 € Einsatz buchst du zum Beispiel zuerst 6 € bar, dann 4 € unbar. Vergleiche den Bargeldbestand mit den Scheinen und Münzen. Drucke den Beleg nach dem Speichern. Beim Wechsel zwischen Kasse, Anmeldung und Tischen bleiben Suche und Scrollposition pro Bereich erhalten. Über die Taste neben der Überschrift kannst du die Uhr anhalten oder fortsetzen.
 
 ### 3. Fehler korrigieren
 
-Storniere eine falsche Buchung beim Original und erfasse den richtigen Betrag neu. Eine tatsächliche Rückzahlung erfasst du als Rückgabe. Nach Geldbuchungen und bestätigten Aufnahmen beginnt die Rückgängig-Liste neu. Ein Neustart der App ersetzt kein Storno.
+Wähle „Storno“ an der falschen Buchung. Prüfe Nummer, Name, Betrag und Zahlungsart. Stornierst du nur die 4 €, bleiben 6 € bezahlt und 4 € offen. Der Stornobeleg verweist auf das Original. Geld, das du tatsächlich zurückzahlst, buchst du als Rückgabe. Um alle Zahlungen eines vollständig bezahlten Einstiegs aufzuheben, tippe am Hauptgerät in der Spielerliste auf den bezahlten Betrag und bestätige den Gesamtstorno. Geldbuchungen und bestätigte Aufnahmen leeren die Rückgängig-Liste.
 
 ### 4. Plätze wechseln
 
@@ -264,7 +264,7 @@ Lege im Setup Tische und Plätze fest. Ein vollständiger Sitzplan bleibt beim S
 
 ### Re-Entry
 
-Aktiviere Re-Entry in den Rebuy-Einstellungen und öffne die späte Anmeldung. Wähle bei ausgeschiedenen Spielern den Wiedereinstieg. Er zählt als neuer Einstieg mit eigenem Einsatz und Zahlungsstatus. Bei mehreren Tischen muss ein Platz frei sein.
+Aktiviere Re-Entry in den Rebuy-Einstellungen und öffne die Nachmeldung. Wähle bei der ausgeschiedenen Person „Wiedereinstieg“. Prüfe Name, Einstiegsnummer, Platz und Einsatz mit möglichem Kopfgeld. Erst die Bestätigung legt den neuen Einstieg mit eigener Zahlung an. Dafür muss ein Platz frei sein.
 
 ### Nachmeldungen
 
@@ -318,7 +318,7 @@ Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend
 
 ### Deal-Making / Chop-Rechner
 
-Beim Final Table (2–6 Spieler) kannst du über den „Deal"-Button im Spielerpanel ein Deal-Modal öffnen. Drei Methoden: ICM Chop (basierend auf Equity), Chip Chop (proportional zu Stacks) und Even Split (gleiche Aufteilung). Auszahlungen sind manuell per Stepper anpassbar. Bei Bestätigung werden alle Spieler mit den vereinbarten Beträgen ausgezahlt.
+Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.
 
 ### Side-Pot-Rechner
 
@@ -578,7 +578,7 @@ Bei Hand für Hand bleibt die pausierte Uhr gesperrt, bis alle belegten Tische b
 
 ### Wo finde ich Kasse und Warteliste?
 
-Öffne im Spiel unter Spieler die Turnierleitung. Der Bezahlt-Schalter erfasst den offenen Betrag bar. In der Kasse kannst du Teilbeträge und unbare Zahlungen buchen. Nach dem Speichern kannst du einen Beleg drucken. Storno erzeugt eine Gegenbuchung. Zahlungen und bestätigte Aufnahmen beginnen eine neue Rückgängig-Historie.
+Öffne im Spiel unter Spieler die Turnierleitung. Die Kasse unterstützt Teilbeträge und unbare Zahlungen. Bei der Anmeldung siehst du die Warteliste. Suche und Scrollposition bleiben während der Runde für jeden Bereich erhalten. Die Uhr lässt sich direkt in der Turnierleitung bedienen.
 
 ### Wie rückt jemand nach?
 
@@ -614,7 +614,7 @@ Nutze nur ein Hauptfenster zur Turnierleitung. Unterstützt dein Browser die Spe
 
 ### Wie zählt die Kasse bei einer Korrektur?
 
-Jede Zahlung zählt für den jeweiligen Einstieg. Bei einer Korrektur bleibt die Turnier-ID gleich, der Spieltag wird aktualisiert. Ein ausdrücklich neu gestartetes Turnier beginnt ohne Zahlungen.
+Jede Zahlung zählt für den jeweiligen Einstieg. Bei einer Korrektur bleibt die Turnier-ID gleich, der Spieltag wird aktualisiert. Ein ausdrücklich neu gestartetes Turnier beginnt ohne Zahlungen. Prüfe bei der Auszahlung in der Abrechnung Platz, Namen, Betrag und Zahlungsart. Warte auf die lokale Speicherung. Bei einem Fehler prüfe das Journal und wiederhole die Buchung. Bezahlte Preise bleiben in der Liste gesperrt, bis du sie gezielt stornierst.
 
 ### Können bei der Jahresliga schwache Ergebnisse gestrichen werden?
 
@@ -634,7 +634,7 @@ Ja: Setup → Spieler → „📋 Liste einfügen“. Nachricht mit den Zusagen 
 
 ### Wie behalte ich den Überblick, wer schon bezahlt hat?
 
-Öffne im Spielerbereich 💶. Tippe auf den offenen Betrag, um ihn als bezahlt zu markieren. Ein Rebuy oder Add-on erhöht den offenen Betrag. Jeder Wiedereinstieg hat eine eigene Buchung. Auf einem zweiten Gerät brauchst du dafür die Rolle „Kasse“.
+Öffne im Spielerbereich 💶. Tippe auf den offenen Betrag, um ihn bar zu buchen. Rebuy und Add-on erhöhen den Betrag. Jeder Wiedereinstieg zählt separat. Ein zweiter Tipp hebt die Zahlung erst nach ausdrücklicher Bestätigung auf. Auf einem gekoppelten Gerät kannst du mit der Rolle „Kasse“ offene Beträge bar buchen. Korrekturen nimmst du am Hauptgerät vor.
 
 ### Kann ich eine Hausgebühr, Added Money oder einen garantierten Preispool einstellen?
 

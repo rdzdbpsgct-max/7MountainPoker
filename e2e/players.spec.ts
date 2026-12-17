@@ -24,3 +24,17 @@ test.describe('Player Management', () => {
     await expect(eliminate).toHaveCount(7);
   });
 });
+
+test('two quick taps on a payment keep the entry paid until an explicit reversal', async ({ page }) => {
+  await startTournamentFast(page);
+  await page.getByTestId('payments-toggle').click();
+  const first = page.locator('[data-testid^="pay-toggle-"]').first();
+  await first.click();
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('confirm-clear-entry').click();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Turnierleitung', exact: true }).click();
+  await expect(page.getByText('Beleg drucken')).toHaveCount(2);
+  await expect(page.getByText(/#2 ↩ #1/)).toBeVisible();
+});
