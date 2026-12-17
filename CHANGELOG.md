@@ -5,6 +5,17 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.21.0 — 17.12.2026 · TV, Ansagen und Privatsphäre / TV, announcements and privacy
+
+- Das TV-Fenster lässt sich sofort nach dem Schließen wieder öffnen. Bei einer verpassten ersten Anfrage fordert es die Daten erneut an. Level, Uhr und Status wechseln gemeinsam.
+- Blinds bleiben auf einer Zeile. Die Anzeige gliedert große Zahlen, kürzt lange Namen und verteilt Spieler und Tische auf mehrere Seiten. Pfeile und Tastatur steuern dieselbe Reihenfolge.
+- Eine verspätete Audioantwort startet keine abgebrochene Ansage mehr. Fehlende Aufnahmen lassen sich nachladen.
+- Geteilte Liga- und Seriendateien lassen Notizen weg. Die TV-Übertragung filtert private Felder auch in verschachtelten Daten. Vollständige Sicherungen enthalten die privaten Daten weiterhin.
+
+**English** · Reopen the TV window immediately to sync the clock, level and pause status. Large blinds stay on one line and player and seating lists use pages. Cancelled announcements stay silent even if a download finishes late. TV messages filter nested private data. Shared files omit game day and series notes. Full backups keep them.
+
+[Prüfbericht / Test results](docs/pruefbericht-7.21.0.md)
+
 ## 7.20.0 — 17.12.2026 · Saisonvergleich / Compare seasons
 
 - Ab zwei Saisons öffnet ein Name in der Ligatabelle den Vergleich im Profil. Die vorherige und die aktive Saison sind vorausgewählt, soweit vorhanden. Wählt man auf einer Seite die andere Saison, wechseln die Spalten die Plätze. Die Ligaauswahl bleibt erhalten.

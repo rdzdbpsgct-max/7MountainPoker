@@ -258,7 +258,7 @@ export function readyForNextHand(config: TournamentConfig) {
 }
 
 export function publicFields(key: string, value: unknown) {
-  return ['desk', 'waitingNames', 'paidAmount', 'entryPayments', 'ledgerId'].includes(key) ? undefined : value;
+  return ['desk', 'notes', 'waitingNames', 'paidAmount', 'entryPayments', 'ledgerId'].includes(key) ? undefined : value;
 }
 
 /** A preview is an immutable draw. Confirm that exact draw or discard it. */

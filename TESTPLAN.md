@@ -1,6 +1,6 @@
 # Testplan — 7Mountain Poker Timer
 
-## Abnahme 7.20.0
+## Abnahme 7.21.0
 
 Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
 
@@ -11,8 +11,10 @@ npm run build
 npm run test:e2e:cross -- --workers=3 --retries=0
 ```
 
-- 1.721 Tests in 43 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
-- 126 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- 1.728 Tests in 43 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 132 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- [TV und Wiederanmeldung](docs/pruefbericht-7.21.0.md) bei 1280 × 720, 1920 × 1080 und 3840 × 2160 prüfen. Sofort wieder öffnen, während die Uhr läuft und nachdem sie angehalten wurde. Im Stillstand müssen die Sekunden identisch sein, im Lauf ist nach Abgleich ein angezeigter Sekundenschritt erlaubt.
+- Bei 24 Personen auf drei Tischen bis zum letzten Platz blättern. Nach dem Wechsel von Nord zu West die neue Belegung und die nächsten Blinds prüfen. Eine private Buchung und Entscheidung dürfen weder im übertragenen Stand noch in öffentlichen Dateien auftauchen. Ohne Sprachpaket muss die Uhr weiterlaufen. Den gespeicherten Clip ohne Netz abrufen.
 - [Saisonvergleich](e2e/career.spec.ts) in der Ligatabelle über einen Namen öffnen. Bei einem Sieg aus zwei Teilnahmen und zwei Siegen aus vier müssen beide Spalten 50 % zeigen. Bei Saison B ergeben 36 erfasste Punkte nach aktueller Skala 34, nach Streichung 20 und gegenüber Saison A mit 17 Punkten eine Differenz von +3. Spalten tauschen und −3 prüfen. Eine leere Saison und ein ehemaliger Spieler dürfen keine Differenz erzeugen. Danach Filter, Fokus und aktive Saison kontrollieren. [Prüfbericht](docs/pruefbericht-7.20.0.md)
 - Beim Wechsel von sieben auf drei Punkteplätze zählen beide vierten Plätze mit null. Unter „Erfasste Punkte“ bleibt die frühere Vier sichtbar. Gleiche Saisonnamen müssen unterscheidbar bleiben. Bei einem Wechsel von Euro zu Dollar nur die Geldbeträge ändern. Einen früheren Spieltag aus „Alle Saisons“ öffnen und unverändert speichern. Saison, Währung und Punkte müssen erhalten bleiben.
 - [Kassenabläufe](e2e/desk.spec.ts) und [Spieleraktionen](e2e/players.spec.ts) prüfen Doppeltipps, blockierte Schreibvorgänge, Belege, Wiederherstellung, den Deal bei 320 Pixeln und die Rückkehr zur Anmeldung im Querformat. Wenn eine zurückgenommene Nachmeldung später auf die Warteliste kommt, darf „Wiederherstellen“ keine doppelte Person erzeugen. Bei 10 € Einsatz erst 6 € bar und 4 € unbar buchen. Nur die 4 € stornieren. Nach Neuladen und Wiederherstellung müssen 6 € bezahlt und 4 € offen sein. [Prüfbericht](docs/pruefbericht-7.19.0.md)

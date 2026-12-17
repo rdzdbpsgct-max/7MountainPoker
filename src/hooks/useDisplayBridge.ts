@@ -94,7 +94,10 @@ export function useDisplayBridge({
     bounty: { enabled: config.bounty.enabled, type: config.bounty.type, amount: config.bounty.amount },
     averageStack: computed.averageStack,
     tournamentElapsed: computed.tournamentElapsed,
-    tables: config.tables,
+    tables: config.tables?.map(({ id, name, maxSeats, status, dealerSeat, seats }) => ({
+      id, name, maxSeats, status, dealerSeat,
+      seats: seats.map(({ seatNumber, playerId }) => ({ seatNumber, playerId })),
+    })),
     showDealerBadges,
     highlights,
     leagueName: computed.leagueDisplayData?.name,
@@ -110,7 +113,7 @@ export function useDisplayBridge({
   }), [config, highlights, computed.colorUpMap, computed.activePlayerCount, computed.bubbleActive, lastHandActive, handForHandActive, computed.averageStack, computed.tournamentElapsed, showDealerBadges, computed.leagueDisplayData, sidePotData, settings.displayScreens, settings.displayRotationInterval, settings.displayLayout, settings.displayBranding]);
 
   // Local TV window via BroadcastChannel
-  const { tvWindowActive, openTVWindow, closeTVWindow } = useTVDisplay({
+  const { tvWindowActive, toggleTVWindow: handleToggleTVWindow, closeTVWindow } = useTVDisplay({
     mode,
     buildFullStatePayload,
     remainingSeconds: timerState.remainingSeconds,
@@ -121,11 +124,6 @@ export function useDisplayBridge({
     soundEnabled: settings.soundEnabled,
     voiceEnabled: settings.voiceEnabled,
   });
-
-  const handleToggleTVWindow = useCallback(() => {
-    if (tvWindowActive) closeTVWindow();
-    else openTVWindow();
-  }, [tvWindowActive, closeTVWindow, openTVWindow]);
 
   // Cross-device display via PeerJS
   const { displayCount } = useDisplaySession({

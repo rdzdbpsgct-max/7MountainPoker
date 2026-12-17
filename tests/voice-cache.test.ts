@@ -45,6 +45,20 @@ describe('warmVoiceCache', () => {
     vi.unstubAllGlobals();
   });
 
+  it('leaves a partial pack repairable and retries just the missing recording', async () => {
+    const original = globalThis.fetch;
+    const partial = vi.fn((url: string) => url.endsWith('/c.mp3')
+      ? Promise.resolve(new Response('Missing', { status: 404 })) : original(url));
+    vi.stubGlobal('fetch', partial);
+    expect(await warmVoiceCache('de', '/')).toEqual({ cached: 1, total: 2 });
+    expect(loadVoiceCacheState().de).toBeUndefined();
+    vi.stubGlobal('fetch', original);
+    vi.mocked(original).mockClear();
+    expect(await warmVoiceCache('de', '/')).toEqual({ cached: 2, total: 2 });
+    expect(vi.mocked(original).mock.calls.map(([url]) => url)).toEqual(['/audio-index.json', '/audio/de/b/c.mp3']);
+    expect(loadVoiceCacheState().de).toBe('v1');
+  });
+
   it('downloads only the active language and remembers the version', async () => {
     store.set('/audio/de/a.mp3', new Response('old'));
     const result = await warmVoiceCache('de', '/');

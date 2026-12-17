@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import type { DisplayStatePayload } from '../../domain/displayChannel';
 import { RemoteController, type ControllerStatus } from '../../domain/remote';
-import { deserializeColorUpMap } from '../../domain/displayChannel';
+import { applyDisplayTick, deserializeColorUpMap } from '../../domain/displayChannel';
 import { sanitizeBranding } from '../../domain/branding';
 import { useTranslation } from '../../i18n';
 import { DisplayMode } from './DisplayMode';
@@ -35,42 +35,22 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
     voiceEnabled: boolean;
   } | null>(null);
 
-  // Timer interpolation refs (single-writer pattern from RemoteControllerView)
-  const [displaySeconds, setDisplaySeconds] = useState<number | null>(null);
-  const lastStateTimeRef = useRef<number>(0);
-  const remainingRef = useRef<number>(0);
-  const timerStatusRef = useRef<string>('paused');
-  const levelIndexRef = useRef<number>(-1);
-  const forceUpdateRef = useRef(false);
-
   const controller = useRef<RemoteController | null>(null);
   useEffect(() => {
+    let anchor: { seconds: number; receivedAt: number } | null = null;
     const client = new RemoteController(hostPeerId, {
       onStatusChange: setStatus,
       onCode: setCode,
       onDisplay: (msg) => {
         switch (msg.type) {
           case 'full-state':
-            setState(msg.payload);
-            // Reset tick on full-state, update interpolation refs
-            remainingRef.current = msg.payload.timerState.remainingSeconds;
-            timerStatusRef.current = msg.payload.timerState.status;
-            lastStateTimeRef.current = Date.now();
-            if (msg.payload.timerState.currentLevelIndex !== levelIndexRef.current) {
-              forceUpdateRef.current = true;
-            }
-            levelIndexRef.current = msg.payload.timerState.currentLevelIndex;
+          case 'timer-tick': {
+            const clock = msg.type === 'full-state' ? msg.payload.timerState : msg.payload;
+            anchor = clock.status === 'running' ? { seconds: clock.remainingSeconds, receivedAt: Date.now() } : null;
+            if (msg.type === 'full-state') setState(msg.payload);
+            else setState(previous => applyDisplayTick(previous, msg.payload));
             break;
-          case 'timer-tick':
-            // Detect level or status change
-            if (msg.payload.currentLevelIndex !== levelIndexRef.current || msg.payload.status !== timerStatusRef.current) {
-              forceUpdateRef.current = true;
-            }
-            remainingRef.current = msg.payload.remainingSeconds;
-            timerStatusRef.current = msg.payload.status;
-            lastStateTimeRef.current = Date.now();
-            levelIndexRef.current = msg.payload.currentLevelIndex;
-            break;
+          }
           case 'call-the-clock':
             setCtcPayload(msg.payload);
             break;
@@ -85,26 +65,15 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
     }, secret, 'display');
     controller.current = client;
 
-    // Timer interpolation — permanent 100ms interval, sole writer of displaySeconds
+    // Bridge gaps between host updates, including a temporary loss of connectivity.
+    // The next host time always wins, even after extending or resetting a running level.
     const tickId = setInterval(() => {
-      const running = timerStatusRef.current === 'running';
-      let target: number;
-
-      if (running) {
-        const elapsed = (Date.now() - lastStateTimeRef.current) / 1000;
-        target = Math.floor(Math.max(0, remainingRef.current - elapsed));
-      } else {
-        target = Math.floor(remainingRef.current);
-      }
-
-      setDisplaySeconds((prev) => {
-        if (forceUpdateRef.current) {
-          forceUpdateRef.current = false;
-          return target;
-        }
-        if (prev === null) return target;
-        if (running && target > prev) return prev;
-        return target;
+      if (!anchor) return;
+      const seconds = Math.max(0, anchor.seconds - (Date.now() - anchor.receivedAt) / 1000);
+      setState(previous => {
+        if (!previous || previous.timerState.status !== 'running'
+          || Math.floor(previous.timerState.remainingSeconds) === Math.floor(seconds)) return previous;
+        return { ...previous, timerState: { ...previous.timerState, remainingSeconds: seconds } };
       });
     }, 100);
 
@@ -217,13 +186,6 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
     );
   }
 
-  // Build effective timer state with interpolated seconds
-  const shownSeconds = displaySeconds ?? state.timerState.remainingSeconds;
-  const effectiveTimerState = {
-    ...state.timerState,
-    remainingSeconds: shownSeconds,
-  };
-
   // Reconstruct colorUpMap from serialized schedule
   const colorUpMap = deserializeColorUpMap(state.colorUpSchedule);
 
@@ -251,7 +213,7 @@ export function CrossDeviceDisplay({ hostPeerId, secret }: Props) {
       )}
 
       <DisplayMode
-        timerState={effectiveTimerState}
+        timerState={state.timerState}
         levels={state.levels}
         chipConfig={state.chipConfig}
         colorUpMap={colorUpMap}

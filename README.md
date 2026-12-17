@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.20.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.21.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1721%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1728%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -88,7 +88,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | [Saisonvergleich](docs/handbuch.de.md#career) | Öffne in der Ligatabelle einen Namen und vergleiche zwei Saisons. Neben Rang, Punkten, Teilnahmen, Siegen und Siegquote stehen die Spieltage für den besten Platz, die längste Siegesserie und die meisten K. o. |
 | [Spielerprofile und Rekorde](docs/handbuch.de.md#career) | Karriereverlauf und direkte Duelle mit oder ohne Liga. Vergleiche Siege, Serien, K. o., Feldgrößen und Teilnahmen nach Saison oder über die gesamte Liga. |
 | Rückblick | Vorschau mit Podium und K. o. im Ergebnis und in der Historie. Text kopieren oder über das System z. B. per WhatsApp teilen. Zahlungen und Notizen bleiben privat. |
-| TV-Modus | Vier Layouts mit bis zu zehn Zusatzansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, optionale Saisonhighlights, Sponsoren und Side-Pots. Das Wechselintervall ist einstellbar. |
+| TV-Modus | Vier Layouts mit Uhr, großen Blinds und bis zu zehn Zusatzansichten. Spieler und Tische seitenweise anzeigen, Saisonhighlights gezielt einschalten und das Fenster auch offline erneut öffnen. |
 | Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — TV-Code scannen und am Hauptgerät bestätigen |
 | Share Hub | Zentrales „Teilen/Anzeigen"-Modal — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
 | PWA | Installierbar auf Mobile/Desktop, nach Erstinstallation offline nutzbar. Vorab-Cache rund 3 MiB ohne Sprachpakete |
@@ -235,7 +235,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | [Compare seasons](docs/manual.en.md#career) | Open a player in league standings and select two seasons. Compare rank, points, appearances, wins and win rate. See when the player achieved their best finish, longest winning streak and most KOs in a game. |
 | [Player profiles and records](docs/manual.en.md#career) | Career history and head-to-head results with or without a league. Compare wins, streaks, KOs, field sizes and appearances across one season or all league games. |
 | Game recap | Preview the podium and KO leaders in results and history. Copy the text or share via the system menu, including WhatsApp when available. Payments and notes stay private. |
-| TV Display Mode | Four layouts with up to ten secondary screens for players, stats, payouts, blinds, chips, seating, league, optional season highlights, sponsors and side pots. The rotation interval is adjustable. |
+| TV Display Mode | Four layouts with a clock, large blinds and up to ten extra screens. Browse players and tables by page, enable season highlights and reopen the window offline. |
 | Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — scan the TV code and approve it on the host |
 | Share Hub | Central "Share/Display" modal — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
 | Fullscreen | Large timer mode for TV or projector display |
@@ -315,13 +315,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1721_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1728_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1721 Tests / Unit tests
+- **Vitest 5** — 1728 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -357,9 +357,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1721 Tests
+npm run test        # 1728 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 126 × Chromium + 126 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 132 × Chromium + 132 × WebKit
 ```
 
 ---
@@ -461,7 +461,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1721 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1728 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
@@ -469,6 +469,14 @@ e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 7.21.0 / Changes in 7.21.0
+
+Öffne das TV-Fenster nach einer Unterbrechung erneut. Es übernimmt die aktuelle Uhr, den Pausenstatus und die Blinds. Bei großen Runden blätterst du durch Spieler und Tische. Eine fehlende Ansage hält die Runde nicht auf. Öffentliche Dateien lassen auch Spieltags- und Seriennotizen weg. Die vollständige Datensicherung bleibt privat.
+
+Reopen the TV window after an interruption to sync the current clock, pause status and blinds. Browse players and tables by page in larger tournaments. Play continues if a recording is missing. Shared files also exclude game day and series notes. Keep your full backup private.
+
+[Prüfbericht / Test results](docs/pruefbericht-7.21.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md#v7210)
 
 ## Änderungen in 7.20.0 / Changes in 7.20.0
 

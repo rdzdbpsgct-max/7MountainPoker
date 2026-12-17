@@ -6077,6 +6077,16 @@ describe('League Module', () => {
   });
 
   describe('LeagueExport v2', () => {
+    it('keeps game day notes local when sharing a league', () => {
+      const league = makeLeague();
+      saveLeague(league);
+      saveGameDay(makeGameDay({ id: 'local', leagueId: league.id, notes: 'PrivateDay' }));
+      const json = exportLeagueToJSON(league);
+      expect(JSON.parse(json).gameDays[0].id).toBe('local');
+      expect(json).not.toContain('PrivateDay');
+      expect(loadGameDaysForLeague(league.id)[0]?.notes).toBe('PrivateDay');
+    });
+
     it('exportLeagueToJSON includes gameDays', () => {
       const league = makeLeague();
       saveLeague(league);

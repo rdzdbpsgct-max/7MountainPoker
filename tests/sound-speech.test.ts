@@ -11,6 +11,7 @@
  * and functions degrade gracefully when APIs are missing.
  */
 
+import { playAudioSequence } from '../src/domain/audioPlayer';
 import {
   setMasterVolume,
   playBeep,
@@ -249,6 +250,30 @@ describe('Speech system (speech.ts)', () => {
       speak.mockReset();
     });
 
+    it('skips a missing MP3 with no local voice and plays the next item', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        getVoices.mockReturnValue([remote]);
+        vi.mocked(playAudioSequence).mockRejectedValueOnce(new Error('offline'));
+        announceBreakWarning(mockT as never);
+        announceBreakWarning(mockT as never);
+        await vi.waitFor(() => expect(playAudioSequence).toHaveBeenCalledTimes(2));
+        expect(speak).not.toHaveBeenCalled();
+      } finally { error.mockRestore(); }
+    });
+
+    it('does not speak a cancelled warning after a late MP3 failure', async () => {
+      getVoices.mockReturnValue([installed]);
+      const failed = Promise.reject(new Error('offline'));
+      vi.mocked(playAudioSequence).mockReturnValueOnce(failed);
+      announceBreakWarning(mockT as never);
+      expect(playAudioSequence).toHaveBeenCalledOnce();
+      cancelSpeech();
+      await failed.catch(() => {});
+      await Promise.resolve();
+      expect(speak).not.toHaveBeenCalled();
+    });
+
     it('uses a matching installed voice even if the preferred voice is online', () => {
       getVoices.mockReturnValue([remote, installed]);
       announce();
@@ -414,6 +439,26 @@ describe('AudioBuffer cache', () => {
     const actual = await vi.importActual<typeof import('../src/domain/audioPlayer')>('../src/domain/audioPlayer');
     clearAudioBufferCache = actual.clearAudioBufferCache;
     getAudioBufferCacheSize = actual.getAudioBufferCacheSize;
+  });
+
+  it('never retries a cancelled download as HTML audio after the next announcement starts', async () => {
+    const actual = await vi.importActual<typeof import('../src/domain/audioPlayer')>('../src/domain/audioPlayer');
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('offline'));
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const first = actual.playAudioSequence(['old.mp3']);
+      actual.cancelAudioPlayback();
+      const second = actual.playAudioSequence(['new.mp3']);
+      await Promise.allSettled([first, second]);
+      expect(play).toHaveBeenCalledOnce();
+      expect(play.mock.contexts[0]?.src).toMatch(/new\.mp3$/);
+    } finally {
+      actual.cancelAudioPlayback();
+      warning.mockRestore();
+      play.mockRestore();
+      fetch.mockRestore();
+    }
   });
 
   it('clearAudioBufferCache is exported and callable', () => {

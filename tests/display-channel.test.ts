@@ -6,6 +6,7 @@
  * createDisplayChannel, sendDisplayMessage error handling.
  */
 import {
+  applyDisplayTick,
   serializeColorUpMap,
   deserializeColorUpMap,
   createDisplayChannel,
@@ -188,6 +189,41 @@ describe('display message for cross-device', () => {
     });
     expect(isDisplayMessage(msg)).toBe(true);
     expect(msg.type).toBe('full-state');
+  });
+
+  it('excludes private fields even inside imported tables and drops unrequested season highlights', () => {
+    const payload = {
+      timerState: { currentLevelIndex: 0, remainingSeconds: 100, status: 'paused', startedAt: null, remainingAtStart: null },
+      levels: [{ type: 'level', durationSeconds: 600, notes: 'PrivateLevel' }], tournamentName: 'Cup', players: [],
+      activePlayerCount: 0, totalPlayerCount: 0, averageStack: 0, buyIn: 0, tournamentElapsed: 0, dealerIndex: 0,
+      payout: { entries: [] }, rebuy: {}, addOn: {}, bounty: {},
+      tables: [{ name: 'West', seats: [{ seatNumber: 1, playerId: null, entryPayments: ['PrivateSeat'] }] }],
+      desk: { notes: ['PrivateRuling'], rows: ['PrivateBooking'] },
+      highlights: [{ metric: 'wins', name: 'Winner', value: 3, others: 0 }],
+    } as unknown as DisplayStatePayload;
+    const message = withDisplayContract({ type: 'full-state', payload });
+    expect(isDisplayMessage({ ...message, payload })).toBe(false);
+    expect(isDisplayMessage(message)).toBe(true);
+    expect(JSON.stringify(message)).not.toMatch(/Private|Winner/);
+    expect(JSON.stringify(message)).toContain('West');
+    const on = withDisplayContract({ type: 'full-state', payload: {
+      ...payload, displayScreens: [{ id: 'highlights', enabled: true }],
+    } });
+    expect(isDisplayMessage(on)).toBe(true);
+    expect(JSON.stringify(on)).toContain('Winner');
+    expect(JSON.stringify(payload)).toContain('PrivateSeat');
+  });
+
+  it('updates seconds, level and pause status together and ignores ticks without a matching schedule', () => {
+    const snapshot = {
+      levels: [{ type: 'level' }, { type: 'break' }],
+      timerState: { remainingSeconds: 7, currentLevelIndex: 0, status: 'running' },
+    } as DisplayStatePayload;
+    const tick = { currentLevelIndex: 1, remainingSeconds: 299.8, status: 'paused' as const };
+    expect(applyDisplayTick(null, tick)).toBeNull();
+    expect(applyDisplayTick(snapshot, { ...tick, currentLevelIndex: 2 })).toBe(snapshot);
+    expect(applyDisplayTick(snapshot, tick)?.timerState).toMatchObject(tick);
+    expect(snapshot.timerState.remainingSeconds).toBe(7);
   });
 
   it('timer-tick message is valid DisplayMessage', () => {

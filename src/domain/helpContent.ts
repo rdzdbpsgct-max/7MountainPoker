@@ -682,8 +682,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Aktivieren', en: 'Activate' },
         body: {
-          de: 'Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster öffnen“ oder drücke T. Ziehe das Anzeigefenster auf den angeschlossenen Monitor oder Beamer. Das funktioniert auch offline. Falls sich kein Fenster öffnet, erlaube Pop-ups für die App.',
-          en: 'In the game, open 📡 “Share / Display” and choose “Open second window” or press T. Move the display window to your connected monitor or projector. This also works offline. If no window opens, allow pop-ups for the app.',
+          de: 'Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster öffnen“ oder drücke T. Ziehe das Anzeigefenster auf den angeschlossenen Monitor oder Beamer. Das funktioniert auch offline. Falls sich kein Fenster öffnet, erlaube Pop-ups für die App. Nach dem Schließen öffnest du es am Hauptgerät erneut. Level, Blinds und Uhr werden abgeglichen. Die Anzeige fordert die Daten bei Bedarf nochmals an.',
+          en: 'In the game, open 📡 “Share / Display” and choose “Open second window” or press T. Move the display window to your connected monitor or projector. This also works offline. If no window opens, allow pop-ups for the app. Reopen the window from the host to sync the level, blinds and clock. The display requests the data again if needed.',
         },
       },
       {
@@ -701,6 +701,13 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
+        title: { de: 'Was sehen die Gäste?', en: 'What can guests see?' },
+        body: {
+          de: 'Die Anzeige zeigt Uhr und Blinds sowie je nach Auswahl Namen, Sitzplätze und Preisgeld. Lange Namen können gekürzt erscheinen. Saisonhighlights schaltest du unter TV / Display ein. Buchungen, Warteliste und private Entscheidungen bleiben am Hauptgerät. Eine Kassenfreigabe erteilst du gesondert.',
+          en: 'Guests see the clock and blinds. Depending on your settings they can also see names, seats and prize money. Long names may be shortened. Enable season highlights in TV / Display. The ledger, waiting list and private rulings stay on the host. Cashier access requires separate approval.',
+        },
+      },
+      {
         title: { de: 'Anzeige auf einem anderen Gerät', en: 'Display on another device' },
         body: {
           de: 'Für ein eigenständiges Tablet, einen Laptop oder einen Smart-TV brauchst du zur Kopplung Internet. Wähle „Geräte online verbinden“ und nutze die Einladung unter „Auf anderem Gerät anzeigen“. Prüfe den Kurzcode am Hauptgerät und gib die Anzeige frei.',
@@ -710,8 +717,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Navigation', en: 'Navigation' },
         body: {
-          de: 'Pfeiltasten (← →) wechseln die Screens manuell. Escape oder T beendet den TV-Modus. Indikator-Punkte zeigen den aktuellen Screen.',
-          en: 'Arrow keys (← →) switch screens manually. Escape or T exits TV mode. Indicator dots show the current screen.',
+          de: 'Die Pfeiltasten wechseln Ansicht und Seite. Im Querformat zeigt eine Seite bis zu 15 Personen oder zwei Tische, im Hochformat bis zu sechs Personen oder einen Tisch. Auf dem Touchscreen nutzt du die Pfeile oben. Mit P hältst du den Wechsel an oder setzt ihn fort. Ein Punkt heftet die gewählte Ansicht an. Escape oder T schließt das Fenster.',
+          en: 'Use the arrow keys to move between screens and pages. Landscape pages show up to 15 players or two tables. Portrait pages show up to six players or one table. On a touchscreen use the arrows at the top. Press P to pause or resume rotation. Select a dot to pin a screen. Escape or T closes the window.',
         },
       },
       {
@@ -732,8 +739,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Sprachansagen', en: 'Voice Announcements' },
         body: {
-          de: 'Aktiviere Ansagen über das Mikrofon. Unter Datensicherung kannst du die aktuelle Sprache für den Offline-Betrieb herunterladen. Wiederhole den Download, um fehlende Dateien zu ergänzen.',
-          en: 'Enable voice with the microphone button. Open Data backup to download the current language for offline use. Repeat the download to repair missing files.',
+          de: 'Aktiviere Ansagen über das Mikrofon. Unter Datensicherung kannst du die aktuelle Sprache für den Offline-Betrieb herunterladen. Wiederhole den Download, um fehlende Dateien zu ergänzen. Bei fehlenden Aufnahmen kann eine passende installierte Stimme einspringen. Ist keine verfügbar, läuft das Spiel ohne diese Ansage weiter.',
+          en: 'Enable voice with the microphone button. Open Data backup to download the current language for offline use. Repeat the download to repair missing files. If a recording is missing, a matching voice installed on the device can take over. If none is available, play continues without that announcement.',
         },
       },
       {
@@ -1115,8 +1122,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Ich höre keinen Ton / keine Ansagen — was tun?', en: 'I hear no sound / no announcements — what can I do?' },
     answer: {
-      de: 'Im Setup unter „Start → Audio & Ansagen" (und im Spiel unter ⚙️) gibt es den Button „🔊 Ton testen". Bleibt es still, hat der Browser den Ton blockiert: einmal irgendwo auf die Seite tippen — im Spiel erscheint dafür auch ein gelber Hinweis. Auf dem iPhone den Stummschalter prüfen. Ton und Ansagen kommen immer vom Gerät, auf dem der Timer läuft, nicht vom Fernseher.',
-      en: 'In setup under "Start → Audio & announcements" (and in game under ⚙️) there is a "🔊 Test sound" button. If it stays silent the browser blocked audio: tap anywhere on the page once — a yellow notice appears in game mode for this. On iPhone, check the mute switch. Sound and announcements always come from the device running the timer, not from the TV.',
+      de: 'Wähle am Hauptgerät „Ton testen“ unter Audio & Ansagen und prüfe Lautstärke, Stummschalter und Mikrofon-Schaltfläche. Tippe auf die Seite, falls der Browser die Wiedergabe blockiert. Fehlen einzelne Ansagen, lade unter Datensicherung das Sprachpaket für die aktive Sprache erneut. Uhr und Levelwechsel funktionieren auch ohne Ton.',
+      en: 'On the host, choose “Test sound” under Audio & announcements and check the volume, mute switch and microphone button. Tap the page if your browser blocks playback. For missing announcements, download the active language pack again under Data backup. The clock and level changes work without sound.',
     },
   },
   {
@@ -1213,8 +1220,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie teile ich Turnierergebnisse?', en: 'How do I share tournament results?' },
     answer: {
-      de: 'Nach Turnierende: "Text kopieren" für WhatsApp, "CSV" für Tabellenkalkulation, "Screenshot" für ein Bild, "PDF" für professionelle Dokumente, oder QR-Code zum Teilen mit anderen App-Nutzern.',
-      en: 'After tournament: "Copy text" for WhatsApp, "CSV" for spreadsheets, "Screenshot" for an image, "PDF" for professional documents, or QR code to share results with other app users.',
+      de: 'Im Ergebnis kannst du den Rückblick teilen, den Text kopieren oder CSV, PDF und QR-Code nutzen. Öffentliche Dateien lassen Buchungen und private Notizen weg. Auch Spieltags- und Seriennotizen bleiben beim Teilen auf deinem Gerät. Verwende für den eigenen Gerätewechsel eine vollständige Datensicherung und behandle sie vertraulich.',
+      en: 'Share the recap, copy the text or use CSV, PDF or a QR code from the results. Public files omit payment records and private notes. Game day and series notes stay on your device when you share files. To move your own data to another device, use a full backup and keep it private.',
     },
   },
   {

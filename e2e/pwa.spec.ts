@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { skipWizard } from './helpers';
+import { skipWizard, startTournamentFast } from './helpers';
 
 test.describe('PWA Basics', () => {
   test('App loads and shows setup page', async ({ page }) => {
@@ -86,5 +86,50 @@ test.describe('PWA Basics', () => {
       return { en: urls.filter((u) => u.includes('/audio/en/')).length, precachedMp3 };
     });
     expect(info).toEqual({ en: 0, precachedMp3: 0 });
+
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await page.context().setOffline(true);
+    await page.reload();
+    await page.evaluate(() => {
+      const fetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const response = await fetch(input, init);
+        if (String(input).includes('/audio/de/') && response.ok && response.headers.get('content-type')?.startsWith('audio/')) {
+          sessionStorage.setItem('test-cached-voice', 'yes');
+        }
+        return response;
+      };
+    });
+    await page.getByTestId('quick-start-toggle-turbo').click();
+    await page.getByTestId('quick-start-go-turbo').click();
+    await page.getByTitle('Nächstes Level (N)').click();
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem('test-cached-voice'))).toBe('yes');
+    await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'true');
   });
+});
+
+
+test('a missing MP3 cannot stop the clock or a level change', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => {
+    const fetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (String(input).includes('/audio/') && String(input).endsWith('.mp3')) {
+        sessionStorage.setItem('test-missing-audio', 'yes');
+        return Promise.resolve(new Response(null, { status: 404 }));
+      }
+      return fetch(input, init);
+    };
+  });
+  await page.route('**/*.mp3', route => route.abort());
+  await startTournamentFast(page);
+  await page.getByTitle('Nächstes Level (N)').click();
+  await expect(page.getByTestId('level-label')).toHaveText(/2/);
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('test-missing-audio'))).toBe('yes');
+  const clock = page.locator('.game-digits');
+  await expect(clock).not.toHaveText(await clock.innerText());
+  await page.getByTestId('play-pause').click();
+  await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
+  expect(errors).toEqual([]);
 });

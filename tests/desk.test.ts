@@ -1,3 +1,5 @@
+import { t } from '../src/i18n/translations';
+import { createSeries, eveningRecap, exportSeriesToJSON, exportTournamentResult } from '../src/domain/logic';
 import { collectStartIssues } from '../src/domain/startValidation';
 import {
   getCached, initStorage, resetStorage, saveConfirmedPayout, setCached,
@@ -72,12 +74,26 @@ describe('private director journal', () => {
     const start = game();
     const g = register(markPaid(start, start.players[0]!.id), ['PrivateRegistration'], 'waiting');
     g.desk!.notes = [{ id: 'secret', at: 1, text: 'PrivateRuling' }];
+    g.desk!.rows[0]!.id = 'PrivateBooking';
     const result = buildTournamentResult(g, 50, 1);
+    expect(result.desk!.rows[0]!.id).toBe('PrivateBooking');
+    const backup = createFullBackup('test');
+    backup.stores.history = [result];
+    const restored = parseFullBackup(JSON.stringify(backup));
+    expect(JSON.stringify(restored?.stores.history)).toContain('PrivateRuling');
+    expect(JSON.stringify(restored?.stores.history)).toContain('PrivateBooking');
     expect(result.desk?.notes?.length).toBe(1);
     expect(result.desk?.queue).toEqual([]);
     expect(result.configSnapshot?.desk).toBeUndefined();
-    for (const json of [encodeResult7mpx(result), encodeResult7mpx(result, { forQR: true }), encodeTemplate7mpx(g)]) {
-      expect(json).not.toMatch(/paidAmount|entryPayments|ledgerId|PrivateRuling|PrivateRegistration|"desk"/);
+    const series = { ...createSeries('Cup', '2026-01-01'), tournamentIds: [result.id], notes: 'PrivateSeries' };
+    const published = [
+      encodeResult7mpx(result), encodeResult7mpx(result, { forQR: true }), encodeTemplate7mpx(g),
+      exportSeriesToJSON(series, [result]), eveningRecap(result, 'de', t), eveningRecap(result, 'en', t),
+      ...(['json', 'text', 'csv'] as const).map(f => exportTournamentResult(result, f).content),
+    ];
+    expect(series.notes).toBe('PrivateSeries');
+    for (const file of published) {
+      expect(file).not.toMatch(/paidAmount|entryPayments|ledgerId|PrivateRuling|PrivateRegistration|PrivateBooking|PrivateSeries|"desk"/);
     }
   });
 
