@@ -74,11 +74,12 @@ export function NumberStepper({
   useEffect(() => stopHold, [stopHold]);
 
   const handleBlur = () => {
+    if (localValue === String(value)) return;
     const n = Number(localValue);
     if (Number.isFinite(n)) {
       const next = clamp(n);
       setLocalValue(String(next));
-      onChange(next);
+      if (next !== value) onChange(next);
     } else {
       setLocalValue(String(value));
     }

@@ -9,7 +9,7 @@
 [![Version](https://img.shields.io/badge/Version-7.18.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1685%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1687%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -311,13 +311,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1685_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1687_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1685 Tests / Unit tests
+- **Vitest 5** — 1687 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -353,9 +353,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1685 Tests
+npm run test        # 1687 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 108 × Chromium + 108 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 113 × Chromium + 113 × WebKit
 ```
 
 ---
@@ -455,7 +455,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1685 Tests (43 Testdateien / test files)
+                        # gesamt / total: 1687 Tests (43 Testdateien / test files)
 e2e/
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data

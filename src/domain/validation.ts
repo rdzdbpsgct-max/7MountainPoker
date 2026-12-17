@@ -2,6 +2,7 @@ import type {
   TournamentConfig,
   Level,
   PayoutConfig,
+  PayoutEntry,
   RebuyConfig,
   LateRegistrationConfig,
   Player,
@@ -43,9 +44,17 @@ export function validateConfig(config: TournamentConfig, t = moduleT): Validatio
 // Payout Validation
 // ---------------------------------------------------------------------------
 
+export function isPayoutEntry(entry: unknown): entry is PayoutEntry {
+  return typeof entry === 'object' && entry !== null &&
+    'place' in entry && typeof entry.place === 'number' && Number.isSafeInteger(entry.place) && entry.place > 0 &&
+    'value' in entry && typeof entry.value === 'number' && Number.isFinite(entry.value) &&
+    Math.abs(entry.value) <= Number.MAX_SAFE_INTEGER / 100;
+}
+
 export function validatePayoutConfig(payout: PayoutConfig, maxPlaces?: number, t = moduleT, prizePool?: number): string[] {
   const errors: string[] = [];
 
+  if (!payout.entries.every(isPayoutEntry)) return [t('logic.invalidPayoutValue')];
   if (payout.entries.length === 0) {
     errors.push(t('logic.minOnePayoutPlace'));
     return errors;

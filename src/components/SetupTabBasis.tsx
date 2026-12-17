@@ -7,7 +7,7 @@ import type { TournamentConfig, TournamentCheckpoint, League, Currency } from '.
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
   DEFAULT_FIELD_LIMIT, SINGLE_TABLE_LIMIT, suggestedTableCount, formatTime,
-  loadTemplates, parseConfigObject, nextGame, latestDay, loadGameDays, freshTournament, saveAtomically, saveLeague, extractLeagueConfig,
+  loadTemplates, templateDraft, nextGame, latestDay, loadGameDays, freshTournament, saveAtomically, saveLeague, extractLeagueConfig,
   snapSpinnerValue,
   defaultPayoutForPlayerCount,
   loadLeagues,
@@ -210,8 +210,7 @@ export function SetupTabBasis({
         {favorites.map(template =>
           <button key={template.id} className="desk-btn min-w-0 wrap-anywhere text-left flex justify-between items-center gap-2"
             onClick={() => {
-              // Normalize older templates before the preview reads optional rules.
-              const draft = parseConfigObject({ ...template.config });
+              const draft = templateDraft(template.config);
               if (draft) showDraft(template.name, draft);
               else showToast(t('templates.invalidFile'));
             }}>

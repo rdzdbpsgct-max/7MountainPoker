@@ -92,10 +92,10 @@ describe('collectStartErrors', () => {
   it('reports error when payout places are not contiguous', () => {
     const cfg = validConfig();
     cfg.payout = {
-      mode: 'fixed',
+      mode: 'percent',
       entries: [
-        { place: 1, amount: 60, percentage: 60 },
-        { place: 3, amount: 40, percentage: 40 }, // gap: place 2 missing
+        { place: 1, value: 60 },
+        { place: 3, value: 40 }, // gap: place 2 missing
       ],
     };
     const errors = collectStartErrors(cfg, t);
@@ -106,11 +106,11 @@ describe('collectStartErrors', () => {
     const cfg = validConfig();
     cfg.players = [makePlayer('A'), makePlayer('B')];
     cfg.payout = {
-      mode: 'fixed',
+      mode: 'percent',
       entries: [
-        { place: 1, amount: 50, percentage: 50 },
-        { place: 2, amount: 30, percentage: 30 },
-        { place: 3, amount: 20, percentage: 20 },
+        { place: 1, value: 50 },
+        { place: 2, value: 30 },
+        { place: 3, value: 20 },
       ],
     };
     const errors = collectStartErrors(cfg, t);
@@ -171,4 +171,10 @@ describe('setup correction targets', () => {
       { field: 'payout', payoutTarget: 'values' },
     ]);
   });
+});
+
+it('does not accept an invalid payout value from an older local draft', () => {
+  const cfg = validConfig();
+  cfg.payout = { mode: 'percent', entries: [{ place: 1, value: Number.NaN }] };
+  expect(collectStartIssues(cfg, t)).toMatchObject([{ field: 'payout', payoutTarget: 'values' }]);
 });

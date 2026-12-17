@@ -153,8 +153,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "3. Die Vorlage merken", en: "3. Save a favourite" },
         body: {
-          de: "Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Fehlen etwa noch Namen, lade den Entwurf und ergänze die Liste vor dem Start.",
-          en: "Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. If names are missing, load the draft and complete the roster before starting.",
+          de: "Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Leere Namensfelder bleiben erhalten. Lade den Entwurf und ergänze die fehlenden Namen vor dem Start. Die Auszahlung erscheint in Platzreihenfolge. Öffnen und Schließen der Auszahlung ändert die Einstellung für die automatische Aufteilung nicht.",
+          en: "Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. Empty seats stay in the list. Load the draft and fill in the missing names before starting. Payouts appear in place order. Viewing the split leaves automatic payouts enabled if they were active.",
         },
       },
       {

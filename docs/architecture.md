@@ -6,10 +6,12 @@
 ## Stand 7.18.0
 
 - `SetupWizard.tsx` verwendet für die acht Platzhalter und den geführten Weg denselben Start. `SetupPage.tsx` hält Spielerzahl, Schnellstartauswahl und Liga während eines Reiterwechsels. Bei vorhandenem Spielstand ruft `AppHeader.tsx` die pausierte Wiederaufnahme auf. Im Hinweis auf der Basisseite bleibt die Zeitkorrektur verfügbar.
-- `SetupTabBasis.tsx` normalisiert gespeicherte Favoriten mit `parseConfigObject` und bereitet mit `freshTournament` eine neue Runde vor. `StartPreview.tsx` zeigt die Besetzung und die Startkasse. Nur ein gültiger Entwurf darf direkt zu `switchToGame`. Die Bestätigung zum Ersetzen bleibt in `useTournamentModeTransitions.ts`. Der Bearbeitungsweg steht auch bei unvollständigen Vorlagen offen.
+- `SetupTabBasis.tsx` normalisiert gespeicherte Favoriten wie `TemplateManager.tsx` über `templateDraft` in `templatePersistence.ts` und bereitet mit `freshTournament` eine neue Runde vor. `StartPreview.tsx` zeigt die Besetzung und die Startkasse. Nur ein gültiger Entwurf darf direkt zu `switchToGame`. Die Bestätigung zum Ersetzen bleibt in `useTournamentModeTransitions.ts`. Der Bearbeitungsweg steht auch bei unvollständigen Vorlagen offen.
 - `StartRules.tsx` zeigt in Vorschau und `SetupTabReview.tsx` dieselbe Aufteilung und aktive Sonderregeln. `collectStartIssues` in `startValidation.ts` liefert den Listenindex oder das Ziel für Anzahl und Werte der bezahlten Plätze. `PlayerManager.tsx` und `PayoutEditor.tsx` verbinden Hinweise über `aria-describedby` mit den Feldern. `NumberStepper.tsx` reicht dazu IDs an die Eingabe weiter. `SetupPage.tsx` öffnet bei Bedarf den Abschnitt und fokussiert das Ziel.
+- `parseConfigObject` behält leere Namensfelder in lokalen Vorlagen ausdrücklich bei. `isPayoutEntry` in `validation.ts` prüft die Zahlen vor der Anzeige. `StartRules.tsx` sortiert eine Kopie nach Platz. Fokussieren und Verlassen eines unveränderten `NumberStepper` lösen keine Änderung aus. `SetupPage.tsx` ignoriert Wischgesten aus Portalen.
+- `useTournamentModeTransitions.ts` übergibt die neuen Levels an `useTimer.ts` vor dem ersten Speichern, auch bei vorgeschalteter Tischanzeige.
 - `useCheckpointManager.ts` aktualisiert die Referenz und beauftragt das Speichern von Spieleränderungen im Layout-Effekt. Die Speicherbestätigung gehört zur aktuellen Spielerliste und Kasse. `storage.ts` stößt den Commit einer einzelnen Spielstandänderung unmittelbar nach dem letzten Schreibauftrag an, wenn der Browser das unterstützt. Die Bestätigung wartet weiter auf `tx.done`. Mehrere Speicherbereiche, Import und Prüfung der Datensätze bleiben unverändert.
-- `tests/startValidation.test.ts` deckt die Zuordnung zu den Feldern ab, `tests/hardening.test.tsx` das Ausscheiden ohne Kassenänderung. `e2e/start-paths.spec.ts` prüft sieben Abläufe. Der Browserlauf für Pull Requests enthält auch `e2e/home.spec.ts` und `e2e/templates.spec.ts`. [Prüfbericht](pruefbericht-7.18.0.md)
+- `tests/startValidation.test.ts` deckt die Zuordnung zu den Feldern ab, `tests/hardening.test.tsx` das Ausscheiden ohne Kassenänderung. `e2e/start-paths.spec.ts` prüft zwölf Abläufe. Der Browserlauf für Pull Requests enthält auch `e2e/home.spec.ts` und `e2e/templates.spec.ts`. [Prüfbericht](pruefbericht-7.18.0.md)
 
 ## Stand 7.17.0
 
@@ -509,7 +511,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1685 tests** across 43 test files + 1 setup file (+ 108 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1687 tests** across 43 test files + 1 setup file (+ 113 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

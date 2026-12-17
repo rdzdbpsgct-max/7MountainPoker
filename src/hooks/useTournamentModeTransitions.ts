@@ -10,7 +10,7 @@ import type { TranslationKey } from '../i18n';
 type AppMode = 'setup' | 'game' | 'league';
 
 export interface TimerModeTransitions {
-  restart: () => void;
+  restart: (levels?: TournamentConfig['levels']) => void;
   resetLevel: () => void;
   restoreLevel: (levelIndex: number, remainingSeconds: number, levels: TournamentConfig['levels']) => void;
   start?: (() => void) | undefined;
@@ -115,12 +115,12 @@ export function useTournamentModeTransitions({
     setMode('game');
     initSpeech();
 
+    timer.restart(current.levels);
     if (current.tables?.length) {
       setShowSeatingOverlay(true);
       return;
     }
 
-    timer.restart();
     if (settings.voiceEnabled) {
       announceTournamentStart(t);
     }

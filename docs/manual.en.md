@@ -78,7 +78,7 @@ Under Structure, set three payouts of 50, 30 and 20 percent. With no fees, added
 
 ### 3. Save a favourite
 
-Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. If names are missing, load the draft and complete the roster before starting.
+Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. Empty seats stay in the list. Load the draft and fill in the missing names before starting. Payouts appear in place order. Viewing the split leaves automatic payouts enabled if they were active.
 
 ### 4. Run the game on a phone
 

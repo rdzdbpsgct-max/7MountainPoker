@@ -97,7 +97,7 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
 
   // Payout places must be contiguous (1, 2, 3, ...)
   if (config.payout.entries.length > 0) {
-    const sortedPlaces = [...config.payout.entries].map(e => e.place).sort((a, b) => a - b);
+    const sortedPlaces = config.payout.entries.map(e => e?.place).sort((a, b) => a - b);
     const isContiguous = sortedPlaces.every((p, i) => p === i + 1);
     if (!isContiguous) {
       add('payout', t('app.payoutPlacesNotContiguous'), { payoutTarget: 'count' });

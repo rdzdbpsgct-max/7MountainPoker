@@ -106,7 +106,6 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         style={canStart ? {
           background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))',
           boxShadow: '0 10px 15px -3px var(--accent-900)',
-          animation: 'countdown-pulse 2s ease-in-out infinite'
         } : undefined}
       >
         {t('app.startTournament')}

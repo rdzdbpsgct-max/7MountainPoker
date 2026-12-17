@@ -78,7 +78,7 @@ Wähle unter Struktur drei Auszahlungen mit 50, 30 und 20 Prozent. Ohne Gebühre
 
 ### 3. Die Vorlage merken
 
-Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Fehlen etwa noch Namen, lade den Entwurf und ergänze die Liste vor dem Start.
+Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Leere Namensfelder bleiben erhalten. Lade den Entwurf und ergänze die fehlenden Namen vor dem Start. Die Auszahlung erscheint in Platzreihenfolge. Öffnen und Schließen der Auszahlung ändert die Einstellung für die automatische Aufteilung nicht.
 
 ### 4. Am Handy spielen
 

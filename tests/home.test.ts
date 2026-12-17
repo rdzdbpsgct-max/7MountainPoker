@@ -1,4 +1,4 @@
-import { defaultConfig, defaultPlayers, extractLeagueConfig, rosterSelection, startDesk, nextGame, regularNames, championshipDraft, computeAverageStack, finalFund, freshTournament, parseConfigObject, seasonHonours, winScenario } from '../src/domain/logic';
+import { defaultConfig, defaultPlayers, extractLeagueConfig, rosterSelection, startDesk, nextGame, regularNames, championshipDraft, computeAverageStack, finalFund, freshTournament, parseConfigObject, parseTemplateFile, seasonHonours, winScenario } from '../src/domain/logic';
 import type { GameDay, League } from '../src/domain/types';
 
 const league: League = { id: 'l', name: 'Club', createdAt: '2026', qualificationSpots: 2,
@@ -80,4 +80,12 @@ it('never silently drops participants in large fields', () => {
   const participants = Array.from({ length: 97 }, (_, i) => ({ ...day.participants[0]!, name: 'P' + i }));
   expect(nextGame(league,[{ ...day, participants }])).toBeNull();
   expect(nextGame(league,[{ ...day, participants: participants.slice(1) }])?.fieldLimit).toBe(96);
+});
+
+it('rejects unusable payout rows when loading a template', () => {
+  for (const entry of [{ place: 1 }, { place: 1, percent: 100 }, { place: 1, value: '100' }, null]) {
+    const config = { ...defaultConfig(), payout: { mode: 'percent', entries: [entry] } };
+    expect(parseTemplateFile(JSON.stringify({ name: 'broken', config }))).toBeNull();
+    expect(parseConfigObject(config)).toBeNull();
+  }
 });

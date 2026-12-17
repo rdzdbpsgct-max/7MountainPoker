@@ -261,12 +261,14 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
     setTimerState((prev) => resetCurrentLevel(prev, levels));
   }, [levels, clearTick]);
 
-  const restart = useCallback(() => {
+  const restart = useCallback((nextLevels: Level[] = levels) => {
+    // The first checkpoint must already match the new schedule.
+    prevLevelsRef.current = nextLevels;
     clearTick();
     navHistoryRef.current = [];
     lastCountdownSecRef.current = null;
     levelEndAudioPlayedRef.current = false;
-    setTimerState(restartTournament(levels));
+    setTimerState(restartTournament(nextLevels));
   }, [levels, clearTick]);
 
   const setRemainingSeconds = useCallback((seconds: number) => {

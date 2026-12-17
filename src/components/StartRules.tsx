@@ -1,6 +1,6 @@
 import type { TournamentConfig } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { moneyDigits } from '../domain/logic';
+import { isPayoutEntry, moneyDigits } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -11,8 +11,10 @@ export function StartRules({ config }: Props) {
   const { t, language } = useTranslation();
   const { payout, bounty, rebuy, addOn, lateRegistration } = config;
   const money = (value: number) => value.toLocaleString(language, moneyDigits) + ' ' + CURRENCY_SYMBOLS[config.currency ?? 'EUR'];
-  const split = payout.entries.map(entry => payout.mode === 'percent'
-    ? entry.value.toLocaleString(language) + '%' : money(entry.value));
+  const split = payout.entries.every(isPayoutEntry)
+    ? [...payout.entries].sort((a, b) => a.place - b.place).map(entry => payout.mode === 'percent'
+      ? entry.value.toLocaleString(language) + '%' : money(entry.value))
+    : [];
   const rules: string[] = [];
   if (config.anteEnabled) rules.push(config.anteMode === 'bigBlindAnte' ? t('app.anteBBA') : t('start.ante'));
   if (rebuy.enabled) {

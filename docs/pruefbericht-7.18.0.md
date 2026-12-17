@@ -33,10 +33,28 @@ Beim ersten Besuch führte der bisherige Weg über viermal „Weiter“, zweimal
 | Bestanden | Englische Ansicht | Die Zahl neun bleibt beim Reiterwechsel erhalten. Die Übersicht zeigt Ante und Rebuy. Die Bearbeitung öffnet die Auszahlung und setzt den Fokus. |
 | Bestanden | Offline nach Installation | Auf dem lokalen Produktionsbuild in beiden Browsern je ein frisches deutsches und englisches Profil. Erststart, Ligaspieltag, Pause, Ausscheiden, Neuladen ohne Netz und Fortsetzen mit sieben Personen. Beim Ligaspieltag wurde zusätzlich das Ersetzen abgebrochen. |
 
+## Gegenproben aus der unabhängigen Codeprüfung
+
+Alle folgenden Fälle schlugen am ersten Versionsentwurf fehl. Die neuen Tests prüfen die Korrekturen auch in künftigen Versionen.
+
+| Status | Prüfung | Ergebnis nach Korrektur |
+|---|---|---|
+| Bestanden | Unbenannter vierter Platz in einem Favoriten | Alle acht Plätze bleiben erhalten. Die Vorschau blockiert den Start. Aus der Übersicht gelangt man zum leeren vierten Feld. |
+| Bestanden | Ältere Vorlage über das Vorlagenmenü und über den Stern | Beide Wege ergänzen fehlende Einstellungen. Der Spielbeginn übernimmt die richtige Stufendauer. |
+| Bestanden | Wechsel von zwölf auf sechs Minuten | Bereits die erste gespeicherte Restzeit beträgt beim Turbo-Start 360 Sekunden. |
+| Bestanden | Auszahlung nur angesehen | Bei einer Erhöhung von vier auf fünf Personen passt sich die automatische Verteilung von zwei auf drei Plätze an. |
+| Bestanden | Fehlende oder ungültige Auszahlungswerte | Die App lehnt beschädigte Einträge beim Laden ab. Die Prüfung bestehender Entwürfe blockiert auch nicht darstellbare Werte. |
+| Bestanden | Vertauschte Reihenfolge in einer Vorlage | Die Übersicht zeigt zuerst 65 % für den ersten und dann 35 % für den zweiten Platz, auch bei umgekehrter Speicherreihenfolge. |
+| Bestanden | Seitliche Touchgeste in der Vorschau | Die Vorschau bleibt offen. Der Reiter im Hintergrund wechselt nicht. Nach dem Schließen kehrt der Fokus zum Spieltag zurück. |
+
+Die Starttaste in der Übersicht bleibt nun an einer festen Position. Der bisherige dauerhafte Größenwechsel verhinderte bei den neuen Fällen den automatisierten Klick in beiden Browsern.
+
+Die strengere Prüfung deckte im bisherigen Integrationstest Zahlungsdaten ohne das vorgeschriebene Feld `value` auf. Der Test verwendet jetzt das tatsächliche Prozentformat. Er vergleicht zusätzlich alle Auszahlungen bei 40 € Preispool mit 24 €, 12 €, 4 € und 0 €. Ein eigener Test weist den fehlerhaften Eintrag zurück.
+
 ## Freigabeprüfung
 
-- **Bestanden** · Neuinstallation, Lint, Übersetzungen und Handbücher. 1.927 englische Schlüssel sowie pro Sprache 17 Abschnitte, 54 Antworten und 14 Tastenkürzel. 1.685 Unit- und Komponententests in 43 Dateien.
-- **Bestanden** · Produktionsbuild für den Stammpfad und den GitHub-Pages-Unterpfad. Die vollständige lokale Browsersuite bestand ohne automatische Wiederholungen mit 108 Fällen in Chromium und 108 in WebKit. [Startfälle](../e2e/start-paths.spec.ts) und [Vorlagen](../e2e/home.spec.ts) laufen zusätzlich in der Zwei-Browser-Prüfung des Pull Requests.
+- **Bestanden** · Neuinstallation, Lint, Übersetzungen und Handbücher. 1.928 englische Schlüssel sowie pro Sprache 17 Abschnitte, 54 Antworten und 14 Tastenkürzel. 1.687 Unit- und Komponententests in 43 Dateien.
+- **Bestanden** · Produktionsbuild für den Stammpfad und den GitHub-Pages-Unterpfad. Die vollständige lokale Browsersuite bestand ohne automatische Wiederholungen mit 113 Fällen in Chromium und 113 in WebKit. [Startfälle](../e2e/start-paths.spec.ts) und [Vorlagen](../e2e/home.spec.ts) laufen zusätzlich in der Zwei-Browser-Prüfung des Pull Requests.
 - **Bestanden** · Die Paketprüfung meldete keine Treffer für die Produktionsabhängigkeiten. Die Prüfung einschließlich Entwicklungspaketen bestand die Schwelle „hoch“.
 - **Offen** · Vier moderate Meldungen in der Entwicklungskette von Workbox über `glob` und `minimatch`. Die automatische erzwungene Änderung würde die Version des PWA-Plug-ins inkompatibel wechseln. Diese Version behält den bestehenden Paketstand bei.
 - **Offen** · [Praktische Geräteproben](superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md#geräteproben-mit-gesondertem-nachweis) mit echter Mobilhardware, Bildschirmtastatur, assistiver Bedienung und stundenlangem Betrieb. Die Fenstergrößen wurden im Browser nachgestellt.

@@ -130,7 +130,8 @@ export function SetupPage({
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     const target = e.target as HTMLElement | null;
-    if (e.pointerType === 'mouse' || target?.closest('input, textarea, select, button, a, label, [draggable="true"], [role="slider"], [data-no-swipe]')) {
+    // Portal events bubble through React even though the modal is outside this panel.
+    if (!e.currentTarget.contains(target) || e.pointerType === 'mouse' || target?.closest('input, textarea, select, button, a, label, [draggable="true"], [role="slider"], [data-no-swipe]')) {
       pointerStartRef.current = null;
       return;
     }
