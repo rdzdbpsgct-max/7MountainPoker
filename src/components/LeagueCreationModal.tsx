@@ -84,7 +84,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
         <div className="p-5 space-y-5">
           {/* League Name */}
           <div>
-            <label className="text-sm font-semibold text-gray-900 dark:text-white mb-1.5 block">
+            <label htmlFor="league-create-name" className="text-sm font-semibold text-gray-900 dark:text-white mb-1.5 block">
               {t('league.name')}
             </label>
             <input
@@ -94,7 +94,8 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
               onKeyDown={(e) => { if (e.key === 'Enter') handleCreate(); }}
               placeholder={t('league.namePlaceholder')}
               maxLength={100}
-              autoFocus
+              id="league-create-name"
+              data-dialog-focus
               className={`w-full px-3 py-2 bg-white dark:bg-gray-800/80 border rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] transition-all ${
                 nameError ? 'border-red-500 dark:border-red-500' : 'border-gray-300 dark:border-gray-700/60 focus:border-[var(--accent-500)]'
               }`}
@@ -111,8 +112,8 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
             </div>
 
             {/* Preset buttons */}
-            <div className="flex gap-1.5 mb-3">
-              <span className="text-xs text-gray-500 dark:text-gray-400 self-center mr-0.5">{t('league.creation.presets')}:</span>
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              <span className="basis-full min-[440px]:basis-auto text-xs text-gray-500 dark:text-gray-400 self-center mr-0.5">{t('league.creation.presets')}:</span>
               {POINT_PRESETS.map((p) => {
                 const label = p.key === 'simple' ? t('league.preset.simple') : p.key === 'top10' ? t('league.preset.top10') : t('league.preset.standard');
                 return (
@@ -130,8 +131,8 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
             {/* Entries */}
             <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
               {entries.map((entry, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 dark:text-gray-400 w-16 shrink-0">
+                <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 min-[400px]:flex">
+                  <span className="text-sm text-gray-500 dark:text-gray-400 min-[400px]:w-16 shrink-0">
                     {t('league.place', { n: entry.place })}
                   </span>
                   <NumberStepper
@@ -145,7 +146,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
                     min={0}
                     step={1}
                   />
-                  <span className="text-gray-500 dark:text-gray-400 text-xs">{t('league.settings.pointsAbbr')}</span>
+                  <span className="row-start-1 col-start-2 text-center text-gray-500 dark:text-gray-400 text-xs">{t('league.settings.pointsAbbr')}</span>
                   <button
                     onClick={() => setEntries(entries.filter((_, idx) => idx !== i))}
                     className="ml-1 text-red-400 hover:text-red-600 dark:hover:text-red-300 text-sm px-1.5 py-0.5 rounded transition-colors"
@@ -171,12 +172,12 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
               {t('league.ranking.title')}
             </h3>
-            <div className="flex gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl p-1">
+            <div className="flex flex-wrap gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl p-1">
               {RANKING_ALGORITHMS.map((algo) => (
                 <button
                   key={algo}
                   onClick={() => setRankingAlgorithm(algo)}
-                  className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                  className={`grow px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                     rankingAlgorithm === algo
                       ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -193,7 +194,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700/40">
+        <div className="flex flex-wrap items-center justify-end gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700/40">
           <button
             onClick={onClose}
             className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 text-sm transition-colors"

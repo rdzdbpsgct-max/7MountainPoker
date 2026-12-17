@@ -3,6 +3,15 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.17.0
+
+- `useVisibleViewport.ts` bündelt Fokus- und Größenänderungen per Animationsframe. CSS verwendet sichtbare Höhe und oberen Versatz für Dialoge. Unter 520 CSS-Pixeln Höhe scrollen Kopf, Inhalt und Aktionen gemeinsam. Vergrößerung per Geste bleibt dem Browser überlassen.
+- `useDialogA11y.ts` überspringt ausgeblendete Zweige, führt Tab und Umschalt+Tab durch die aktiven Ziele und stellt den vorigen Fokus wieder her. `useKeyboardShortcuts.ts` schützt auch vor Rückgängig hinter einem Dialog. `BottomSheet.tsx` setzt den Ziehweg vor dem Schließversuch zurück.
+- `App.tsx` staffelt geteilte Inhalte, Versionshinweise und Assistent. Verschwindet der Auslöser beim Wechsel zur schmalen Kopfzeile, übernimmt das Menü den Fokus. `LeagueSettings.tsx` behandelt Esc im Saisonentwurf vor dem Dialog. `PlayerPanel.tsx` gibt den Fokus an das dauerhaft sichtbare Spielermenü zurück.
+- `ConfigEditor.tsx` bricht Zeitsteuerung und Levelaktionen um. `SidePotCalculator.tsx` wechselt je nach Platz von einer Zeile zum Raster. `SeriesManager.tsx` verwendet Schaltflächen und `aria-sort` für die Sortierung. `e2e/quality.spec.ts` prüft beide Richtungen mit der Tastatur.
+- `TableScroller.tsx` nimmt breite Tabellen bei Überlauf in die Tabreihenfolge auf. Links und rechts verschieben den Bereich nur, wenn er selbst den Fokus hat. Der Größenbeobachter endet beim Schließen.
+- `tests/a11y.test.tsx`, `tests/usability.test.tsx` und `e2e/mobile-input.spec.ts` prüfen Fokus, Gesten, Drehung, Tastaturhöhe und die Erreichbarkeit von Aktionen. Die neuen Browserfälle laufen auch im Zwei-Browser-Test des Pull Requests. [Prüfbericht](pruefbericht-7.17.0.md)
+
 ## Stand 7.16.2
 
 - `directorLock.ts` sendet beim Verlassen des Hauptfensters synchron `BEFORE_DIRECTOR_RETIRE`. `useCheckpointManager` stößt die letzte Speicherung an, bevor die App ihre Listener entfernt. `closeStorageForNavigation` wartet weiter auf die bestehende Schreibwarteschlange. Die Sichtbarkeitsprüfung bleibt für Wechsel zwischen Apps erhalten.
@@ -448,7 +457,7 @@ public/
 - **Mystery Bounty**: Alternative to fixed bounty — `BountyConfig.type: 'fixed' | 'mystery'`. Configurable pool of random bounty amounts (`mysteryPool: number[]`). `drawMysteryBounty()` randomly draws from pool on elimination. Voice announcement `announceMysteryBounty()` reveals drawn amount. Segmented toggle in BountyEditor with pool editor + presets. Backward-compatible via `parseConfigObject`.
 - **Printable blind structure**: `PrintView.tsx` renders print-optimized blind table, chip values, payout, and tournament info. "Print" button in SetupPage triggers `window.print()`. `@media print` CSS hides all UI except print content. Clean black-on-white design.
 - **Setup Wizard**: Guided 6-step first-time setup (`SetupWizard.tsx`, ~280 lines). Steps: Welcome → Players → Buy-In → Blind Speed → Tips (Remote, TV, Voice) → Review. Shows only on first visit (`poker-timer-wizard-completed` in localStorage). Generates full config with `defaultConfig`, `generateBlindStructure`, `defaultPlayers`. Skippable. `isWizardCompleted()` / `markWizardCompleted()` in persistence.ts.
-- **Help Center** — The lazy-loaded HelpCenter uses 17 searchable guide sections, 53 FAQ entries and 14 shortcuts in each language. Open it from the header or the compact menu.
+- **Help Center** — The lazy-loaded HelpCenter uses 17 searchable guide sections, 54 FAQ entries and 14 shortcuts in each language. Open it from the header or the compact menu.
 - **Seating Diagram**: SVG oval poker table in TV Display Mode (`SeatingScreen.tsx`, ~155 lines). Players arranged elliptically around green felt table. Shows active/eliminated status, dealer button (D), chip leader badge (CL). 6th rotating screen in DisplayMode. `viewBox="0 0 1000 600"`, responsive.
 - **Multi-Table Support**: `Table` and `TableMove` types in types.ts. `tables.ts` module with pure functions: `createTable()`, `distributePlayersToTables()`, `getActivePlayersPerTable()`, `removePlayerFromTable()`, `findPlayerTable()`, `balanceTables()` (iterative, max ±1 diff), `shouldMergeToFinalTable()`, `mergeToFinalTable()`. `MultiTablePanel.tsx` (lazy-loaded) shows table list, balance button, move announcements. Setup: CollapsibleSection with table count/seats config, distribute button. Auto-detect final table on elimination. Voice: `announceTableMove()` and `announceFinalTable()` via Web Speech API. `parseConfigObject()` handles backward-compat (undefined if missing).
 - **Tournament Presets**: 3 built-in tournament profiles ("Quick Cash Game", "Standard Home Game", "Deep Stack Tournament") for instant start. `getBuiltInPresets()` in persistence.ts. Preset buttons on SetupPage.
@@ -492,7 +501,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1679 tests** across 43 test files + 1 setup file (+ 89 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1681 tests** across 43 test files + 1 setup file (+ 101 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

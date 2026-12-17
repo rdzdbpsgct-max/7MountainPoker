@@ -94,6 +94,13 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
+        title: { de: 'Eingaben auf dem Handy und am Laptop', en: 'Entering data on phones and laptops' },
+        body: {
+          de: 'Du kannst das Gerät beim Bearbeiten eines Namens oder Betrags drehen. Bei wenig Höhe scrollst du im offenen Dialog bis zu den Aktionen. Mit Tab und Umschalt+Tab wechselst du zwischen Feldern und Schaltflächen. Drücke Esc, um den Dialog zu schließen. Bereits bestätigte Buchungen bleiben bestehen.',
+          en: 'You can rotate your device while editing a name or amount. If space is tight, scroll inside the dialog to reach its actions. Use Tab and Shift+Tab to move between controls. Press Esc to close the dialog. Confirmed payments stay recorded.',
+        },
+      },
+      {
         title: { de: 'Turnier starten', en: 'Start Tournament' },
         body: {
           de: 'Für den Start brauchst du mindestens zwei Spieler mit unterschiedlichen Namen. Unter „Kasse zum Start“ siehst du, wie viel du inklusive Bountys einsammeln musst. Hausgebühr und Zuschüsse fließen in den angezeigten Preispool ein. Tippe auf „Turnier starten“.',
@@ -218,8 +225,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Die Saison festlegen", en: "1. Set up the season" },
         body: {
-          de: "Lege eine Liga und eine Saison an. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.",
-          en: "Create a league and a season. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.",
+          de: "Lege eine Liga und eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.",
+          en: "Create a league and a season. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.",
         },
       },
       {
@@ -1094,8 +1101,15 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Kann ich die Tastenkürzel abschalten?', en: 'Can I turn off the keyboard shortcuts?' },
     answer: {
-      de: 'Ja: Spiel → ⚙️ Einstellungen → „Tastenkürzel aktiv". Unabhängig davon reagieren die Kürzel nicht, solange ein Dialog offen ist oder ein Eingabefeld bzw. Button den Fokus hat — die Leertaste löst dann den Button aus, nicht den Timer. ⌘Z / Strg+Z (Rückgängig) funktioniert immer.',
-      en: 'Yes: game → ⚙️ settings → "Keyboard shortcuts active". Independently of that, shortcuts do not react while a dialog is open or an input or button has focus — Space then activates the button, not the timer. ⌘Z / Ctrl+Z (undo) always works.',
+      de: 'Ja. Schalte im Spiel unter Einstellungen „Einzeltasten-Kürzel aktiv“ aus. Während du tippst oder ein Dialog offen ist, bleiben die Spielkürzel gesperrt. Außerhalb der Eingabe kannst du mit Strg+Z oder ⌘Z weiter Spieleraktionen rückgängig machen.',
+      en: 'Yes. Turn off “Single-key shortcuts enabled” in game settings. Game shortcuts stay inactive while you type or have a dialog open. Outside these controls you can still undo player actions with Ctrl+Z or ⌘Z.',
+    },
+  },
+  {
+    question: { de: 'Wie sehe ich die letzten Spalten einer breiten Tabelle?', en: 'How do I reach the last columns of a wide table?' },
+    answer: {
+      de: 'Wische in der Tabelle nach links. Mit der Tastatur wählst du den Tabellenbereich mit Tab aus und bewegst ihn mit den Pfeiltasten nach links oder rechts. In einem Eingabefeld bleiben die Pfeiltasten für die Eingabe verfügbar.',
+      en: 'Swipe left inside the table. With a keyboard, use Tab to focus the scrollable area, then press the left or right arrow key. When an input has focus, the arrow keys still work inside that input.',
     },
   },
   {

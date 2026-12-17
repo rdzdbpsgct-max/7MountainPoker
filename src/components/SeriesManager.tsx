@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { moneyDigits } from '../domain/logic';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useState, useCallback, useMemo } from 'react';
@@ -159,9 +160,9 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
   return (
     <BottomSheet onClose={onClose} ariaLabelledBy="series-title">
       {/* Header */}
-      <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700/40">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-gray-200 dark:border-gray-700/40">
         <h2 id="series-title" className="text-lg font-bold text-gray-900 dark:text-white">{t('series.title')}</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleCreate}
             className="px-3 py-1.5 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
@@ -552,24 +553,33 @@ function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
 
   const MEDAL = ['\u{1F3C6}', '\u{1F948}', '\u{1F949}'];
 
-  const thClass = 'py-1.5 pr-2 text-center cursor-pointer hover:text-[var(--accent-500)] transition-colors select-none';
-  const arrow = (col: SortColumn) => sortCol === col ? (sortAsc ? ' \u25B2' : ' \u25BC') : '';
+  const sortHeader = (col: SortColumn, title: string) => {
+    const active = sortCol === col;
+    return (
+      <th className="pr-2 text-center" aria-sort={active ? (sortAsc ? 'ascending' : 'descending') : undefined}>
+        <button type="button" className="w-full min-h-11 min-w-11 hover:text-[var(--accent-500)] transition-colors"
+          onClick={() => handleSort(col)}>
+          {title}{active && <span aria-hidden="true">{sortAsc ? ' ▲' : ' ▼'}</span>}
+        </button>
+      </th>
+    );
+  };
 
   return (
-    <div className="overflow-x-auto">
+    <TableScroller>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-gray-500 dark:text-gray-400 text-left text-xs uppercase tracking-wider">
             <th className="py-1.5 pr-2">{t('series.rank')}</th>
             <th className="py-1.5 pr-2">{t('series.player')}</th>
-            <th className={thClass} onClick={() => handleSort('points')}>{t('series.rankingPoints')}{arrow('points')}</th>
-            <th className={thClass} onClick={() => handleSort('tournaments')}>{t('series.tournaments')}{arrow('tournaments')}</th>
-            <th className={thClass} onClick={() => handleSort('wins')}>{t('series.wins')}{arrow('wins')}</th>
-            <th className={thClass} onClick={() => handleSort('cashes')}>{t('series.cashes')}{arrow('cashes')}</th>
-            <th className={thClass} onClick={() => handleSort('avgPlace')}>{t('series.rankingAvgPlace')}{arrow('avgPlace')}</th>
-            <th className={thClass} onClick={() => handleSort('bestPlace')}>{t('series.bestPlace')}{arrow('bestPlace')}</th>
-            <th className={thClass} onClick={() => handleSort('netBalance')}>{t('series.netBalance')}{arrow('netBalance')}</th>
-            <th className={thClass} onClick={() => handleSort('knockouts')}>{t('series.knockouts')}{arrow('knockouts')}</th>
+            {sortHeader('points', t('series.rankingPoints'))}
+            {sortHeader('tournaments', t('series.tournaments'))}
+            {sortHeader('wins', t('series.wins'))}
+            {sortHeader('cashes', t('series.cashes'))}
+            {sortHeader('avgPlace', t('series.rankingAvgPlace'))}
+            {sortHeader('bestPlace', t('series.bestPlace'))}
+            {sortHeader('netBalance', t('series.netBalance'))}
+            {sortHeader('knockouts', t('series.knockouts'))}
           </tr>
         </thead>
         <tbody>
@@ -598,6 +608,6 @@ function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroller>
   );
 }

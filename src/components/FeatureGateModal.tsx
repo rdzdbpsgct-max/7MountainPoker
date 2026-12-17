@@ -1,4 +1,5 @@
 import type { AppFeature, AppTier } from '../domain/entitlements';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -23,11 +24,13 @@ export function FeatureGateModal({
   onUpgrade,
 }: Props) {
   const { t } = useTranslation();
+  const dialogRef = useDialogA11y(onClose);
   const featureName = t(`paywall.feature.${feature}` as Parameters<typeof t>[0]);
 
   return (
     <div className="fixed inset-0 z-50 bg-black/45 dark:bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="paywall-title"

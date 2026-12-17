@@ -15,7 +15,7 @@ async function setup(page: Page) {
       })),
     }));
     localStorage.setItem('poker-timer-history', JSON.stringify(history));
-    localStorage.setItem('poker-timer-series', JSON.stringify([{ id: 'cup', name: 'Cup',
+    localStorage.setItem('poker-timer-series', JSON.stringify([{ id: 'cup', name: 'Cup', createdAt: '2026-01-03T11:00:00Z',
       pointSystem: { entries: [] }, tournamentIds: ['r1', 'r4'] }]));
   });
   await goToSetup(page);
@@ -95,4 +95,24 @@ test('older backup needs consent and preserves matching series links after reloa
   expect(current.stores.series).toMatchObject([{ name: 'Cup', tournamentIds: ['r1'] }]);
   expect(current.stores.history).toHaveLength(3);
   await expect(id('export-code')).toBeVisible();
+});
+
+test('series standings sort with the keyboard in a narrow dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await setup(page);
+  await page.getByTestId('header-more').click();
+  await page.getByTestId('header-menu-series').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Cup', { exact: true }).click();
+  const wins = dialog.getByRole('columnheader', { name: /Siege/ });
+  await expect(wins).toBeVisible();
+  const toggle = wins.getByRole('button');
+  await expect(toggle).toBeVisible();
+  await toggle.press('Enter');
+  await expect(wins).toHaveAttribute('aria-sort', 'descending');
+  await toggle.press('Space');
+  await expect(wins).toHaveAttribute('aria-sort', 'ascending');
+  const box = await toggle.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
 });

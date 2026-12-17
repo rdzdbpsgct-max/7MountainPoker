@@ -618,6 +618,8 @@ const de = {
 
   // --- Logic / Validation ---
   'logic.defaultBreakLabel': 'Pause',
+  'mobile.table': 'Tabelle seitlich verschieben',
+  'mobile.news': 'Bei wenig Platz kannst du im Dialog bis zur letzten Aktion scrollen. Namen und Beträge bleiben beim Drehen im Fokus. Breite Tabellen lassen sich mit den Pfeiltasten verschieben.',
   'stability.news': "Die App speichert Zeitkorrekturen auch bei pausierter Uhr. Bei Schreibfehlern im Ersatzspeicher stellt sie die bisherigen Daten nach Möglichkeit wieder her.",
   'quality.news': "Statistiken trennen Währungen und berücksichtigen alle Einstiege. Die Wiederherstellung prüft Zahlungen, Sitzplätze und Serienverknüpfungen.",
   'quality.currency': "Währung der Auswertung",
@@ -2702,6 +2704,8 @@ const en: Record<TranslationKey, string> = {
 
   // --- Logic / Validation ---
   'logic.defaultBreakLabel': 'Break',
+  'mobile.table': 'Scroll table horizontally',
+  'mobile.news': 'Scroll inside a short dialog to reach the last action. Names and amounts keep focus when you rotate the screen. Use the arrow keys to scroll wide tables.',
   'stability.news': "Time adjustments are saved while paused. If a write to fallback storage fails, the app attempts to restore the previous data.",
   'quality.news': "Statistics separate currencies and include every entry. Restoring a backup checks payments, seats and series links.",
   'quality.currency': "Currency for statistics",

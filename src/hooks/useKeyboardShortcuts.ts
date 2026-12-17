@@ -54,7 +54,7 @@ export function useKeyboardShortcuts({
 }: KeyboardShortcutHandlers) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (mode !== 'game') return;
+      if (mode !== 'game' || e.defaultPrevented || e.isComposing || isModalOpen()) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
       if (e.target instanceof HTMLElement && e.target.isContentEditable) return;
       // Allow Ctrl/Cmd+Z (undo) and Ctrl/Cmd+Shift+Z (redo)
@@ -72,7 +72,6 @@ export function useKeyboardShortcuts({
       }
 
       if (!enabled || e.shiftKey || e.repeat) return;
-      if (isModalOpen()) return;
       // Space/Enter on a focused button must activate that button, not the timer.
       if (isInteractiveTarget(e.target)) return;
 

@@ -73,15 +73,15 @@ export function CallTheClock({ durationSeconds, soundEnabled, voiceEnabled, onCl
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in"
+      className="dialog-layer fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={t('callTheClock.title')}
     >
       <div
-        ref={dialogRef}
-        className="relative w-full max-w-md mx-4 p-8 rounded-2xl bg-gray-900 border border-gray-700/40 shadow-2xl animate-scale-in text-center"
+        className="dialog-card relative w-full max-w-md mx-4 p-8 rounded-2xl bg-gray-900 border border-gray-700/40 shadow-2xl animate-scale-in text-center"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Title */}

@@ -1,4 +1,5 @@
-import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
+import { useMemo, useCallback, useState, useEffect } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import type { TournamentConfig, Table, TableMove, TableMoveReason } from '../domain/types';
 import { balanceTables, getActivePlayersPerTable, getTablePlayerIds } from '../domain/logic';
 import { trackFeatureUsed } from '../domain/monetizationTelemetry';
@@ -54,20 +55,7 @@ export function MultiTablePanel({ config, recentMoves, onUpdateTables, onTableMo
 
   // Balance preview modal state
   const [balancePreview, setBalancePreview] = useState<BalancePreview | null>(null);
-  const modalRef = useRef<HTMLDivElement>(null);
-
-  // Escape to close + auto-focus
-  useEffect(() => {
-    if (!balancePreview) return;
-    modalRef.current?.focus();
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setBalancePreview(null);
-      }
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [balancePreview]);
+  const modalRef = useDialogA11y(() => setBalancePreview(null), { open: !!balancePreview });
 
   const handleBalance = useCallback(() => {
     const result = balanceTables(tables, config.players);

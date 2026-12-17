@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.16.2 · User guide
+# 7Mountain Poker 7.17.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -41,6 +41,10 @@ Tap “Quick Start” to the right of a preset, choose the player count and tap 
 ### Setup Overview
 
 Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats and the opening cash box before starting.
+
+### Entering data on phones and laptops
+
+You can rotate your device while editing a name or amount. If space is tight, scroll inside the dialog to reach its actions. Use Tab and Shift+Tab to move between controls. Press Esc to close the dialog. Confirmed payments stay recorded.
 
 ### Start Tournament
 
@@ -118,7 +122,7 @@ An example with twelve game days, two dropped results and two finalists.
 
 ### 1. Set up the season
 
-Create a league and a season. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.
+Create a league and a season. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.
 
 ### 2. Start the next game day
 
@@ -642,7 +646,11 @@ In setup under "Start → Audio & announcements" (and in game under ⚙️) ther
 
 ### Can I turn off the keyboard shortcuts?
 
-Yes: game → ⚙️ settings → "Keyboard shortcuts active". Independently of that, shortcuts do not react while a dialog is open or an input or button has focus — Space then activates the button, not the timer. ⌘Z / Ctrl+Z (undo) always works.
+Yes. Turn off “Single-key shortcuts enabled” in game settings. Game shortcuts stay inactive while you type or have a dialog open. Outside these controls you can still undo player actions with Ctrl+Z or ⌘Z.
+
+### How do I reach the last columns of a wide table?
+
+Swipe left inside the table. With a keyboard, use Tab to focus the scrollable area, then press the left or right arrow key. When an input has focus, the arrow keys still work inside that input.
 
 ### How do I share a template or result with another device?
 

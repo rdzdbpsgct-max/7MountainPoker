@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { CareerProfile } from './CareerProfile';
 import { StatsCurrency } from './StatsCurrency';
 import { RecordBook } from './RecordBook';
@@ -312,7 +313,7 @@ export function StatsDashboard({ onClose }: Props) {
 
               {/* Table tab */}
               {activeTab === 'table' && (
-                <div className="overflow-x-auto">
+                <TableScroller>
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700/40">
@@ -367,7 +368,7 @@ export function StatsDashboard({ onClose }: Props) {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableScroller>
               )}
 
               {/* Trends tab */}

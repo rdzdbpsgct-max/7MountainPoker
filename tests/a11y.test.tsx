@@ -3,8 +3,9 @@
  *
  * Uses axe-core to validate WCAG 2.1 compliance on key components.
  */
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
+import { BottomSheet } from '../src/components/BottomSheet';
 import { LanguageProvider } from '../src/i18n';
 
 // Helper to wrap components that need i18n context
@@ -256,5 +257,50 @@ describe('a11y: AppHeader', () => {
     );
     const results = await axe(container);
     expect(results).toHaveNoViolations();
+  });
+});
+
+
+describe('dialog navigation', () => {
+  it('keeps content reachable if a busy dialog declines a swipe to close', () => {
+    const close = vi.fn();
+    render(<BottomSheet onClose={close} ariaLabelledBy="saving">
+      <h2 id="saving">Saving</h2><button>Keep open</button>
+    </BottomSheet>);
+    const panel = screen.getByRole('dialog').parentElement!;
+    const handle = panel.firstElementChild!;
+    Object.defineProperty(handle, 'setPointerCapture', { value: () => {} });
+    fireEvent.pointerDown(handle, { clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientY: 150, pointerId: 1 });
+    fireEvent.pointerCancel(handle, { pointerId: 1 });
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.pointerDown(handle, { clientY: 10, pointerId: 2 });
+    fireEvent.pointerMove(handle, { clientY: 150, pointerId: 2 });
+    fireEvent.pointerUp(handle, { pointerId: 2 });
+    expect(close).toHaveBeenCalledOnce();
+    expect(panel.style.transform).not.toContain('100%');
+  });
+
+  it('skips controls inside a collapsed branch and restores the opener', () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const sheet = render(
+      <BottomSheet onClose={() => {}} ariaLabelledBy="heading">
+        <h2 id="heading">Heading</h2>
+        <div style={{ display: 'none' }}><button>Hidden</button></div>
+        <button>First</button>
+        <button>Last</button>
+        <div style={{ visibility: 'hidden' }}><button>Disabled view</button></div>
+      </BottomSheet>,
+    );
+    expect(screen.getByText('First')).toHaveFocus();
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(screen.getByText('Last')).toHaveFocus();
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(screen.getByText('First')).toHaveFocus();
+    sheet.unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
   });
 });

@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { useState, useMemo } from 'react';
 import type { HeadToHeadMatrix as H2HMatrix, HeadToHeadEntry } from '../domain/types';
 import { useTranslation } from '../i18n';
@@ -73,7 +74,7 @@ export function HeadToHeadMatrix({ matrix }: Props) {
       </div>
 
       {/* Scrollable table */}
-      <div className="overflow-x-auto">
+      <TableScroller>
         <table className="text-xs border-collapse w-full" role="grid" aria-label={t('league.h2h.title')}>
           <thead>
             <tr>
@@ -129,7 +130,7 @@ export function HeadToHeadMatrix({ matrix }: Props) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroller>
 
       {/* Legend */}
       <div className="flex items-center justify-center gap-3 px-4 py-2 border-t border-gray-200 dark:border-gray-700/40 text-2xs text-gray-500 dark:text-gray-400">

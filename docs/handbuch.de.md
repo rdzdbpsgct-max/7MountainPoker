@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.16.2 · Handbuch
+# 7Mountain Poker 7.17.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -41,6 +41,10 @@ Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl 
 ### Setup-Übersicht
 
 Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze und die Beträge für die Kasse.
+
+### Eingaben auf dem Handy und am Laptop
+
+Du kannst das Gerät beim Bearbeiten eines Namens oder Betrags drehen. Bei wenig Höhe scrollst du im offenen Dialog bis zu den Aktionen. Mit Tab und Umschalt+Tab wechselst du zwischen Feldern und Schaltflächen. Drücke Esc, um den Dialog zu schließen. Bereits bestätigte Buchungen bleiben bestehen.
 
 ### Turnier starten
 
@@ -118,7 +122,7 @@ Ein Beispiel mit zwölf Spieltagen, zwei Streichergebnissen und zwei Finalplätz
 
 ### 1. Die Saison festlegen
 
-Lege eine Liga und eine Saison an. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.
+Lege eine Liga und eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.
 
 ### 2. Den nächsten Spieltag starten
 
@@ -642,7 +646,11 @@ Im Setup unter „Start → Audio & Ansagen" (und im Spiel unter ⚙️) gibt es
 
 ### Kann ich die Tastenkürzel abschalten?
 
-Ja: Spiel → ⚙️ Einstellungen → „Tastenkürzel aktiv". Unabhängig davon reagieren die Kürzel nicht, solange ein Dialog offen ist oder ein Eingabefeld bzw. Button den Fokus hat — die Leertaste löst dann den Button aus, nicht den Timer. ⌘Z / Strg+Z (Rückgängig) funktioniert immer.
+Ja. Schalte im Spiel unter Einstellungen „Einzeltasten-Kürzel aktiv“ aus. Während du tippst oder ein Dialog offen ist, bleiben die Spielkürzel gesperrt. Außerhalb der Eingabe kannst du mit Strg+Z oder ⌘Z weiter Spieleraktionen rückgängig machen.
+
+### Wie sehe ich die letzten Spalten einer breiten Tabelle?
+
+Wische in der Tabelle nach links. Mit der Tastatur wählst du den Tabellenbereich mit Tab aus und bewegst ihn mit den Pfeiltasten nach links oder rechts. In einem Eingabefeld bleiben die Pfeiltasten für die Eingabe verfügbar.
 
 ### Wie teile ich eine Vorlage oder ein Ergebnis mit einem anderen Gerät?
 

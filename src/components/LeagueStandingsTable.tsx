@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { League, ExtendedLeagueStanding, GameDay, RankingAlgorithm } from '../domain/types';
@@ -180,7 +181,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
       role="columnheader button"
       aria-sort={sortKey === k ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
       aria-label={`${label} — ${sortKey === k && sortDir === 'asc' ? t('accessibility.sortDescending') : t('accessibility.sortAscending')}`}
-      className={`group px-2 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-700 dark:hover:text-gray-200 select-none focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] rounded ${className ?? ''}`}
+      className={`group h-11 min-w-11 px-2 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-700 dark:hover:text-gray-200 select-none focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] rounded ${className ?? ''}`}
     >
       {label}
       {sortKey === k ? (
@@ -202,9 +203,9 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
     <div className="space-y-3">
       <div className="bg-white/80 dark:bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700/40 shadow-lg shadow-gray-300/30 dark:shadow-black/20 overflow-hidden">
         {/* Export buttons */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700/40">
+        <div className="flex flex-wrap gap-2 items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700/40">
           <h3 className="font-semibold text-gray-900 dark:text-white">{t('league.tabs.standings')}</h3>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onAddCorrection && (
               <button
                 onClick={onAddCorrection}
@@ -292,6 +293,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
                   <span className="text-gray-500 dark:text-gray-400">{e.place}.</span>
                   <input
                     type="number"
+                    aria-label={t('league.place', { n: e.place })}
                     value={e.points}
                     onChange={(ev) => onUpdatePointSystem(league.id, e.place, parseInt(ev.target.value, 10) || 0)}
                     className="w-12 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1.5 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
@@ -310,12 +312,12 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
             {t('league.standings.noData')}
           </div>
         ) : (
-          <div className="overflow-x-auto relative" style={{ maskImage: 'linear-gradient(to right, black calc(100% - 24px), transparent)', WebkitMaskImage: 'linear-gradient(to right, black calc(100% - 24px), transparent)' }}>
-            <table className="w-full text-sm">
+          <TableScroller className="relative">
+            <table className="w-full text-sm whitespace-nowrap">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-700/40">
                   {renderSortHeader('rank', '#', 'w-10 sticky left-0 z-10 bg-white dark:bg-gray-800/90')}
-                  {renderSortHeader('name', t('league.standings.name'), 'sticky left-10 z-10 bg-white dark:bg-gray-800/90')}
+                  {renderSortHeader('name', t('league.standings.name'), 'sm:sticky sm:left-10 z-10 bg-white dark:bg-gray-800/90')}
                   {rankingAlgorithm === 'points' && renderSortHeader('points', t('league.standings.points'))}
                   {rankingAlgorithm === 'elo' && renderSortHeader('eloRating', t('league.ranking.eloColumn'))}
                   {rankingAlgorithm === 'weightedPoints' && renderSortHeader('weightedPoints', t('league.ranking.weightedColumn'))}
@@ -344,10 +346,10 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
                       <td className="px-2 py-2 font-medium text-gray-500 dark:text-gray-400 sticky left-0 z-10 bg-inherit">
                         {medal(s.rank)}
                       </td>
-                      <td className="px-2 py-2 font-medium text-gray-900 dark:text-white sticky left-10 z-10 bg-inherit">
+                      <td className="px-2 py-2 font-medium text-gray-900 dark:text-white sm:sticky sm:left-10 z-10 bg-inherit">
                         <button
                           onClick={() => setSelectedPlayer(s.name)}
-                          className="min-h-11 hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left"
+                          className="min-h-11 whitespace-normal wrap-anywhere max-w-36 hover:underline hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left"
                           title={t('league.playerDetail.viewDetails')}
                         >
                           {s.name}
@@ -416,7 +418,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroller>
         )}
       </div>
       {/* Player Detail Modal */}

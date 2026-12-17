@@ -157,8 +157,8 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
 
       {/* Global duration controls */}
       <div className="space-y-2">
-        <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-lg">
-          <label className="text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">{t('config.allLevels')}</label>
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/40 rounded-lg">
+          <label className="text-gray-500 dark:text-gray-400 text-xs w-full sm:w-auto">{t('config.allLevels')}</label>
           <NumberStepper
             label={t('config.allLevels').replace(/:$/, '')}
             value={globalMinutes}
@@ -175,8 +175,8 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             {t('config.apply')}
           </button>
         </div>
-        <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg">
-          <label className="text-amber-600 dark:text-amber-400/70 text-xs whitespace-nowrap">{t('config.allBreaks')}</label>
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg">
+          <label className="text-amber-600 dark:text-amber-400/70 text-xs w-full sm:w-auto">{t('config.allBreaks')}</label>
           <NumberStepper
             label={t('config.allBreaks').replace(/:$/, '')}
             value={globalBreakMinutes}
@@ -218,7 +218,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             >
               {/* Drag grip handle */}
               <span
-                className="cursor-grab active:cursor-grabbing touch-none text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 select-none px-1 flex items-center"
+                className="min-h-11 min-w-11 justify-center cursor-grab active:cursor-grabbing touch-none text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 select-none px-1 flex items-center"
                 onPointerDown={(e) => handleDragStart(e, i)}
                 onPointerMove={handleDragMove}
                 onPointerUp={handleDragEnd}
@@ -250,7 +250,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             </span>
 
             {/* Duration */}
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <label className="text-gray-500 dark:text-gray-400 text-xs">{t('config.min')}:</label>
               <NumberStepper
                 label={`${t('config.min')} (${i + 1})`}
@@ -268,7 +268,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             {/* Blinds (only for level type) */}
             {level.type === 'level' && (
               <>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   <label className="text-gray-500 dark:text-gray-400 text-xs">SB:</label>
                   <NumberStepper
                     label={`SB (${i + 1})`}
@@ -279,7 +279,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                     inputClassName="w-20"
                   />
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   <label className="text-gray-500 dark:text-gray-400 text-xs">BB:</label>
                   <NumberStepper
                     label={`BB (${i + 1})`}
@@ -291,7 +291,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                   />
                 </div>
                 {anteEnabled && (
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
                     <label className="text-gray-500 dark:text-gray-400 text-xs">{t('timer.ante')}:</label>
                     <NumberStepper
                       label={`${t('timer.ante')} (${i + 1})`}
@@ -308,7 +308,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
 
             {/* Break label */}
             {level.type === 'break' && (
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 <label className="text-gray-500 dark:text-gray-400 text-xs">{t('config.label')}</label>
                 <input
                   type="text"
@@ -320,7 +320,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
             )}
 
             {/* Actions */}
-            <div className="flex items-center gap-1 ml-auto">
+            <div className="flex flex-wrap items-center gap-1 ml-auto">
               <button
                 onClick={() => moveLevel(i, -1)}
                 disabled={i === 0}

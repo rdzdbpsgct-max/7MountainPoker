@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { useState, useMemo, useCallback } from 'react';
 import { useTranslation } from '../i18n';
 import type { Language } from '../i18n/translations';
@@ -251,7 +252,7 @@ function FaqAccordion({
 
 function ShortcutsTable({ language, t }: { language: Language; t: TFn }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700/40">
+    <TableScroller className="rounded-xl border border-gray-200 dark:border-gray-700/40">
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-gray-100/80 dark:bg-gray-800/60">
@@ -278,7 +279,7 @@ function ShortcutsTable({ language, t }: { language: Language; t: TFn }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroller>
   );
 }
 

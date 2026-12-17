@@ -66,6 +66,8 @@ describe('keyboard shortcut guards', () => {
     dialog.setAttribute('aria-modal', 'true');
     document.body.appendChild(dialog);
     fireEvent.keyDown(window, { code: 'KeyN' });
+    fireEvent.keyDown(window, { code: 'KeyZ', ctrlKey: true });
+    expect(h.onUndo).not.toHaveBeenCalled();
     expect(h.onNextLevel).not.toHaveBeenCalled();
   });
 

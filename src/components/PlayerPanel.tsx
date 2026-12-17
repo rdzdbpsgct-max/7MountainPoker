@@ -89,6 +89,11 @@ export const PlayerPanel = memo(function PlayerPanel({
   const [showSidePot, setShowSidePot] = useState(false);
   const [showDealMaker, setShowDealMaker] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
+  const moreActionsRef = useRef<HTMLButtonElement>(null);
+  const closeMoreActions = () => {
+    moreActionsRef.current?.focus({ preventScroll: true });
+    setShowMoreActions(false);
+  };
   const [showPayments, setShowPayments] = useState(false);
   const paymentConfig = { buyIn, rebuy: rebuyConfig, addOn: addOnConfig, bounty: bountyConfig };
   const paymentSummary = onTogglePaid ? computePaymentSummary(players, paymentConfig) : null;
@@ -364,6 +369,7 @@ export const PlayerPanel = memo(function PlayerPanel({
             {/* More actions popover */}
             <div className="relative">
               <button
+                ref={moreActionsRef}
                 onClick={() => setShowMoreActions(prev => !prev)}
                 className="min-w-11 min-h-11 px-2 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 transition-colors border border-gray-200 dark:border-gray-700/40"
                 title={t('controls.moreActions')}
@@ -382,7 +388,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                       } else {
                         setShowSidePot(true);
                       }
-                      setShowMoreActions(false);
+                      closeMoreActions();
                     }}
                     className="w-full min-h-11 text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
                   >
@@ -390,7 +396,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   </button>
                   {onAcceptDeal && allActivePlayers.length >= 2 && allActivePlayers.length <= 6 && (
                     <button
-                      onClick={() => { setShowDealMaker(true); setShowMoreActions(false); }}
+                      onClick={() => { closeMoreActions(); setShowDealMaker(true); }}
                       className="w-full min-h-11 text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
                     >
                       {t('deal.button')}
@@ -398,7 +404,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   )}
                   {onShowPayoutOverlay && (
                     <button
-                      onClick={() => { onShowPayoutOverlay(); setShowMoreActions(false); }}
+                      onClick={() => { closeMoreActions(); onShowPayoutOverlay(); }}
                       className="w-full min-h-11 text-left px-3 py-1.5 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
                     >
                       {t('payout.overlay.title')}

@@ -1,3 +1,4 @@
+import { TableScroller } from './TableScroller';
 import { createPortal } from 'react-dom';
 import type { ExtendedLeagueStanding } from '../domain/types';
 import { useTranslation } from '../i18n';
@@ -39,7 +40,7 @@ export function LeagueLiveTable({ onClose, leagueName, standings, isLive }: Prop
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
               🏆 {t('leagueLive.title')}
               {isLive && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-red-600 text-white">
+                <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-red-600 text-white">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
                   {t('leagueLive.liveBadge')}
                 </span>
@@ -61,8 +62,8 @@ export function LeagueLiveTable({ onClose, leagueName, standings, isLive }: Prop
             <p className="text-xs text-gray-500 dark:text-gray-400">{t('leagueLive.hint')}</p>
           )}
 
-          <div className="rounded-xl border border-gray-200 dark:border-gray-700/40 overflow-hidden">
-            <table className="w-full text-sm">
+          <TableScroller className="rounded-xl border border-gray-200 dark:border-gray-700/40">
+            <table className="w-full min-w-96 text-sm">
               <thead>
                 <tr className="bg-gray-50 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 text-xs">
                   <th className="px-3 py-2 text-left w-10">#</th>
@@ -113,7 +114,7 @@ export function LeagueLiveTable({ onClose, leagueName, standings, isLive }: Prop
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroller>
         </div>
       </div>
     </div>

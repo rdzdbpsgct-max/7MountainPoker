@@ -29,7 +29,12 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
   const [seasons, setSeasons] = useState<Season[]>(() => league.seasons ?? []);
   const [activeSeasonId, setActiveSeasonId] = useState<string | undefined>(league.activeSeasonId);
   const [newSeasonName, setNewSeasonName] = useState('');
-  const [isAddingSeason, setIsAddingSeason] = useState(false);
+  const [seasonEditor, setSeasonEditor] = useState<'idle' | 'editing' | 'closed'>('idle');
+
+  const closeSeasonEditor = useCallback(() => {
+    setNewSeasonName('');
+    setSeasonEditor('closed');
+  }, []);
 
   // Point system
   const [pointEntries, setPointEntries] = useState(
@@ -95,9 +100,8 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
     const season = createSeason(name);
     setSeasons((prev) => [...prev, season]);
     if (!activeSeasonId) setActiveSeasonId(season.id);
-    setNewSeasonName('');
-    setIsAddingSeason(false);
-  }, [newSeasonName, activeSeasonId]);
+    closeSeasonEditor();
+  }, [newSeasonName, activeSeasonId, closeSeasonEditor]);
 
   const handleCloseSeason = useCallback((id: string) => {
     setSeasons((prev) =>
@@ -162,7 +166,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.standings.pointSystem')}</h3>
             {/* Presets */}
             <div className="flex gap-1.5 mb-3 flex-wrap">
-              <span className="text-xs text-gray-500 dark:text-gray-400 self-center mr-0.5">{t('league.creation.presets')}:</span>
+              <span className="basis-full min-[440px]:basis-auto text-xs text-gray-500 dark:text-gray-400 self-center mr-0.5">{t('league.creation.presets')}:</span>
               {POINT_PRESETS.map((p) => {
                 const label = p.key === 'simple' ? t('league.preset.simple') : p.key === 'top10' ? t('league.preset.top10') : t('league.preset.standard');
                 return (
@@ -178,8 +182,8 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
             </div>
             <div className="space-y-1.5">
               {pointEntries.map((e) => (
-                <div key={e.place} className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500 dark:text-gray-400 w-16 shrink-0">
+                <div key={e.place} className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1 min-[400px]:flex">
+                  <span className="text-sm text-gray-500 dark:text-gray-400 min-[400px]:w-16 shrink-0">
                     {t('league.place', { n: e.place })}
                   </span>
                   <NumberStepper
@@ -189,7 +193,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
                     min={0}
                     step={1}
                   />
-                  <span className="text-gray-500 dark:text-gray-400 text-xs">{t('league.settings.pointsAbbr')}</span>
+                  <span className="row-start-1 col-start-2 text-center text-gray-500 dark:text-gray-400 text-xs">{t('league.settings.pointsAbbr')}</span>
                   <button
                     onClick={() => handleRemovePlace(e.place)}
                     className="ml-1 text-red-400 hover:text-red-600 dark:hover:text-red-300 text-sm px-1.5 py-0.5 rounded transition-colors"
@@ -211,12 +215,12 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
           {/* Ranking Algorithm */}
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.ranking.title')}</h3>
-            <div className="flex gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl p-1">
+            <div className="flex flex-wrap gap-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl p-1">
               {RANKING_ALGORITHMS.map((algo) => (
                 <button
                   key={algo}
                   onClick={() => setRankingAlgorithm(algo)}
-                  className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                  className={`grow px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                     rankingAlgorithm === algo
                       ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
                       : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -257,8 +261,8 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
           {/* Drop results: best N count */}
           <div data-testid="league-best-results">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.ranking.bestResults')}</h3>
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 pr-4">{t('league.ranking.bestResultsHint')}</p>
+            <div className="flex flex-wrap gap-2 items-center justify-between">
+              <p className="text-xs text-gray-500 dark:text-gray-400 grow basis-36">{t('league.ranking.bestResultsHint')}</p>
               <NumberStepper value={countBestResults} onChange={setCountBestResults} min={0} max={52} step={1} label={t('league.ranking.bestResults')} />
             </div>
           </div>
@@ -266,8 +270,8 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
           {/* Qualification spots */}
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.ranking.qualification')}</h3>
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 pr-4">{t('league.ranking.qualificationHint')}</p>
+            <div className="flex flex-wrap gap-2 items-center justify-between">
+              <p className="text-xs text-gray-500 dark:text-gray-400 grow basis-36">{t('league.ranking.qualificationHint')}</p>
               <NumberStepper value={qualificationSpots} onChange={setQualificationSpots} min={0} max={50} step={1} label={t('league.ranking.qualification')} />
             </div>
           </div>
@@ -275,8 +279,8 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
           {/* Minimum Participation */}
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-2">{t('league.ranking.minParticipation')}</h3>
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-gray-500 dark:text-gray-400 flex-1 pr-4">{t('league.ranking.minParticipationHint')}</p>
+            <div className="flex flex-wrap gap-2 items-center justify-between">
+              <p className="text-xs text-gray-500 dark:text-gray-400 grow basis-36">{t('league.ranking.minParticipationHint')}</p>
               <NumberStepper label={t('league.ranking.minParticipation')} value={minParticipation} onChange={setMinParticipation} min={0} max={20} step={1} />
             </div>
           </div>
@@ -338,20 +342,22 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
             {seasons.length > 0 ? (
               <div className="space-y-1">
                 {seasons.map((s) => (
-                  <div key={s.id} className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/40 rounded-lg px-3 py-1.5">
-                    <input
-                      type="radio"
-                      name="activeSeason"
-                      checked={activeSeasonId === s.id}
-                      onChange={() => setActiveSeasonId(s.id)}
-                      style={{ accentColor: 'var(--accent-600)' }}
-                    />
-                    <span className="flex-1 text-sm text-gray-900 dark:text-white">
-                      {s.name}
-                      <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                        {s.startDate}{s.endDate ? ` — ${s.endDate}` : ''}
+                  <div key={s.id} className="flex flex-wrap items-center gap-2 bg-gray-50 dark:bg-gray-800/40 rounded-lg px-3 py-1.5">
+                    <label className="flex min-h-11 min-w-11 grow basis-36 items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="activeSeason"
+                        checked={activeSeasonId === s.id}
+                        onChange={() => setActiveSeasonId(s.id)}
+                        style={{ accentColor: 'var(--accent-600)' }}
+                      />
+                      <span className="min-w-0 text-sm text-gray-900 dark:text-white">
+                        <span className="block wrap-anywhere">{s.name}</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {s.startDate}{s.endDate ? ` — ${s.endDate}` : ''}
+                        </span>
                       </span>
-                    </span>
+                    </label>
                     {activeSeasonId === s.id && (
                       <span className="text-2xs px-1.5 py-0.5 rounded-full text-white font-medium" style={{ backgroundColor: 'var(--accent-700)' }}>
                         {t('league.settings.active')}
@@ -378,23 +384,34 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('league.settings.noSeasons')}</p>
             )}
 
-            {isAddingSeason ? (
-              <div className="flex items-center gap-2 mt-2">
+            {seasonEditor === 'editing' ? (
+              <div className="flex flex-wrap items-center gap-2 mt-2" onKeyDown={e => {
+                if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  closeSeasonEditor();
+                }
+              }}>
                 <input
                   type="text"
                   value={newSeasonName}
                   onChange={(e) => setNewSeasonName(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') handleCreateSeason(); if (e.key === 'Escape') setIsAddingSeason(false); }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      handleCreateSeason();
+                    }
+                  }}
                   placeholder={t('league.settings.seasonNamePlaceholder')}
-                  className="flex-1 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
+                  className="flex-1 min-w-0 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:outline-none"
                   autoFocus
                 />
                 <button onClick={handleCreateSeason} className="text-sm px-2 py-1" style={{ color: 'var(--accent-text)' }} aria-label={t('accessibility.confirm')}>✓</button>
-                <button onClick={() => setIsAddingSeason(false)} className="text-sm text-gray-500 dark:text-gray-400 px-2 py-1" aria-label={t('accessibility.cancel')}>✕</button>
+                <button onClick={closeSeasonEditor} className="text-sm text-gray-500 dark:text-gray-400 px-2 py-1" aria-label={t('accessibility.cancel')}>✕</button>
               </div>
             ) : (
               <button
-                onClick={() => setIsAddingSeason(true)}
+                autoFocus={seasonEditor === 'closed'}
+                onClick={() => setSeasonEditor('editing')}
                 className="mt-2 text-xs px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
               >
                 + {t('league.settings.addSeason')}
@@ -404,7 +421,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700/40">
+        <div className="flex flex-wrap items-center justify-end gap-3 px-5 py-4 border-t border-gray-200 dark:border-gray-700/40">
           <button onClick={onClose} className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 text-sm transition-colors">
             {t('league.view.cancel')}
           </button>
