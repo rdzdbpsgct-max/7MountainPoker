@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Player, PayoutConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { moneyDigits, computeEvenChop, computeChipChop, computeIcmChop } from '../domain/logic';
+import { cents, fromCents, dealBudget, moneyDigits, computeEvenChop, computeChipChop, computeIcmChop } from '../domain/logic';
 import type { DealShare } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -19,7 +19,7 @@ interface Props {
   onAcceptDeal: (payouts: Map<string, number>, method: string) => void;
 }
 
-export function DealMaker({ onClose, players, payout, prizePool, currency, onAcceptDeal }: Props) {
+export function DealMaker({ onClose, players, payout, prizePool: pool, currency, onAcceptDeal }: Props) {
   const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
@@ -33,14 +33,10 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
   const [manualAmounts, setManualAmounts] = useState<number[] | null>(null);
   const [icmAmounts, setIcmAmounts] = useState<number[] | null>(null);
 
-  // Compute payout amounts from config
-  const payoutAmounts = useMemo(() => {
-    if (payout.entries.length === 0) return [];
-    if (payout.mode === 'percent') {
-      return payout.entries.map((e) => Math.round((e.value / 100) * prizePool));
-    }
-    return payout.entries.map((e) => e.value);
-  }, [payout, prizePool]);
+  const { payouts: payoutAmounts, remaining: prizePool, reserved } = useMemo(
+    () => dealBudget(payout, pool, activePlayers.length),
+    [payout, pool, activePlayers.length],
+  );
 
   const stacks = useMemo(() => activePlayers.map((p) => p.chips ?? 0), [activePlayers]);
   const hasStacks = stacks.some((s) => s > 0);
@@ -98,9 +94,9 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
     });
   }, [computedAmounts, activePlayers]);
 
-  const total = amounts.reduce((a, b) => a + b, 0);
-  const totalRounded = Math.round(total * 100) / 100;
-  const isValid = Math.abs(totalRounded - prizePool) < 1; // Allow €1 rounding tolerance
+  const total = amounts.reduce((sum, amount) => sum + cents(amount), 0);
+  const totalRounded = fromCents(total);
+  const isValid = amounts.length === activePlayers.length && activePlayers.length >= 2 && total === cents(prizePool);
 
   const handleConfirm = useCallback(() => {
     if (!isValid) return;
@@ -132,8 +128,8 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
           <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">{t('deal.title')}</h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            aria-label={t('deal.title')}
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-label={t('common.close')}
           >
             ✕
           </button>
@@ -151,7 +147,7 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
               <button
                 key={tab.key}
                 onClick={() => handleMethodChange(tab.key)}
-                className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex-1 min-h-11 px-1 py-2 rounded-lg text-sm font-medium transition-colors ${
                   method === tab.key
                     ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
@@ -163,12 +159,16 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
           </div>
 
           {/* Prize pool info */}
-          <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/60 text-sm">
+          <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/60 text-sm">
             <span className="text-gray-500 dark:text-gray-400">{t('deal.remaining')}:</span>
             <span className="font-semibold text-gray-900 dark:text-gray-100">
-              {sym}{prizePool.toLocaleString(language)}
+              {prizePool.toLocaleString(language, moneyDigits)} {sym}
             </span>
           </div>
+
+          {reserved > 0 && <p className="text-sm text-gray-700 dark:text-gray-300">
+            {t('deal.reserved', { amount: reserved.toLocaleString(language, moneyDigits) + ' ' + sym })}
+          </p>}
 
           {/* Player amounts */}
           {computing ? (
@@ -182,20 +182,21 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
               </p>
               <div className="space-y-1.5">
                 {activePlayers.map((player, i) => (
-                  <div key={player.id} className="flex items-center gap-3">
-                    <span className="w-28 truncate text-sm text-gray-700 dark:text-gray-300">
+                  <div key={player.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="w-full sm:w-28 break-words text-sm text-gray-700 dark:text-gray-300">
                       {player.name}
                     </span>
-                    <div className="flex-1">
+                    <div className="min-w-0">
                       <NumberStepper
                         label={player.name}
                         value={amounts[i]!}
                         onChange={(v) => handleAmountChange(i, v)}
                         min={0}
-                        step={1}
+                        step={0.01}
+                        inputClassName="w-24"
                       />
                     </div>
-                    <span className="w-16 text-right text-sm font-mono text-gray-500 dark:text-gray-400">
+                    <span className="text-right text-sm font-mono text-gray-500 dark:text-gray-400">
                       {sym}{amounts[i]!.toLocaleString(language, moneyDigits)}
                     </span>
                   </div>
@@ -209,7 +210,7 @@ export function DealMaker({ onClose, players, payout, prizePool, currency, onAcc
                   : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 text-red-700 dark:text-red-300'
               }`}>
                 <span>{t('deal.total')}</span>
-                <span>{sym}{totalRounded.toLocaleString(language)}</span>
+                <span>{totalRounded.toLocaleString(language, moneyDigits)} {sym}</span>
               </div>
               {!isValid && (
                 <p className="text-xs text-red-600 dark:text-red-400">

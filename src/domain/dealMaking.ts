@@ -7,10 +7,37 @@
 // ---------------------------------------------------------------------------
 
 import { computeIcmEquity } from './icm';
+import { cents, fromCents } from './settlement';
+import { computePayouts } from './tournament';
+import type { PayoutConfig } from './types';
 
 export interface DealShare {
   playerIndex: number;
   amount: number;
+}
+
+// The lower paid places have already earned their awards. Only the
+// remaining prizes can be renegotiated, including for fixed payout plans.
+export function dealBudget(payout: PayoutConfig, pool: number, active: number) {
+  const prizes = computePayouts(payout, pool);
+  const payouts = Array.from({ length: active }, (_, i) => prizes.find(p => p.place === i + 1)?.amount ?? 0);
+  const reserved = prizes.filter(p => p.place > active).reduce((sum, p) => sum + cents(p.amount), 0);
+  return { payouts, reserved: fromCents(reserved), remaining: fromCents(payouts.reduce((sum, n) => sum + cents(n), 0)) };
+}
+
+// Round cumulative entitlements. Their differences always add up to
+// the pot, even when it contains fewer cents than there are players.
+function divide(weights: number[], pool: number): DealShare[] {
+  const total = weights.reduce((sum, n) => sum + n, 0);
+  let cumulative = 0;
+  let allocated = 0;
+  return weights.map((weight, playerIndex) => {
+    cumulative += weight;
+    const through = total > 0 ? Math.round((cumulative / total) * cents(pool)) : 0;
+    const amount = fromCents(through - allocated);
+    allocated = through;
+    return { playerIndex, amount };
+  });
 }
 
 /**
@@ -18,23 +45,14 @@ export interface DealShare {
  */
 export function computeEvenChop(playerCount: number, prizePool: number): DealShare[] {
   if (playerCount <= 0) return [];
-  const share = Math.round((prizePool / playerCount) * 100) / 100;
-  return Array.from({ length: playerCount }, (_, i) => ({
-    playerIndex: i,
-    amount: share,
-  }));
+  return divide(Array.from({ length: playerCount }, () => 1), prizePool);
 }
 
 /**
  * Chip Chop — split proportionally to chip stacks.
  */
 export function computeChipChop(stacks: number[], prizePool: number): DealShare[] {
-  const totalChips = stacks.reduce((a, b) => a + b, 0);
-  if (totalChips <= 0) return stacks.map((_, i) => ({ playerIndex: i, amount: 0 }));
-  return stacks.map((stack, i) => ({
-    playerIndex: i,
-    amount: Math.round((stack / totalChips) * prizePool * 100) / 100,
-  }));
+  return divide(stacks.map(n => Math.max(0, n)), prizePool);
 }
 
 /**
@@ -46,8 +64,5 @@ export async function computeIcmChop(
   payouts: number[],
 ): Promise<DealShare[]> {
   const equities = await computeIcmEquity(stacks, payouts);
-  return equities.map((equity, i) => ({
-    playerIndex: i,
-    amount: Math.round(equity * 100) / 100,
-  }));
+  return divide(equities, fromCents(payouts.reduce((sum, n) => sum + cents(n), 0)));
 }

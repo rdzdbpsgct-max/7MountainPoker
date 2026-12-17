@@ -83,3 +83,20 @@ describe('Table safety', () => {
     expect(seated(result.tables)).toEqual(roster(players));
   });
 });
+
+it('keeps existing final seats without redraw and reports the previous table name on a redraw', () => {
+  const players = defaultPlayers(2);
+  const a = createTable('North', 4);
+  const b = createTable('South', 4);
+  a.seats[1]!.playerId = players[0]!.id;
+  a.seats[2]!.locked = true;
+  b.seats[0]!.playerId = players[1]!.id;
+  const kept = mergeToFinalTable([a, b], players, { redraw: false });
+  expect(kept.tables[0]!.seats[1]!.playerId).toBe(players[0]!.id);
+  expect(kept.moves).toHaveLength(1);
+  expect(kept.moves[0]).toMatchObject({ fromTableName: 'South', fromSeat: 1, toSeat: 1 });
+  const drawn = mergeToFinalTable([a, b], players, { redraw: true, random: () => 0.9 });
+  expect(drawn.moves).toHaveLength(2);
+  expect(drawn.moves[0]).toMatchObject({ fromTableName: 'North', fromSeat: 2, toSeat: 1 });
+  expect(drawn.tables[0]!.seats[2]!.playerId).toBeNull();
+});

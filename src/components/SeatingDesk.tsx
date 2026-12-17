@@ -1,23 +1,24 @@
 import { useState } from 'react';
-import { planTables } from '../domain/logic';
+import { planTables, printTicket } from '../domain/logic';
 import { showToast } from '../domain/toast';
-import { printTicket } from '../domain/logic';
 import type { Table, TableMove, TournamentConfig } from '../domain/types';
 import { useTranslation } from '../i18n';
 
 interface Props {
+  query: string;
+  onQuery: (value: string) => void;
   config: TournamentConfig;
   onChange: (config: TournamentConfig) => void;
   onUpdateTables: (tables: Table[]) => void;
   onTableMoves: (moves: TableMove[]) => void;
 }
 
-export function SeatingDesk({ config, onChange, onUpdateTables, onTableMoves }: Props) {
+export function SeatingDesk({ query, onQuery, config, onChange, onUpdateTables, onTableMoves }: Props) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState('');
   const [preview, setPreview] = useState<ReturnType<typeof planTables>>();
   const tables = config.tables?.filter(table => table.status === 'active') ?? [];
   const desk = config.desk!;
+  const action = preview?.source ? t('desk.closeTable', { table: preview.source }) : t('desk.finalTable');
   return <div className="space-y-3">
     {tables.length > 1 && <>
       <label className="flex min-h-11 gap-2 items-center">
@@ -30,18 +31,20 @@ export function SeatingDesk({ config, onChange, onUpdateTables, onTableMoves }: 
       </div>
       {preview === null && <p role="alert">{t('desk.impossible')}</p>}
       {preview && <section className="space-y-2">
-        <strong>{t('desk.preview')}</strong>
+        <strong>{t('desk.preview')} · {action}</strong>
+        <p>{desk.hand ? t('desk.newSeats') : t('desk.reviewSeats')}</p>
+        {config !== preview.before && <p role="alert">{t('desk.stalePlan')}</p>}
         {preview.moves.map(m => <p key={m.playerId}>{m.playerName} · {m.fromTableName} #{m.fromSeat} → {m.toTableName} #{m.toSeat}</p>)}
         <button className="desk-primary" disabled={config !== preview.before} onClick={() => {
           if (config !== preview.before) return;
           onUpdateTables(preview.tables);
           onTableMoves(preview.moves);
           setPreview(undefined);
-        }}>{t('desk.confirmTables')}</button>
+        }}>{action} · {t('desk.confirmTables')} ({preview.moves.length})</button>
         <button className="desk-btn" onClick={() => setPreview(undefined)}>{t('desk.discard')}</button>
       </section>}
     </>}
-    <input className="desk-field" type="search" aria-label={t('desk.search')} placeholder={t('desk.search')} value={query} onChange={e => setQuery(e.target.value)} />
+    <input className="desk-field" type="search" aria-label={t('desk.search')} placeholder={t('desk.search')} value={query} onChange={e => onQuery(e.target.value)} />
     {tables.flatMap(table => table.seats.map(seat => {
       const player = config.players.find(p => p.id === seat.playerId);
       const label = table.name + ' · #' + seat.seatNumber;

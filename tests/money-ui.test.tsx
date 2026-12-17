@@ -1,13 +1,18 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { AddOnConfig, BountyConfig, PayoutConfig, Player, RebuyConfig, TournamentResult } from '../src/domain/types';
 import { LanguageProvider } from '../src/i18n';
 import { ThemeProvider } from '../src/theme';
 import { SettlementPanel } from '../src/components/SettlementPanel';
+import { CashDesk } from '../src/components/CashDesk';
 import { BountyEditor } from '../src/components/BountyEditor';
+import { DealMaker } from '../src/components/DealMaker';
 import { PlayerPanel } from '../src/components/PlayerPanel';
 import { PayoutEditor } from '../src/components/PayoutEditor';
-import { computePrizePoolBreakdown } from '../src/domain/logic';
+import {
+  computePrizePoolBreakdown, defaultConfig, defaultPlayers, createTable, startDesk, buildTournamentResult,
+  createFullBackup, getCached, setCached, initStorage, resetStorage, saveAtomically,
+} from '../src/domain/logic';
 
 function wrap(ui: ReactNode) {
   return render(<ThemeProvider><LanguageProvider>{ui}</LanguageProvider></ThemeProvider>);
@@ -25,6 +30,37 @@ const result: TournamentResult = {
 };
 
 describe('SettlementPanel', () => {
+  it('keeps an uncommitted prize out of backups and restores just the failed game when two payouts overlap', async () => {
+    await initStorage();
+    const games = ['game-a', 'game-b'].map(id => buildTournamentResult({
+      ...defaultConfig(), players: defaultPlayers(3), desk: startDesk(id, []),
+    }, 60, 1));
+    await saveAtomically(() => setCached('history', games));
+    const put = IDBObjectStore.prototype.put;
+    const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function(this: IDBObjectStore, value, key) {
+      const request = put.call(this, value, key);
+      if (this.name === 'history' && value.id === 'game-a') this.transaction.abort();
+      return request;
+    });
+    try {
+      const view = wrap(<>{games.map(game => <SettlementPanel key={game.id} result={game} />)}</>);
+      for (const panel of screen.getAllByTestId('settlement-panel')) {
+        const scope = within(panel);
+        fireEvent.click(scope.getByText('Kasse · Auszahlung'));
+        fireEvent.click(scope.getAllByRole('button', { name: /Auszahlung bestätigen/ })[0]!);
+      }
+      const backup = createFullBackup('7.19.0').stores.history as TournamentResult[];
+      const rowCount = () => ['game-a', 'game-b'].map(id => getCached('history').find(g => g.id === id)?.desk?.rows.length);
+      await waitFor(() => expect(screen.getAllByText('Beleg drucken')).toHaveLength(1));
+      expect(backup.map(g => g.desk?.rows.length)).toEqual([0, 0]);
+      expect(rowCount()).toEqual([0, 1]);
+      view.unmount();
+      await resetStorage();
+      await initStorage();
+      expect(rowCount()).toEqual([0, 1]);
+    } finally { spy.mockRestore(); }
+  });
+
   it('lists the minimal transfers and switches to cash-box payouts', () => {
     wrap(<SettlementPanel result={result} />);
     expect(screen.queryByTestId('settle-transfer')).toBeNull();
@@ -37,6 +73,26 @@ describe('SettlementPanel', () => {
     expect(rows[0]!.textContent).toMatch(/Kasse|Cash box/);
     expect(rows[0]!.textContent).toMatch(/60,00/);
   });
+});
+
+it('discards the amount when a table search loses its first entry after a remote knockout', () => {
+  const players = defaultPlayers(2);
+  const table = createTable('North', 4);
+  table.seats[0]!.playerId = players[0]!.id;
+  table.seats[1]!.playerId = players[1]!.id;
+  const config = { ...defaultConfig(), players, tables: [table], desk: startDesk('round', []) };
+  const desk = (cfg: typeof config) => <ThemeProvider><LanguageProvider>
+    <CashDesk config={cfg} symbol="€" committed id="" onEntry={vi.fn()} query="North" onQuery={vi.fn()} onChange={vi.fn()} />
+  </LanguageProvider></ThemeProvider>;
+  const view = render(desk(config));
+  fireEvent.change(screen.getByLabelText(/Betrag/), { target: { value: '6' } });
+  expect(screen.getByText('Buchen')).toBeEnabled();
+  const next = { ...table, seats: table.seats.map((s, i) => i ? s : { ...s, playerId: null }) };
+  view.rerender(desk({ ...config, tables: [next] }));
+  expect(screen.getByLabelText(/Betrag/)).toHaveValue('');
+  expect(screen.getByText('Buchen')).toBeDisabled();
+  view.rerender(desk(config));
+  expect(screen.getByLabelText(/Betrag/)).toHaveValue('');
 });
 
 describe('PlayerPanel payment tracking', () => {
@@ -99,6 +155,40 @@ describe('PlayerPanel payment tracking', () => {
     expect(screen.getByRole('button', { name: /[+] (Spieler|Player)/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Wiedereinstieg|Re-Entry/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Zurück|Undo/ })).toBeDisabled();
+  });
+
+  it('previews the next unlocked seat and the new entry cost including bounty', () => {
+    const reEnter = vi.fn();
+    const eliminated: Player = { ...players[0]!, id: 'guest', name: 'Carol', status: 'eliminated', placement: 3, addOn: true };
+    wrap(<PlayerPanel players={[...players, eliminated]} dealerIndex={0} buyIn={20} payout={payout} rebuyActive={false}
+      rebuyConfig={{ ...rebuy, reEntryEnabled: true }} addOnConfig={addOn} addOnWindowOpen={false}
+      bountyConfig={{ ...bounty, enabled: true }} onUpdateRebuys={vi.fn()} onUpdateAddOn={vi.fn()}
+      onEliminatePlayer={vi.fn()} onReinstatePlayer={vi.fn()} onAdvanceDealer={vi.fn()} lateRegOpen onReEntryPlayer={reEnter}
+      tables={[{ id: 't', status: 'active', name: 'North', maxSeats: 4, dealerSeat: null, seats: [
+        { seatNumber: 1, playerId: 'p1' }, { seatNumber: 2, playerId: null, locked: true },
+        { seatNumber: 3, playerId: 'p2' }, { seatNumber: 4, playerId: null },
+      ] }]} />);
+    fireEvent.click(screen.getByRole('button', { name: /Wiedereinstieg|Re-Entry/ }));
+    expect(reEnter).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Carol.*2.*North.*#4.*25,00 €/ }));
+    expect(reEnter).toHaveBeenCalledExactlyOnceWith('guest');
+  });
+
+  it('reserves an eliminated prize and requires the exact remaining cents in the deal dialog', () => {
+    const accept = vi.fn();
+    const out: Player = { ...players[0]!, id: 'guest', name: 'Carol', status: 'eliminated', placement: 3 };
+    wrap(<DealMaker onClose={vi.fn()} onAcceptDeal={accept} players={[...players, out]} prizePool={33.5}
+      payout={{ mode: 'percent', entries: [{ place: 1, value: 50 }, { place: 2, value: 30 }, { place: 3, value: 20 }] }} />);
+    expect(screen.getByText(/reserviert.*6,70/)).toBeVisible();
+    const confirm = screen.getByRole('button', { name: 'Deal bestätigen' });
+    const first = screen.getByLabelText('Alice');
+    fireEvent.change(first, { target: { value: '13.41' } });
+    fireEvent.blur(first);
+    expect(confirm).toBeDisabled();
+    fireEvent.change(first, { target: { value: '13.40' } });
+    fireEvent.blur(first);
+    fireEvent.click(confirm);
+    expect(accept).toHaveBeenCalledExactlyOnceWith(new Map([['p1', 13.4], ['p2', 13.4]]), 'icm');
   });
 
   it('shows the open count and toggles a payment', () => {

@@ -415,7 +415,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
             <section className="space-y-2">
               <h2 className="font-bold">{t('remote.roleCashier')}</h2>
               {state.payments.map((entry, i) => (
-                <button key={entry.id} disabled={status !== 'connected'} aria-pressed={entry.o === 0}
+                <button key={entry.id} disabled={status !== 'connected' || entry.o === 0} aria-pressed={entry.o === 0}
                   onClick={() => sendCmd('togglePaid', { playerId: entry.id })}
                   className="flex w-full min-h-11 items-center justify-between gap-2 rounded-lg bg-gray-800 p-3 text-white">
                   <span>{entry.n} · {t('remote.entry', { n: i + 1 })}</span>

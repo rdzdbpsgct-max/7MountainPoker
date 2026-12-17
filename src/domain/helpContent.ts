@@ -182,22 +182,22 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Plätze und Warteliste", en: "1. Seats and waiting list" },
         body: {
-          de: "Wähle vor dem Start 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Für Nachrücker aktiviere die Nachmeldung. Übernimm unter Anmeldung Namen aus der ersten CSV-Spalte oder aus einer Liste. Prüfe freien Platz, Stack und Zahlung vor der Aufnahme.",
-          en: "Choose 20, 48 or 96 seats before starting. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration for new arrivals. Under Registration, import names from the first CSV column or paste a list. Check the seat, stack and payment before admission.",
+          de: "Wähle vor dem Start 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Aktiviere die Nachmeldung. Übernimm unter Anmeldung Namen aus der ersten CSV-Spalte oder aus einer Liste. Wer wartet, hat noch keinen Sitz und keinen fälligen Einsatz. Wähle „Platz prüfen“. Kontrolliere Namen, Tisch, Platz, Stack und Betrag. Setze das Häkchen für Barzahlung nur bei Geldeingang. Bestätige dann die Aufnahme.",
+          en: "Choose 20, 48 or 96 seats before starting. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration. Under Registration, import names from the first CSV column or paste a list. Players on the waiting list have no seat or fee due. Preview the seat and check the name, table, seat, stack and amount. Tick the cash box only if you received the money. Confirm admission.",
         },
       },
       {
         title: { de: "2. Zahlungen buchen", en: "2. Record payments" },
         body: {
-          de: "Wähle unter Kasse den Einstieg, die Einzahlung und die Geldart. Bei 10 € Buy-in und 6,50 € bar bleiben 3,50 € offen. Buche diese bei Eingang separat als unbar. Vergleiche den Bargeldbestand mit den Scheinen und Münzen. Drucke den Beleg nach dem Speichern.",
-          en: "In Ledger, choose the entry, deposit and payment method. A €6.50 cash deposit on a €10 entry leaves €3.50 outstanding. Record the remainder separately as digital when received. Compare the cash balance with the physical cash. Print the receipt after saving.",
+          de: "Suche in der Kasse nach Name, Tisch oder Platz und prüfe den Einstieg. Beim Wechsel der Person wird ein angefangener Betrag gelöscht. Bei 10 € Einsatz buchst du zum Beispiel zuerst 6 € bar, dann 4 € unbar. Vergleiche den Bargeldbestand mit den Scheinen und Münzen. Drucke den Beleg nach dem Speichern. Beim Wechsel zwischen Kasse, Anmeldung und Tischen bleiben Suche und Scrollposition pro Bereich erhalten. Über die Taste neben der Überschrift kannst du die Uhr anhalten oder fortsetzen.",
+          en: "Search the ledger by name, table or seat and check the entry. Switching players clears an unfinished amount. For a €10 entry, try recording €6 in cash followed by €4 digitally. Compare expected cash with the physical cash. Print the receipt after saving. Ledger, Registration and Tables each remember your search and scroll position. Use the button next to the heading to pause or resume the timer.",
         },
       },
       {
         title: { de: "3. Fehler korrigieren", en: "3. Fix a mistake" },
         body: {
-          de: "Storniere eine falsche Buchung beim Original und erfasse den richtigen Betrag neu. Eine tatsächliche Rückzahlung erfasst du als Rückgabe. Nach Geldbuchungen und bestätigten Aufnahmen beginnt die Rückgängig-Liste neu. Ein Neustart der App ersetzt kein Storno.",
-          en: "Reverse an incorrect entry against the original and record the correct amount. Use a refund for money actually returned. Payments and confirmed admissions reset undo history. Restarting the app will not reverse a payment.",
+          de: "Wähle „Storno“ an der falschen Buchung. Prüfe Nummer, Name, Betrag und Zahlungsart. Stornierst du nur die 4 €, bleiben 6 € bezahlt und 4 € offen. Der Stornobeleg verweist auf das Original. Geld, das du tatsächlich zurückzahlst, buchst du als Rückgabe. Um alle Zahlungen eines vollständig bezahlten Einstiegs aufzuheben, tippe am Hauptgerät in der Spielerliste auf den bezahlten Betrag und bestätige den Gesamtstorno. Geldbuchungen und bestätigte Aufnahmen leeren die Rückgängig-Liste.",
+          en: "Choose Reversal on the incorrect payment. Check the number, name, amount and method. Reversing just the €4 leaves €6 paid and €4 due. The reversal receipt references the original. Record money actually returned as a refund. To clear all payments for a fully paid entry, tap its paid amount in the player list on the host and confirm the full reversal. Payments and confirmed admissions reset undo history.",
         },
       },
       {
@@ -461,8 +461,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Re-Entry', en: 'Re-Entry' },
         body: {
-          de: 'Aktiviere Re-Entry in den Rebuy-Einstellungen und öffne die späte Anmeldung. Wähle bei ausgeschiedenen Spielern den Wiedereinstieg. Er zählt als neuer Einstieg mit eigenem Einsatz und Zahlungsstatus. Bei mehreren Tischen muss ein Platz frei sein.',
-          en: 'Enable re-entry in the rebuy settings and open late registration. Choose re-entry for an eliminated player. Each new entry has its own fee and payment status. Multi-table tournaments need a free seat.',
+          de: "Aktiviere Re-Entry in den Rebuy-Einstellungen und öffne die Nachmeldung. Wähle bei der ausgeschiedenen Person „Wiedereinstieg“. Prüfe Name, Einstiegsnummer, Platz und Einsatz mit möglichem Kopfgeld. Erst die Bestätigung legt den neuen Einstieg mit eigener Zahlung an. Dafür muss ein Platz frei sein.",
+          en: "Enable re-entry in the rebuy settings and open late registration. Choose Re-Entry for the eliminated player. Review the name, entry number, seat and fee including any bounty. Confirm to create a new entry with its own payment status. A seat must be available.",
         },
       },
       {
@@ -539,8 +539,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Undo / Redo', en: 'Undo / Redo' },
         body: {
-          de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.",
-          en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.",
+          de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
+          en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
         },
       },
       {
@@ -553,8 +553,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Deal-Making / Chop-Rechner', en: 'Deal-Making / Chop Calculator' },
         body: {
-          de: 'Beim Final Table (2–6 Spieler) kannst du über den „Deal"-Button im Spielerpanel ein Deal-Modal öffnen. Drei Methoden: ICM Chop (basierend auf Equity), Chip Chop (proportional zu Stacks) und Even Split (gleiche Aufteilung). Auszahlungen sind manuell per Stepper anpassbar. Bei Bestätigung werden alle Spieler mit den vereinbarten Beträgen ausgezahlt.',
-          en: 'At the final table (2–6 players), open the deal modal via the "Deal" button in the player panel. Three methods: ICM Chop (equity-based), Chip Chop (proportional to stacks), and Even Split (equal division). Payouts are manually adjustable via stepper. On confirmation, all players are paid out with the agreed amounts.',
+          de: "Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Bei gleicher Aufteilung bleibt Platz eins auch mit einem Restcent geteilt. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.",
+          en: "With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.",
         },
       },
       {
@@ -982,8 +982,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wo finde ich Kasse und Warteliste?', en: 'Where are the ledger and waiting list?' },
     answer: {
-      de: 'Öffne im Spiel unter Spieler die Turnierleitung. Der Bezahlt-Schalter erfasst den offenen Betrag bar. In der Kasse kannst du Teilbeträge und unbare Zahlungen buchen. Nach dem Speichern kannst du einen Beleg drucken. Storno erzeugt eine Gegenbuchung. Zahlungen und bestätigte Aufnahmen beginnen eine neue Rückgängig-Historie.',
-      en: 'Open Tournament director under Players. The paid button records the outstanding amount as cash. Use the ledger for partial or digital payments. Print a receipt after saving. Reversals keep the original transaction. Payments and confirmed admissions reset the undo history.',
+      de: "Öffne im Spiel unter Spieler die Turnierleitung. Die Kasse unterstützt Teilbeträge und unbare Zahlungen. Bei der Anmeldung siehst du die Warteliste. Suche und Scrollposition bleiben während der Runde für jeden Bereich erhalten. Die Uhr lässt sich direkt in der Turnierleitung bedienen.",
+      en: "Open Tournament director under Players. Use Ledger for partial and digital payments. Find the waiting list under Registration. Each section remembers its search and scroll position during the game. You can operate the timer from here.",
     },
   },
   {
@@ -1045,8 +1045,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie zählt die Kasse bei einer Korrektur?', en: 'How does settlement handle a correction?' },
     answer: {
-      de: 'Jede Zahlung zählt für den jeweiligen Einstieg. Bei einer Korrektur bleibt die Turnier-ID gleich, der Spieltag wird aktualisiert. Ein ausdrücklich neu gestartetes Turnier beginnt ohne Zahlungen.',
-      en: 'Payments belong to individual entries. A correction updates the same result and game day. Starting a new tournament clears payments.',
+      de: "Jede Zahlung zählt für den jeweiligen Einstieg. Bei einer Korrektur bleibt die Turnier-ID gleich, der Spieltag wird aktualisiert. Ein ausdrücklich neu gestartetes Turnier beginnt ohne Zahlungen. Prüfe bei der Auszahlung in der Abrechnung Platz, Namen, Betrag und Zahlungsart. Warte auf die lokale Speicherung. Bei einem Fehler prüfe das Journal und wiederhole die Buchung. Bezahlte Preise bleiben in der Liste gesperrt, bis du sie gezielt stornierst.",
+      en: "Payments belong to individual entries. A correction updates the same result and game day. Starting a new tournament clears payments. Before paying out, check the place, name, amount and payment method in settlement. Wait for the local save. If it fails, check the ledger and retry. A paid prize stays locked until you reverse it.",
     },
   },
   {
@@ -1080,8 +1080,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie behalte ich den Überblick, wer schon bezahlt hat?', en: 'How do I keep track of who has paid?' },
     answer: {
-      de: 'Öffne im Spielerbereich 💶. Tippe auf den offenen Betrag, um ihn als bezahlt zu markieren. Ein Rebuy oder Add-on erhöht den offenen Betrag. Jeder Wiedereinstieg hat eine eigene Buchung. Auf einem zweiten Gerät brauchst du dafür die Rolle „Kasse“.',
-      en: 'Open 💶 in the player panel. Tap an outstanding amount to mark it paid. A rebuy or add-on increases the amount due. Each re-entry is tracked separately. To record payments on a second device, use the Cashier role.',
+      de: "Öffne im Spielerbereich 💶. Tippe auf den offenen Betrag, um ihn bar zu buchen. Rebuy und Add-on erhöhen den Betrag. Jeder Wiedereinstieg zählt separat. Ein zweiter Tipp hebt die Zahlung erst nach ausdrücklicher Bestätigung auf. Auf einem gekoppelten Gerät kannst du mit der Rolle „Kasse“ offene Beträge bar buchen. Korrekturen nimmst du am Hauptgerät vor.",
+      en: "Open 💶 in the player panel. Tap an outstanding amount to record cash. Rebuys and add-ons increase the amount due. Each re-entry counts separately. A second tap asks for confirmation before reversing payments. The Cashier role on a paired device can record outstanding amounts as cash. Make corrections on the host.",
     },
   },
   {
@@ -1227,8 +1227,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie funktioniert Undo/Redo?', en: 'How does undo/redo work?' },
     answer: {
-      de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nutze bei falschen Buchungen die Stornofunktion.",
-      en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. Use a reversal for incorrect bookings.",
+      de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
+      en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
     },
   },
   {

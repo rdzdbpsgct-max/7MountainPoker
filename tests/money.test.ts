@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Player, TournamentConfig, TournamentResult } from '../src/domain/types';
 import {
+  computeEvenChop, computeChipChop, computeIcmChop, cents,
   computePrizePool,
   computePrizePoolBreakdown,
   buildTournamentResult,
@@ -269,4 +270,14 @@ describe('payment tracking', () => {
     const players = [togglePlayerPaid(player('A'), cfg), player('B'), player('C', { rebuys: 1 })];
     expect(computePaymentSummary(players, cfg)).toEqual({ due: 85, paid: 25, open: 60, openCount: 2 });
   });
+});
+
+it('allocates every cent for even, chip and ICM deals including pools under one euro', async () => {
+  for (const total of [1, 2, 100, 10000, 10001]) {
+    const pot = total / 100;
+    for (const shares of [computeEvenChop(3, pot), computeChipChop([5, 5, 5], pot), await computeIcmChop([5, 5, 5], [pot])]) {
+      expect(shares.every(s => s.amount >= 0)).toBe(true);
+      expect(shares.reduce((sum, s) => sum + cents(s.amount), 0)).toBe(total);
+    }
+  }
 });

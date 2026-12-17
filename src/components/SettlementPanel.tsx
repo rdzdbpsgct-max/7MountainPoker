@@ -1,11 +1,23 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import type { Currency, TournamentResult } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { BookingList } from './BookingList';
-import { moneyDigits, getCached, saveAtomically, setCachedItem, generateId, recordPrize, cents, type Booking } from '../domain/logic';
+import { moneyDigits, getCached, saveConfirmedPayout, generateId, recordPrize, cents, type Booking } from '../domain/logic';
 import { BANK_ID, computeSettlement, formatSettlementAsText, type SettlementMode } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { showToast } from '../domain/toast';
+
+// Keep the confirmed result visible across tab changes and block another
+// write to the same tournament while its single-record transaction runs.
+const pending = new Map<string, { confirmed: TournamentResult }>();
+const subscribers = new Set<() => void>();
+function subscribe(listener: () => void) {
+  subscribers.add(listener);
+  return () => { subscribers.delete(listener); };
+}
+function notify() {
+  subscribers.forEach(listener => listener());
+}
 
 interface Props {
   result: TournamentResult;
@@ -14,23 +26,29 @@ interface Props {
 
 /** "Who pays whom" — minimal transfers or cash-box payouts for a finished tournament. */
 export function SettlementPanel({ result: initial, currency }: Props) {
-  const [result, setResult] = useState(() => initial.desk ? getCached('history').find(r => r.id === initial.id) ?? initial : initial);
+  const snapshot = useSyncExternalStore(subscribe, () => initial.desk
+    ? pending.get(initial.id) ?? getCached('history').find(r => r.id === initial.id) ?? initial
+    : initial);
+  const busy = !('id' in snapshot);
+  const result = busy ? snapshot.confirmed : snapshot;
   const [method, setMethod] = useState<'cash' | 'digital'>('cash');
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const persist = async (row: Booking) => {
+    if (busy || pending.has(result.id)) return;
     const next = recordPrize(result, row);
-    if (busy || next === result) return;
-    setBusy(true);
+    if (next === result) { setError(true); return; }
+    pending.set(result.id, { confirmed: result });
+    notify();
     setError(false);
     try {
-      await saveAtomically(() => {
-        if (getCached('history').find(r => r.id === result.id) !== result) throw new Error('Stale result');
-        setCachedItem('history', next, false);
-      });
-      setResult(next);
-    } catch { setError(true); }
-    finally { setBusy(false); }
+      await saveConfirmedPayout(result, next);
+    } catch {
+      setError(true);
+      showToast(t('desk.retry'));
+    } finally {
+      pending.delete(result.id);
+      notify();
+    }
   };
   const { t, language } = useTranslation();
   const [choice, setChoice] = useState<SettlementMode>();
@@ -62,18 +80,28 @@ export function SettlementPanel({ result: initial, currency }: Props) {
     <div className="space-y-4 print:hidden" data-private="" data-testid="settlement-panel">
       {result.desk && <details>
         <summary className="min-h-11 cursor-pointer font-semibold">{t('desk.journal')} · {t('desk.prize')}</summary>
-        <fieldset disabled={busy} className="space-y-2 min-w-0">
+        <fieldset aria-busy={busy} disabled={busy} className="space-y-2 min-w-0">
           <label>{t('desk.method')}<select className="desk-field" value={method} onChange={e => setMethod(e.target.value as typeof method)}>
             <option value="cash">{t('desk.cash')}</option><option value="digital">{t('desk.digital')}</option>
           </select></label>
           {settlement.balances.map((balance, i) => {
-            const id = result.players[i]?.ledgerId;
-            if (!id || balance.net <= 0 || mode === 'cashBox') return null;
-            return <button key={id} className="desk-primary" onClick={() => void persist({
+            const player = result.players[i];
+            const id = player?.ledgerId;
+            if (!id || mode === 'cashBox') return null;
+            const total = cents(player.netBalance) + cents(player.paidAmount ?? 0);
+            if (total <= 0) return null;
+            // Keep the paid row in place so a second tap cannot hit the next winner.
+            const paid = balance.net <= 0;
+            return <button key={id} disabled={paid} className="desk-primary break-words" onClick={() => void persist({
               id: generateId(), at: Date.now(), kind: 'prize', method, entry: '', person: id,
               name: balance.name, amount: -cents(balance.net),
-            })}>{t('desk.pay')} · {balance.name} · {money(balance.net)}</button>;
+            })}>
+              <span className="block">{t(paid ? 'desk.disbursed' : 'desk.pay')}</span>
+              {t('desk.rank', { n: player.place })} · {balance.name} · {money(paid ? total / 100 : balance.net)}
+              {!paid && ' · ' + t(method === 'digital' ? 'desk.digital' : 'desk.cash')}
+            </button>;
           })}
+          {busy && <p role="status">{t('desk.saving')}</p>}
           {error && <p role="alert">{t('desk.retry')}</p>}
           <BookingList finished desk={result.desk} symbol={sym} onReverse={row => void persist(row)} />
         </fieldset>

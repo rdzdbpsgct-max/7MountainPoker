@@ -87,7 +87,8 @@ export function book(config: TournamentConfig, row: Booking): TournamentConfig {
   if (!desk || desk.rows.length >= 5000 || !validRow(row, desk.rows) || row.kind === 'legacy' || row.kind === 'prize') return config;
   const rows = [...desk.rows, row];
   const player = config.players.find(p => p.id === row.entry);
-  if (row.entry && (!player || (player.originalPlayerId ?? player.id) !== row.person)) return config;
+  if (row.entry && (!player || (player.originalPlayerId ?? player.id) !== row.person ||
+      (row.kind !== 'cancel' && player.name !== row.name))) return config;
   if (player) {
     const { due, paid } = computeEntryPaymentCents(player, config);
     const total = paidFor(rows, player.id);
@@ -105,14 +106,24 @@ export function booking(kind: 'float' | 'sponsor' | 'deposit' | 'refund', amount
 export function markPaid(config: TournamentConfig, id: string): TournamentConfig {
   const p = config.players.find(item => item.id === id);
   if (!p || !config.desk) return config;
+  const { open } = computeEntryPaymentCents(p, config);
+  return open ? book(config, booking('deposit', open, 'cash', p)) : config;
+}
+
+/** Only an explicit confirmation on the host may clear a settled entry. */
+export function clearEntryPayments(config: TournamentConfig, id: string): TournamentConfig {
+  const p = config.players.find(item => item.id === id);
+  if (!p || !config.desk) return config;
   const { paid, open } = computeEntryPaymentCents(p, config);
-  if (open) return book(config, booking('deposit', open, 'cash', p));
-  if (!paid) return config;
+  if (!paid || open) return config;
   // Clearing an entry reverses each original in its own payment method.
   const cancelled = new Set(config.desk.rows.map(r => r.original));
   const pending = config.desk.rows.filter(r => r.entry === id && r.kind !== 'cancel' && !cancelled.has(r.id));
   let next = config;
-  for (const row of pending.reverse()) {
+  // Reversing refunds restores credit first. In reverse chronological
+  // order alone a previously cancelled deposit could cause a negative prefix.
+  const ordered = pending.reverse().sort((a, b) => Number(b.kind === 'refund') - Number(a.kind === 'refund'));
+  for (const row of ordered) {
     const undo = reversal(next.desk!, row.id);
     if (!undo) return config;
     const updated = book(next, undo);
@@ -257,15 +268,22 @@ export function planTables(config: TournamentConfig, dissolveId?: string, random
   if (dissolveId && !tables.some(t => t.id === dissolveId && t.status === 'active')) return null;
   const active = new Set(config.players.filter(p => p.status === 'active').map(p => p.id));
   const complete = (layout: Table[]) => {
+    // Empty locks stay empty. A player already pinned in a saved layout
+    // may stay on that exact seat, including through a final-table redraw.
+    for (const table of tables) {
+      const after = layout.find(t => t.id === table.id);
+      if (table.seats.some(s => s.locked && !after?.seats.some(next =>
+        next.seatNumber === s.seatNumber && next.locked && next.playerId === s.playerId))) return false;
+    }
     const ids = layout.flatMap(t => t.seats.filter(s => s.playerId !== null).map(s =>
-      t.status === 'active' && !s.locked ? s.playerId : null));
+      t.status === 'active' ? s.playerId : null));
     return ids.length === active.size && new Set(ids).size === active.size && ids.every(id => id && active.has(id));
   };
   if (!complete(tables)) return null;
   const result = dissolveId ? dissolveTable(tables, config.players, dissolveId) :
     mergeToFinalTable(tables, config.players, { redraw: config.multiTable?.finalTableRedraw !== false, random });
   if (('skipped' in result ? result.skipped : result.unseated).length || !complete(result.tables)) return null;
-  return { before: config, tables: result.tables, moves: result.moves };
+  return { before: config, source: tables.find(table => table.id === dissolveId)?.name, tables: result.tables, moves: result.moves };
 }
 
 /** A restored result must reconcile each receipt to one entry and one person. */

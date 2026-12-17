@@ -105,6 +105,24 @@ export class UndoStack {
     return [new UndoStack(newUndo, newRedo), entry];
   }
 
+  /** Keep only the contiguous history that is safe with the current waiting list. */
+  withoutWaiting(queue: ReadonlyArray<Pick<Player, 'id' | 'name'>>): UndoStack {
+    if (!queue.length) return this;
+    const ids = new Set(queue.map(q => q.id));
+    const names = new Set(queue.map(q => q.name.trim().toLowerCase()));
+    const compatible = (entries: UndoEntry[]) => {
+      for (let i = entries.length - 1; i >= 0; i--) {
+        if (entries[i]!.players.some(p => ids.has(p.id) || names.has(p.name.trim().toLowerCase()))) {
+          return entries.slice(i + 1);
+        }
+      }
+      return entries;
+    };
+    const undo = compatible(this.undoEntries);
+    const redo = compatible(this.redoEntries);
+    return undo === this.undoEntries && redo === this.redoEntries ? this : new UndoStack(undo, redo);
+  }
+
   /** Clear entire stack. */
   clear(): UndoStack {
     return new UndoStack([], []);

@@ -5,6 +5,17 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.19.0 — 17.12.2026 · Spieleraktionen und Kasse / Player actions and payments
+
+- In der Turnierleitung bleiben die Suche und die Position je Bereich erhalten. Die Uhr lässt sich dort pausieren und starten. Beim Wechsel des Einstiegs wird eine begonnene Betragseingabe verworfen.
+- Vor der Aufnahme und vor dem Wiedereinstieg erscheinen Name, Platz und Einsatz. Die Tischvorschau berücksichtigt reservierte Sitze und nennt den aufzulösenden Tisch.
+- Ein zweiter Tipp auf „Bezahlt“ storniert keine Buchung. Einzelne Zahlungen lassen sich im Journal gezielt stornieren. Für den Gesamtstorno eines bezahlten Einstiegs ist eine eigene Bestätigung am Hauptgerät erforderlich. Die gekoppelte Kasse kann offene Beträge bar buchen.
+- Auszahlungen zeigen Platz, Name, Betrag und Zahlungsart. Während die Speicherung läuft, bleiben bestätigte Belege auch beim Ansichtswechsel erhalten. Ausgezahlte Plätze bleiben an ihrer Position gesperrt. Stornobelege nennen die Nummer und die Kennung der ursprünglichen Buchung.
+- Ein Wechsel der ersten Person in einer Tischsuche verwirft angefangene Beträge. Sicherungen enthalten nur bestätigte Auszahlungen. Ein Gesamtstorno berücksichtigt zuerst die Rückgaben. Die Warteliste sperrt unvereinbare Wiederholungen. Ohne Neuauslosung bleiben am Finaltisch bisherige Sitze erhalten.
+- Beim Deal bleiben bereits vergebene Preise reserviert. Ein Restcent verändert die Platzierung beim gleichmäßigen Teilen nicht. Gleichmäßige Teilung, Chip Chop und ICM verteilen Restcent vollständig. Die App prüft die Summe vor dem Abschluss. Bestehende Ergebnisse bleiben unverändert. [Prüfbericht](docs/pruefbericht-7.19.0.md)
+
+**English** · Search, scroll position and timer controls stay available in the tournament director. Check the seat and fee before admitting or re-entering a player. Changing entries clears the amount field. A second tap keeps the payment recorded. Reverse individual payments in the ledger or confirm a full reversal on the host. A paired cashier can collect outstanding cash. Payouts stay locked while saving and after payment, even across views. Reversal receipts identify the original transaction. Backups include only confirmed payouts. A waiting list entry blocks conflicting redo actions. Players keep their final table seats unless you redraw. A deal reserves prizes already earned and checks the remaining total to the cent. Rounding an even split preserves shared first place. Existing results are unchanged.
+
 ## 7.18.0 — 17.12.2026 · Schnellstart und Fortsetzen / Starting and resuming a game
 
 - Der erste Besuch bietet eine Runde für acht Personen mit 10 € Startgeld und 20.000 Chips an. Die Uhr wartet auf das Startsignal. Spielerzahl und gewählte Liga für den nächsten Spieltag bleiben beim Reiterwechsel erhalten.

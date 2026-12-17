@@ -434,6 +434,28 @@ export async function replaceStores(values: Partial<StoreTypeMap>) {
   }
 }
 
+/**
+ * A prize receipt must never be visible in a backup before its transaction
+ * succeeds. Serialize the single record and publish only that record, keeping
+ * simultaneous changes to other tournaments intact.
+ */
+export async function saveConfirmedPayout(previous: TournamentResult, next: TournamentResult): Promise<void> {
+  const current = () => cache.history.find(r => r.id === previous.id);
+  if (replacing || collecting || next.id !== previous.id || current() !== previous) throw new Error('Stale result');
+  if (useLocalStorageFallback) {
+    // All fallback writes and any rollback complete synchronously.
+    return saveAtomically(() => setCachedItem('history', next, false));
+  }
+  const database = db;
+  if (!database) throw new Error('IndexedDB unavailable');
+  await enqueue(async () => {
+    if (current() !== previous) throw new Error('Stale result');
+    await database.put('history', next);
+    // Never resurrect a record deleted while this transaction was pending.
+    cache.history = cache.history.map(r => r === previous ? next : r);
+  });
+}
+
 /** Collect synchronous immutable updates and persist their deltas as one unit. */
 export async function saveAtomically(update: () => void): Promise<void> {
   if (replacing || collecting) throw new Error('Storage busy');

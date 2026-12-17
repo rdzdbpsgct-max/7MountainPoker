@@ -506,7 +506,7 @@ export function mergeToFinalTable(
       if (seat.playerId !== null && activeIds.has(seat.playerId)) {
         if (seated.has(seat.playerId)) return { tables, moves: [], unseated: [seat.playerId] };
         seated.add(seat.playerId);
-        if (seat.locked) continue;
+        if (seat.locked || (!options?.redraw && table === finalTable)) continue;
         allPlayers.push({
           playerId: seat.playerId,
           fromTable: table,
@@ -529,15 +529,14 @@ export function mergeToFinalTable(
     }
   }
 
-  // Keep the positions of locked players even during a redraw.
-  finalTable.seats = finalTable.seats.map(s => s.locked && s.playerId !== null && activeIds.has(s.playerId)
+  // Without a redraw, only arrivals move. Locked players stay even on redraw.
+  finalTable.seats = finalTable.seats.map(s => (s.locked || !options?.redraw) && s.playerId !== null && activeIds.has(s.playerId)
     ? s : { ...s, playerId: null });
-  finalTable.name = 'Final Table';
 
   // Seat at final table sequentially
   let seatIdx = 0;
   for (const { playerId, fromTable, fromSeat } of allPlayers) {
-    while (finalTable.seats[seatIdx]?.locked) seatIdx++;
+    while (finalTable.seats[seatIdx]?.locked || finalTable.seats[seatIdx]?.playerId) seatIdx++;
     finalTable.seats[seatIdx] = { ...finalTable.seats[seatIdx]!, playerId };
 
     // Create a move if the player changes table — or seat, after a redraw
@@ -559,6 +558,8 @@ export function mergeToFinalTable(
     seatIdx++;
   }
 
+  // Source table names in the move log must reflect the previous layout.
+  finalTable.name = 'Final Table';
   if (!finalTable.seats.some(s => s.seatNumber === finalTable.dealerSeat && s.playerId !== null)) {
     finalTable.dealerSeat = finalTable.seats.find(s => s.playerId !== null)?.seatNumber ?? null;
   }

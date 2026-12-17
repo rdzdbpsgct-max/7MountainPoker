@@ -76,7 +76,7 @@ export interface GameModeActions {
   onToggleSidebar: () => void;
   onUpdatePlayerRebuys: (playerId: string, newCount: number) => void;
   onUpdatePlayerAddOn: (playerId: string, hasAddOn: boolean) => void;
-  onTogglePlayerPaid?: ((playerId: string) => void) | undefined;
+  onTogglePlayerPaid?: ((playerId: string, action?: 'clear') => void) | undefined;
   onEliminatePlayer: (playerId: string, eliminatedBy: string | null) => void;
   onReinstatePlayer: (playerId: string) => void;
   onAdvanceDealer: () => void;
@@ -311,7 +311,7 @@ export const GameModeContainer = memo(function GameModeContainer({ checkpoint, o
             className="scroll-mt-14 w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
           >
             {config.desk && checkpoint && onDeskChange && <Suspense fallback={null}>
-              <DirectorPanel paused={timer.timerState.status !== 'running'} config={config} index={timer.timerState.currentLevelIndex} checkpoint={checkpoint}
+              <DirectorPanel onToggleTimer={timer.toggleStartPause} paused={timer.timerState.status !== 'running'} config={config} index={timer.timerState.currentLevelIndex} checkpoint={checkpoint}
                 onChange={onDeskChange} onUpdateTables={onUpdateTables} onTableMoves={actions.onTableMoves} />
             </Suspense>}
             <PlayerPanel
