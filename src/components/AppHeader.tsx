@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { memo, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
 import type { Settings } from '../domain/types';
@@ -8,6 +8,19 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 import { VoiceSwitcher } from './VoiceSwitcher';
 
 type Mode = 'setup' | 'game' | 'league';
+
+// The window can resize between the first render and listener registration.
+// useSyncExternalStore rechecks the current width after subscribing.
+function headerViewport() {
+  const media = window.matchMedia('(max-width: 68rem)');
+  return {
+    getSnapshot: () => media.matches,
+    subscribe(notify: () => void) {
+      media.addEventListener('change', notify);
+      return () => media.removeEventListener('change', notify);
+    },
+  };
+}
 
 interface Props {
   mode: Mode;
@@ -182,13 +195,8 @@ export const AppHeader = memo(function AppHeader({
   displayCount,
 }: Props) {
   const { t } = useTranslation();
-  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 68rem)').matches);
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 68rem)');
-    const onChange = () => setCompact(media.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
+  const [viewport] = useState(headerViewport);
+  const compact = useSyncExternalStore(viewport.subscribe, viewport.getSnapshot);
 
   const openRemote = () => {
     markFeatureDiscovered('remoteControl');

@@ -51,9 +51,14 @@ Die Starttaste in der Übersicht bleibt nun an einer festen Position. Der bisher
 
 Die strengere Prüfung deckte im bisherigen Integrationstest Zahlungsdaten ohne das vorgeschriebene Feld `value` auf. Der Test verwendet jetzt das tatsächliche Prozentformat. Er vergleicht zusätzlich alle Auszahlungen bei 40 € Preispool mit 24 €, 12 €, 4 € und 0 €. Ein eigener Test weist den fehlerhaften Eintrag zurück.
 
+## Kopfzeile beim Wechsel auf Laptopbreite
+
+- **Fehlgeschlagen im ersten GitHub-Lauf** · [WebKit](https://github.com/rdzdbpsgct-max/7MountainPoker/actions/runs/50021449853/job/154195700484) fand nach dem Wechsel von 320 auf 1280 Pixel die Sicherungstaste nicht. Der Test für kleine Dialoge konnte dadurch die Tab-Reihenfolge nicht mehr prüfen.
+- **Bestanden nach der Korrektur** · Ein [Komponententest](../tests/usability.test.tsx) reproduziert denselben Ausfall durch einen Wechsel zwischen der ersten Layoutabfrage und dem Anmelden für Änderungen. React liest die Breite jetzt nach dem Anmelden erneut. Die Browserprüfung behält den unmittelbaren Wechsel und sämtliche Erwartungen bei.
+
 ## Freigabeprüfung
 
-- **Bestanden** · Neuinstallation, Lint, Übersetzungen und Handbücher. 1.928 englische Schlüssel sowie pro Sprache 17 Abschnitte, 54 Antworten und 14 Tastenkürzel. 1.687 Unit- und Komponententests in 43 Dateien.
+- **Bestanden** · Neuinstallation, Lint, Übersetzungen und Handbücher. 1.928 englische Schlüssel sowie pro Sprache 17 Abschnitte, 54 Antworten und 14 Tastenkürzel. 1.688 Unit- und Komponententests in 43 Dateien.
 - **Bestanden** · Produktionsbuild für den Stammpfad und den GitHub-Pages-Unterpfad. Die vollständige lokale Browsersuite bestand ohne automatische Wiederholungen mit 113 Fällen in Chromium und 113 in WebKit. [Startfälle](../e2e/start-paths.spec.ts) und [Vorlagen](../e2e/home.spec.ts) laufen zusätzlich in der Zwei-Browser-Prüfung des Pull Requests.
 - **Bestanden** · Die Paketprüfung meldete keine Treffer für die Produktionsabhängigkeiten. Die Prüfung einschließlich Entwicklungspaketen bestand die Schwelle „hoch“.
 - **Offen** · Vier moderate Meldungen in der Entwicklungskette von Workbox über `glob` und `minimatch`. Die automatische erzwungene Änderung würde die Version des PWA-Plug-ins inkompatibel wechseln. Diese Version behält den bestehenden Paketstand bei.

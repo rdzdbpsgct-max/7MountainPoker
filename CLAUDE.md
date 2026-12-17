@@ -27,7 +27,7 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1687 Tests, 43 Dateien)
+npm run test         # Vitest (1688 Tests, 43 Dateien)
 npx playwright test  # 113 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 

@@ -5,6 +5,7 @@
 
 ## Stand 7.18.0
 
+- `AppHeader.tsx` liest die Breitenabfrage über `useSyncExternalStore`. Die erneute Prüfung nach dem Anmelden des Listeners erfasst auch einen Wechsel von schmal zu breit während des Ladens. `tests/usability.test.tsx` simuliert diesen Wechsel ohne weiteres Ereignis. `e2e/mobile-input.spec.ts` prüft die Sicherungstaste und die Fokusrückgabe beim nächsten Wechsel.
 - `SetupWizard.tsx` verwendet für die acht Platzhalter und den geführten Weg denselben Start. `SetupPage.tsx` hält Spielerzahl, Schnellstartauswahl und Liga während eines Reiterwechsels. Bei vorhandenem Spielstand ruft `AppHeader.tsx` die pausierte Wiederaufnahme auf. Im Hinweis auf der Basisseite bleibt die Zeitkorrektur verfügbar.
 - `SetupTabBasis.tsx` normalisiert gespeicherte Favoriten wie `TemplateManager.tsx` über `templateDraft` in `templatePersistence.ts` und bereitet mit `freshTournament` eine neue Runde vor. `StartPreview.tsx` zeigt die Besetzung und die Startkasse. Nur ein gültiger Entwurf darf direkt zu `switchToGame`. Die Bestätigung zum Ersetzen bleibt in `useTournamentModeTransitions.ts`. Der Bearbeitungsweg steht auch bei unvollständigen Vorlagen offen.
 - `StartRules.tsx` zeigt in Vorschau und `SetupTabReview.tsx` dieselbe Aufteilung und aktive Sonderregeln. `collectStartIssues` in `startValidation.ts` liefert den Listenindex oder das Ziel für Anzahl und Werte der bezahlten Plätze. `PlayerManager.tsx` und `PayoutEditor.tsx` verbinden Hinweise über `aria-describedby` mit den Feldern. `NumberStepper.tsx` reicht dazu IDs an die Eingabe weiter. `SetupPage.tsx` öffnet bei Bedarf den Abschnitt und fokussiert das Ziel.
@@ -511,7 +512,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1687 tests** across 43 test files + 1 setup file (+ 113 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1688 tests** across 43 test files + 1 setup file (+ 113 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures
