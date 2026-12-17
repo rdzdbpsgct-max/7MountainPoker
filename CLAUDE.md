@@ -2,11 +2,11 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.17.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.18.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 
-- [Qualitätsplan 7.16.2 bis 7.22.0](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md) · [Prüfbericht](docs/pruefbericht-7.17.0.md)
+- [Qualitätsplan 7.16.2 bis 7.22.0](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md) · [Prüfbericht](docs/pruefbericht-7.18.0.md)
 
 - [Handbuch](docs/handbuch.de.md) und [User guide](docs/manual.en.md) werden aus `src/domain/helpContent.ts` erzeugt.
 
@@ -27,8 +27,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1681 Tests, 43 Dateien)
-npx playwright test  # 101 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1685 Tests, 43 Dateien)
+npx playwright test  # 108 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -77,6 +77,7 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 - Bei vorhandenem Spielstand die Grundlagen vor dem gespeicherten Setup-Tab öffnen. Sitzwechsel setzen Tischfreigaben, Button und Blinds zurück. Private Ausnahmen nur über `releaseHand` dokumentieren.
 
 - Vor der Datenbank den Schreibzugriff über `directorLock.ts` sichern. TV und explizit gekoppelte Zweitgeräte laufen ohne eigene Turnierdatenbank. Externe Messung nur mit `VITE_MONITORING=true` und passender Zielkonfiguration.
+- Favoriten vor der Vorschau über `parseConfigObject` normalisieren. `StartPreview` und `SetupTabReview` teilen `StartRules`. Bei Änderungen der Spielerliste sofort speichern, auch wenn `desk` gleich bleibt.
 - Neue Runden über `startPlan.ts` und `collectStartIssues` vorbereiten. Wiederaufnahme übernimmt stattdessen den Spielstand. Einsatz und gezogenes Mystery-Los getrennt halten.
 - Vorab-Download und bestätigte Sicherung unterscheiden. Bei fehlgeschlagenem Abschluss muss der erneute Versuch im aktiven Ergebnisdialog bleiben.
 

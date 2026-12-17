@@ -19,6 +19,7 @@ import { CollapsibleSubSection } from './CollapsibleSubSection';
 import { NumberStepper } from './NumberStepper';
 
 interface Props {
+  nameIssues: ReadonlyMap<number, string>;
   config: TournamentConfig;
   setConfig: React.Dispatch<React.SetStateAction<TournamentConfig>>;
   canUseMultiTable?: boolean | undefined;
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export function SetupTabPlayers({
+  nameIssues,
   config,
   setConfig,
   canUseMultiTable,
@@ -134,28 +136,29 @@ export function SetupTabPlayers({
             players: prev.players.map(p => ({ ...p, rankBonus: undefined })) }))}>{t('final.clear')}</button>
         </div>}
         <PlayerManager
-        limit={fieldLimit(config)}
-        players={config.players}
-        dealerIndex={config.dealerIndex}
-        onChange={(players, dealerIndex, waiting) =>
-          setConfig((prev) => ({
-            ...prev,
-            players,
-            waitingNames: waiting ?? prev.waitingNames,
-            lateRegistration: waiting?.length ? { enabled: true, levelLimit: prev.lateRegistration?.levelLimit ?? 4 } : prev.lateRegistration,
-            tables: reconcileSeats(prev.tables, players),
-            dealerIndex,
-            payout: payoutAfterRosterChange(prev.payout, prev.players.length, players.length),
-          }))
-        }
-        multiTableEnabled={config.multiTable?.enabled}
-        onShuffleToTables={() => {
-          if (!config.tables || config.tables.length === 0) return;
-          const playerIds = config.players.map(p => p.id);
-          const updated = shufflePlayersToTables(playerIds, config.tables);
-          setConfig(prev => ({ ...prev, tables: updated }));
-        }}
-      />
+          nameIssues={nameIssues}
+          limit={fieldLimit(config)}
+          players={config.players}
+          dealerIndex={config.dealerIndex}
+          onChange={(players, dealerIndex, waiting) =>
+            setConfig((prev) => ({
+              ...prev,
+              players,
+              waitingNames: waiting ?? prev.waitingNames,
+              lateRegistration: waiting?.length ? { enabled: true, levelLimit: prev.lateRegistration?.levelLimit ?? 4 } : prev.lateRegistration,
+              tables: reconcileSeats(prev.tables, players),
+              dealerIndex,
+              payout: payoutAfterRosterChange(prev.payout, prev.players.length, players.length),
+            }))
+          }
+          multiTableEnabled={config.multiTable?.enabled}
+          onShuffleToTables={() => {
+            if (!config.tables || config.tables.length === 0) return;
+            const playerIds = config.players.map(p => p.id);
+            const updated = shufflePlayersToTables(playerIds, config.tables);
+            setConfig(prev => ({ ...prev, tables: updated }));
+          }}
+        />
 
       {/* Multi-Table hint for >10 players */}
       {config.players.length > 10 && (!config.tables || config.tables.length === 0) && (

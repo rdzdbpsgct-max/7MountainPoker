@@ -11,10 +11,19 @@ type Translate = (key: TranslationKey, params?: Record<string, string | number>)
  */
 export type StartField = 'players' | 'tables' | 'blinds' | 'payout' | 'chips' | 'format' | 'league';
 
+export interface StartIssue {
+  field: StartField;
+  message: string;
+  playerIndex?: number | undefined;
+  payoutTarget?: 'count' | 'values' | undefined;
+}
+
 export function collectStartIssues(config: TournamentConfig, t: Translate) {
-  const issues: { field: StartField; message: string }[] = [];
-  function add(field: StartField, message: string) {
-    if (!issues.some(issue => issue.message === message)) issues.push({ field, message });
+  const issues: StartIssue[] = [];
+  function add(field: StartField, message: string, target: Pick<StartIssue, 'playerIndex' | 'payoutTarget'> = {}) {
+    if (!issues.some(issue => issue.message === message && issue.playerIndex === target.playerIndex)) {
+      issues.push({ field, message, ...target });
+    }
   }
 
   // Structural guards
@@ -25,20 +34,24 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
   const plan = openingSummary(config);
   const limit = fieldLimit(config);
   if (plan.count > limit) add('players', t('desk.overLimit', { count: plan.count, limit }));
-  const names = new Set<string>();
-  for (const player of config.players) {
-    if (player.originalPlayerId) continue;
+  // Keep the original list index, including any rows skipped as re-entries.
+  const names = new Map<string, number>();
+  config.players.forEach((player, playerIndex) => {
+    if (player.originalPlayerId) return;
     const name = player.name.trim();
     const key = name.toLowerCase();
-    if (!name) add('players', t('app.namesMissing'));
-    else if (names.has(key)) add('players', t('app.duplicateName', { name }));
-    names.add(key);
-  }
+    if (!name) add('players', t('app.namesMissing'), { playerIndex });
+    else if (names.has(key)) add('players', t('app.duplicateName', { name }), { playerIndex });
+    else names.set(key, playerIndex);
+  });
   if (config.waitingNames?.length && !config.lateRegistration?.enabled) add('players', t('desk.needsLate'));
+  const waiting = new Set<string>();
   for (const name of config.waitingNames ?? []) {
     const key = name.trim().toLowerCase();
-    if (names.has(key)) add('players', t('app.duplicateName', { name }));
-    names.add(key);
+    if (names.has(key) || waiting.has(key)) {
+      add('players', t('app.duplicateName', { name: name.trim() }), { playerIndex: names.get(key) });
+    }
+    waiting.add(key);
   }
   if (config.tables?.length && plan.seats !== undefined && plan.seats < plan.count) {
     add('tables', t('app.seatsMissing', { seats: plan.seats, players: plan.count }));
@@ -53,7 +66,7 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
       t('app.morePlacesThanPlayers', {
         places: config.payout.entries.length,
         players: plan.count,
-      }),
+      }), { payoutTarget: 'count' },
     );
   }
 
@@ -87,7 +100,7 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
     const sortedPlaces = [...config.payout.entries].map(e => e.place).sort((a, b) => a - b);
     const isContiguous = sortedPlaces.every((p, i) => p === i + 1);
     if (!isContiguous) {
-      add('payout', t('app.payoutPlacesNotContiguous'));
+      add('payout', t('app.payoutPlacesNotContiguous'), { payoutTarget: 'count' });
     }
   }
 
@@ -100,7 +113,9 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
   }
 
   // The number of payout places cannot be assessed until players are present.
-  for (const message of validatePayoutConfig(config.payout, undefined, t, plan.count >= 2 ? plan.net : undefined)) add('payout', message);
+  for (const message of validatePayoutConfig(config.payout, undefined, t, plan.count >= 2 ? plan.net : undefined)) {
+    add('payout', message, { payoutTarget: config.payout.entries.length ? 'values' : 'count' });
+  }
   for (const issue of validateConfig(config, t)) add('blinds', issue.message);
   return issues;
 }

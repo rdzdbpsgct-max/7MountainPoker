@@ -20,7 +20,7 @@ import {
 import { createFullBackup } from '../src/domain/cloudExport';
 import { saveTournamentResult, loadTournamentHistory, MAX_HISTORY } from '../src/domain/historyPersistence';
 import { initStorage, resetStorage } from '../src/domain/storage';
-import { loadCheckpoint, defaultConfig, getCached, startDesk } from '../src/domain/logic';
+import { loadCheckpoint, defaultConfig, getCached, startDesk, defaultPlayers } from '../src/domain/logic';
 import { configureAudioSession } from '../src/domain/audioContext';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -259,6 +259,19 @@ describe('useCheckpointManager', () => {
       act(() => vi.advanceTimersByTime(600));
       expect(loadCheckpoint()?.timer.remainingSeconds).toBe(95);
     } finally { vi.useRealTimers(); }
+  });
+
+  it('records an elimination immediately even when the desk and paused timer stay unchanged', () => {
+    const config = defaultConfig();
+    config.players = defaultPlayers(8);
+    config.desk = startDesk('round', config.players);
+    const { rerender, unmount } = renderHook((players: typeof config.players) => useCheckpointManager({
+      mode: 'game', config: { ...config, players }, settings, tournamentId: 'round', currentLevelIndex: 1,
+      remainingSeconds: 359, timerStatus: 'paused', tournamentEvents: [],
+    }), { initialProps: config.players });
+    rerender(config.players.map((player, index) => index ? player : { ...player, status: 'eliminated', placement: 8 }));
+    expect(loadCheckpoint()?.config.players[0]).toMatchObject({ status: 'eliminated', placement: 8 });
+    unmount();
   });
 
   it('does not replace a freshly saved desk snapshot again after 500ms', () => {

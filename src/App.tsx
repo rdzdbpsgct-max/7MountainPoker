@@ -955,6 +955,7 @@ function App() {
       )}
       <AppHeader
         mode={mode}
+        onResume={pendingCheckpoint && mode === 'setup' ? () => restoreFromCheckpoint(false) : undefined}
         tournamentName={config.name}
         clockTime={clockTime}
         settings={settings}

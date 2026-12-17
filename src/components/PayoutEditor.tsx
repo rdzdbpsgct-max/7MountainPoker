@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { PayoutConfig, PayoutMode, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { moneyDigits, validatePayoutConfig, defaultPayoutForPlayerCount } from '../domain/logic';
@@ -9,6 +8,7 @@ import { CollapsibleSubSection } from './CollapsibleSubSection';
 import type { PrizePoolBreakdown } from '../domain/logic';
 
 interface Props {
+  issues?: import('../domain/startValidation').StartIssue[] | undefined;
   payout: PayoutConfig;
   onChange: (payout: PayoutConfig) => void;
   maxPlaces?: number | undefined;
@@ -21,18 +21,17 @@ interface Props {
 
 type MoneyField = 'rakePercent' | 'rakePerEntry' | 'addedMoney' | 'guarantee';
 
-export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, currency, playerCount, breakdown }: Props) {
+export function PayoutEditor({ issues, payout, onChange, maxPlaces = 20, prizePool, currency, playerCount, breakdown }: Props) {
   const { t, language } = useTranslation();
-  const [errors, setErrors] = useState<string[]>([]);
+  const countErrors = issues?.filter(issue => issue.payoutTarget === 'count').map(issue => issue.message) ?? [];
+  const errors = issues?.filter(issue => issue.payoutTarget === 'values').map(issue => issue.message)
+    ?? validatePayoutConfig(payout, maxPlaces, t, prizePool);
 
   const currencySymbol = currency ? CURRENCY_SYMBOLS[currency] : '€';
-
-  const validate = (p: PayoutConfig) => validatePayoutConfig(p, maxPlaces);
 
   const setMode = (mode: PayoutMode) => {
     const updated = { ...payout, mode };
     onChange({ ...updated, manualSplit: true });
-    setErrors(validate(updated));
   };
 
   const updateEntry = (index: number, value: number) => {
@@ -41,7 +40,6 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
     );
     const updated = { ...payout, entries };
     onChange({ ...updated, manualSplit: true });
-    setErrors(validate(updated));
   };
 
   const addPlace = () => {
@@ -52,7 +50,6 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       entries: [...payout.entries, { place: nextPlace, value: 0 }],
     };
     onChange({ ...updated, manualSplit: true });
-    setErrors(validate(updated));
   };
 
   const removeLastPlace = () => {
@@ -62,7 +59,6 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       entries: payout.entries.slice(0, -1),
     };
     onChange({ ...updated, manualSplit: true });
-    setErrors(validate(updated));
   };
 
   const setPlaceCount = (count: number) => {
@@ -77,7 +73,6 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
     }
     const updated = { ...payout, entries };
     onChange({ ...updated, manualSplit: true });
-    setErrors(validate(updated));
   };
 
   const applyAutoSplit = () => {
@@ -85,7 +80,6 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
     // Keep house fee / guarantee settings when the split is replaced
     const autoConfig = { ...payout, ...defaultPayoutForPlayerCount(playerCount) };
     onChange({ ...autoConfig, manualSplit: false });
-    setErrors(validate(autoConfig));
   };
 
   const applyTemplate = (templateId: string) => {
@@ -93,7 +87,6 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
     if (!tpl) return;
     const updated: PayoutConfig = { ...payout, mode: 'percent', entries: [...tpl.entries] };
     onChange({ ...updated, manualSplit: true });
-    setErrors(validate(updated));
   };
 
   const setMoney = (field: MoneyField, value: number) => {
@@ -161,6 +154,8 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
       <div className="flex flex-wrap items-center gap-3">
         <label className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('payoutEditor.paidPlaces')}</label>
         <NumberStepper
+          inputId="setup-payout-count"
+          errorId={countErrors.length ? 'setup-payout-count-error' : undefined}
           label={t('payoutEditor.paidPlaces')}
           value={payout.entries.length}
           onChange={(v) => setPlaceCount(v)}
@@ -171,12 +166,20 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
         />
       </div>
 
+      {countErrors.length > 0 && (
+        <p id="setup-payout-count-error" role="alert" className="text-sm text-red-700 dark:text-red-300">
+          {countErrors.join(' ')}
+        </p>
+      )}
+
       {/* Entries */}
       <div className="space-y-2">
         {payout.entries.map((entry, i) => (
-          <div key={entry.place} data-testid="payout-entry" className="flex items-center gap-2">
+          <div key={i} data-testid="payout-entry" className="flex flex-wrap items-center gap-2">
             <span className="text-gray-500 dark:text-gray-400 text-sm w-16">{t('payoutEditor.placeN', { n: entry.place })}</span>
             <NumberStepper
+              inputId={'setup-payout-value-' + i}
+              errorId={errors.length ? 'setup-payout-values-error' : undefined}
               label={t('payoutEditor.placeN', { n: entry.place })}
               value={entry.value}
               onChange={(v) => updateEntry(i, v)}
@@ -197,6 +200,15 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
         ))}
       </div>
 
+      {/* Validation */}
+      {errors.length > 0 && (
+        <div id="setup-payout-values-error" role="alert" aria-live="polite" className="bg-red-50 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded-lg p-2">
+          {errors.map((e, i) => (
+            <p key={i} className="text-red-700 dark:text-red-400 text-xs">{e}</p>
+          ))}
+        </div>
+      )}
+
       {/* Quick actions */}
       <div className="flex gap-2">
         <button
@@ -214,15 +226,6 @@ export function PayoutEditor({ payout, onChange, maxPlaces = 20, prizePool, curr
           {t('payoutEditor.removePlace')}
         </button>
       </div>
-
-      {/* Validation */}
-      {errors.length > 0 && (
-        <div role="alert" aria-live="polite" className="bg-red-50 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded-lg p-2">
-          {errors.map((e, i) => (
-            <p key={i} className="text-red-700 dark:text-red-400 text-xs">{e}</p>
-          ))}
-        </div>
-      )}
 
       {/* House fee, added money, guarantee */}
       <CollapsibleSubSection

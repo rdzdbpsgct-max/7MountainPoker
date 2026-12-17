@@ -11,6 +11,7 @@ type Mode = 'setup' | 'game' | 'league';
 
 interface Props {
   mode: Mode;
+  onResume?: (() => void) | undefined;
   tournamentName: string;
   clockTime: string;
   settings: Settings;
@@ -160,6 +161,7 @@ export const AppHeader = memo(function AppHeader({
   onStartRemoteHost,
   onToggleTVWindow,
   onToggleSetupGame,
+  onResume,
   onExitToSetup,
   onShowTemplates,
   onToggleLeagueMode,
@@ -327,16 +329,17 @@ export const AppHeader = memo(function AppHeader({
 
         {mode !== 'game' && (
           <button
-            onClick={onToggleSetupGame}
+            onClick={onResume ?? onToggleSetupGame}
+            data-testid={onResume ? 'header-resume' : undefined}
             className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
               mode === 'league'
                 ? 'bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30'
                 : 'text-white shadow-md'
             }`}
             style={mode === 'setup' ? { background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))', boxShadow: `0 4px 6px -1px var(--accent-900)` } : undefined}
-            title={mode === 'setup' ? t('app.startGame') : t('app.setup')}
+            title={onResume ? t('checkpoint.restore') : mode === 'setup' ? t('app.startGame') : t('app.setup')}
           >
-            {mode === 'setup' ? t('app.startGame') : t('app.setup')}
+            {onResume ? t('start.resume') : mode === 'setup' ? t('app.startGame') : t('app.setup')}
           </button>
         )}
 

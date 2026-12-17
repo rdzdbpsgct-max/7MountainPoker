@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.17.0 · User guide
+# 7Mountain Poker 7.18.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -32,15 +32,15 @@ Set up and start a tournament
 
 ### Setup Wizard
 
-On first launch, a wizard guides you through key settings: player count, buy-in, starting chips, and blind speed. You can skip the wizard at any time.
+On your first visit, choose “Start with 8 placeholder players” for a €10 buy-in and 20,000 chips per player. The clock waits for you to start it. Choose “Next, customize” to set the player count, buy-in, currency, chips and blind speed. You can also skip the wizard.
 
 ### Quick start outside a league
 
-Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league.
+Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league. Switching setup tabs keeps your selected player count.
 
 ### Setup Overview
 
-Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats and the opening cash box before starting.
+Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats, the opening cash box, payouts and active rules. Select a duplicate name or payout warning to jump to the input. Expand the tools at the bottom of the overview to print, export blinds as CSV or show a QR code.
 
 ### Entering data on phones and laptops
 
@@ -56,7 +56,7 @@ Choose Turbo, Standard or Deep Stack under “Quick Start”. Tap the preset nam
 
 ### Resume a saved game
 
-The app saves your current tournament in this browser. If the clock was running, you can count elapsed time when resuming. If you start a new tournament, only confirm replacing the saved game when you no longer need it.
+Open the same address in the same browser profile. Basics shows the saved stage, time left and active player count. “Resume” in the header opens the game with the clock paused. If it was running, the recovery notice also lets you count elapsed time. You can prepare a new game alongside it. Cancel the replacement prompt to keep the saved tournament.
 
 ### Share via 7MPX Link
 
@@ -78,7 +78,7 @@ Under Structure, set three payouts of 50, 30 and 20 percent. With no fees, added
 
 ### 3. Save a favourite
 
-Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favourite under Basics, review the preview and confirm loading the draft.
+Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. If names are missing, load the draft and complete the roster before starting.
 
 ### 4. Run the game on a phone
 
@@ -126,7 +126,7 @@ Create a league and a season. Tap the season name to select it. Press Esc in the
 
 ### 2. Start the next game day
 
-Select the league in setup, choose blinds, stakes and payouts, then save settings for this league. Finish the first tournament. Next time, select “Next game day” under Basics. Review the previous roster and add guests. The new draft starts without old payments or seat assignments.
+Select the league in setup, choose blinds, stakes and payouts, then save settings for this league. Finish the first tournament. Next time, select “Next game day” under Basics. Check the previous roster and rules. The preview tells you when it uses standard values because the league has no saved settings. Start directly or load the draft to add guests. The new draft starts without old payments or seat assignments.
 
 ### 3. Check qualification
 
@@ -562,7 +562,7 @@ DE and EN change how dates, amounts and standard colours appear. Your names, cus
 
 ### How do I use favorites and mobile controls?
 
-Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments.
+Star a template to find it alongside the next league game in Basics. Start from the preview or load the draft to make changes. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments.
 
 ### How do I use season finals and champions?
 
@@ -658,7 +658,7 @@ Use the "7MPX link" button (templates dialog, results screen, league table). Sha
 
 ### How do I start a tournament?
 
-For an anonymous game, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset on the left and edit the player list. You can also start a league game from the league.
+On your first visit, choose “Start with 8 placeholder players” to go straight to the clock. For a different player count, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset on the left and edit the player list. You can also start a league game from the league.
 
 ### How do I use the remote control?
 

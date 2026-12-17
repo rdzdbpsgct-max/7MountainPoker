@@ -2,7 +2,7 @@
  * Tests for startValidation.ts — Centralized preflight checks
  * before switching from setup/league into game mode.
  */
-import { collectStartErrors } from '../src/domain/startValidation';
+import { collectStartErrors, collectStartIssues } from '../src/domain/startValidation';
 import { defaultConfig } from '../src/domain/configPersistence';
 import { generatePlayerId } from '../src/domain/helpers';
 import type { TournamentConfig, Player } from '../src/domain/types';
@@ -135,5 +135,40 @@ describe('collectStartErrors', () => {
     cfg.leagueId = 'nonexistent-league-id';
     const errors = collectStartErrors(cfg, t);
     expect(errors.some((e) => e.includes('leagueNotFound'))).toBe(true);
+  });
+});
+
+describe('setup correction targets', () => {
+  it('links each duplicate to its own editable row, ignoring re-entries', () => {
+    const cfg = validConfig();
+    cfg.players[1]!.originalPlayerId = cfg.players[0]!.id;
+    cfg.players[1]!.name = 'Alice';
+    cfg.players[2]!.name = ' ALICE ';
+    cfg.players.push(makePlayer('ALICE'));
+    const issues = collectStartIssues(cfg, t).filter(issue => issue.field === 'players');
+    expect(issues.map(issue => issue.playerIndex)).toEqual([2, 3]);
+    expect(issues[0]?.message).toContain('duplicateName');
+  });
+
+  it('distinguishes a wrong place count from an invalid split', () => {
+    const cfg = validConfig();
+    cfg.players.pop();
+    cfg.payout = { mode: 'percent', entries: [{ place: 1, value: 50 }, { place: 2, value: 30 }, { place: 3, value: 10 }] };
+    const issues = collectStartIssues(cfg, t).filter(issue => issue.field === 'payout');
+    expect(issues.map(issue => issue.payoutTarget)).toEqual(['count', 'values']);
+    cfg.payout.entries = [{ place: 1, value: 70 }, { place: 2, value: 30 }];
+    expect(collectStartIssues(cfg, t)).toEqual([]);
+  });
+
+  it('uses net cash on a fixed payout and links a waiting-list conflict to the affected name', () => {
+    const cfg = validConfig();
+    cfg.buyIn = 10;
+    cfg.lateRegistration = { enabled: true, levelLimit: 2 };
+    cfg.waitingNames = [' bob '];
+    cfg.payout = { mode: 'euro', rakePercent: 10, entries: [{ place: 1, value: 28 }] };
+    expect(collectStartIssues(cfg, t)).toMatchObject([
+      { field: 'players', playerIndex: 1 },
+      { field: 'payout', payoutTarget: 'values' },
+    ]);
   });
 });

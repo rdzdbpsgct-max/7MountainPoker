@@ -61,10 +61,10 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
     return t('blindGenerator.duration', { h, m });
   };
 
-  const handleComplete = useCallback((startNow: boolean) => {
+  const handleComplete = useCallback((startNow: boolean, seats = playerCount) => {
     const base = defaultConfig();
     const levels = generateBlindStructure({ startingChips, speed, anteEnabled: false });
-    const players = defaultPlayers(playerCount, t);
+    const players = defaultPlayers(seats, t);
     const config: TournamentConfig = {
       ...base,
       buyIn,
@@ -72,7 +72,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
       startingChips,
       levels,
       players,
-      payout: defaultPayoutForPlayerCount(playerCount),
+      payout: defaultPayoutForPlayerCount(seats),
       rebuy: { ...base.rebuy, rebuyCost: buyIn, rebuyChips: startingChips },
       addOn: { ...base.addOn, cost: buyIn, chips: startingChips },
     };
@@ -124,6 +124,14 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
               <div className="flex justify-center pt-4">
                 <LanguageSwitcher />
               </div>
+              <button type="button" data-testid="wizard-quick-eight" className="w-full min-h-11 rounded-xl px-4 py-3 btn-accent-gradient text-white"
+                onClick={() => handleComplete(true, 8)}>
+                <span className="block font-bold">{t('start.eight')}</span>
+                <span className="block text-sm mt-1">{t('start.terms', {
+                  fee: buyIn.toLocaleString(language) + ' ' + CURRENCY_SYMBOLS[currency],
+                  chips: startingChips.toLocaleString(language),
+                })}</span>
+              </button>
             </div>
           )}
 
@@ -308,7 +316,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                 onClick={goNext}
                 className="min-h-11 px-6 py-2 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
               >
-                {t('wizard.next')}
+                {isFirst ? t('start.custom') : t('wizard.next')}
               </button>
             )}
           </div>

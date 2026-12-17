@@ -75,22 +75,22 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Setup-Wizard', en: 'Setup Wizard' },
         body: {
-          de: 'Beim ersten Start führt dich ein Wizard durch die wichtigsten Einstellungen: Spieleranzahl, Buy-In, Startchips und Blindgeschwindigkeit. Du kannst den Wizard jederzeit überspringen.',
-          en: 'On first launch, a wizard guides you through key settings: player count, buy-in, starting chips, and blind speed. You can skip the wizard at any time.',
+          de: 'Wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 10 € Startgeld und 20.000 Chips pro Person. Die Uhr wartet auf dein Startsignal. Mit „Weiter zum Einrichten“ kannst du Spielerzahl, Startgeld, Währung, Chips und Blindgeschwindigkeit selbst wählen. Du kannst den Assistenten auch überspringen.',
+          en: 'On your first visit, choose “Start with 8 placeholder players” for a €10 buy-in and 20,000 chips per player. The clock waits for you to start it. Choose “Next, customize” to set the player count, buy-in, currency, chips and blind speed. You can also skip the wizard.',
         },
       },
       {
         title: { de: 'Schnellstart ohne Liga', en: 'Quick start outside a league' },
         body: {
-          de: 'Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga.',
-          en: 'Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league.',
+          de: 'Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga. Beim Wechsel der Setup-Reiter bleibt die gewählte Spielerzahl erhalten.',
+          en: 'Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league. Switching setup tabs keeps your selected player count.',
         },
       },
       {
         title: { de: 'Setup-Übersicht', en: 'Setup Overview' },
         body: {
-          de: 'Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze und die Beträge für die Kasse.',
-          en: 'Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats and the opening cash box before starting.',
+          de: 'Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze, die Beträge für die Kasse, die Auszahlung und aktive Sonderregeln. Tippe auf die Meldung zu einem doppelten Namen oder einer ungültigen Auszahlung. Die App öffnet das passende Eingabefeld. Druck, Blindstruktur als CSV und QR-Code findest du unten in der Übersicht.',
+          en: 'Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats, the opening cash box, payouts and active rules. Select a duplicate name or payout warning to jump to the input. Expand the tools at the bottom of the overview to print, export blinds as CSV or show a QR code.',
         },
       },
       {
@@ -117,8 +117,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Spielstand fortsetzen', en: 'Resume a saved game' },
         body: {
-          de: 'Die App speichert das laufende Turnier in diesem Browser. Beim Fortsetzen kannst du für eine zuvor laufende Uhr auch die verstrichene Zeit einrechnen. Wenn du stattdessen ein neues Turnier startest, bestätige das Ersetzen des Spielstands erst, wenn du ihn nicht mehr brauchst.',
-          en: 'The app saves your current tournament in this browser. If the clock was running, you can count elapsed time when resuming. If you start a new tournament, only confirm replacing the saved game when you no longer need it.',
+          de: 'Öffne dieselbe Adresse im selben Browserprofil. Unter „Basis“ siehst du den gespeicherten Abschnitt, die Restzeit und die Zahl der noch aktiven Spieler. „Fortsetzen“ oben öffnet die Runde mit angehaltener Uhr. Lief die Uhr zuletzt, kannst du im Hinweis auch die verstrichene Zeit einrechnen. Du kannst daneben eine neue Runde vorbereiten. Brich das Ersetzen des Spielstands ab, um das bisherige Turnier zu behalten.',
+          en: 'Open the same address in the same browser profile. Basics shows the saved stage, time left and active player count. “Resume” in the header opens the game with the clock paused. If it was running, the recovery notice also lets you count elapsed time. You can prepare a new game alongside it. Cancel the replacement prompt to keep the saved tournament.',
         },
       },
       {
@@ -153,8 +153,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "3. Die Vorlage merken", en: "3. Save a favourite" },
         body: {
-          de: "Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Beim nächsten Mal erscheint die Vorlage unter Basis. Prüfe die Vorschau und bestätige erst dann das Laden des Entwurfs.",
-          en: "Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favourite under Basics, review the preview and confirm loading the draft.",
+          de: "Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Fehlen etwa noch Namen, lade den Entwurf und ergänze die Liste vor dem Start.",
+          en: "Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. If names are missing, load the draft and complete the roster before starting.",
         },
       },
       {
@@ -232,8 +232,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "2. Den nächsten Spieltag starten", en: "2. Start the next game day" },
         body: {
-          de: "Wähle im Setup die Liga, richte Blinds, Einsätze und Auszahlung ein und speichere die Einstellungen für diese Liga. Schließe das erste Turnier ab. Wähle danach unter Basis „Nächster Spieltag“. Prüfe die letzte Besetzung und ergänze Gäste. Der neue Entwurf startet ohne alte Zahlungen und Sitzplätze.",
-          en: "Select the league in setup, choose blinds, stakes and payouts, then save settings for this league. Finish the first tournament. Next time, select “Next game day” under Basics. Review the previous roster and add guests. The new draft starts without old payments or seat assignments.",
+          de: "Wähle im Setup die Liga, richte Blinds, Einsätze und Auszahlung ein und speichere die Einstellungen für diese Liga. Schließe das erste Turnier ab. Wähle danach unter Basis „Nächster Spieltag“. Prüfe die letzte Besetzung und die Regeln. Fehlen Ligavorgaben, weist die Vorschau auf Standardwerte hin. Starte direkt oder lade den Entwurf, um Gäste zu ergänzen. Der neue Entwurf startet ohne alte Zahlungen und Sitzplätze.",
+          en: "Select the league in setup, choose blinds, stakes and payouts, then save settings for this league. Finish the first tournament. Next time, select “Next game day” under Basics. Check the previous roster and rules. The preview tells you when it uses standard values because the league has no saved settings. Start directly or load the draft to add guests. The new draft starts without old payments or seat assignments.",
         },
       },
       {
@@ -962,7 +962,7 @@ export const faqEntries: FaqEntry[] = [
     },
   },
   { question: { de: "Wie nutze ich Favoriten und mobile Turnierleitung?", en: "How do I use favorites and mobile controls?" },
-    answer: { de: "Markiere Vorlagen mit einem Stern. Unter Basis kannst du sie laden oder den nächsten Ligaspieltag mit der letzten Besetzung vorbereiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.", en: "Star a template and load it from Basics, or prepare another game with the latest league roster. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments." } },
+    answer: { de: "Markiere Vorlagen mit einem Stern. Unter „Basis“ findest du sie zusammen mit dem nächsten Ligaspieltag. Starte aus der Vorschau oder lade den Entwurf zum Bearbeiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.", en: "Star a template to find it alongside the next league game in Basics. Start from the preview or load the draft to make changes. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments." } },
   { question: { de: "Wie nutze ich Saisonfinale und Meisterhistorie?", en: "How do I use season finals and champions?" },
     answer: { de: "Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte.", en: "Select a season and at least two qualifying places, then open the final in the league standings. Set a chip bonus per rank and an optional contribution per attendance across one or all seasons. Check prior spending before creating a standalone draft without league points." } },
   {
@@ -1122,8 +1122,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie starte ich ein Turnier?', en: 'How do I start a tournament?' },
     answer: {
-      de: 'Für eine anonyme Runde wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle links die Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.',
-      en: 'For an anonymous game, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset on the left and edit the player list. You can also start a league game from the league.',
+      de: 'Beim ersten Besuch bringt dich „Mit 8 Platzhaltern starten“ direkt zur Uhr. Für eine anonyme Runde mit anderer Spielerzahl wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle links die Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.',
+      en: 'On your first visit, choose “Start with 8 placeholder players” to go straight to the clock. For a different player count, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset on the left and edit the player list. You can also start a league game from the league.',
     },
   },
   {

@@ -1,11 +1,13 @@
+import { StartPreview } from './StartPreview';
+import type { StartIssue } from '../domain/startValidation';
 import { showToast } from '../domain/toast';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useEffect, useCallback, useState } from 'react';
 import type { TournamentConfig, TournamentCheckpoint, League, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
-  DEFAULT_FIELD_LIMIT, SINGLE_TABLE_LIMIT, suggestedTableCount,
-  loadTemplates, nextGame, latestDay, loadGameDays, freshTournament, saveAtomically, saveLeague, extractLeagueConfig,
+  DEFAULT_FIELD_LIMIT, SINGLE_TABLE_LIMIT, suggestedTableCount, formatTime,
+  loadTemplates, parseConfigObject, nextGame, latestDay, loadGameDays, freshTournament, saveAtomically, saveLeague, extractLeagueConfig,
   snapSpinnerValue,
   defaultPayoutForPlayerCount,
   loadLeagues,
@@ -22,7 +24,15 @@ import { getCached } from '../domain/storage';
 import { CollapsibleSection } from './CollapsibleSection';
 import { NumberStepper } from './NumberStepper';
 
+interface QuickStart {
+  league?: string | undefined;
+  preset: string | null;
+  players: number;
+}
+
 interface Props {
+  quick: QuickStart;
+  setQuick: (quick: QuickStart) => void;
   config: TournamentConfig;
   setConfig: React.Dispatch<React.SetStateAction<TournamentConfig>>;
   pendingCheckpoint: TournamentCheckpoint | null;
@@ -30,12 +40,14 @@ interface Props {
   onDismissCheckpoint: () => void;
   onSwitchToGame: (candidate?: TournamentConfig) => void;
   onConfirm: (title: string, message: string, confirmLabel: string, onConfirm: () => void) => void;
-  issues: ReturnType<typeof import('../domain/startValidation').collectStartIssues>;
-  onFix: (field: import('../domain/startValidation').StartField) => void;
+  issues: StartIssue[];
+  onFix: (issue: StartIssue) => void;
   onOpenBackup: () => void;
 }
 
 export function SetupTabBasis({
+  quick,
+  setQuick,
   config,
   setConfig,
   pendingCheckpoint,
@@ -63,8 +75,7 @@ export function SetupTabBasis({
     const day = latestDay(league, days);
     return day && day.participants.length >= 2 ? [{ league, day }] : [];
   }).sort((a, b) => b.day.date.localeCompare(a.day.date));
-  const [picked, setPicked] = useState('');
-  const target = recent.find(r => r.league.id === (picked || config.leagueId)) ?? recent[0];
+  const target = recent.find(r => r.league.id === (quick.league || config.leagueId)) ?? recent[0];
   const assigned = leagues.find(l => l.id === config.leagueId);
   const saveDefaults = async (league: League) => {
     try {
@@ -73,9 +84,11 @@ export function SetupTabBasis({
       showToast(t('home.saved'));
     } catch { showToast(t('home.failed')); }
   };
-  const loadDraft = (draft: TournamentConfig, fallback = false) => onConfirm(t('home.load'),
-    t('home.ask') + (fallback ? ' ' + t('home.defaults') : ''), t('home.load'),
-    () => setConfig(freshTournament(draft)));
+  const favorites = templates.filter(template => template.favorite);
+  const [preview, setPreview] = useState<{ title: string; config: TournamentConfig; fallback: boolean } | null>(null);
+  const showDraft = (title: string, draft: TournamentConfig, fallback = false) => {
+    setPreview({ title, config: freshTournament(draft), fallback });
+  };
   // Backup reminder: league game days or a few tournaments, no real backup for 14 days.
   // "Later" only snoozes — it never counts as a backup.
   const [showBackupReminder, setShowBackupReminder] = useState(() =>
@@ -86,9 +99,7 @@ export function SetupTabBasis({
     setShowBackupReminder(false);
   }, []);
 
-  // Quick Start Presets state
-  const [expandedPresetId, setExpandedPresetId] = useState<string | null>(null);
-  const [quickStartPlayers, setQuickStartPlayers] = useState(8);
+  const { preset: expandedPresetId, players: quickStartPlayers } = quick;
 
   // League import handler
   const handleImportLeagueInSetup = useCallback(() => {
@@ -134,6 +145,13 @@ export function SetupTabBasis({
             {t('checkpoint.details', {
               name: pendingCheckpoint.config.name || t('app.title'),
               date: new Date(pendingCheckpoint.savedAt).toLocaleString(language),
+            })}
+          </p>
+          <p data-testid="saved-timer" className="font-semibold tabular-nums text-gray-800 dark:text-gray-100">
+            {t('start.savedTimer', {
+              level: pendingCheckpoint.timer.currentLevelIndex + 1,
+              time: formatTime(pendingCheckpoint.timer.remainingSeconds),
+              n: pendingCheckpoint.config.players.filter(player => player.status === 'active').length,
             })}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -185,20 +203,37 @@ export function SetupTabBasis({
         </div>
       )}
 
-      {!pendingCheckpoint && <div className="grid gap-2 sm:grid-cols-2 empty:hidden">
-        {templates.filter(template => template.favorite).map(template =>
-          <button key={template.id} className="desk-btn min-w-0 wrap-anywhere text-left" onClick={() => loadDraft(template.config)}>★ {template.name}</button>)}
+      {pendingCheckpoint && <p className="text-sm text-gray-700 dark:text-gray-200">{t('start.safeDraft')}</p>}
+      {(favorites.length > 0 || target) && <section aria-labelledby="repeat-heading" className="space-y-2">
+        <h2 id="repeat-heading" className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('start.repeat')}</h2>
+        <div className="grid gap-2 sm:grid-cols-2">
+        {favorites.map(template =>
+          <button key={template.id} className="desk-btn min-w-0 wrap-anywhere text-left flex justify-between items-center gap-2"
+            onClick={() => {
+              // Normalize older templates before the preview reads optional rules.
+              const draft = parseConfigObject({ ...template.config });
+              if (draft) showDraft(template.name, draft);
+              else showToast(t('templates.invalidFile'));
+            }}>
+            <span>★ {template.name}</span><span aria-hidden="true">→</span>
+          </button>)}
         {recent.length > 1 && <select className="desk-field max-w-full text-gray-800 dark:text-gray-100 sm:max-w-60" aria-label={t('home.pick')}
-          value={target?.league.id} onChange={e => setPicked(e.target.value)}>
+          value={target?.league.id} onChange={e => setQuick({ ...quick, league: e.target.value })}>
           {recent.map(({ league }) => <option key={league.id} value={league.id}>{league.name}</option>)}
         </select>}
         {target && <button className="desk-btn min-w-0 wrap-anywhere text-left" data-testid="next-game"
           onClick={() => {
             const draft = nextGame(target.league, days);
-            if (draft) loadDraft(draft, !target.league.defaultConfig);
+            if (draft) showDraft(target.league.name, draft, !target.league.defaultConfig);
             else showToast(t('home.badRoster'));
           }}>{t('home.next')} · {target.league.name}</button>}
-      </div>}
+        </div>
+      </section>}
+      {preview && <StartPreview {...preview}
+        onClose={() => setPreview(null)}
+        onLoad={() => { setConfig(preview.config); setPreview(null); }}
+        onStart={() => { setPreview(null); onSwitchToGame(preview.config); }}
+      />}
       {/* Quick Start Presets */}
       <div className="space-y-2" data-tour="presets">
         <h2 className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('preset.title')}</h2>
@@ -234,7 +269,7 @@ export function SetupTabBasis({
               </button>
               <div className="flex border-l border-gray-200 dark:border-gray-700/40">
                 <button
-                  onClick={() => setExpandedPresetId(expandedPresetId === preset.id ? null : preset.id)}
+                  onClick={() => setQuick({ ...quick, preset: expandedPresetId === preset.id ? null : preset.id })}
                   aria-label={`${t('setup.quickStart')} · ${t('setup.withGuests', { name: t(preset.nameKey as Parameters<typeof t>[0]) })}`}
                   aria-expanded={expandedPresetId === preset.id}
                   className="w-full min-h-11 px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--accent-700)] dark:text-[var(--accent-400)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
@@ -248,7 +283,7 @@ export function SetupTabBasis({
                 <div className="col-span-full grid sm:grid-cols-[1fr_auto] items-center gap-2 border-t border-gray-200 dark:border-gray-700/60 p-3">
                   <div className="flex items-center flex-wrap justify-between sm:justify-start gap-2">
                     <span className="text-sm text-gray-700 dark:text-gray-300">{t('setup.quickStartPlayers')}</span>
-                    <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={setQuickStartPlayers} min={2} max={DEFAULT_FIELD_LIMIT} step={1} inputClassName="w-14" />
+                    <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={players => setQuick({ ...quick, players })} min={2} max={DEFAULT_FIELD_LIMIT} step={1} inputClassName="w-14" />
                   </div>
                   <button
                     onClick={() => onSwitchToGame({
@@ -278,11 +313,11 @@ export function SetupTabBasis({
         <button
           type="button"
           className="min-h-11 w-full flex items-center justify-between gap-2 px-3 py-2 text-left rounded-lg text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100"
-          onClick={() => issues[0] ? onFix(issues[0].field) : onSwitchToGame()}
+          onClick={() => issues[0] ? onFix(issues[0]) : onSwitchToGame()}
         >
           <span>
             <span className="block font-semibold text-[var(--accent-text)]">{issues[0] ? t('setup.nextStep') : t('setup.readyShort')}</span>
-            {issues[0]?.message ?? t('app.startTournament')}
+            {issues[0]?.message ?? t(pendingCheckpoint ? 'setup.newGameStart' : 'app.startTournament')}
           </span>
           <span aria-hidden="true">→</span>
         </button>
@@ -340,6 +375,7 @@ export function SetupTabBasis({
             <div className="flex flex-wrap items-center gap-1.5">
               <label className="text-xs text-gray-600 dark:text-gray-400">{t('app.startingChips')}</label>
               <NumberStepper
+                inputId="setup-starting-chips"
                 value={config.startingChips}
                 onChange={(raw) => {
                   setConfig((prev) => {
@@ -374,7 +410,7 @@ export function SetupTabBasis({
               value={config.leagueId ?? ''}
               onChange={(e) => {
                 const leagueId = e.target.value || undefined;
-                setPicked('');
+                setQuick({ ...quick, league: undefined });
                 setConfig((prev) => {
                   if (!leagueId) return { ...prev, leagueId: undefined };
                   const selectedLeague = leagues.find(l => l.id === leagueId);
