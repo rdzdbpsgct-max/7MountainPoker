@@ -125,6 +125,8 @@ jobs:
           e2e/data-safety.spec.ts
           e2e/local-director.spec.ts
           e2e/pwa.spec.ts
+          e2e/output.spec.ts
+          e2e/a11y.spec.ts
           e2e/display-modes.spec.ts
           e2e/english.spec.ts
           e2e/career.spec.ts

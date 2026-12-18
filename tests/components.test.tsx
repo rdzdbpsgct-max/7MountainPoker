@@ -194,13 +194,13 @@ describe('PrintView', () => {
     expect(screen.getByText('BB')).toBeInTheDocument();
   });
 
-  it('renders tournament results when provided', () => {
+  it('prints people and entries separately after a re-entry', () => {
     const config = defaultConfig();
     const result: TournamentResult = {
       id: 'test-1',
       tournamentName: 'Test Tournament',
       date: new Date().toISOString(),
-      playerCount: 4,
+      playerCount: 5,
       prizePool: 40,
       totalRebuys: 0,
       totalAddOns: 0,
@@ -208,13 +208,14 @@ describe('PrintView', () => {
       totalBountyPool: 0,
       levelCount: 3,
       players: [
-        { name: 'Alice', place: 1, payout: 28, rebuys: 0, addOn: false, knockouts: 1, netBalance: 18 },
+        { name: 'Alice', entryCount: 2, place: 1, payout: 28, rebuys: 0, addOn: false, knockouts: 1, netBalance: 18 },
         { name: 'Bob', place: 2, payout: 12, rebuys: 0, addOn: false, knockouts: 0, netBalance: 2 },
         { name: 'Charlie', place: 3, payout: 0, rebuys: 0, addOn: false, knockouts: 0, netBalance: -10 },
         { name: 'Diana', place: 4, payout: 0, rebuys: 0, addOn: false, knockouts: 0, netBalance: -10 },
       ],
     };
     renderWithProviders(<PrintView config={config} result={result} />);
+    expect(screen.getByText(/4 Spieler.*5 Einstiege/)).toBeInTheDocument();
     expect(screen.getByText('Alice')).toBeInTheDocument();
     expect(screen.getByText('Bob')).toBeInTheDocument();
     // First place should have rank number

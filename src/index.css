@@ -384,11 +384,29 @@ input[type="number"] {
     background-image: none !important;
     color: black !important;
   }
+  /* Dialogs and notifications may be portalled outside the app root. */
+  body > :not(#root),
   #root > * {
     display: none !important;
   }
   #root > .print-view {
     display: block !important;
+  }
+  /* Let long names wrap first and preserve monetary amounts as a unit. */
+  .league-print th, .league-print td:not(:nth-child(2)) {
+    white-space: nowrap;
+  }
+  .league-print :is(th, td) {
+    padding-inline: 3px;
+  }
+  .print-view tr {
+    break-inside: avoid;
+  }
+  .print-view h1, .print-view h2, .print-view h3 {
+    break-after: avoid;
+  }
+  .print-view {
+    overflow-wrap: anywhere;
   }
   .no-print {
     display: none !important;

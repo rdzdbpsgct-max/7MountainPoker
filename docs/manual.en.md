@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.21.0 · User guide
+# 7Mountain Poker 7.22.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -242,7 +242,7 @@ Enable ante in setup. Choose between standard ante (~12.5% of big blind) or Big 
 
 ### Printable Blind Structure
 
-In setup there is a "Print" button. It opens a print-optimized view with blind table, chip values, and payout — perfect for posting at the table.
+In the last setup step, open “Print, blind schedule and QR code” and choose “Print Blind Structure”. The sheet includes levels, breaks and planned payouts. It also shows chip values when chips are enabled.
 
 <a id="player-management"></a>
 
@@ -460,7 +460,7 @@ Download complete tournament data as CSV file (place, name, payout, rebuys, add-
 
 ### PDF Export
 
-Professional PDF documents with tournament name, date, standings table, and tournament info. Uses jsPDF for local generation — no server needed.
+After a tournament, choose “Print Results” for places, payouts and balances. Use “Download PDF” to save a file. Results list players and entries separately if anyone re-entered. League printouts and PDFs use the selected season, ranking method, sort order and currency. Your device creates every page locally.
 
 ### Tournament History
 
@@ -746,7 +746,7 @@ The ICM (Independent Chip Model) calculator computes each player's equity (tourn
 
 ### How do I export results as PDF?
 
-After the tournament ends, a "PDF" button is shown in the export options. It generates a professional PDF document with tournament name, date, standings table, and tournament details — locally on your device, no server needed.
+Select “Download PDF” after the tournament. To export standings, open the league, check the season and currency, then tap “PDF” above the table. Use the column headings to change the order before exporting. Page numbers appear at the bottom right.
 
 ### How do I display the tournament on another device?
 

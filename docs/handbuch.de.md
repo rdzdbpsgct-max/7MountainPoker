@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.21.0 · Handbuch
+# 7Mountain Poker 7.22.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -242,7 +242,7 @@ Aktiviere Ante im Setup. Wähle zwischen Standard-Ante (~12,5% des Big Blind) od
 
 ### Druckbare Blindstruktur
 
-Im Setup gibt es einen "Drucken"-Button. Er öffnet eine druckoptimierte Ansicht mit Blind-Tabelle, Chip-Werten und Auszahlung — perfekt zum Aushängen am Spieltisch.
+Öffne im letzten Einrichtungsschritt „Drucken, Blindstruktur und QR-Code“ und wähle „Blindstruktur drucken“. Das Blatt zeigt die Level, die Pausen und die geplante Auszahlung. Sind Chips aktiviert, siehst du auch die Chipwerte.
 
 <a id="player-management"></a>
 
@@ -460,7 +460,7 @@ Vollständige Turnierdaten als CSV-Datei herunterladen (Platz, Name, Auszahlung,
 
 ### PDF-Export
 
-Professionelle PDF-Dokumente mit Turniername, Datum, Standings-Tabelle und Turnierinfo. Nutzt jsPDF für lokale Erzeugung — kein Server nötig.
+Mit „Ergebnis drucken“ erhältst du nach dem Turnier die Platzierungen, Auszahlungen und Bilanzen. Wähle „PDF herunterladen“, um das Ergebnis als Datei zu speichern. Bei Wiedereinstiegen siehst du die Zahl der Personen und der Einstiege getrennt. In der Liga übernehmen der Ausdruck und das PDF Saison, Wertung, Sortierung und Währung. Auch mehrseitige Tabellen entstehen direkt auf deinem Gerät.
 
 ### Turnier-Historie
 
@@ -746,7 +746,7 @@ Der ICM (Independent Chip Model) Rechner berechnet die Equity (Turnier-Dollar-We
 
 ### Wie exportiere ich Ergebnisse als PDF?
 
-Nach Turnierende wird der "PDF"-Button in den Export-Optionen angezeigt. Er generiert ein professionelles PDF-Dokument mit Turniername, Datum, Standings-Tabelle und Turnierdetails — lokal auf deinem Gerät, kein Server nötig.
+Wähle nach dem Turnier „PDF herunterladen“. Für die Ligatabelle öffnest du die gewünschte Liga, prüfst Saison und Währung und tippst über der Tabelle auf „PDF“. Über die Spaltenüberschriften änderst du vorab die Reihenfolge. Auf jeder Seite steht rechts unten die Seitenzahl.
 
 ### Wie zeige ich das Turnier auf einem anderen Gerät?
 

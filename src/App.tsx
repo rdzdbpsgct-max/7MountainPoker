@@ -76,7 +76,8 @@ import { GameModeContainer } from './components/modes/GameModeContainer';
 import { AppHeader } from './components/AppHeader';
 import { FeatureGateModal } from './components/FeatureGateModal';
 import { useFeatureGate } from './hooks/useFeatureGate';
-import { usePrintViewWarmup } from './hooks/usePrintViewWarmup';
+import { usePrintView } from './hooks/usePrintView';
+import { PrintView } from './components/PrintView';
 import { useSharedPayloads } from './hooks/useSharedPayloads';
 import { useGameComputedState } from './hooks/useGameComputedState';
 import { useTournamentEventLog } from './hooks/useTournamentEventLog';
@@ -85,7 +86,6 @@ import { useCheckpointManager } from './hooks/useCheckpointManager';
 // Game-mode components (lazy — only needed after tournament starts)
 // DisplayMode is now rendered in a separate TV window via TVDisplayWindow
 const SetupWizard = lazy(() => import('./components/SetupWizard').then(m => ({ default: m.SetupWizard })));
-const PrintView = lazy(() => import('./components/PrintView').then(m => ({ default: m.PrintView })));
 const SharedResultView = lazy(() => import('./components/SharedResultView').then(m => ({ default: m.SharedResultView })));
 const SharedLeagueView = lazy(() => import('./components/SharedLeagueView').then(m => ({ default: m.SharedLeagueView })));
 const CallTheClock = lazy(() => import('./components/CallTheClock').then(m => ({ default: m.CallTheClock })));
@@ -198,7 +198,7 @@ function App() {
   const sharedDialog = !!(sharedResult || sharedLeague);
   const newsVisible = showWhatsNew && !sharedDialog && !modals.showInstallGuide && !modals.showShareHub;
   const newsRef = useDialogA11y(closeNews, { open: newsVisible });
-  const printViewReady = usePrintViewWarmup();
+  const printing = usePrintView();
   const {
     lastHandActive, setLastHandActive, handForHandActive, setHandForHandActive,
     showDealerBadges, setShowDealerBadges, sidePotData, setSidePotData,
@@ -914,10 +914,10 @@ function App() {
 
   return (
     <>
-    {printViewReady && (
-      <SectionErrorBoundary><Suspense fallback={null}>
-        <PrintView config={config} result={finishedResult} />
-      </Suspense></SectionErrorBoundary>
+    {printing && mode !== 'league' && (
+      <SectionErrorBoundary>
+        <PrintView config={config} result={mode === 'game' ? finishedResult : null} />
+      </SectionErrorBoundary>
     )}
     <div className="min-h-full flex flex-col" onClickCapture={event => {
       // WebKit does not focus a button when tapped. Remember the opener before a dialog mounts.

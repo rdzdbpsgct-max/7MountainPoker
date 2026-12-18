@@ -5,6 +5,17 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.22.0 — 18.12.2026 · Druck, PDF und Langzeitbetrieb / Printing, PDF and long sessions
+
+- Die erste Druckvorschau enthält sofort die passende Ansicht. In der Einrichtung erscheint der Blindplan, nach dem Turnier das Ergebnis und in der Liga die gewählte Tabelle.
+- Private Dialoge der Turnierleitung erscheinen auch beim Drucken über das Browsermenü nicht auf dem Blatt. Die Ergebnisansichten unterscheiden Personen und Einstiege.
+- Ausdruck und PDF der Liga behalten Saison, Wertung, Währung und Sortierung bei. Die PDF-Spalten bieten Platz für die deutschen und englischen Überschriften. Jede Seite zeigt die aktuelle Nummer und die Gesamtzahl.
+- Vier automatisierte Turnierproben prüfen Plätze und Zahlungen bis zur erneuten Öffnung der Datenbank. Für die Offline-Uhr gibt es getrennte beschleunigte und dreistündige Prüfläufe.
+
+**English** · Print the schedule, results or current league standings on the first attempt. Private dialogs stay off the printed page. Results distinguish players from entries. League printouts and PDFs follow the selected season, ranking method, currency and sort order. PDF files have wider headings and numbered pages. Automated tournament rehearsals check the recorded payouts after reopening the database. Separate offline clock tests cover accelerated and real time.
+
+[Prüfbericht / Test results](docs/pruefbericht-7.22.0.md)
+
 ## 7.21.0 — 17.12.2026 · TV, Ansagen und Privatsphäre / TV, announcements and privacy
 
 - Das TV-Fenster lässt sich sofort nach dem Schließen wieder öffnen. Bei einer verpassten ersten Anfrage fordert es die Daten erneut an. Level, Uhr und Status wechseln gemeinsam. Eine laufende Entscheidungsfrist setzt sich mit der Restzeit fort. Die Chipansicht funktioniert auch ohne Farbwechselplan.
