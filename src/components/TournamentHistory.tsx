@@ -11,6 +11,7 @@ import {
   loadTournamentHistory,
   deleteTournamentResult,
   clearTournamentHistory,
+  formatResultPlayers,
   formatResultAsText,
   formatResultAsCSV,
   formatElapsedTime,
@@ -239,7 +240,7 @@ function HistoryEntry({
                 {t('history.winner')}: <span className="font-medium" style={{ color: 'var(--accent-text)' }}>{winner.name}</span>
               </span>
             )}
-            <span>{result.playerCount} {t('history.players')}</span>
+            <span>{formatResultPlayers(result, t)}</span>
             <span>{result.prizePool.toLocaleString(language, moneyDigits)} {sym}</span>
           </div>
         </div>

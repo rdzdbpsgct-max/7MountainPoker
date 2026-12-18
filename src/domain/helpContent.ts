@@ -789,8 +789,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'PDF-Export', en: 'PDF Export' },
         body: {
-          de: 'Mit „Ergebnis drucken“ erhältst du nach dem Turnier die Platzierungen, Auszahlungen und Bilanzen. Wähle „PDF herunterladen“, um das Ergebnis als Datei zu speichern. In der Liga übernehmen der Ausdruck und das PDF die gewählte Saison, Sortierung und Währung. Auch mehrseitige Tabellen entstehen direkt auf deinem Gerät.',
-          en: 'After a tournament, choose “Print Results” for places, payouts and balances. Use “Download PDF” to save a file. In league standings, the printout and PDF use the selected season, sort order and currency. Your device creates every page locally.',
+          de: 'Mit „Ergebnis drucken“ erhältst du nach dem Turnier die Platzierungen, Auszahlungen und Bilanzen. Wähle „PDF herunterladen“, um das Ergebnis als Datei zu speichern. Bei Wiedereinstiegen siehst du die Zahl der Personen und der Einstiege getrennt. In der Liga übernehmen der Ausdruck und das PDF Saison, Wertung, Sortierung und Währung. Auch mehrseitige Tabellen entstehen direkt auf deinem Gerät.',
+          en: 'After a tournament, choose “Print Results” for places, payouts and balances. Use “Download PDF” to save a file. Results list players and entries separately if anyone re-entered. League printouts and PDFs use the selected season, ranking method, sort order and currency. Your device creates every page locally.',
         },
       },
       {

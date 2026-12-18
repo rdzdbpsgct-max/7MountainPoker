@@ -7,7 +7,8 @@
 
 - `usePrintView.ts` zeigt die Druckansicht bei `beforeprint` synchron per `flushSync` und reagiert auf das Druckmedium. `afterprint` gibt sie wieder frei. Es gibt keinen zeitgesteuerten Vorab-Download und keine Wartezeit auf ein nachgeladenes Druckmodul.
 - `App.tsx` wählt in Einrichtung und Spiel die passende `PrintView.tsx`. Die Ligatabelle übergibt die sortierten Daten der gewählten Saison und die Währung an `LeaguePrintView.tsx`. Das Portal legt die Tabelle direkt unter `#root` ab. Der Druckstil blendet alle anderen Ansichten aus.
-- `pdfExport.ts` lädt jsPDF erst beim Export. AutoTable reserviert unten 20 mm. Nach dem Tabellenaufbau setzt `addFooters` die Seitennummern. Die Liga verwendet dieselbe Sortierung für Ausdruck und PDF.
+- `pdfExport.ts` lädt jsPDF erst beim Export. AutoTable reserviert unten 20 mm. Nach dem Tabellenaufbau setzt `addFooters` die Seitennummern. Die Liga verwendet dieselbe Sortierung für Ausdruck und PDF. Die Wertungsspalte folgt in allen drei Ansichten über `leagueScoreColumn` und `formatLeagueScore` der Ligaeinstellung. In der Druckansicht bleiben Dialoge außerhalb von `#root` verborgen.
+- `formatResultPlayers` zählt Ergebniszeilen als Personen und benennt die höhere Zahl der Einstiege gesondert. Druck, PDF, Text, Verlauf und geteilte Ergebnisansicht nutzen dieselbe Regel. Der gespeicherte Wert `playerCount` bleibt unverändert.
 - `tests/acceptance.test.ts` verbindet die Startprüfung, den Aktions-Hook, den Spielstand, das Journal und den erneuten Datenbankzugriff. `tests/localization.test.ts` prüft mehrseitige Ergebnisse. `e2e/output.spec.ts` prüft beide Sprachen im Druckmedium und liest die Downloads. `e2e/pwa.spec.ts` prüft einen zurückgestellten Update-Hinweis. Alle Browserfälle zum Druck und zur Barrierefreiheit laufen auch in der Prüfung für Pull Requests.
 - `scripts/test-duration.mjs` verwendet die lokale Standardvorschau und ein isoliertes Chromium-Profil. Beschleunigung und reale Messung haben getrennte Zeitquellen und Protokolle. [Prüfbericht](pruefbericht-7.22.0.md)
 
@@ -548,7 +549,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1737 tests** across 44 test files + 1 setup file (+ 140 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1738 tests** across 44 test files + 1 setup file (+ 145 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

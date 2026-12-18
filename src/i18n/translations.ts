@@ -892,7 +892,7 @@ const de = {
   'display.previousPage': 'Vorherige TV-Seite',
   'display.nextPage': 'Nächste TV-Seite',
   'display.clockPaused': 'Uhr pausiert',
-  'print.news': 'Drucke die Blindstruktur, das Ergebnis oder die Ligatabelle direkt aus der jeweiligen Ansicht. Druck und PDF übernehmen die Sortierung und Währung der Liga. Mehrseitige PDFs zeigen die Seitenzahl.',
+  'print.news': 'Drucke die Blindstruktur, das Ergebnis oder die Ligatabelle direkt aus der jeweiligen Ansicht. Druck und PDF übernehmen Wertung, Sortierung und Währung der Liga. Personen und Einstiege sind getrennt ausgewiesen. Private Dialoge bleiben beim Drucken ausgeblendet.',
   'display.news': 'Das TV-Fenster übernimmt beim erneuten Öffnen den aktuellen Spielstand. Große Blinds bleiben in einer Zeile. Mit den Pfeilen blätterst du durch Spieler und Tische. Spieltags- und Seriennotizen bleiben beim Teilen privat.',
   'display.page': 'Seite {current} von {total}',
   'display.nextLevel': 'Nächstes',
@@ -3034,7 +3034,7 @@ const en: Record<TranslationKey, string> = {
   'display.previousPage': 'Previous display page',
   'display.nextPage': 'Next display page',
   'display.clockPaused': 'Timer paused',
-  'print.news': 'Print the blind schedule, results or league standings from the corresponding screen. Printed standings and PDFs use your selected sort order and currency. PDF pages are numbered.',
+  'print.news': 'Print the blind schedule, results or league standings from the corresponding screen. Printed standings and PDFs follow the league ranking method, sort order and currency. Results distinguish players from entries. Private dialogs stay off the printed page.',
   'display.news': 'Reopen the TV window to see the current game. Large blinds stay on one line. Use the arrows to browse players and tables. Game day and series notes stay private when you share files.',
   'display.page': 'Page {current} of {total}',
   'display.nextLevel': 'Next',
@@ -4287,8 +4287,8 @@ export function setCurrentLanguage(lang: Language) {
   currentLanguage = lang;
 }
 
-export function t(key: TranslationKey, params?: Record<string, string | number>): string {
-  let text: string = translations[currentLanguage][key] ?? key;
+export function t(key: TranslationKey, params?: Record<string, string | number>, language = currentLanguage): string {
+  let text: string = translations[language][key] ?? key;
   if (params) {
     for (const [k, v] of Object.entries(params)) {
       text = text.split(`{${k}}`).join(String(v));

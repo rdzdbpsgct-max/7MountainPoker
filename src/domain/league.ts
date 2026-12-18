@@ -7,6 +7,7 @@ import type {
   GameDayParticipant,
   League,
   ExtendedLeagueStanding,
+  RankingAlgorithm,
   TournamentResult,
   TiebreakerConfig,
   Season,
@@ -386,6 +387,21 @@ export function computeEloRatings(
 // A removed place is worth zero under the current rules. Stored scores belong to history.
 function pointsForPlace(pointMap: ReadonlyMap<number, number>, player: GameDayParticipant) {
   return pointMap.get(player.place) ?? 0;
+}
+
+// The screen, print sheet and PDF must all describe the score used for ranking.
+export function leagueScoreColumn(algorithm: RankingAlgorithm = 'points') {
+  if (algorithm === 'elo') return { field: 'eloRating', label: 'league.ranking.eloColumn' } as const;
+  if (algorithm === 'weightedPoints') return { field: 'weightedPoints', label: 'league.ranking.weightedColumn' } as const;
+  return { field: 'points', label: 'league.standings.points' } as const;
+}
+
+export function formatLeagueScore(row: ExtendedLeagueStanding, algorithm: RankingAlgorithm | undefined, locale: string) {
+  if (algorithm === 'elo') return String(Math.round(row.eloRating ?? 0));
+  if (algorithm === 'weightedPoints') {
+    return (row.weightedPoints ?? 0).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+  return row.points.toLocaleString(locale);
 }
 
 /**

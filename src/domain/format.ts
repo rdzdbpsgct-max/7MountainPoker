@@ -1,4 +1,4 @@
-import type { Level } from './types';
+import type { Level, TournamentResult } from './types';
 import { t as moduleT } from '../i18n/translations';
 
 // ---------------------------------------------------------------------------
@@ -68,6 +68,18 @@ export function formatDuration(seconds: number): string {
   const m = Math.floor((seconds % 3600) / 60);
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
+}
+
+// Results group re-entries into one row per person. The stored count includes all entries.
+export function formatResultPlayers(
+  result: Pick<TournamentResult, 'players' | 'playerCount'>,
+  t = moduleT,
+  withLabel = true,
+): string {
+  const people = result.players.length || result.playerCount;
+  const count = withLabel ? String(people) + ' ' + t('finished.players') : String(people);
+  if (result.playerCount <= people) return count;
+  return count + ' (' + t('settle.entries', { n: result.playerCount }) + ')';
 }
 
 export const moneyDigits = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;

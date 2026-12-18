@@ -2,7 +2,7 @@ import type { TournamentResult, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
-import { moneyDigits, formatElapsedTime } from '../domain/logic';
+import { moneyDigits, formatResultPlayers, formatElapsedTime } from '../domain/logic';
 
 interface Props {
   result: TournamentResult;
@@ -83,7 +83,7 @@ export function SharedResultView({ result, onClose }: Props) {
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-500 dark:text-gray-400">{t('finished.players')}</span>
-              <span className="text-gray-900 dark:text-white">{result.playerCount}</span>
+              <span className="text-gray-900 dark:text-white">{formatResultPlayers(result, t, false)}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-500 dark:text-gray-400">{t('finished.buyIn')}</span>

@@ -1,6 +1,6 @@
 import type { TournamentConfig, TournamentResult } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { moneyDigits, chipLabel, breakLabel, getLevelLabel, formatTime } from '../domain/logic';
+import { moneyDigits, formatResultPlayers, chipLabel, breakLabel, getLevelLabel, formatTime } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -133,7 +133,7 @@ export function PrintView({ config, result }: Props) {
             </tbody>
           </table>
           <div className="mt-2 text-xs text-gray-500">
-            {t('print.prizepool')}: {result.prizePool.toLocaleString(language, moneyDigits)} {currencySymbol} &middot; {result.playerCount} {t('finished.players')}
+            {t('print.prizepool')}: {result.prizePool.toLocaleString(language, moneyDigits)} {currencySymbol} &middot; {formatResultPlayers(result, t)}
             {result.totalRebuys > 0 && ` \u00b7 ${result.totalRebuys} ${t('app.rebuy')}`}
             {result.totalAddOns > 0 && ` \u00b7 ${result.totalAddOns} ${t('app.addOn')}`}
           </div>

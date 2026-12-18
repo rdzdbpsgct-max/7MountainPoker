@@ -114,3 +114,15 @@ it('keeps PDF column labels intact and numbers every sheet of a 96-person result
   for (let page = 1; page <= pages; page++) expect(output).toContain('(' + page + ' / ' + pages + ')');
   expect(output).toContain('(Seat 96)');
 });
+
+it('keeps eight people and nine entries distinct in the PDF and shared text', async () => {
+  const reentry = { ...result, playerCount: 9, players: Array.from({ length: 8 }, (_, i) => ({
+    ...result.players[i ? 1 : 0]!, name: 'Seat ' + (i + 1), place: i + 1, entryCount: i ? 1 : 2,
+  })) };
+  await exportTournamentResultAsPdf(reentry, (key, params) => en(key).replace('{n}', String(params?.n)), 'en');
+  const bytes = files.at(-1)!;
+  expect.soft(bytes.includes('Players: 8')).toBe(true);
+  expect.soft(bytes.includes('9 entries')).toBe(true);
+  expect.soft(formatResultAsText(reentry, 'en')).toContain('8 Players (9 entries)');
+  expect.soft(formatResultAsText(reentry, 'de')).toContain('8 Spieler (9 Einstiege)');
+});

@@ -460,7 +460,7 @@ Download complete tournament data as CSV file (place, name, payout, rebuys, add-
 
 ### PDF Export
 
-After a tournament, choose “Print Results” for places, payouts and balances. Use “Download PDF” to save a file. In league standings, the printout and PDF use the selected season, sort order and currency. Your device creates every page locally.
+After a tournament, choose “Print Results” for places, payouts and balances. Use “Download PDF” to save a file. Results list players and entries separately if anyone re-entered. League printouts and PDFs use the selected season, ranking method, sort order and currency. Your device creates every page locally.
 
 ### Tournament History
 

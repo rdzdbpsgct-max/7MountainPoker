@@ -1,4 +1,4 @@
-import { calendarDate, moneyDigits } from './format';
+import { calendarDate, moneyDigits, formatResultPlayers } from './format';
 import type {
   TournamentConfig,
   BountyConfig,
@@ -617,8 +617,8 @@ export function formatResultAsText(result: TournamentResult, locale: string = 'd
     lines.push(`${emoji} ${p.name}${payoutStr}`);
   }
   lines.push('');
-  const playersLabel = isEn ? 'Players' : 'Spieler';
-  lines.push(`${isEn ? 'Prize pool' : 'Preispool'}: ${result.prizePool.toLocaleString(locale, moneyDigits)} ${sym} | ${result.playerCount} ${playersLabel}`);
+  const attendance = formatResultPlayers(result, (key, params) => moduleT(key, params, isEn ? 'en' : 'de'));
+  lines.push(`${isEn ? 'Prize pool' : 'Preispool'}: ${result.prizePool.toLocaleString(locale, moneyDigits)} ${sym} | ${attendance}`);
   if (result.rebuyPot && result.rebuyPot > 0) {
     lines.push(`${isEn ? 'Rebuy pot' : 'Rebuy-Topf'}: ${result.rebuyPot.toLocaleString(locale, moneyDigits)} ${sym}`);
   }

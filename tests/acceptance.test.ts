@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import {
-  admission, advanceLevel, booking, buildTournamentResult, computeColorUps, computeSettlement,
+  admission, advanceLevel, booking, buildTournamentResult, scheduleToColorUpMap, computeSettlement,
   defaultConfig, defaultPlayers, defaultPointSystem, defaultSettings, finalizeTournament, freshTournament,
-  getCached, getRemovedDenomIds, initStorage, journalCash, loadCheckpoint, markPaid, prepareField,
+  generateColorUpSuggestion, getCached, getRemovedDenomIds, initStorage, journalCash, loadCheckpoint, markPaid, prepareField,
   recordPrize, register, resetStorage, restartTournament, saveCheckpoint, saveConfirmedPayout, saveLeague, startDesk,
 } from '../src/domain/logic';
 import { collectStartIssues } from '../src/domain/startValidation';
@@ -41,6 +41,7 @@ function setup(seats: number): TournamentConfig {
     rebuy: { ...base.rebuy, enabled: league, rebuyCost: 5, reEntryEnabled: league, levelLimit: 1 },
     lateRegistration: { enabled: league || seats === 20, levelLimit: 1 },
   });
+  plan.chips.colorUpSchedule = generateColorUpSuggestion(plan.levels, plan.chips.denominations);
   expect(collectStartIssues(plan, t)).toEqual([]);
   const game = freshTournament(plan);
   game.desk = startDesk('round', game.players);
@@ -92,15 +93,17 @@ it.each(rounds)('settles and reopens a complete $seats-seat game', async ({ seat
   }
   expect(state().desk!.rows).toHaveLength(deposits);
   expect(journalCash(state().desk!)).toBe(pool);
-  const { levels, chips } = state();
+  const { levels } = state();
   const pause = advanceLevel(restartTournament(levels), levels);
-  const colors = computeColorUps(levels, chips.denominations);
-  expect(getRemovedDenomIds(colors, 0)).toEqual(new Set());
-  expect(getRemovedDenomIds(colors, pause.currentLevelIndex)).toEqual(new Set(['red']));
   saveCheckpoint({ version: 1, tournamentId: 'round', config: state(), settings: defaultSettings(),
     timer: { currentLevelIndex: pause.currentLevelIndex, remainingSeconds: pause.remainingSeconds, wasRunning: false },
     savedAt: new Date().toISOString() });
   const restored = loadCheckpoint()!;
+  const chips = restored.config.chips;
+  expect(chips.colorUpEnabled && chips.enabled).toBe(true);
+  const colors = scheduleToColorUpMap(chips.colorUpSchedule, chips.denominations);
+  expect(getRemovedDenomIds(colors, 0)).toEqual(new Set());
+  expect(getRemovedDenomIds(colors, restored.timer.currentLevelIndex)).toEqual(new Set(['red']));
   expect(restored.timer).toMatchObject({ currentLevelIndex: 1, remainingSeconds: 300, wasRunning: false });
   act(() => {
     result.current.setConfig(restored.config);

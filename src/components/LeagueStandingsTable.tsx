@@ -5,7 +5,7 @@ import { TableScroller } from './TableScroller';
 import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { League, ExtendedLeagueStanding, GameDay, RankingAlgorithm } from '../domain/types';
-import { moneyDigits, formatLeagueStandingsAsText, formatLeagueStandingsAsCSV, encodeLeagueStandingsForQR, normalizePlayerName, encodeLeague7mpx, to7mpxHash } from '../domain/logic';
+import { moneyDigits, leagueScoreColumn, formatLeagueScore, formatLeagueStandingsAsText, formatLeagueStandingsAsCSV, encodeLeagueStandingsForQR, normalizePlayerName, encodeLeague7mpx, to7mpxHash } from '../domain/logic';
 import { Sparkline } from './Sparkline';
 import { useTranslation } from '../i18n';
 import { useTheme } from '../theme';
@@ -64,6 +64,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
 
   const rankingAlgorithm: RankingAlgorithm = league.rankingAlgorithm ?? 'points';
+  const scoreColumn = leagueScoreColumn(rankingAlgorithm);
 
   const handleSort = useCallback((key: SortKey) => {
     if (sortKey === key) {
@@ -208,7 +209,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
   return (
     <div className="space-y-3">
       {printRoot && createPortal(
-        <LeaguePrintView name={league.name} standings={sorted} currencySymbol={currencySymbol} />,
+        <LeaguePrintView name={league.name} rankingAlgorithm={rankingAlgorithm} standings={sorted} currencySymbol={currencySymbol} />,
         printRoot,
       )}
       <div className="bg-white/80 dark:bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700/40 shadow-lg shadow-gray-300/30 dark:shadow-black/20 overflow-hidden">
@@ -328,9 +329,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
                 <tr className="border-b border-gray-200 dark:border-gray-700/40">
                   {renderSortHeader('rank', '#', 'w-10 sticky left-0 z-10 bg-white dark:bg-gray-800/90')}
                   {renderSortHeader('name', t('league.standings.name'), 'sm:sticky sm:left-10 z-10 bg-white dark:bg-gray-800/90')}
-                  {rankingAlgorithm === 'points' && renderSortHeader('points', t('league.standings.points'))}
-                  {rankingAlgorithm === 'elo' && renderSortHeader('eloRating', t('league.ranking.eloColumn'))}
-                  {rankingAlgorithm === 'weightedPoints' && renderSortHeader('weightedPoints', t('league.ranking.weightedColumn'))}
+                  {renderSortHeader(scoreColumn.field, t(scoreColumn.label))}
                   {renderSortHeader('tournaments', t('league.standings.gameDays'))}
                   {renderSortHeader('wins', t('league.standings.wins'))}
                   {renderSortHeader('cashes', t('league.standings.itm'))}
@@ -383,26 +382,18 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
                           </span>
                         )}
                       </td>
-                      {rankingAlgorithm === 'points' && (
-                        <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>
-                          {s.points}
-                          {(s.droppedPoints ?? 0) > 0 && (
-                            <span
-                              className="ml-1 text-2xs font-normal text-gray-500 dark:text-gray-400"
-                              title={t('league.ranking.droppedHint', { n: s.droppedPoints ?? 0 })}
-                              data-testid="league-dropped"
-                            >
-                              (−{s.droppedPoints})
-                            </span>
-                          )}
-                        </td>
-                      )}
-                      {rankingAlgorithm === 'elo' && (
-                        <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>{Math.round(s.eloRating ?? 0)}</td>
-                      )}
-                      {rankingAlgorithm === 'weightedPoints' && (
-                        <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>{(s.weightedPoints ?? 0).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
-                      )}
+                      <td className="px-2 py-2 font-bold" style={{ color: 'var(--accent-text)' }}>
+                        {formatLeagueScore(s, rankingAlgorithm, language)}
+                        {rankingAlgorithm === 'points' && (s.droppedPoints ?? 0) > 0 && (
+                          <span
+                            className="ml-1 text-2xs font-normal text-gray-500 dark:text-gray-400"
+                            title={t('league.ranking.droppedHint', { n: s.droppedPoints ?? 0 })}
+                            data-testid="league-dropped"
+                          >
+                            (−{s.droppedPoints})
+                          </span>
+                        )}
+                      </td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.tournaments}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.wins}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.cashes}</td>

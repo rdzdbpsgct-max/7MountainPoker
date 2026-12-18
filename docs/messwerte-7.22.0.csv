@@ -36,40 +36,40 @@ real,165,9903.036,Level 8,297,296,1
 real,170,10203.022,Pause,597,596,1
 real,175,10503.059,Pause,297,296,1
 real,180,10803.212,Level 9,1197,1196,1
-accelerated,0,3.34,Level 1,1196,1196,0
-accelerated,5,303.642,Level 1,896,896,0
-accelerated,10,603.946,Level 1,596,596,0
-accelerated,15,904.249,Level 1,295,295,0
-accelerated,20,1204.556,Level 2,1195,1195,0
-accelerated,25,1504.86,Level 2,895,895,0
-accelerated,30,1805.162,Level 2,594,594,0
-accelerated,35,2105.464,Level 2,294,294,0
-accelerated,40,2405.767,Level 3,1194,1194,0
-accelerated,45,2706.07,Level 3,893,893,0
-accelerated,50,3006.374,Level 3,593,593,0
-accelerated,55,3306.678,Level 3,293,293,0
-accelerated,60,3606.982,Level 4,1193,1193,0
-accelerated,65,3907.284,Level 4,892,892,0
-accelerated,70,4207.587,Level 4,592,592,0
-accelerated,75,4507.89,Level 4,292,292,0
-accelerated,80,4808.195,Pause,591,591,0
-accelerated,85,5108.498,Pause,291,291,0
-accelerated,90,5408.8,Level 5,1191,1191,0
-accelerated,95,5709.105,Level 5,890,890,0
-accelerated,100,6009.407,Level 5,590,590,0
-accelerated,105,6309.709,Level 5,290,290,0
+accelerated,0,3.342,Level 1,1196,1196,0
+accelerated,5,303.645,Level 1,896,896,0
+accelerated,10,603.949,Level 1,596,596,0
+accelerated,15,904.254,Level 1,295,295,0
+accelerated,20,1204.559,Level 2,1195,1195,0
+accelerated,25,1504.861,Level 2,895,895,0
+accelerated,30,1805.164,Level 2,594,594,0
+accelerated,35,2105.467,Level 2,294,294,0
+accelerated,40,2405.77,Level 3,1194,1194,0
+accelerated,45,2706.073,Level 3,893,893,0
+accelerated,50,3006.377,Level 3,593,593,0
+accelerated,55,3306.679,Level 3,293,293,0
+accelerated,60,3606.985,Level 4,1193,1193,0
+accelerated,65,3907.288,Level 4,892,892,0
+accelerated,70,4207.59,Level 4,592,592,0
+accelerated,75,4507.893,Level 4,292,292,0
+accelerated,80,4808.197,Pause,591,591,0
+accelerated,85,5108.499,Pause,291,291,0
+accelerated,90,5408.801,Level 5,1191,1191,0
+accelerated,95,5709.104,Level 5,890,890,0
+accelerated,100,6009.406,Level 5,590,590,0
+accelerated,105,6309.708,Level 5,290,290,0
 accelerated,110,6610.011,Level 6,1190,1189,1
 accelerated,115,6910.313,Level 6,889,889,0
-accelerated,120,7210.616,Level 6,589,589,0
+accelerated,120,7210.615,Level 6,589,589,0
 accelerated,125,7510.918,Level 6,289,289,0
-accelerated,130,7811.221,Level 7,1188,1188,0
+accelerated,130,7811.222,Level 7,1188,1188,0
 accelerated,135,8111.524,Level 7,888,888,0
-accelerated,140,8411.825,Level 7,588,588,0
-accelerated,145,8712.127,Level 7,287,287,0
-accelerated,150,9012.428,Level 8,1187,1187,0
-accelerated,155,9312.73,Level 8,887,887,0
-accelerated,160,9613.032,Level 8,587,586,1
-accelerated,165,9913.334,Level 8,286,286,0
-accelerated,170,10213.638,Pause,586,586,0
-accelerated,175,10513.941,Pause,286,286,0
-accelerated,180,10814.244,Level 9,1185,1185,0
+accelerated,140,8411.826,Level 7,588,588,0
+accelerated,145,8712.128,Level 7,287,287,0
+accelerated,150,9012.431,Level 8,1187,1187,0
+accelerated,155,9312.735,Level 8,887,887,0
+accelerated,160,9613.038,Level 8,587,586,1
+accelerated,165,9913.34,Level 8,286,286,0
+accelerated,170,10213.645,Pause,586,586,0
+accelerated,175,10513.947,Pause,286,286,0
+accelerated,180,10814.252,Level 9,1185,1185,0

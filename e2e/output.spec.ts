@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { goToSetup } from './helpers';
+import { goToSetup, startTournamentFast } from './helpers';
 
 async function printPreview(page: Page, trigger: Locator, heading: string) {
   // Native print takes the first snapshot synchronously, even on a cold start.
@@ -76,32 +76,84 @@ for (const language of ['de', 'en']) {
       await expect(sheet.locator('tbody tr').first()).toContainText(winner);
     });
 
-    test('print and download the selected league with its own currency', async ({ page }) => {
-      await page.addInitScript(() => {
-        localStorage.setItem('poker-timer-leagues', JSON.stringify([{ id: 'alpha', name: 'Alpenclub',
-          createdAt: '2026-01-01', pointSystem: { entries: [{ place: 1, points: 10 }] } }]));
-        localStorage.setItem('poker-timer-gamedays', JSON.stringify([{ id: 'day', leagueId: 'alpha',
-          date: '2026-02-01', currency: 'USD', totalPrizePool: 20, totalBuyIns: 20, cashBalance: 0,
-          participants: ['Ada', 'Ben'].map((name, i) => ({ name, place: i + 1, points: i ? 0 : 10,
-            buyIn: 10, rebuys: 0, addOnCost: 0, payout: i ? 0 : 20, netBalance: i ? -10 : 10 })) }]));
+    for (const ranking of ['points', 'elo', 'weightedPoints'] as const) {
+      test('print and download ' + ranking + ' standings with their own currency', async ({ page }) => {
+        await page.addInitScript(algorithm => {
+          localStorage.setItem('poker-timer-leagues', JSON.stringify([{ id: 'alpha', name: 'Alpenclub',
+            activeSeasonId: 'current', seasons: [{ id: 'current', name: '2026', startDate: '2026-01-01' }],
+            rankingAlgorithm: algorithm, weightedPointsConfig: { decayFactor: 0.75 },
+            createdAt: '2026-01-01', pointSystem: { entries: [{ place: 1, points: 10 }] } }]));
+          const day = { id: 'day', leagueId: 'alpha', seasonId: 'current',
+            date: '2026-02-01', currency: 'USD', totalPrizePool: 20, totalBuyIns: 20, cashBalance: 0,
+            participants: ['Ada', 'Ben von Langenberg'].map((name, i) => ({ name, place: i + 1, points: i ? 0 : 10,
+              buyIn: 10, rebuys: 0, addOnCost: 0, payout: i ? 0 : 20, netBalance: i ? -10 : 10 })) };
+          const days = algorithm === 'weightedPoints' ? [day, { ...day, id: 'day2', date: '2026-02-02' }] : [day];
+          const previous = { ...day, id: 'old', date: '2025-12-01', seasonId: undefined, currency: 'EUR',
+            participants: day.participants.map((p, i) => ({ ...p, name: i ? 'Excluded' : 'Ada' })) };
+          localStorage.setItem('poker-timer-gamedays', JSON.stringify([previous, ...days]));
+        }, ranking);
+        await goToSetup(page);
+        await page.locator('[data-tour="leagues"]').first().press('Enter');
+        const column = page.getByRole('columnheader', { name: /^Name/ });
+        await column.press('Enter');
+        await column.press('Space');
+        await expect(column).toBeFocused();
+        await expect(column).toHaveAttribute('aria-sort', 'descending');
+        const label = ranking === 'elo' ? 'ELO' : ranking === 'weightedPoints' ? (en ? 'W. Pts' : 'Gew. Pkt.') : (en ? 'Points' : 'Punkte');
+        const value = ranking === 'elo' ? '1216' : ranking === 'weightedPoints' ? (en ? '17.5' : '17,5') : '10';
+        const row = page.getByRole('row').filter({ has: page.getByRole('button', { name: 'Ada', exact: true }) });
+        await expect(row.locator('td').nth(2)).toHaveText(value);
+        const pdf = await download(page, en, 'Alpenclub', '(Ben von Langenberg)', '(Ada)', en ? '(Attendance)' : '(Teilnahme)', en ? '(Game Days)' : '(Spieltage)');
+        const button = page.getByRole('button', { name: en ? 'Print' : 'Drucken', exact: true });
+        const sheet = await printPreview(page, button, 'Alpenclub');
+        await expect(sheet).toContainText(en ? 'Standings' : 'Tabelle');
+        await expect(sheet).not.toContainText(structure);
+        await expect(sheet.locator('tbody tr')).toHaveCount(2);
+        await expect(sheet.locator('tbody tr').first()).toContainText('Ben');
+        expect(pdf.indexOf('(Ben von Langenberg)')).toBeLessThan(pdf.indexOf('(Ada)'));
+        const prize = (ranking === 'weightedPoints' ? '40' : '20') + (en ? '.00 $' : ',00 $');
+        expect(pdf.includes('(' + prize + ')')).toBe(true);
+        expect(pdf.includes('Excluded')).toBe(false);
+        await expect(sheet.locator('tbody tr').last()).toContainText(prize);
+        await expect(sheet.locator('thead th').last()).toHaveText(en ? 'Attendance' : 'Teilnahme');
+        await expect(sheet.locator('tbody tr').last().locator('td').last()).toHaveText('100%');
+        await expect(sheet.locator('thead th').nth(2)).toHaveText(label);
+        await expect(sheet.locator('tbody tr').last().locator('td').nth(2)).toHaveText(value);
+        expect(pdf.includes('(' + label + ')')).toBe(true);
+        expect(pdf.includes('(' + value + ')')).toBe(true);
+        await expect(sheet).toContainText('$');
+        await expect(sheet).not.toContainText('€');
+        // A4 portrait with 12 mm margins. Keep ranks, headers and money on one line.
+        const layout = await sheet.evaluate(node => {
+          node.style.width = '186mm';
+          const cells = node.querySelectorAll('th, td:not(:nth-child(2))');
+          const wrapped = [...cells].filter(cell => {
+            const range = document.createRange();
+            range.selectNodeContents(cell);
+            return new Set([...range.getClientRects()].map(rect => rect.top)).size > 1;
+          }).map(cell => cell.textContent);
+          return { wrapped, overflow: node.scrollWidth - node.clientWidth };
+        });
+        expect(layout.wrapped).toEqual([]);
+        expect(layout.overflow).toBeLessThanOrEqual(1);
       });
-      await goToSetup(page);
-      await page.locator('[data-tour="leagues"]').first().press('Enter');
-      const column = page.getByRole('columnheader', { name: /^Name/ });
-      await column.press('Enter');
-      await column.press('Space');
-      await expect(column).toBeFocused();
-      await expect(column).toHaveAttribute('aria-sort', 'descending');
-      const pdf = await download(page, en, 'Alpenclub', '(Ben)', '(Ada)', en ? '(Attendance)' : '(Teilnahme)', en ? '(Game Days)' : '(Spieltage)');
-      const button = page.getByRole('button', { name: en ? 'Print' : 'Drucken', exact: true });
-      const sheet = await printPreview(page, button, 'Alpenclub');
-      await expect(sheet).toContainText(en ? 'Standings' : 'Tabelle');
-      await expect(sheet).not.toContainText(structure);
-      await expect(sheet.locator('tbody tr')).toHaveCount(2);
-      await expect(sheet.locator('tbody tr').first()).toContainText('Ben');
-      expect(pdf.indexOf('(Ben)')).toBeLessThan(pdf.indexOf('(Ada)'));
-      await expect(sheet).toContainText('$');
-      await expect(sheet).not.toContainText('€');
-    });
+    }
   });
 }
+
+test('browser printing excludes an open director sheet and its private notes', async ({ page }) => {
+  await startTournamentFast(page);
+  await page.getByRole('button', { name: 'Turnierleitung', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Turnierleitung' });
+  await dialog.getByRole('button', { name: 'Regeln', exact: true }).click();
+  const note = 'Demo-Notiz-721';
+  await dialog.getByLabel('Private Entscheidung der Turnierleitung').fill(note);
+  await dialog.getByText('Entscheidung festhalten').click();
+  await expect(dialog.getByText(note, { exact: false })).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#root > .print-view')).toBeVisible();
+  await expect(dialog).toBeHidden();
+  expect(await page.locator('body').innerText()).not.toContain(note);
+  await page.emulateMedia({ media: 'screen' });
+  await expect(dialog.getByText(note, { exact: false })).toBeVisible();
+});

@@ -1,8 +1,9 @@
 import type { jsPDF } from 'jspdf';
+import { formatLeagueScore, leagueScoreColumn } from './league';
 import type { TournamentResult, ExtendedLeagueStanding, League } from './types';
 import type { TranslationKey } from '../i18n/translations';
 import { CURRENCY_SYMBOLS } from './types';
-import { moneyDigits, sanitizeFilename, formatDuration } from './format';
+import { moneyDigits, formatResultPlayers, sanitizeFilename, formatDuration } from './format';
 
 type TranslateFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
@@ -65,7 +66,7 @@ export async function exportTournamentResultAsPdf(
   doc.setTextColor(60);
 
   const infoLines: string[] = [];
-  infoLines.push(`${t('finished.players')}: ${result.playerCount}`);
+  infoLines.push(`${t('finished.players')}: ${formatResultPlayers(result, t, false)}`);
   infoLines.push(`${t('finished.buyIn')}: ${result.buyIn.toLocaleString(locale, moneyDigits)} ${currencySymbol}`);
   infoLines.push(`${t('finished.prizePool')}: ${result.prizePool.toLocaleString(locale, moneyDigits)} ${currencySymbol}`);
   if (result.rebuyPot && result.rebuyPot > 0) {
@@ -202,7 +203,7 @@ export async function exportLeagueStandingsAsPdf(
   const tableHead = [[
     '#',
     t('league.standings.name'),
-    t('league.standings.points'),
+    t(leagueScoreColumn(league.rankingAlgorithm).label),
     t('league.standings.gameDays'),
     t('league.standings.wins'),
     t('league.standings.itm'),
@@ -216,7 +217,7 @@ export async function exportLeagueStandingsAsPdf(
   const tableBody = standings.map((s) => [
     `${s.rank}.`,
     s.name,
-    s.points.toLocaleString(locale),
+    formatLeagueScore(s, league.rankingAlgorithm, locale),
     String(s.tournaments),
     String(s.wins),
     String(s.cashes),
@@ -248,7 +249,7 @@ export async function exportLeagueStandingsAsPdf(
     },
     columnStyles: {
       0: { halign: 'center', cellWidth: 12 },
-      2: { halign: 'center', cellWidth: 18 },
+      2: { halign: 'center', cellWidth: 23 },
       3: { halign: 'center', cellWidth: 24 },
       4: { halign: 'center', cellWidth: 16 },
       5: { halign: 'center', cellWidth: 14 },

@@ -460,7 +460,7 @@ Vollständige Turnierdaten als CSV-Datei herunterladen (Platz, Name, Auszahlung,
 
 ### PDF-Export
 
-Mit „Ergebnis drucken“ erhältst du nach dem Turnier die Platzierungen, Auszahlungen und Bilanzen. Wähle „PDF herunterladen“, um das Ergebnis als Datei zu speichern. In der Liga übernehmen der Ausdruck und das PDF die gewählte Saison, Sortierung und Währung. Auch mehrseitige Tabellen entstehen direkt auf deinem Gerät.
+Mit „Ergebnis drucken“ erhältst du nach dem Turnier die Platzierungen, Auszahlungen und Bilanzen. Wähle „PDF herunterladen“, um das Ergebnis als Datei zu speichern. Bei Wiedereinstiegen siehst du die Zahl der Personen und der Einstiege getrennt. In der Liga übernehmen der Ausdruck und das PDF Saison, Wertung, Sortierung und Währung. Auch mehrseitige Tabellen entstehen direkt auf deinem Gerät.
 
 ### Turnier-Historie
 
