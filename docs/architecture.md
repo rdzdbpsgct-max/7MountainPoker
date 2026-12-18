@@ -3,6 +3,14 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.22.0
+
+- `usePrintView.ts` zeigt die Druckansicht bei `beforeprint` synchron per `flushSync` und reagiert auf das Druckmedium. `afterprint` gibt sie wieder frei. Es gibt keinen zeitgesteuerten Vorab-Download und keine Wartezeit auf ein nachgeladenes Druckmodul.
+- `App.tsx` wählt in Einrichtung und Spiel die passende `PrintView.tsx`. Die Ligatabelle übergibt die sortierten Daten der gewählten Saison und die Währung an `LeaguePrintView.tsx`. Das Portal legt die Tabelle direkt unter `#root` ab. Der Druckstil blendet alle anderen Ansichten aus.
+- `pdfExport.ts` lädt jsPDF erst beim Export. AutoTable reserviert unten 20 mm. Nach dem Tabellenaufbau setzt `addFooters` die Seitennummern. Die Liga verwendet dieselbe Sortierung für Ausdruck und PDF.
+- `tests/acceptance.test.ts` verbindet die Startprüfung, den Aktions-Hook, den Spielstand, das Journal und den erneuten Datenbankzugriff. `tests/localization.test.ts` prüft mehrseitige Ergebnisse. `e2e/output.spec.ts` prüft beide Sprachen im Druckmedium und liest die Downloads. `e2e/pwa.spec.ts` prüft einen zurückgestellten Update-Hinweis. Alle Browserfälle zum Druck und zur Barrierefreiheit laufen auch in der Prüfung für Pull Requests.
+- `scripts/test-duration.mjs` verwendet die lokale Standardvorschau und ein isoliertes Chromium-Profil. Beschleunigung und reale Messung haben getrennte Zeitquellen und Protokolle. [Prüfbericht](pruefbericht-7.22.0.md)
+
 ## Stand 7.21.0
 
 - `useDisplayBridge.ts` stellt die Anzeige mit ausgewählten Spieler-, Tisch- und Ligadaten zusammen. `withDisplayContract` in `displayChannel.ts` entfernt vor BroadcastChannel und PeerJS auch verschachtelte private Felder. `isDisplayMessage` lehnt private Zustände ab. Saisonhighlights benötigen die aktive Einstellung sowohl beim Versand als auch beim Empfang.
@@ -168,7 +176,8 @@ src/
 │   ├── LanguageSwitcher.tsx     # DE/EN toggle
 │   ├── LoadingFallback.tsx      # Suspense fallback with animated pulse dots
 │   ├── MultiTablePanel.tsx      # Game-mode multi-table panel with balancing and moves
-│   ├── PrintView.tsx            # Print-optimized blind structure for window.print()
+│   ├── PrintView.tsx            # Blindplan oder Ergebnis
+│   ├── LeaguePrintView.tsx      # Sortierte Ligatabelle mit Währung
 │   ├── LeagueManager.tsx        # League CRUD, leaderboard, export
 │   ├── LeagueView.tsx           # Dedicated league mode — standings, game days, finances, corrections
 │   ├── LeagueStandingsTable.tsx  # Sortable league standings with financial data, QR sharing
@@ -284,7 +293,7 @@ src/
 │   ├── useTournamentActions.ts  # Tournament action callbacks (extracted from App.tsx)
 │   ├── useRemoteControl.ts     # Remote control state management hook (PeerJS)
 │   ├── useFeatureGate.ts       # Feature gate hook (entitlement checks)
-│   ├── usePrintViewWarmup.ts   # Warm-up print view for faster capture
+│   ├── usePrintView.ts         # Druckansicht vor dem ersten Seitenabbild
 │   ├── useRemoteHostBridge.ts  # Remote host bridge communication
 │   ├── useSharedPayloads.ts    # Shared payload management across modes
 │   ├── useDisplaySession.ts      # Host-side PeerJS display broadcast to connected peers
@@ -336,6 +345,7 @@ tests/
 ├── league-live.test.ts          # live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
 ├── league-live-ui.test.tsx      # LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
 ├── logic.test.ts                # unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
+├── acceptance.test.ts          # Turnierproben bis zur gespeicherten Auszahlung
 ├── components.test.tsx          # UI component tests (NumberStepper, CollapsibleSection, PrintView, CallTheClock, BubbleIndicator, RebuyStatus, ChevronIcon, CollapsibleSubSection, LanguageSwitcher, ThemeSwitcher, ErrorBoundary, useTimer, useConfirmDialog, LoadingFallback, ConfigEditor, SettingsPanel, PlayerPanel, TournamentLog)
 ├── edge-cases.test.ts           # edge case tests (timer, blinds, players, multi-table, format, tournament, validation, helpers)
 ├── events.test.ts               # tournament event creation, filtering, i18n formatting tests
@@ -538,7 +548,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1732 tests** across 43 test files + 1 setup file (+ 133 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1737 tests** across 44 test files + 1 setup file (+ 140 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

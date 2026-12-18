@@ -1,3 +1,6 @@
+import { createPortal } from 'react-dom';
+import { usePrintView } from '../hooks/usePrintView';
+import { LeaguePrintView } from './LeaguePrintView';
 import { TableScroller } from './TableScroller';
 import { useState, useCallback, useMemo, useEffect, lazy, Suspense } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -45,6 +48,8 @@ interface Props {
 
 export function LeagueStandingsTable({ league, standings, gameDays, allDays, onUpdatePointSystem, onAddCorrection, currencySymbol }: Props) {
   const { t, language } = useTranslation();
+  const printing = usePrintView();
+  const printRoot = printing ? document.getElementById('root') : null;
   const { resolved: theme } = useTheme();
   const [sortKey, setSortKey] = useState<SortKey>(() => loadPersistedSort().key);
   const [sortDir, setSortDir] = useState<SortDir>(() => loadPersistedSort().dir);
@@ -202,6 +207,10 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
 
   return (
     <div className="space-y-3">
+      {printRoot && createPortal(
+        <LeaguePrintView name={league.name} standings={sorted} currencySymbol={currencySymbol} />,
+        printRoot,
+      )}
       <div className="bg-white/80 dark:bg-gray-800/40 backdrop-blur-sm rounded-2xl border border-gray-200 dark:border-gray-700/40 shadow-lg shadow-gray-300/30 dark:shadow-black/20 overflow-hidden">
         {/* Export buttons */}
         <div className="flex flex-wrap gap-2 items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700/40">
@@ -242,7 +251,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
             </button>
             <button
               onClick={handlePrint}
-              className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded transition-colors"
+              className="min-h-11 min-w-11 px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded transition-colors"
               title={t('league.standings.print')}
               aria-label={t('league.standings.print')}
             >
@@ -250,8 +259,8 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
             </button>
             {standings.length > 0 && (
               <button
-                onClick={() => { void import('../domain/pdfExport').then(({ exportLeagueStandingsAsPdf }) => exportLeagueStandingsAsPdf(league, standings, currencySymbol, t, language)); }}
-                className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded transition-colors"
+                onClick={() => { void import('../domain/pdfExport').then(({ exportLeagueStandingsAsPdf }) => exportLeagueStandingsAsPdf(league, sorted, currencySymbol, t, language)); }}
+                className="min-h-11 min-w-11 px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded transition-colors"
                 title="PDF"
                 aria-label={t('league.standings.downloadPdf')}
               >

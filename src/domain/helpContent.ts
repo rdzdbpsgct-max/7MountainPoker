@@ -425,8 +425,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Druckbare Blindstruktur', en: 'Printable Blind Structure' },
         body: {
-          de: 'Im Setup gibt es einen "Drucken"-Button. Er öffnet eine druckoptimierte Ansicht mit Blind-Tabelle, Chip-Werten und Auszahlung — perfekt zum Aushängen am Spieltisch.',
-          en: 'In setup there is a "Print" button. It opens a print-optimized view with blind table, chip values, and payout — perfect for posting at the table.',
+          de: 'Öffne im letzten Einrichtungsschritt „Drucken, Blindstruktur und QR-Code“ und wähle „Blindstruktur drucken“. Das Blatt zeigt die Level, die Pausen und die geplante Auszahlung. Sind Chips aktiviert, siehst du auch die Chipwerte.',
+          en: 'In the last setup step, open “Print, blind schedule and QR code” and choose “Print Blind Structure”. The sheet includes levels, breaks and planned payouts. It also shows chip values when chips are enabled.',
         },
       },
     ],
@@ -789,8 +789,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'PDF-Export', en: 'PDF Export' },
         body: {
-          de: 'Professionelle PDF-Dokumente mit Turniername, Datum, Standings-Tabelle und Turnierinfo. Nutzt jsPDF für lokale Erzeugung — kein Server nötig.',
-          en: 'Professional PDF documents with tournament name, date, standings table, and tournament info. Uses jsPDF for local generation — no server needed.',
+          de: 'Mit „Ergebnis drucken“ erhältst du nach dem Turnier die Platzierungen, Auszahlungen und Bilanzen. Wähle „PDF herunterladen“, um das Ergebnis als Datei zu speichern. In der Liga übernehmen der Ausdruck und das PDF die gewählte Saison, Sortierung und Währung. Auch mehrseitige Tabellen entstehen direkt auf deinem Gerät.',
+          en: 'After a tournament, choose “Print Results” for places, payouts and balances. Use “Download PDF” to save a file. In league standings, the printout and PDF use the selected season, sort order and currency. Your device creates every page locally.',
         },
       },
       {
@@ -1276,8 +1276,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie exportiere ich Ergebnisse als PDF?', en: 'How do I export results as PDF?' },
     answer: {
-      de: 'Nach Turnierende wird der "PDF"-Button in den Export-Optionen angezeigt. Er generiert ein professionelles PDF-Dokument mit Turniername, Datum, Standings-Tabelle und Turnierdetails — lokal auf deinem Gerät, kein Server nötig.',
-      en: 'After the tournament ends, a "PDF" button is shown in the export options. It generates a professional PDF document with tournament name, date, standings table, and tournament details — locally on your device, no server needed.',
+      de: 'Wähle nach dem Turnier „PDF herunterladen“. Für die Ligatabelle öffnest du die gewünschte Liga, prüfst Saison und Währung und tippst über der Tabelle auf „PDF“. Über die Spaltenüberschriften änderst du vorab die Reihenfolge. Auf jeder Seite steht rechts unten die Seitenzahl.',
+      en: 'Select “Download PDF” after the tournament. To export standings, open the league, check the season and currency, then tap “PDF” above the table. Use the column headings to change the order before exporting. Page numbers appear at the bottom right.',
     },
   },
   {

@@ -100,3 +100,17 @@ it('writes the result currency and translated rebuy pot into the actual PDF', as
   expect(files[1]).toContain('Rebuy-Topf: 10,25 CHF');
   expect(files[1]).toContain('20,50 CHF');
 });
+
+it('keeps PDF column labels intact and numbers every sheet of a 96-person result', async () => {
+  const players = Array.from({ length: 96 }, (_, i) => ({
+    ...result.players[i ? 1 : 0]!, place: i + 1, name: 'Seat ' + (i + 1),
+  }));
+  await exportTournamentResultAsPdf({ ...result, players, playerCount: 96 }, de, 'de');
+  const output = files.at(-1)!;
+  const pages = output.match(/\/Type \/Page\b/g)!.length;
+  expect(pages).toBeGreaterThan(1);
+  expect(output.match(/\(Rebuys\)/g)).toHaveLength(pages);
+  expect(output.match(/\(Add-On\)/g)).toHaveLength(pages);
+  for (let page = 1; page <= pages; page++) expect(output).toContain('(' + page + ' / ' + pages + ')');
+  expect(output).toContain('(Seat 96)');
+});

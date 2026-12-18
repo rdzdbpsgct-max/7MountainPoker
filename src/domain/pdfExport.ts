@@ -1,10 +1,25 @@
-import { moneyDigits } from './format';
+import type { jsPDF } from 'jspdf';
 import type { TournamentResult, ExtendedLeagueStanding, League } from './types';
 import type { TranslationKey } from '../i18n/translations';
 import { CURRENCY_SYMBOLS } from './types';
-import { sanitizeFilename, formatDuration } from './format';
+import { moneyDigits, sanitizeFilename, formatDuration } from './format';
 
 type TranslateFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
+
+// Reserve a footer on every sheet, including sheets added by autoTable.
+function addFooters(doc: jsPDF, credit: string, margin: number) {
+  const count = doc.getNumberOfPages();
+  const width = doc.internal.pageSize.getWidth();
+  const y = doc.internal.pageSize.getHeight() - 10;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(95);
+  for (let page = 1; page <= count; page++) {
+    doc.setPage(page);
+    doc.text(credit, margin, y);
+    doc.text(page + ' / ' + count, width - margin, y, { align: 'right' });
+  }
+}
 
 /**
  * Generate and download a PDF with tournament results.
@@ -28,7 +43,9 @@ export async function exportTournamentResultAsPdf(
   // --- Header: Tournament Title ---
   doc.setFontSize(20);
   doc.setFont('helvetica', 'bold');
-  doc.text(result.name || t('pdf.title'), pageWidth / 2, y, { align: 'center' });
+  const title: string[] = doc.splitTextToSize(result.name || t('pdf.title'), pageWidth - 2 * margin);
+  doc.text(title, pageWidth / 2, y, { align: 'center' });
+  y += (title.length - 1) * 9;
   y += 10;
 
   // --- Subtitle: Date ---
@@ -109,7 +126,8 @@ export async function exportTournamentResultAsPdf(
 
   autoTable(doc, {
     startY: y,
-    margin: { left: margin, right: margin },
+    margin: { left: margin, right: margin, bottom: 20 },
+    rowPageBreak: 'avoid',
     head: tableHead,
     body: tableBody,
     styles: {
@@ -128,21 +146,14 @@ export async function exportTournamentResultAsPdf(
     columnStyles: {
       0: { halign: 'center', cellWidth: 18 },
       2: { halign: 'right' },
-      3: { halign: 'center', cellWidth: 16 },
-      4: { halign: 'center', cellWidth: 16 },
+      3: { halign: 'center', cellWidth: 20 },
+      4: { halign: 'center', cellWidth: 20 },
       5: { halign: 'center', cellWidth: 12 },
       6: { halign: 'right' },
     },
   });
 
-  // --- Footer ---
-  // jspdf-autotable exposes finalY on the doc via previousAutoTable
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const finalY: number = (doc as any).previousAutoTable?.finalY ?? y + 50;
-  const footerY = Math.max(finalY + 15, doc.internal.pageSize.getHeight() - 15);
-  doc.setFontSize(8);
-  doc.setTextColor(150);
-  doc.text(t('pdf.generatedBy'), pageWidth / 2, footerY, { align: 'center' });
+  addFooters(doc, t('pdf.generatedBy'), margin);
 
   // --- Download ---
   const filename = `${sanitizeFilename(result.name || 'tournament')}-results.pdf`;
@@ -172,7 +183,9 @@ export async function exportLeagueStandingsAsPdf(
   // --- Header ---
   doc.setFontSize(20);
   doc.setFont('helvetica', 'bold');
-  doc.text(league.name, pageWidth / 2, y, { align: 'center' });
+  const title: string[] = doc.splitTextToSize(league.name, pageWidth - 2 * margin);
+  doc.text(title, pageWidth / 2, y, { align: 'center' });
+  y += (title.length - 1) * 9;
   y += 8;
 
   // --- Subtitle ---
@@ -216,7 +229,8 @@ export async function exportLeagueStandingsAsPdf(
 
   autoTable(doc, {
     startY: y,
-    margin: { left: margin, right: margin },
+    margin: { left: margin, right: margin, bottom: 20 },
+    rowPageBreak: 'avoid',
     head: tableHead,
     body: tableBody,
     styles: {
@@ -234,25 +248,19 @@ export async function exportLeagueStandingsAsPdf(
     },
     columnStyles: {
       0: { halign: 'center', cellWidth: 12 },
-      2: { halign: 'center', cellWidth: 16 },
-      3: { halign: 'center', cellWidth: 16 },
-      4: { halign: 'center', cellWidth: 14 },
+      2: { halign: 'center', cellWidth: 18 },
+      3: { halign: 'center', cellWidth: 24 },
+      4: { halign: 'center', cellWidth: 16 },
       5: { halign: 'center', cellWidth: 14 },
-      6: { halign: 'center', cellWidth: 18 },
+      6: { halign: 'center', cellWidth: 22 },
       7: { halign: 'right' },
       8: { halign: 'right' },
       9: { halign: 'right' },
-      10: { halign: 'center', cellWidth: 20 },
+      10: { halign: 'center', cellWidth: 28 },
     },
   });
 
-  // --- Footer ---
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const finalY: number = (doc as any).previousAutoTable?.finalY ?? y + 50;
-  const footerY = Math.max(finalY + 15, doc.internal.pageSize.getHeight() - 15);
-  doc.setFontSize(8);
-  doc.setTextColor(150);
-  doc.text(t('pdf.generatedBy'), pageWidth / 2, footerY, { align: 'center' });
+  addFooters(doc, t('pdf.generatedBy'), margin);
 
   // --- Download ---
   const filename = `${sanitizeFilename(league.name)}-standings.pdf`;

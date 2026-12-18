@@ -390,6 +390,15 @@ input[type="number"] {
   #root > .print-view {
     display: block !important;
   }
+  .print-view tr {
+    break-inside: avoid;
+  }
+  .print-view h1, .print-view h2, .print-view h3 {
+    break-after: avoid;
+  }
+  .print-view {
+    overflow-wrap: anywhere;
+  }
   .no-print {
     display: none !important;
   }

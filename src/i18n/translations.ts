@@ -892,6 +892,7 @@ const de = {
   'display.previousPage': 'Vorherige TV-Seite',
   'display.nextPage': 'Nächste TV-Seite',
   'display.clockPaused': 'Uhr pausiert',
+  'print.news': 'Drucke die Blindstruktur, das Ergebnis oder die Ligatabelle direkt aus der jeweiligen Ansicht. Druck und PDF übernehmen die Sortierung und Währung der Liga. Mehrseitige PDFs zeigen die Seitenzahl.',
   'display.news': 'Das TV-Fenster übernimmt beim erneuten Öffnen den aktuellen Spielstand. Große Blinds bleiben in einer Zeile. Mit den Pfeilen blätterst du durch Spieler und Tische. Spieltags- und Seriennotizen bleiben beim Teilen privat.',
   'display.page': 'Seite {current} von {total}',
   'display.nextLevel': 'Nächstes',
@@ -1276,7 +1277,7 @@ const de = {
   'print.name': 'Name',
   'print.payout': 'Auszahlung',
   'print.balance': 'Bilanz',
-  'print.prizepool': 'Prizepool',
+  'print.prizepool': 'Preisgeld',
 
   // --- Wizard ---
   'wizard.welcome': 'Willkommen!',
@@ -3033,6 +3034,7 @@ const en: Record<TranslationKey, string> = {
   'display.previousPage': 'Previous display page',
   'display.nextPage': 'Next display page',
   'display.clockPaused': 'Timer paused',
+  'print.news': 'Print the blind schedule, results or league standings from the corresponding screen. Printed standings and PDFs use your selected sort order and currency. PDF pages are numbered.',
   'display.news': 'Reopen the TV window to see the current game. Large blinds stay on one line. Use the arrows to browse players and tables. Game day and series notes stay private when you share files.',
   'display.page': 'Page {current} of {total}',
   'display.nextLevel': 'Next',
@@ -3414,7 +3416,7 @@ const en: Record<TranslationKey, string> = {
   'print.name': 'Name',
   'print.payout': 'Payout',
   'print.balance': 'Balance',
-  'print.prizepool': 'Prizepool',
+  'print.prizepool': 'Prize pool',
 
   // --- Wizard ---
   'wizard.welcome': 'Welcome!',

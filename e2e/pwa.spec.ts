@@ -133,3 +133,39 @@ test('a missing MP3 cannot stop the clock or a level change', async ({ page }) =
   await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
   expect(errors).toEqual([]);
 });
+
+test('defer an update through play and resume twice offline without automatic reloads', async ({ page, context }) => {
+  await startTournamentFast(page);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await context.setOffline(true);
+  const toggle = page.getByTestId('play-pause');
+  await toggle.click();
+  const clock = page.locator('.game-digits');
+  await expect(clock).not.toHaveText('06:00');
+  await toggle.click();
+  const paused = await clock.innerText();
+  const out = page.getByText('Raus', { exact: true });
+  await out.first().click();
+  for (let i = 0; i < 2; i++) {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'Turnier fortsetzen', exact: true }).press('Enter');
+    await expect(clock).toHaveText(paused);
+    await expect(out).toHaveCount(7);
+  }
+  let reloads = 0;
+  page.on('framenavigated', frame => { if (frame === page.mainFrame()) reloads++; });
+  await toggle.click();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('sw-update-available')));
+  await expect(clock).not.toHaveText(paused);
+  const update = page.getByRole('button', { name: 'Jetzt aktualisieren' });
+  await expect(update).toHaveCount(0);
+  await toggle.click();
+  await expect(update).toHaveCount(0);
+  for (let i = 0; i < 6; i++) await out.first().click();
+  await expect(page.getByTestId('result-back')).toBeEnabled();
+  await page.getByTestId('result-back').click();
+  await expect(update).toBeVisible();
+  await page.getByRole('button', { name: 'Später', exact: true }).click();
+  await expect(update).toHaveCount(0);
+  expect(reloads).toBe(0);
+});
