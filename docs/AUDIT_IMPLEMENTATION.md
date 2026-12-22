@@ -50,6 +50,8 @@ Dateien sind jeweils in Auswahl genannt. Komponenten liegen in `src/components/`
 
 Die Befehle stehen im [Testplan](../TESTPLAN.md). Geprüft wurde lokal mit Node 22.24.0 und getrennten Browserprofilen.
 
+Im ersten [PR-Testlauf](https://github.com/rdzdbpsgct-max/7MountainPoker/actions/runs/51097620811) fehlte unter WebKit bei 1.280 Pixeln die erste TV-Anzeige. Die Wartemeldung kann schon sichtbar sein, bevor das TV-Fenster den Empfangskanal eingerichtet hat. Der Test in `e2e/display-modes.spec.ts` wartet deshalb wie das Hauptgerät auf die Zustandsanfrage des TV-Fensters. Die Prüfung der Anzeige und die Zeitlimits bleiben erhalten. Alle vier betroffenen Fälle liefen danach in Chromium und WebKit lokal je viermal fehlerfrei durch.
+
 | Prüfung | Ergebnis |
 |---|---|
 | ESLint, Sprachkatalog, Handbuch, `npx tsc -b --force` und Build | Bestanden. 17 Hilfeabschnitte, 55 FAQ, 14 Tastenkürzel pro Sprache. |

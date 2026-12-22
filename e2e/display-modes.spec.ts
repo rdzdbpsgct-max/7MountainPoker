@@ -260,7 +260,9 @@ test('TV reload restores just the remaining decision time and removes an expired
   await expect(countdown(tv)).toHaveCount(0);
 });
 
-test('TV requests the current state again when the first request was lost', async ({ page }) => {
+// The waiting screen can paint before the effect subscribes to the channel.
+// Like the real host, send the initial state only after the TV requests it.
+async function openStandaloneTV(page: Page, minRequests = 1) {
   await page.addInitScript(() => {
     const monitor = new BroadcastChannel('poker-timer-sync');
     monitor.onmessage = ({ data }) => {
@@ -268,18 +270,22 @@ test('TV requests the current state again when the first request was lost', asyn
     };
   });
   await page.goto('/#display');
-  await expect.poll(() => page.evaluate(() => Number(sessionStorage.getItem('requests')))).toBeGreaterThanOrEqual(2);
+  await expect(page.getByText('Warten auf Verbindung...')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Number(sessionStorage.getItem('requests')))).toBeGreaterThanOrEqual(minRequests);
+}
+
+test('TV requests the current state again when the first request was lost', async ({ page }) => {
+  await openStandaloneTV(page, 2);
 });
 
 for (const width of [1280, 1920, 3840]) {
   test('TV fits large blinds, seating changes and breaks at ' + width, async ({ page, browserName }) => {
     const height = width * 9 / 16;
     await page.setViewportSize({ width, height });
-    await page.goto('/#display');
-    await expect(page.getByText('Warten auf Verbindung...')).toBeVisible();
+    await openStandaloneTV(page);
     const screen = page.getByTestId('display-root');
     const blinds = screen.getByText('500.000.000 / 1.000.000.000', { exact: true });
-    const timer = screen.locator('.font-mono.font-bold.tabular-nums');
+    const timer = screen.getByTestId('tv-time');
     async function send(phase: 'seating' | 'highlights' | 'break' | 'players' | 'chips', layout = 'standard') {
       await page.evaluate(({ phase, layout }) => {
         const name = 'Maximilian Alexander von Beispielhausen'.repeat(3);
