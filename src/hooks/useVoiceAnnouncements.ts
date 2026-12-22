@@ -4,6 +4,7 @@ import { useRefSync } from './useRefSync';
 import type { TournamentConfig, Settings, TimerState, ChipDenomination, AlertConfig } from '../domain/types';
 import type { TranslationKey } from '../i18n/translations';
 import {
+  cancelSpeech,
   announceLevelChange,
   announceBreakStart,
   announceBreakWarning,
@@ -71,15 +72,20 @@ export function useVoiceAnnouncements({
   const activePlayerCountRef = useRefSync(activePlayerCount);
   const currentLevelIndexRef = useRefSync(timerState.currentLevelIndex);
 
+  useEffect(() => {
+    if (!settings.voiceEnabled) cancelSpeech();
+  }, [settings.voiceEnabled]);
+
   // Voice: Level change announcement
   const prevLevelIdxVoiceRef = useRef(timerState.currentLevelIndex);
   useEffect(() => {
-    if (mode !== 'game' || !settings.voiceEnabled) return;
+    if (mode !== 'game') return;
     const idx = timerState.currentLevelIndex;
     if (idx === prevLevelIdxVoiceRef.current) return;
     const prevIdx = prevLevelIdxVoiceRef.current;
     prevLevelIdxVoiceRef.current = idx;
     onLevelChange();
+    if (!settings.voiceEnabled) return;
 
     const level = config.levels[idx];
     if (!level) return;
@@ -157,9 +163,9 @@ export function useVoiceAnnouncements({
   // Voice: Player elimination + Bounty collected
   const prevPlayersRef = useRef(config.players);
   useEffect(() => {
-    if (mode !== 'game' || !settings.voiceEnabled) return;
     const prev = prevPlayersRef.current;
     prevPlayersRef.current = config.players;
+    if (mode !== 'game' || !settings.voiceEnabled) return;
     // Detect any newly eliminated player(s) — announce once even if multiple eliminated simultaneously
     let foundElimination = false;
     for (const player of config.players) {
@@ -256,9 +262,9 @@ export function useVoiceAnnouncements({
 
   // Helper to fire a single alert (sound + voice)
   const fireAlert = useCallback((alert: AlertConfig, levelIdx: number, players: number) => {
-    if (alert.sound === 'beep') playBeep(880, 200);
-    if (alert.sound === 'chime') void playChimeSound();
-    if (alert.voice && alert.text) {
+    if (settings.soundEnabled && alert.sound === 'beep') playBeep(880, 200);
+    if (settings.soundEnabled && alert.sound === 'chime') void playChimeSound();
+    if (settings.voiceEnabled && alert.voice && alert.text) {
       const interpolated = interpolateAlertText(alert.text, {
         levelIndex: levelIdx,
         config,
@@ -266,7 +272,7 @@ export function useVoiceAnnouncements({
       });
       speakCustomText(interpolated);
     }
-  }, [config]);
+  }, [config, settings.soundEnabled, settings.voiceEnabled]);
 
   const fireAlertRef = useRef(fireAlert);
   useEffect(() => { fireAlertRef.current = fireAlert; }, [fireAlert]);

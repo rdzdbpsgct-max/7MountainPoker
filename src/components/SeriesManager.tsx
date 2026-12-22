@@ -1,5 +1,5 @@
 import { TableScroller } from './TableScroller';
-import { moneyDigits } from '../domain/logic';
+import { localDate, moneyDigits } from '../domain/logic';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
 import { useState, useCallback, useMemo } from 'react';
 import type { TournamentSeries, SeriesStanding, TournamentConfig } from '../domain/types';
@@ -48,7 +48,7 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
   const [importSuccess, setImportSuccess] = useState(false);
 
   const handleCreate = useCallback(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDate();
     const series = createSeries('', today);
     saveSeries(series);
     setSeriesList(loadAllSeries());

@@ -9,6 +9,7 @@ import type { RemoteCommand, RemoteState, RemotePlayerInfo, HostStatus, Controll
 import type { RemoteRole } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { useEliminationLock } from '../hooks/useEliminationLock';
 import { useTheme } from '../theme';
 import { moneyDigits, formatTime, formatElapsedTime } from '../domain/logic';
 import { ChevronIcon } from './ChevronIcon';
@@ -498,6 +499,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                 </button>
                 <button
                   onClick={() => sendCmd('toggleSound')}
+                  aria-pressed={!!state?.soundEnabled}
                   className="px-4 py-3 bg-gray-800 text-gray-300 rounded-xl text-sm font-medium active:scale-95 transition-transform border border-gray-700/40"
                 >
                   {state?.soundEnabled ? String.fromCodePoint(0x1F50A) : String.fromCodePoint(0x1F507)} {t('remote.sound')}
@@ -602,6 +604,7 @@ function PlayerSection({
   t,
 }: PlayerSectionProps) {
   const activePlayers = players.filter((p) => p.s === 'a');
+  const { locked, lock } = useEliminationLock();
 
   return (
     <div className="bg-gray-900 rounded-2xl border border-gray-800 overflow-hidden mb-3">
@@ -622,7 +625,8 @@ function PlayerSection({
 
       {/* Player list */}
       {expanded && (
-        <div className="border-t border-gray-800 max-h-[40vh] overflow-y-auto">
+        <div className="border-t border-gray-800">
+          {activeCount === 2 && <p className="px-4 pt-3 text-sm text-gray-300">{t('remote.finalApproval')}</p>}
           {activePlayers.length === 0 ? (
             <div className="px-4 py-6 text-center text-sm text-gray-500">
               {t('remote.noPlayers')}
@@ -633,10 +637,14 @@ function PlayerSection({
                 <PlayerRow
                   key={player.id}
                   player={player}
+                  locked={locked}
                   isEliminating={eliminatingId === player.id}
                   onStartEliminate={() => onStartEliminate(player.id)}
                   onCancelEliminate={onCancelEliminate}
-                  onConfirmEliminate={(eliminatedBy) => onConfirmEliminate(player.id, eliminatedBy)}
+                  onConfirmEliminate={(eliminatedBy) => {
+                    lock();
+                    onConfirmEliminate(player.id, eliminatedBy);
+                  }}
                   onRebuy={() => onRebuy(player.id)}
                   onAddOn={(hasAddOn) => onAddOn(player.id, hasAddOn)}
                   bountyEnabled={bountyEnabled}
@@ -656,6 +664,7 @@ function PlayerSection({
 
 interface PlayerRowProps {
   player: RemotePlayerInfo;
+  locked: boolean;
   isEliminating: boolean;
   onStartEliminate: () => void;
   onCancelEliminate: () => void;
@@ -671,6 +680,7 @@ interface PlayerRowProps {
 
 function PlayerRow({
   player,
+  locked,
   isEliminating,
   onStartEliminate,
   onCancelEliminate,
@@ -703,7 +713,7 @@ function PlayerRow({
           {rebuyActive && player.canRebuy && (
             <button
               onClick={onRebuy}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-95 transition-transform border"
+              className="min-w-11 min-h-11 px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-95 transition-transform border"
               style={{
                 backgroundColor: 'color-mix(in srgb, var(--accent-500) 15%, transparent)',
                 borderColor: 'color-mix(in srgb, var(--accent-500) 30%, transparent)',
@@ -719,7 +729,7 @@ function PlayerRow({
           {addOnWindowOpen && !player.ao && (
             <button
               onClick={() => onAddOn(true)}
-              className="px-2.5 py-1.5 bg-amber-900/30 text-amber-400 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-amber-700/40"
+              className="min-w-11 min-h-11 px-2.5 py-1.5 bg-amber-900/30 text-amber-400 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-amber-700/40"
               title={t('remote.addOnShort')}
             >
               {t('remote.addOnShort')}
@@ -728,6 +738,7 @@ function PlayerRow({
 
           {/* Eliminate button */}
           <button
+            disabled={locked}
             onClick={() => {
               if (bountyEnabled) {
                 onStartEliminate();
@@ -735,7 +746,7 @@ function PlayerRow({
                 onConfirmEliminate(null);
               }
             }}
-            className="px-2.5 py-1.5 bg-red-900/30 text-red-400 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-red-700/40"
+            className="min-w-11 min-h-11 px-2.5 py-1.5 bg-red-900/30 text-red-400 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-red-700/40 disabled:opacity-50"
             title={t('remote.eliminate')}
           >
             {String.fromCodePoint(0x274C)} {t('remote.eliminate')}
@@ -753,15 +764,16 @@ function PlayerRow({
             {otherActivePlayers.map((other) => (
               <button
                 key={other.id}
+                disabled={locked}
                 onClick={() => onConfirmEliminate(other.id)}
-                className="px-3 py-2 bg-gray-800 text-gray-200 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-gray-700/50 hover:bg-gray-700"
+                className="min-w-11 min-h-11 max-w-full wrap-anywhere px-3 py-2 bg-gray-800 text-gray-200 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-gray-700/50 hover:bg-gray-700"
               >
                 {other.n}
               </button>
             ))}
             <button
               onClick={onCancelEliminate}
-              className="px-3 py-2 bg-gray-800/60 text-gray-500 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-gray-700/30"
+              className="min-w-11 min-h-11 px-3 py-2 bg-gray-800/60 text-gray-300 rounded-lg text-xs font-medium active:scale-95 transition-transform border border-gray-700/30"
             >
               {t('remote.cancelElimination')}
             </button>

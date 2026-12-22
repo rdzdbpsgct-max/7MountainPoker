@@ -211,6 +211,8 @@ export type BackgroundImage = 'none' | 'felt-green' | 'felt-blue' | 'felt-red' |
 
 export interface Settings {
   soundEnabled: boolean;
+  /** Output selection to restore after a master mute. */
+  mutedOutput?: 'tone' | 'voice' | 'both' | undefined;
   countdownEnabled: boolean;
   autoAdvance: boolean;
   largeDisplay: boolean;
@@ -252,6 +254,9 @@ export interface TournamentCheckpoint {
   timer: {
     currentLevelIndex: number;
     remainingSeconds: number;
+    /** Running time at savedAt. Older checkpoints only have a level position. */
+    elapsedSeconds?: number | undefined;
+    levelStartSeconds?: number | undefined;
     /** True when the clock was running at save time (enables "continue with elapsed time"). */
     wasRunning?: boolean | undefined;
   };
@@ -593,7 +598,8 @@ export interface PlayerPotInput {
 }
 
 export interface PotResult {
-  type: 'main' | 'side';
+  /** An uncalled amount goes straight back to the sole contributor. */
+  type: 'main' | 'side' | 'return';
   /** 0-based index: 0 = main pot, 1 = side pot 1, etc. */
   index: number;
   amount: number;
@@ -698,6 +704,10 @@ export type TimerStatus = 'stopped' | 'running' | 'paused';
 export interface TimerState {
   currentLevelIndex: number;
   remainingSeconds: number;
+  /** Total time the clock has run, sampled at the same instant as remainingSeconds. */
+  elapsedSeconds?: number | undefined;
+  /** Accumulated running time when entering this level, independent of clock corrections. */
+  levelStartSeconds?: number | undefined;
   status: TimerStatus;
   /** Epoch ms when the timer was last started/resumed */
   startedAt: number | null;

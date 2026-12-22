@@ -37,6 +37,7 @@ test.describe('Tournament Flow — Core Lifecycle', () => {
     const out = page.getByText('Raus', { exact: true });
     await expect(out).toHaveCount(8);
     for (let i = 0; i < 7; i++) await out.first().click();
+    await page.getByRole('button', { name: 'Turnier abschließen' }).click();
     await expect(page.getByTestId('finished-tab-settle')).toBeVisible();
     await page.waitForTimeout(700);
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));

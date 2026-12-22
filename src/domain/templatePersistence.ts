@@ -22,9 +22,7 @@ export function loadTemplates(): TournamentTemplate[] {
 
 /** Normalize old rules without silently shrinking a partly filled draft. */
 export function templateDraft(config: TournamentConfig): TournamentConfig | null {
-  const draft = parseConfigObject({ ...config }, { allowBlankNames: true });
-  if (!draft || (Array.isArray(config.players) && draft.players.length !== config.players.length)) return null;
-  return draft;
+  return parseConfigObject({ ...config }, { template: true });
 }
 
 /** Save a new tournament template. Returns the created template. */
@@ -69,16 +67,16 @@ export function parseTemplateFile(json: string): { name: string; config: Tournam
       typeof parsed.config === 'object' &&
       Array.isArray((parsed.config as Record<string, unknown>).levels)
     ) {
-      const config = parseConfigObject(parsed.config as Record<string, unknown>);
-      if (!config) return null;
+      const config = parseConfigObject(parsed.config as Record<string, unknown>, { template: true });
+      if (!config?.levels.some(level => level.type === 'level')) return null;
       const name = typeof parsed.name === 'string' ? parsed.name : config.name;
       return { name, config };
     }
 
     // Direct config format: { name, levels: [...], ... }
     if (Array.isArray(parsed.levels)) {
-      const config = parseConfigObject(parsed as Record<string, unknown>);
-      if (!config) return null;
+      const config = parseConfigObject(parsed as Record<string, unknown>, { template: true });
+      if (!config?.levels.some(level => level.type === 'level')) return null;
       return { name: config.name, config };
     }
 

@@ -104,11 +104,6 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
     });
   }, []);
 
-  const quickResult = useMemo(
-    () => (mode === 'quick' ? calculateSidePots(quickPlayers) : null),
-    [mode, quickPlayers],
-  );
-
   // Advanced Mode state — pre-populate from active tournament players if available
   const [players, setPlayers] = useState<PlayerPotInput[]>(() => {
     if (activePlayers.length >= 2) {
@@ -208,15 +203,14 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
   }, []);
 
   const result = useMemo(() => calculateSidePots(mode === 'quick' ? quickPlayers : players), [mode, quickPlayers, players]);
+  const quickResult = mode === 'quick' ? result : null;
 
   // Derive valid winner selections: remove stale pot indices and ineligible players
   const validWinnerSelections = useMemo(() => {
-    const validPotIndices = new Set(result.pots.map((p) => p.index));
     const next = new Map<number, Set<string>>();
     for (const [potIdx, winners] of winnerSelections) {
-      if (!validPotIndices.has(potIdx)) continue;
-      const pot = result.pots.find((p) => p.index === potIdx);
-      if (!pot) continue;
+      const pot = result.pots[potIdx];
+      if (!pot || pot.type === 'return') continue;
       const eligibleSet = new Set(pot.eligiblePlayerIds);
       const filtered = new Set([...winners].filter((id) => eligibleSet.has(id)));
       if (filtered.size > 0) next.set(potIdx, filtered);
@@ -243,7 +237,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
   const allPotsResolved = useMemo(() => {
     if (result.pots.length === 0) return false;
     return result.pots.every((pot) => {
-      if (pot.eligiblePlayerIds.length === 0) return true; // no eligible = skip
+      if (pot.type === 'return') return true;
       const winners = validWinnerSelections.get(pot.index);
       return winners && winners.size > 0;
     });
@@ -251,7 +245,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
 
   // Compute payout result
   const payoutResult: SidePotPayoutResult | null = useMemo(() => {
-    if (!showPayout || !allPotsResolved) return null;
+    if (mode === 'quick' || !showPayout || !allPotsResolved) return null;
     const assignments: PotWinnerAssignment[] = [];
     for (const pot of result.pots) {
       const winners = validWinnerSelections.get(pot.index);
@@ -260,7 +254,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
       }
     }
     return resolvePotWinners(players, result.pots, assignments);
-  }, [showPayout, allPotsResolved, players, result.pots, validWinnerSelections]);
+  }, [mode, showPayout, allPotsResolved, players, result.pots, validWinnerSelections]);
 
   // Notify parent about result changes for TV display
   useEffect(() => {
@@ -289,6 +283,10 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
     lines.push(`${t('sidePot.title')}`);
     lines.push('─'.repeat(30));
     for (const pot of result.pots) {
+      if (pot.type === 'return') {
+        lines.push(`${t('sidePot.returnTo', { name: pot.eligiblePlayerNames[0]! })}: ${pot.amount.toLocaleString(language)}`);
+        continue;
+      }
       const label = pot.type === 'main' ? t('sidePot.mainPot') : t('sidePot.sidePot', { n: pot.index });
       const names = pot.eligiblePlayerNames.join(', ');
       const winners = validWinnerSelections.get(pot.index);
@@ -459,7 +457,9 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
             {quickResult && quickResult.pots.length > 0 && (
               <div className="mt-2 p-3 bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/40 rounded-lg space-y-1.5 animate-fade-in">
                 {quickResult.pots.map((pot) => {
-                  const label = pot.type === 'main'
+                  const label = pot.type === 'return'
+                    ? t('sidePot.returnTo', { name: pot.eligiblePlayerNames[0]! })
+                    : pot.type === 'main'
                     ? t('sidePot.quickResultMainPot')
                     : t('sidePot.quickResultSidePot', { n: pot.index });
                   return (
@@ -468,9 +468,9 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                       <span className="font-mono tabular-nums font-bold" style={{ color: 'var(--accent-text)' }}>
                         {pot.amount.toLocaleString(language)}
                       </span>{' '}
-                      <span className="text-gray-500 dark:text-gray-400">
+                      {pot.type !== 'return' && <span className="text-gray-600 dark:text-gray-400">
                         {t('sidePot.quickResultBetween')} {pot.eligiblePlayerNames.join(', ')}
-                      </span>
+                      </span>}
                     </div>
                   );
                 })}
@@ -621,6 +621,14 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
             </div>
 
             {result.pots.map((pot) => {
+              if (pot.type === 'return') {
+                return (
+                  <div key={pot.index} className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200">
+                    <span className="min-w-0 break-words">{t('sidePot.returnTo', { name: pot.eligiblePlayerNames[0]! })}</span>
+                    <span className="font-mono font-semibold">{pot.amount.toLocaleString(language)}</span>
+                  </div>
+                );
+              }
               const potWinners = validWinnerSelections.get(pot.index) ?? new Set<string>();
               const isSplit = potWinners.size > 1;
 
@@ -665,7 +673,8 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                           <button
                             key={playerId}
                             onClick={() => handleToggleWinner(pot.index, playerId)}
-                            className={`px-2 py-0.5 rounded-md text-xs font-medium transition-all duration-150 border ${
+                            aria-pressed={isWinner}
+                            className={`min-h-11 min-w-11 px-2 py-0.5 rounded-md text-xs font-medium transition-all duration-150 border ${
                               isWinner
                                 ? 'text-white shadow-sm'
                                 : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-600/60 hover:border-gray-400 dark:hover:border-gray-500'
@@ -738,13 +747,14 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                       {isPositive ? '+' : ''}{p.net.toLocaleString(language)}
                     </span>
                   </div>
-                  <div className="mt-0.5 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-3 text-xs text-gray-600 dark:text-gray-400">
                     <span>{t('sidePot.headerInvested')}: {p.invested.toLocaleString(language)}</span>
                     <span>{t('sidePot.payoutLabel')}: {p.payout.toLocaleString(language)}</span>
                     {p.perPot.length > 1 && (
                       <span className="text-gray-500 dark:text-gray-400">
                         ({p.perPot.map((pp) => {
-                          const potLabel = pp.potIndex === 0 ? 'M' : `S${pp.potIndex}`;
+                          const potLabel = result.pots[pp.potIndex]?.type === 'return'
+                            ? t('sidePot.return') : pp.potIndex === 0 ? 'M' : `S${pp.potIndex}`;
                           return `${potLabel}: ${pp.amount.toLocaleString(language)}`;
                         }).join(', ')})
                       </span>

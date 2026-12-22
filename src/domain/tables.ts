@@ -44,17 +44,6 @@ export function getTablePlayerIds(table: Table): string[] {
   return table.seats.filter(s => s.playerId !== null).map(s => s.playerId!);
 }
 
-/** Get active player IDs at a table */
-export function getActivePlayerIdsAtTable(table: Table, players: Player[]): string[] {
-  const activeIds = new Set(players.filter(p => p.status === 'active').map(p => p.id));
-  return table.seats.filter(s => s.playerId !== null && activeIds.has(s.playerId)).map(s => s.playerId!);
-}
-
-/** Count active players at a table */
-export function countActivePlayersAtTable(table: Table, players: Player[]): number {
-  return getActivePlayerIdsAtTable(table, players).length;
-}
-
 /**
  * Usable seats after a redraw. An occupied lock reserves a player in place,
  * an empty lock blocks the seat. A fresh game may reactivate a dissolved table.

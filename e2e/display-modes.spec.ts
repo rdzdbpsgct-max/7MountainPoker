@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { startTournamentFast } from './helpers';
+import { goToSetup, startTournamentFast } from './helpers';
 
 test.describe('Display Modes', () => {
   test.beforeEach(async ({ page }) => {
@@ -39,19 +39,19 @@ test.describe('Display Modes', () => {
     await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 5000 });
   });
 
-  test('dark/light theme switch persists', async ({ page }) => {
-    // App defaults to dark mode — verify
-    const html = page.locator('html');
-    const initialDark = await html.evaluate(el => el.classList.contains('dark'));
-    expect(initialDark).toBe(true);
+});
 
-    // Find theme switcher button and click to cycle to light mode
-    const themeBtn = page.locator('button[title]').filter({ hasText: /☀|🌙|💻/ }).first();
-    if (await themeBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await themeBtn.click();
-      await page.waitForTimeout(500);
-    }
-  });
+test('dark/light theme switch persists', async ({ page }) => {
+  await goToSetup(page);
+  const html = page.locator('html');
+  await expect(html).toHaveClass(/\bdark\b/);
+  const light = page.getByRole('button', { name: 'Hell', exact: true });
+  await light.click();
+  await expect(light).toHaveAttribute('aria-pressed', 'true');
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await page.reload();
+  await expect(light).toHaveAttribute('aria-pressed', 'true');
+  await expect(html).not.toHaveClass(/\bdark\b/);
 });
 
 test('local TV and both sharing dialogs stay local until online pairing is requested', async ({ context, page, baseURL }) => {
@@ -96,6 +96,81 @@ test('local TV and both sharing dialogs stay local until online pairing is reque
 });
 
 
+test('phone commands and the last KO require host approval in separate browser contexts', async ({ browser, baseURL }) => {
+  const host = await browser.newContext({ baseURL, serviceWorkers: 'block' });
+  const mobile = await browser.newContext({ baseURL, serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+  try {
+    const page = await host.newPage();
+    const phone = await mobile.newPage();
+    for (const [from, to] of [[page, phone], [phone, page]] as const) {
+      await from.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== new URL(baseURL!).origin) return route.abort();
+        if (url.pathname.includes('/vendor-peerjs-')) return route.fulfill({ path: 'e2e/peer-transport.js' });
+        return route.continue();
+      });
+      await from.routeWebSocket(/^wss?:/, socket => socket.close());
+      await from.exposeFunction('relay', (event: string, data: string) =>
+        to.evaluate(([name, detail]) => {
+          window.dispatchEvent(new CustomEvent('peer:' + name, { detail }));
+        }, [event, data]));
+    }
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        async writeText(link: string) { sessionStorage.setItem('test-invite', link); },
+      } });
+    });
+
+    await startTournamentFast(page);
+    const tone = page.getByRole('button', { name: 'Sound', exact: true });
+    const voice = page.getByRole('button', { name: 'Sprachansagen', exact: true });
+    await tone.click();
+    await page.getByRole('button', { name: 'Teilen / Anzeigen' }).click();
+    await page.getByTestId('pairing-start').click();
+    await page.getByRole('button', { name: 'Link kopieren', exact: true }).last().click();
+    const invite = await page.evaluate(() => sessionStorage.getItem('test-invite'));
+    expect(invite).toContain('&role=admin');
+    await phone.goto(invite!);
+    const code = phone.locator('code');
+    await expect(code).toBeVisible();
+    await expect(page.getByRole('dialog').locator('code')).toHaveText(await code.innerText());
+    const start = phone.getByRole('button', { name: 'Start', exact: true });
+    await expect(start).toHaveCount(0);
+    await page.getByRole('button', { name: 'Freigeben', exact: true }).click();
+    await page.keyboard.press('Escape');
+
+    await start.click();
+    await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'true');
+    await phone.getByRole('button', { name: 'Pause', exact: true }).click();
+    await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
+    const sound = phone.getByRole('button', { name: /Sound/ });
+    await sound.click();
+    await expect(tone).toHaveAttribute('aria-pressed', 'false');
+    await expect(voice).toHaveAttribute('aria-pressed', 'false');
+    await sound.click();
+    await expect(tone).toHaveAttribute('aria-pressed', 'true');
+    await expect(voice).toHaveAttribute('aria-pressed', 'false');
+
+    await phone.getByRole('button', { name: /8\/8 Spieler/ }).click();
+    const out = phone.getByTitle('Aus', { exact: true });
+    await out.first().dblclick();
+    for (let count = 7; count >= 2; count--) {
+      await expect(out).toHaveCount(count);
+      await out.first().click();
+    }
+    await expect(page.getByRole('dialog', { name: 'Spieler 8 gewinnt?' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Raus', { exact: true })).toHaveCount(2);
+    await page.getByRole('button', { name: 'Fernsteuerung', exact: true }).click();
+    await page.getByRole('button', { name: 'Widerrufen', exact: true }).click();
+    await expect(phone.getByRole('alert')).toContainText('Freigabe');
+    await expect(start).toHaveCount(0);
+  } finally {
+    await mobile.close();
+    await host.close();
+  }
+});
+
 test('TV reconnects to the current level, running and paused, without desk data', async ({ page }) => {
   await startTournamentFast(page);
   await page.getByTestId('payments-toggle').click();
@@ -139,6 +214,12 @@ test('TV reconnects to the current level, running and paused, without desk data'
   }
 
   const first = await open();
+  await first.setViewportSize({ width: 1280, height: 720 });
+  await expect(first.getByRole('listitem').nth(7)).toBeInViewport({ ratio: 0.99 });
+  for (const [id, min] of [['tv-time', 140], ['tv-blinds', 110]] as const) {
+    const size = await first.getByTestId(id).evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(size).toBeGreaterThan(min);
+  }
   await first.close();
   await page.getByTitle('Nächstes Level (N)').click();
   const running = await open();

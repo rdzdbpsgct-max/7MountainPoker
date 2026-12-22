@@ -227,7 +227,7 @@ export const AppHeader = memo(function AppHeader({
         if (showLogButton && onShowLog) secondary.push({ key: 'log', label: t('log.title'), icon: '📋', onClick: onShowLog });
       }
       if (onShowLeagueLive) secondary.push({ key: 'league-live', label: t('leagueLive.open'), icon: '🏆', onClick: onShowLeagueLive });
-      secondary.push({ key: 'setup', label: t('app.setup'), icon: '←', onClick: onExitToSetup });
+      secondary.push({ key: 'setup', label: t('app.setup'), icon: '', onClick: onExitToSetup });
     } else {
       if (mode === 'setup') secondary.push({ key: 'templates', label: t('app.templates'), icon: '📄', onClick: onShowTemplates });
       secondary.push({ key: 'league', label: t('app.leagues'), icon: '🏆', onClick: toggleLeague });
@@ -264,6 +264,7 @@ export const AppHeader = memo(function AppHeader({
             aria-label={t('shareHub.title')}
           >
             {String.fromCodePoint(0x1F4E1)}
+              <span className="hidden xl:inline ml-1.5">{t('header.share')}</span>
             {((displayCount ?? 0) > 0 || remoteHostConnected || tvWindowActive) && (
               <span
                 className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-gray-800 animate-pulse"
@@ -286,6 +287,7 @@ export const AppHeader = memo(function AppHeader({
               aria-label={canUseRemoteControl ? t('remote.openRemote') : t('paywall.feature.remoteControl')}
             >
               {String.fromCodePoint(0x1F4F1)} {!canUseRemoteControl ? String.fromCodePoint(0x1F512) : ''}
+              <span className="hidden xl:inline ml-1.5">{t('remote.openRemote')}</span>
               {canUseRemoteControl && remoteHostConnected && (
                 <span
                   className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-gray-800"
@@ -308,6 +310,7 @@ export const AppHeader = memo(function AppHeader({
               aria-label={canUseTVDisplay ? t('display.activate') : t('paywall.feature.tvDisplay')}
             >
               📺 {!canUseTVDisplay ? String.fromCodePoint(0x1F512) : ''}
+              <span className="hidden xl:inline ml-1.5">{t('header.tv')}</span>
             </button>
 
             {showLogButton && onShowLog && (
@@ -318,6 +321,7 @@ export const AppHeader = memo(function AppHeader({
                 aria-label={t('log.title' as Parameters<typeof t>[0])}
               >
                 {String.fromCodePoint(0x1F4CB)}
+              <span className="hidden xl:inline ml-1.5">{t('log.title')}</span>
               </button>
             )}
           </>

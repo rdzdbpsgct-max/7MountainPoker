@@ -823,41 +823,36 @@ describe('Helpers & robustness (Phase 13)', () => {
       { id: '4', type: 'level', durationSeconds: 600, smallBlind: 100, bigBlind: 200 },
     ];
 
-    it('returns correct sum of remaining levels with 9 players (factor 1.0)', () => {
+    it('returns the sum of remaining levels when no blind reaches the threshold', () => {
       // At level 0 with 200s remaining: 200 + 300 + 600 + 600 = 1700
-      const result = computeLiveRemainingDuration(levels, 0, 200, 9);
-      expect(result).toBe(Math.round(1700 * 1.0));
+      const result = computeLiveRemainingDuration(levels, 0, 200, 9, 1000);
+      expect(result).toBe(1700);
     });
 
-    it('scales with player count (4 players → less)', () => {
-      const result9 = computeLiveRemainingDuration(levels, 0, 200, 9);
-      const result4 = computeLiveRemainingDuration(levels, 0, 200, 4);
+    it('uses the setup blind threshold and includes intervening breaks', () => {
+      const result9 = computeLiveRemainingDuration(levels, 0, 200, 9, 500);
+      const result4 = computeLiveRemainingDuration(levels, 0, 200, 4, 500);
       expect(result4).toBeLessThan(result9);
-      // 4/9 ≈ 0.444
-      expect(result4).toBe(Math.round(1700 * (4 / 9)));
+      expect(result4).toBe(1100);
     });
 
     it('handles last level (no future levels)', () => {
-      const result = computeLiveRemainingDuration(levels, 3, 100, 9);
+      const result = computeLiveRemainingDuration(levels, 3, 100, 9, 1000);
       // Only 100s remaining in current level, no future levels
-      expect(result).toBe(Math.round(100 * 1.0));
+      expect(result).toBe(100);
     });
 
     it('returns 0 when currentLevelIndex beyond array', () => {
-      const result = computeLiveRemainingDuration(levels, 10, 200, 9);
+      const result = computeLiveRemainingDuration(levels, 10, 200, 9, 1000);
       expect(result).toBe(0);
     });
 
-    it('clamps player factor to minimum 0.3', () => {
-      // 1 player → 1/9 ≈ 0.11 → clamped to 0.3
-      const result = computeLiveRemainingDuration(levels, 0, 200, 1);
-      expect(result).toBe(Math.round(1700 * 0.3));
+    it('stops estimating when the winner is known', () => {
+      expect(computeLiveRemainingDuration(levels, 0, 200, 1, 1000)).toBe(0);
     });
 
-    it('clamps player factor to maximum 2.0', () => {
-      // 20 players → 20/9 ≈ 2.22 → clamped to 2.0
-      const result = computeLiveRemainingDuration(levels, 0, 200, 20);
-      expect(result).toBe(Math.round(1700 * 2.0));
+    it('never exceeds the schedule even with a large field', () => {
+      expect(computeLiveRemainingDuration(levels, 0, 200, 20, 1000)).toBe(1700);
     });
   });
 

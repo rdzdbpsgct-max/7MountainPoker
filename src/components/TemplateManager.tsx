@@ -169,7 +169,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
 
   const handleJsonImport = () => {
     const parsed = importConfigJSON(jsonText);
-    if (!parsed) {
+    if (!parsed?.levels.some(level => level.type === 'level')) {
       setJsonError(t('templates.jsonInvalid'));
       return;
     }

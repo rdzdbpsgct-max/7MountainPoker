@@ -1,5 +1,6 @@
 import type { Level, AnteMode, TournamentResult } from './types';
 import { generateId } from './helpers';
+import { computeEstimatedRemainingSeconds } from './timer';
 import { t as moduleT } from '../i18n/translations';
 
 // ---------------------------------------------------------------------------
@@ -353,28 +354,19 @@ function generateBlindStructureWithDuration(
 // ---------------------------------------------------------------------------
 
 /**
- * Compute a live estimate of remaining tournament duration in seconds,
- * adjusted by active player count. More players → longer estimate,
- * fewer players → shorter.
- *
- * Player factor: clamp(activePlayers / 9, 0.3, 2.0)
- * 9 players → factor 1.0 (baseline), 4 players → ~0.44, 18 → 2.0
+ * Use the same big-blind threshold as setup, applied to the remaining schedule.
+ * The average stack accounts for redistributed chips, rebuys and add-ons.
  */
 export function computeLiveRemainingDuration(
   levels: Level[],
   currentLevelIndex: number,
   remainingCurrentLevelSeconds: number,
   activePlayers: number,
+  averageStack: number,
 ): number {
-  if (currentLevelIndex >= levels.length) return 0;
-
-  let totalSeconds = remainingCurrentLevelSeconds;
-  for (let i = currentLevelIndex + 1; i < levels.length; i++) {
-    totalSeconds += levels[i]!.durationSeconds;
-  }
-
-  const playerFactor = Math.max(0.3, Math.min(2.0, activePlayers / 9));
-  return Math.round(totalSeconds * playerFactor);
+  if (activePlayers < 2 || !levels[currentLevelIndex]) return 0;
+  const remaining = estimatePlayedLevels(levels.slice(currentLevelIndex), activePlayers, averageStack);
+  return computeEstimatedRemainingSeconds(remaining, 0, remainingCurrentLevelSeconds);
 }
 
 // ---------------------------------------------------------------------------

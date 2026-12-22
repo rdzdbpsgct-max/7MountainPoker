@@ -87,11 +87,29 @@ test.describe('Accessibility (axe, WCAG 2.1 AA)', () => {
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`Mobile ${colorScheme}`, () => {
     test.use({ colorScheme, bypassCSP: true, reducedMotion: 'reduce' });
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(theme => localStorage.setItem('poker-timer-theme', theme), colorScheme);
+    });
+    async function checkTheme(page: Page) {
+      await expect.poll(() => page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(colorScheme === 'dark');
+    }
+    test('setup and review', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await goToSetup(page);
+      await checkTheme(page);
+      await expectNoViolations(page);
+      await page.getByTestId('setup-tab-3').click();
+      await expect(page.locator('#opening-ledger')).toBeVisible();
+      await page.locator('#setup-audio button').first().click();
+      await expect(page.getByTestId('sound-test')).toBeVisible();
+      await expectNoViolations(page);
+    });
     test('keyboard focus and landscape wizard', async ({ page }) => {
       await page.setViewportSize({ width: 844, height: 390 });
       await page.goto('/');
       const dialog = page.getByRole('dialog').first();
       await expect(dialog).toBeVisible();
+      await checkTheme(page);
       await expect(dialog.locator(':focus')).toHaveCount(1);
       await page.keyboard.press('Shift+Tab');
       await expect(dialog.locator(':focus')).toHaveCount(1);
@@ -103,6 +121,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test('tablet, playing and finished', async ({ page }) => {
       await page.setViewportSize({ width: 820, height: 1180 });
       await startTournamentFast(page);
+      await checkTheme(page);
       await expect(page.getByTestId('play-pause')).toBeInViewport({ ratio: 1 });
       await page.getByTestId('play-pause').click({ trial: true });
       await expectNoViolations(page);
@@ -111,6 +130,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(out).toHaveCount(8);
       expect((await out.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
       for (let i = 0; i < 7; i++) await out.first().click();
+      await page.getByRole('button', { name: 'Turnier abschließen' }).click();
       await expect(page.locator('#finished-title')).toBeFocused();
       await expectNoViolations(page);
     });

@@ -676,6 +676,43 @@ describe('useTournamentActions', () => {
   // eliminatePlayer
   // -----------------------------------------------------------------------
   describe('eliminatePlayer', () => {
+    it('does not accept two eliminations from the same rendered field', () => {
+      const { result, onAppendEvent, setConfig } = renderActions(makeConfig());
+      act(() => {
+        result.current.eliminatePlayer('p1', null);
+        result.current.eliminatePlayer('p2', null);
+      });
+      expect(setConfig).toHaveBeenCalledTimes(1);
+      expect(onAppendEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('previews the last KO without awarding a prize and lets the host correct the winner', () => {
+      const config = makeConfig({
+        players: [makePlayer(), makePlayer({ id: 'p2', name: 'Bob' })],
+        bounty: { enabled: true, type: 'mystery', amount: 2, mysteryPool: [50] },
+      });
+      const { result, onAppendEvent, setConfig, applyUpdate } = renderActions(config);
+      act(() => result.current.eliminatePlayer('p1', 'p2'));
+      expect(result.current.finalElimination).toMatchObject({ winner: 'Bob', runnerUp: 'Alice' });
+      // Another operator must not change the proposal under the director's finger.
+      act(() => result.current.eliminatePlayer('p2', 'p1'));
+      expect(result.current.finalElimination?.winner).toBe('Bob');
+      act(() => result.current.finalElimination!.onCancel());
+      expect(result.current.finalElimination).toBeUndefined();
+      expect(onAppendEvent).not.toHaveBeenCalled();
+      expect(setConfig).not.toHaveBeenCalled();
+      expect(logicMod.drawMysteryBounty).not.toHaveBeenCalled();
+      act(() => result.current.eliminatePlayer('p2', 'p1'));
+      expect(result.current.finalElimination?.winner).toBe('Alice');
+      act(() => {
+        result.current.finalElimination!.onConfirm();
+        result.current.finalElimination!.onConfirm();
+      });
+      expect(onAppendEvent).toHaveBeenCalledTimes(1);
+      expect(logicMod.drawMysteryBounty).toHaveBeenCalledTimes(1);
+      expect(applyUpdate(config).players[0]).toMatchObject({ status: 'active', bountyEarned: 50 });
+    });
+
     it('sets player status to eliminated with correct placement', () => {
       const config = makeConfig();
       const { result, applyUpdate } = renderActions(config);
@@ -717,6 +754,7 @@ describe('useTournamentActions', () => {
         result.current.eliminatePlayer('p1', 'p2');
       });
 
+      act(() => result.current.finalElimination!.onConfirm());
       const next = applyUpdate(config);
       expect(next.players[0].chips).toBe(0);
     });
@@ -734,6 +772,7 @@ describe('useTournamentActions', () => {
         result.current.eliminatePlayer('p1', 'p2');
       });
 
+      act(() => result.current.finalElimination!.onConfirm());
       const next = applyUpdate(config);
       expect(next.players[0].chips).toBeUndefined();
     });
@@ -785,6 +824,7 @@ describe('useTournamentActions', () => {
       config.players[1].bountyEarned = 10;
       const game = renderActions(config);
       act(() => game.result.current.eliminatePlayer('p1', 'p2'));
+      act(() => game.result.current.finalElimination!.onConfirm());
       const next = game.applyUpdate(config);
       expect(next.players[1].bountyEarned).toBe(10);
       expect(logicMod.drawMysteryBounty).not.toHaveBeenCalled();

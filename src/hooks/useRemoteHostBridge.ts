@@ -1,3 +1,4 @@
+import { toggleAudio } from '../domain/audioService';
 import { breakLabel } from '../domain/logic';
 import { useLayoutEffect } from 'react';
 import type { SetStateAction } from 'react';
@@ -131,7 +132,7 @@ export function useRemoteHostBridge({
         onAdvanceDealer();
         break;
       case 'toggleSound':
-        setSettings(prev => ({ ...prev, soundEnabled: !prev.soundEnabled, voiceEnabled: !prev.voiceEnabled }));
+        setSettings(toggleAudio);
         break;
       case 'eliminatePlayer': {
         if (player?.status !== 'active') return;
@@ -221,7 +222,7 @@ export function useRemoteHostBridge({
       totalPlayerCount: config.players.length,
       isBubble: bubbleActive,
       tournamentName: config.name,
-      soundEnabled: settings.soundEnabled,
+      soundEnabled: settings.soundEnabled || settings.voiceEnabled,
       players: buildRemotePlayerList(config.players, { buyIn: config.buyIn, rebuy: config.rebuy, addOn: config.addOn, bounty: config.bounty }),
       bountyEnabled,
       rebuyActive,
@@ -237,7 +238,7 @@ export function useRemoteHostBridge({
   }, [
     mode, remoteHostRef, remoteHostPeerId, remoteHostStatus, remainingSeconds, averageStack, tournamentElapsed,
     timerState.status, timerState.currentLevelIndex, config, activePlayerCount, bubbleActive, rebuyActive,
-    addOnWindowOpen, bountyEnabled, isItm, settings.soundEnabled, t,
+    addOnWindowOpen, bountyEnabled, isItm, settings.soundEnabled, settings.voiceEnabled, t,
   ]);
 
   return {

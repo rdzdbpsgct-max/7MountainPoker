@@ -5,6 +5,7 @@ import type { AppFeature } from '../domain/entitlements';
 import { markFeatureDiscovered } from '../domain/entitlements';
 import { moneyDigits, freeSeats, seatPlayerAtSmallestTable, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
+import { useEliminationLock } from '../hooks/useEliminationLock';
 import { LoadingFallback } from './LoadingFallback';
 import { NumberStepper } from './NumberStepper';
 import { SectionErrorBoundary } from './ErrorBoundary';
@@ -84,6 +85,7 @@ export const PlayerPanel = memo(function PlayerPanel({
   const { t, language } = useTranslation();
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
   const [eliminatingId, setEliminatingId] = useState<string | null>(null);
+  const { locked, lock } = useEliminationLock();
   const [lateName, setLateName] = useState<string | null>(null);
   const duplicateLateName = !!lateName?.trim() && isPlayerNameTaken(lateName, players);
   const [showSidePot, setShowSidePot] = useState(false);
@@ -157,20 +159,19 @@ export const PlayerPanel = memo(function PlayerPanel({
   const activePlayers = allActivePlayers.filter(p => matches(p));
   const eliminatedPlayers = allEliminatedPlayers.filter(p => matches(p));
 
-  const handleEliminate = (playerId: string) => {
-    if (bountyConfig.enabled) {
+  const handleEliminate = (playerId: string, eliminatedBy: string | null = null) => {
+    if (locked) return;
+    if (bountyConfig.enabled && !eliminatedBy && allActivePlayers.length > 2) {
       setEliminatingId(playerId);
-      // Auto-select if only one possible killer (heads-up)
-      const eligibleKillers = allActivePlayers.filter((p) => p.id !== playerId);
-      // Auto-eliminate if only one possible killer (heads-up)
-      if (eligibleKillers.length === 1) {
-        onEliminatePlayer(playerId, eligibleKillers[0]!.id);
-        setEliminatingId(null);
-        return;
-      }
-    } else {
-      onEliminatePlayer(playerId, null);
+      return;
     }
+    // At heads-up the only possible eliminator is the proposed winner.
+    const headsUp = allActivePlayers.length === 2;
+    if (!headsUp) lock();
+    setEliminatingId(null);
+    onEliminatePlayer(playerId, headsUp && bountyConfig.enabled
+      ? allActivePlayers.find(p => p.id !== playerId)!.id
+      : eliminatedBy);
   };
 
   const cancelElimination = () => {
@@ -488,15 +489,15 @@ export const PlayerPanel = memo(function PlayerPanel({
             <li
               key={player.id}
               data-roster-row="" tabIndex={-1}
-              className="px-2.5 py-1.5 bg-gray-100/60 dark:bg-gray-800/30 rounded-xl border border-gray-200/40 dark:border-gray-700/15 transition-all duration-200 hover:bg-gray-100/90 dark:hover:bg-gray-800/50 hover:border-gray-300/60 dark:hover:border-gray-600/30 hover:shadow-sm"
+              className="px-2.5 py-1 bg-gray-100/60 dark:bg-gray-800/30 rounded-xl border border-gray-200/40 dark:border-gray-700/15 transition-all duration-200 hover:bg-gray-100/90 dark:hover:bg-gray-800/50 hover:border-gray-300/60 dark:hover:border-gray-600/30 hover:shadow-sm"
             >
-              {/* Name row — full width */}
-              <div className="flex items-center gap-1">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1">
                 <span className="text-gray-600 dark:text-gray-400 text-xs shrink-0">#{seatIndex + 1}</span>
                 {showDealerBadges !== false && isDealer && (
                   <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white text-2xs font-bold shrink-0 ring-2 ring-red-500/30">D</span>
                 )}
-                <span className={`${nameSizeClass} text-gray-800 dark:text-gray-200 truncate`}>
+                <span className={`${nameSizeClass} text-gray-800 dark:text-gray-200 wrap-anywhere`}>
                   {player.name}
                 </span>
                 {player.reEntryCount != null && player.reEntryCount > 0 && (
@@ -529,6 +530,17 @@ export const PlayerPanel = memo(function PlayerPanel({
                   </span>
                 )}
               </div>
+              {allActivePlayers.length > 1 && (
+                <button
+                  onClick={() => handleEliminate(player.id)}
+                  disabled={locked}
+                  className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-red-100 dark:bg-red-900/40 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 text-xs font-medium transition-colors border border-red-300 dark:border-red-800/30 hover:border-red-400 dark:hover:border-red-700/50 disabled:opacity-50"
+                  title={t('playerPanel.eliminateTooltip')}
+                >
+                  {t('playerPanel.eliminate')}
+                </button>
+              )}
+              </div>
 
               {/* Stack edit row */}
               {player.chips !== undefined && onUpdateStack && (
@@ -546,7 +558,7 @@ export const PlayerPanel = memo(function PlayerPanel({
               )}
 
               {/* Controls row — below name */}
-              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+              {(rebuyActive || addOnWindowOpen) && <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 {/* Rebuy controls (only during active rebuy phase) */}
                 {rebuyActive && (
                   <div className="flex items-center gap-1" title={t('app.rebuy')}>
@@ -594,19 +606,7 @@ export const PlayerPanel = memo(function PlayerPanel({
                   </button>
                 )}
 
-                <div className="flex-1" />
-
-                {/* Eliminate button — right-aligned */}
-                {allActivePlayers.length > 1 && (
-                  <button
-                    onClick={() => handleEliminate(player.id)}
-                    className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-red-100 dark:bg-red-900/40 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 text-xs font-medium transition-all duration-200 border border-red-300 dark:border-red-800/30 hover:border-red-400 dark:hover:border-red-700/50"
-                    title={t('playerPanel.eliminateTooltip')}
-                  >
-                    {t('playerPanel.eliminate')}
-                  </button>
-                )}
-              </div>
+              </div>}
               {/* Bounty elimination dialog */}
               {eliminatingId === player.id && bountyConfig.enabled && (
                 <div className="mt-2 px-3 py-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg space-y-2">
@@ -619,7 +619,8 @@ export const PlayerPanel = memo(function PlayerPanel({
                       .map((p) => (
                         <button
                           key={p.id}
-                          onClick={() => { onEliminatePlayer(player.id, p.id); setEliminatingId(null); }}
+                          onClick={() => handleEliminate(player.id, p.id)}
+                          disabled={locked}
                           className="min-h-11 min-w-11 max-w-full break-all px-3 py-2 rounded-lg bg-white dark:bg-gray-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 text-sm font-medium text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700/40 hover:border-amber-400 dark:hover:border-amber-600/50 transition-all duration-150 active:scale-[0.95]"
                         >
                           {p.name}

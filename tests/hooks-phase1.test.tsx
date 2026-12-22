@@ -197,7 +197,6 @@ describe('useGameComputedState', () => {
         tournamentEvents: [],
         t: stubT,
         lastRebuyLevelIndex: -1,
-        addOnEndLevelIndex: null,
         displaySeconds: 600,
       }),
     );
@@ -222,7 +221,6 @@ describe('useGameComputedState', () => {
         tournamentEvents: [],
         t: stubT,
         lastRebuyLevelIndex: -1,
-        addOnEndLevelIndex: null,
         displaySeconds: 300,
       }),
     );
@@ -242,7 +240,6 @@ describe('useGameComputedState', () => {
         tournamentEvents: [],
         t: stubT,
         lastRebuyLevelIndex: -1,
-        addOnEndLevelIndex: null,
         displaySeconds: 300,
       }),
     );
@@ -258,7 +255,6 @@ describe('useGameComputedState', () => {
         tournamentEvents: [],
         t: stubT,
         lastRebuyLevelIndex: -1,
-        addOnEndLevelIndex: null,
         displaySeconds: 600,
       }),
     );
@@ -353,9 +349,7 @@ describe('useCheckpointManager', () => {
         mode: 'setup',
         config,
         settings,
-        currentLevelIndex: 0,
-        remainingSeconds: 600,
-        timerStatus: 'stopped',
+        timerState: { currentLevelIndex: 0, remainingSeconds: 600, status: 'stopped', startedAt: null, remainingAtStart: null },
         tournamentEvents: [],
       }),
     );
@@ -376,9 +370,7 @@ describe('useCheckpointManager', () => {
         mode: 'game',
         config,
         settings,
-        currentLevelIndex: 2,
-        remainingSeconds: 300,
-        timerStatus: 'paused',
+        timerState: { currentLevelIndex: 2, remainingSeconds: 300, status: 'paused', startedAt: null, remainingAtStart: null },
         tournamentEvents: [],
       }),
     );

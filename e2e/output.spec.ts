@@ -64,7 +64,15 @@ for (const language of ['de', 'en']) {
       await expect(play).toHaveAttribute('aria-pressed', 'true');
       await play.press('Space');
       const out = page.getByText(en ? 'Out' : 'Raus', { exact: true });
-      for (let i = 0; i < 7; i++) await out.first().press('Enter');
+      for (let i = 0; i < 7; i++) {
+        await expect(out.first()).toBeEnabled();
+        await out.first().press('Enter');
+      }
+      const approval = page.getByRole('button', { name: en ? 'Finish tournament' : 'Turnier abschließen', exact: true });
+      await expect(approval).toBeEnabled();
+      await page.keyboard.press('Tab');
+      await expect(approval).toBeFocused();
+      await page.keyboard.press('Enter');
       await expect(page.locator('#finished-title')).toBeFocused();
       const winner = en ? 'Player 8' : 'Spieler 8';
       await download(page, en, winner, '(Rebuys)', '(Add-On)');

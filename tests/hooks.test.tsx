@@ -379,6 +379,24 @@ describe('useGameEvents', () => {
     expect(announceBubble).toHaveBeenCalled();
   });
 
+  it('expires the ITM banner even if sound is muted in the meantime', async () => {
+    vi.useFakeTimers();
+    try {
+      const { result, rerender } = renderHook(({ bubble, sound }) => useGameEvents({
+        mode: 'game', settings: { ...defaultSettings, soundEnabled: sound, voiceEnabled: false },
+        tournamentFinished: false, bubbleActive: bubble, inTheMoney: !bubble, pause: mockPause, t: mockT as never,
+      }), { initialProps: { bubble: true, sound: true } });
+      rerender({ bubble: false, sound: true });
+      expect(result.current.showItmFlash).toBe(true);
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+      rerender({ bubble: false, sound: false });
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+      expect(result.current.showItmFlash).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('reset() clears ITM flash and refs', () => {
     const { result } = renderHook(() =>
       useGameEvents({

@@ -160,8 +160,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "4. Am Handy spielen", en: "4. Run the game on a phone" },
         body: {
-          de: "Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Erfasse beim Ausscheiden die richtige Person und prüfe die Platzierung.",
-          en: "Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. When someone goes out, select the correct player and check their place.",
+          de: "Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Beim letzten „Raus“ prüfst du am Hauptgerät die beiden Plätze. „Ausscheiden zurücknehmen“ lässt beide im Spiel. Erst „Turnier abschließen“ speichert das Ergebnis und gegebenenfalls den Ligaspieltag endgültig.",
+          en: "Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. After the last “Out”, check both places on the host. Choose “Undo elimination” to keep both players in the game. “Finish tournament” permanently records the result and any league game day.",
         },
       },
       {
@@ -404,8 +404,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Manuell bearbeiten', en: 'Manual Editing' },
         body: {
-          de: 'In der Level-Tabelle kannst du jedes Level einzeln anpassen: Blinds, Ante, Dauer, Pausen hinzufügen/entfernen. Levels lassen sich auch hinzufügen oder löschen.',
-          en: 'In the level table you can adjust each level individually: blinds, ante, duration, add/remove breaks. You can also add or delete levels.',
+          de: "Im Setup kannst du Level und Pausen hinzufügen oder löschen und deren Dauer festlegen. Im Spiel öffnest du über das Zahnrad „Kommende Blinds ändern“. Wähle ein späteres Level, ändere die Blinds und gegebenenfalls das Ante und tippe auf „Blinds übernehmen“. Beim Big-Blind-Ante folgt das Ante dem Big Blind. Die App prüft die Blindfolge und geplante Chipwechsel. Uhr, Zahlungen und Rückgängig-Verlauf bleiben erhalten.",
+          en: "Add or remove levels and breaks and set their duration in setup. During play open Settings and choose “Edit upcoming blinds”. Pick a later level, enter blinds and any ante, then choose “Apply blinds”. A big blind ante follows the big blind. The app checks blind progression and scheduled chip removals. The clock, payments and undo history stay intact.",
         },
       },
       {
@@ -497,8 +497,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Timer-Steuerung', en: 'Timer Controls' },
         body: {
-          de: 'Start/Pause mit der Leertaste oder dem Button. Der Timer nutzt Wall-Clock-Zeit (keine Drift). Per Slider kannst du die Zeit im aktuellen Level anpassen. Timer startet automatisch bei Levelwechsel. Unter den Hauptbuttons findest du kompakte Icon-Buttons für Undo/Redo, Letzte Hand, Hand-for-Hand und Call the Clock. Level zurücksetzen und Turnier-Neustart erreichst du über das ⚙️-Menü im Header.',
-          en: 'Start/pause with spacebar or the button. The timer uses wall-clock time (no drift). Use the slider to adjust time within the current level. Timer auto-starts on level change. Below the main buttons you\'ll find compact icon buttons for Undo/Redo, Last Hand, Hand-for-Hand, and Call the Clock. Reset Level and Restart Tournament are in the ⚙️ settings menu in the header.',
+          de: "Starte oder pausiere die Uhr per Leertaste oder Taste am Bildschirm. Bei pausierter Uhr kannst du mit „Weiter“ und „Zurück“ das Level wechseln, ohne die Uhr zu starten. Nur die laufende Uhr zählt für Spielzeit und zeitbasierte Rebuys. Überspringen, Verlängern und der Zeitregler ändern die bisherige Spielzeit nicht. Über das Zahnrad setzt du ein Level zurück oder startest das Turnier neu. Ein Neustart löscht auch das Zahlungsjournal.",
+          en: "Start or pause with the space bar or the on-screen button. Next and Previous keep a paused clock paused. Only time on the running clock counts toward tournament duration and timed rebuys. Skips, extensions and slider adjustments leave elapsed time intact. Use Settings to reset a level or restart the tournament. Restarting also clears the ledger.",
         },
       },
       {
@@ -553,29 +553,29 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Undo / Redo', en: 'Undo / Redo' },
         body: {
-          de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
-          en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
+          de: "Mit Strg+Z oder ⌘Z nimmst du während des Spiels etwa ein Ausscheiden oder einen Rebuy zurück. Das letzte Ausscheiden kannst du vor der Bestätigung am Hauptgerät zurücknehmen. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
+          en: "During play, press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Undo the final elimination before confirming it on the host. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
         },
       },
       {
         title: { de: 'ICM-Rechner', en: 'ICM Calculator' },
         body: {
-          de: 'Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Exakte Berechnung bis 10 Spieler, Monte-Carlo-Simulation bei mehr. Zugriff über das Spielmodus-Seitenleiste.',
+          de: 'Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Exakte Berechnung bis 10 Spieler, Monte-Carlo-Simulation bei mehr. Öffne den Rechner in den Spieleinstellungen.',
           en: 'The Independent Chip Model calculator computes each player\'s equity based on chip stacks and payout structure. Exact calculation up to 10 players, Monte Carlo simulation for more. Access from game mode sidebar.',
         },
       },
       {
         title: { de: 'Deal-Making / Chop-Rechner', en: 'Deal-Making / Chop Calculator' },
         body: {
-          de: "Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Bei gleicher Aufteilung bleibt Platz eins auch mit einem Restcent geteilt. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.",
-          en: "With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.",
+          de: "Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Für ICM und Chip Chop braucht jede aktive Person einen positiven Chipstand. Fehlende Werte kannst du in der Spielerliste ergänzen. Gleichmäßig teilen kannst du auch ohne Chipstände. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Bei gleicher Aufteilung bleibt Platz eins auch mit einem Restcent geteilt. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.",
+          en: "With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. ICM and Chip Chop require a positive chip count for each remaining player. Enter missing stacks in the player list. An even split works without chip counts. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.",
         },
       },
       {
         title: { de: 'Side-Pot-Rechner', en: 'Side Pot Calculator' },
         body: {
-          de: 'Berechnet Main-Pot und Side-Pots bei All-In-Situationen. Gib die Stacks der beteiligten Spieler ein und sieh sofort die Pot-Aufteilung. Zugriff über den PlayerPanel-Header.',
-          en: 'Calculates main pot and side pots for all-in situations. Enter the stacks of involved players and see the pot split instantly. Access from the PlayerPanel header.',
+          de: "Gib im Side-Pot-Rechner die Einsätze und den Status aller Beteiligten ein. Die App fasst Beträge mit denselben Gewinnberechtigten zusammen und gibt den nicht mitgegangenen Einsatz automatisch zurück.",
+          en: "Enter each contribution and player status in the side pot calculator. The app groups layers with the same eligible players and automatically returns uncalled chips.",
         },
       },
       {
@@ -596,15 +596,15 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Rebuy', en: 'Rebuy' },
         body: {
-          de: 'Aktiviere Rebuys im Setup mit optionalem Limit (maximal X Rebuys gesamt oder pro Spieler). Rebuys sind nur bis zum konfigurierten Level möglich. Der Prizepool aktualisiert sich automatisch.',
-          en: 'Enable rebuys in setup with optional limits (max X rebuys total or per player). Rebuys are only possible up to the configured level. The prize pool updates automatically.',
+          de: "Lege im Setup eine Levelgrenze oder ein Zeitlimit für Rebuys fest. Du kannst zusätzlich die Anzahl pro Person begrenzen. Die App berechnet das Preisgeld nach jedem Nachkauf neu.",
+          en: "In setup, select a level or time limit for rebuys. You can also limit rebuys per player. Each rebuy updates the prize pool.",
         },
       },
       {
         title: { de: 'Add-On', en: 'Add-On' },
         body: {
-          de: 'Add-On wird automatisch nach Ende der Rebuy-Phase angeboten. Ein amber Banner erscheint. Mit Pause: Banner während Pause + nächstem Level. Ohne Pause: Timer pausiert automatisch.',
-          en: 'Add-on is offered automatically after the rebuy phase ends. An amber banner appears. With break: banner during break + next level. Without break: timer pauses automatically.',
+          de: "Enden die Rebuys nach einem festgelegten Level, kannst du in der anschließenden Pause Add-ons erfassen. Folgt direkt ein Spiellevel, hält die Uhr zu Beginn dieses Levels an. Das gilt auch beim Fortsetzen mit nachgeholter Zeit.",
+          en: "When rebuys close after a set level, record add-ons during the following break. If play continues immediately, the timer pauses at the start of that level, including when you resume and count time away.",
         },
       },
       {
@@ -653,8 +653,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Turnier-Infos auf dem Controller', en: 'Tournament Info on Controller' },
         body: {
-          de: 'Der Controller zeigt neben Timer und Blinds auch Prizepool, durchschnittlichen Stack in Big Blinds, bisherige Spielzeit, das nächste Level, Pausen-Anzeige und ITM-Status.',
-          en: 'The controller shows prize pool, average stack in big blinds, elapsed time, next level, break indicator, and ITM status — in addition to timer and blinds.',
+          de: "Die Fernbedienung zeigt Preisgeld, durchschnittlichen Stack in Big Blinds, Spielzeit, nächstes Level, Pausen und ITM-Status. „Sound“ schaltet Töne und Ansagen gemeinsam stumm. Erneutes Tippen stellt die vorige Auswahl wieder her. Ohne vorherige Auswahl aktiviert es nur Töne.",
+          en: "The remote shows the prize pool, average stack in big blinds, elapsed time, next level, breaks and ITM status. Sound mutes effects and announcements together. Tap again to restore the previous selection. With no previous selection it enables effects only.",
         },
       },
       {
@@ -1143,8 +1143,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie teile ich eine Vorlage oder ein Ergebnis mit einem anderen Gerät?', en: 'How do I share a template or result with another device?' },
     answer: {
-      de: 'Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Geteilte Vorlagen öffnen sich als Vorschau. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.',
-      en: 'Use the "7MPX link" button (templates dialog, results screen, league table). Shared templates open in a preview. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.',
+      de: 'Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Die App prüft geteilte Vorlagen vor der Vorschau. Ungültige Blinds oder Chipwerte werden abgelehnt. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.',
+      en: 'Use the "7MPX link" button (templates dialog, results screen, league table). The app checks shared templates before preview and rejects invalid blinds or chip values. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.',
     },
   },
   {
@@ -1192,7 +1192,7 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie funktionieren Rebuys?', en: 'How do rebuys work?' },
     answer: {
-      de: 'Aktiviere Rebuys im Setup und konfiguriere Limit und Phase. Im Spielmodus können Spieler über den Rebuy-Button nachkaufen. Der Prizepool aktualisiert sich automatisch. Re-Entry ermöglicht Wiedereinstieg nach Elimination.',
+      de: 'Aktiviere Rebuys im Setup und konfiguriere Limit und Phase. Im Spielmodus können Spieler über den Rebuy-Button nachkaufen. Das Preisgeld aktualisiert sich automatisch. Re-Entry ermöglicht Wiedereinstieg nach Elimination.',
       en: 'Enable rebuys in setup and configure limits and phase. In game mode, players can rebuy via the rebuy button. The prize pool updates automatically. Re-entry allows rejoining after elimination.',
     },
   },
@@ -1262,8 +1262,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie funktioniert Undo/Redo?', en: 'How does undo/redo work?' },
     answer: {
-      de: "Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
-      en: "Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
+      de: "Mit Strg+Z oder ⌘Z nimmst du während des Spiels etwa ein Ausscheiden oder einen Rebuy zurück. Das letzte Ausscheiden kannst du vor der Bestätigung am Hauptgerät zurücknehmen. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.",
+      en: "During play, press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Undo the final elimination before confirming it on the host. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.",
     },
   },
   {

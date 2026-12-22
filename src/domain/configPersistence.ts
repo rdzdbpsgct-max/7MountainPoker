@@ -5,7 +5,6 @@ import type {
   TournamentCheckpoint,
   Settings,
   Player,
-  Level,
   RebuyConfig,
   AddOnConfig,
   BountyConfig,
@@ -22,7 +21,8 @@ import { generateBlindStructure } from './blinds';
 import { generatePlayerId } from './helpers';
 import { defaultChipConfig } from './chips';
 import { defaultPayoutConfig } from './tournament';
-import { defaultLateRegistrationConfig, isPayoutEntry } from './validation';
+import { defaultLateRegistrationConfig } from './validation';
+import { amount as validMoney, collection, validLevel, validRuleFields } from './configValidation';
 import { defaultMultiTableConfig } from './tables';
 
 // ---------------------------------------------------------------------------
@@ -125,7 +125,7 @@ export interface TournamentPreset {
   id: string;
   nameKey: string;
   descKey: string;
-  config: Partial<TournamentConfig>;
+  config: Partial<TournamentConfig> & Pick<TournamentConfig, 'levels' | 'startingChips'>;
 }
 
 /**
@@ -211,12 +211,15 @@ function sanitize<T extends Record<string, unknown>>(raw: T): T {
 /** Shared parser: normalizes a raw parsed object into a TournamentConfig. */
 export function parseConfigObject(
   parsed: Record<string, unknown>,
-  options?: { allowBlankNames?: boolean | undefined },
+  options?: { template?: boolean | undefined; localCheckpoint?: boolean | undefined },
 ): TournamentConfig | null {
-  if (!parsed || !Array.isArray(parsed.levels)) return null;
-  if (parsed.payout && typeof parsed.payout === 'object' && 'entries' in parsed.payout) {
-    const { entries } = parsed.payout;
-    if (!Array.isArray(entries) || !entries.every(entry => isPayoutEntry(entry) && entry.value >= 0)) return null;
+  // Older local checkpoints can contain only the occupied part of a table.
+  if (!parsed || !Array.isArray(parsed.levels) || !validRuleFields(parsed, !options?.template)) return null;
+  const MAX_LEVELS = 200;
+  // An import must not silently change the level sequence or drop participants.
+  if (options?.template) {
+    if (parsed.levels.length > MAX_LEVELS || !collection(parsed.levels, validLevel)) return null;
+    if (parsed.players !== undefined && !collection(parsed.players, p => typeof p.name === 'string')) return null;
   }
   // A checkpoint can contain many historical entries, including re-entries.
   if (Array.isArray(parsed.players) && parsed.players.filter(p => p?.status !== 'eliminated').length > MAX_SETUP_PLAYERS) return null;
@@ -241,24 +244,11 @@ export function parseConfigObject(
         chips: typeof addOnRaw.chips === 'number' ? addOnRaw.chips : startingChips,
       }
     : defaultAddOnConfig(buyIn, startingChips);
-  // Validate individual level objects — filter out malformed entries
-  const rawLevels = parsed.levels as Record<string, unknown>[];
-  const validMoney = (value: unknown): value is number =>
-    typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER / 100;
   const bounty = parsed.bounty as BountyConfig | undefined;
-  const MAX_LEVELS = 200;
-  const validatedLevels = rawLevels.slice(0, MAX_LEVELS).filter((l) =>
-    l &&
-    typeof l === 'object' &&
-    typeof l.id === 'string' &&
-    typeof l.durationSeconds === 'number' &&
-    l.durationSeconds > 0 &&
-    (l.type === 'level' || l.type === 'break'),
-  ) as unknown as Level[];
 
   return {
     name: typeof parsed.name === 'string' ? parsed.name : 'Tournament',
-    levels: validatedLevels,
+    levels: (options?.localCheckpoint ? parsed.levels : parsed.levels.slice(0, MAX_LEVELS)).filter(validLevel),
     fieldLimit: FIELD_LIMITS.find(limit => parsed.fieldLimit === limit),
     waitingNames: Array.isArray(parsed.waitingNames) && parsed.waitingNames.length <= 500 &&
       parsed.waitingNames.every(name => typeof name === 'string' && name.trim() && name.length <= 50)
@@ -267,7 +257,7 @@ export function parseConfigObject(
     anteMode: (parsed.anteMode === 'bigBlindAnte' ? 'bigBlindAnte' : 'standard'),
     players: Array.isArray(parsed.players)
       ? ((parsed.players as Record<string, unknown>[])
-          .filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && (p.id as string).length > 0 && typeof p.name === 'string' && (options?.allowBlankNames || p.name.trim().length > 0))
+          .filter((p) => p && typeof p === 'object' && typeof p.id === 'string' && (p.id as string).length > 0 && typeof p.name === 'string' && (options?.template || p.name.trim().length > 0))
           .map((p) => ({
           id: typeof p.id === 'string' ? p.id : generatePlayerId(),
           name: typeof p.name === 'string' ? p.name : '',
@@ -432,8 +422,8 @@ export function loadCheckpoint(): TournamentCheckpoint | null {
       // Preserve incompatible data for review/export until the user starts a new game.
       return null;
     }
-    const config = raw.config ? parseConfigObject(raw.config as Record<string, unknown>) : null;
-    if (!config) return null;
+    const config = raw.config ? parseConfigObject(raw.config as Record<string, unknown>, { localCheckpoint: true }) : null;
+    if (!config || config.levels.length !== parsed.config.levels.length) return null;
     if (parsed.config?.desk !== undefined) {
       if (!validDesk(parsed.config.desk, raw.tournamentId, config.players)) return null;
       config.desk = parsed.config.desk;
@@ -447,6 +437,12 @@ export function loadCheckpoint(): TournamentCheckpoint | null {
       timer.currentLevelIndex as number, config.levels.length - 1,
     ));
     timer.remainingSeconds = Math.max(0, timer.remainingSeconds as number);
+    if (typeof timer.elapsedSeconds !== 'number' || !Number.isFinite(timer.elapsedSeconds) || timer.elapsedSeconds < 0) {
+      delete timer.elapsedSeconds;
+    }
+    if (!validMoney(timer.levelStartSeconds) || !validMoney(timer.elapsedSeconds) || timer.levelStartSeconds > timer.elapsedSeconds) {
+      delete timer.levelStartSeconds;
+    }
     return {
       version: 1,
       tournamentId: typeof raw.tournamentId === 'string' && raw.tournamentId.trim() ? raw.tournamentId : undefined,
@@ -477,9 +473,9 @@ export function exportConfigJSON(config: TournamentConfig): string {
 
 export function importConfigJSON(json: string): TournamentConfig | null {
   try {
-    const parsed = JSON.parse(json);
+    const parsed = JSON.parse(json, publicFields);
     if (!parsed || typeof parsed.name !== 'string') return null;
-    return parseConfigObject(parsed);
+    return parseConfigObject(parsed, { template: true });
   } catch {
     return null;
   }

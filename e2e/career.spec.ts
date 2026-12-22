@@ -85,6 +85,7 @@ test('share preview matches text sent to the system and profiles work without a 
   const out = page.getByText('Raus', { exact: true });
   await expect(out).toHaveCount(8);
   for (let i = 0; i < 7; i++) await out.first().click();
+  await page.getByRole('button', { name: 'Turnier abschließen' }).click();
   const recap = page.getByTestId('evening-recap');
   await recap.locator('summary').click();
   const text = await recap.getByTestId('recap-text').textContent();

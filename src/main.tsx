@@ -16,7 +16,8 @@ import { clearHostSession, parseDisplayHash, parseRemoteHash } from './domain/re
 // @ts-expect-error — virtual module provided by vite-plugin-pwa at build time
 import { registerSW } from 'virtual:pwa-register';
 
-const updateSW = registerSW({
+const embedded = window.self !== window.top;
+const updateSW = !embedded && registerSW({
   onNeedRefresh() {
     window.dispatchEvent(new CustomEvent('sw-update-available'));
   },
@@ -33,8 +34,8 @@ const isLocalDisplayWindow = hash === '#display';
 const displayHashResult = parseDisplayHash(hash);
 const controller = parseRemoteHash(hash);
 const isPairingWindow = hash.startsWith('#display=') || hash.startsWith('#remote=');
-if (isPairingWindow) history.replaceState(null, '', window.location.pathname + window.location.search);
-clearHostSession();
+if (!embedded && isPairingWindow) history.replaceState(null, '', window.location.pathname + window.location.search);
+if (!embedded) clearHostSession();
 
 function scheduleSentry(dsn: string) {
   const initSentryOnIdle = () => {
@@ -165,7 +166,14 @@ function showBootMessage(key: 'storage.wait' | 'storage.bootFailed' | 'storage.a
   root.replaceChildren(panel);
 }
 
-if (isLocalDisplayWindow || isPairingWindow) {
+if (embedded) {
+  // Static hosting cannot always set frame-ancestors. Never mount a director
+  // or a paired device inside a frame, even when storage is available.
+  const message = document.createElement('p');
+  message.textContent = t('storage.embedded');
+  message.setAttribute('role', 'alert');
+  document.getElementById('root')!.replaceChildren(message);
+} else if (isLocalDisplayWindow || isPairingWindow) {
   // Secondary windows receive state from the host. Do not run database migrations.
   renderApp();
 } else {

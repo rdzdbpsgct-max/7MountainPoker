@@ -193,7 +193,7 @@ Ein Empfänger MUSS prüfen und bei Verletzung mit klarer Meldung ablehnen:
 1. `fmt === "7mpx"` und `v === 1`.
 2. `kind ∈ { template, result, league }`.
 3. `template`: ≥ 1 `level`-Eintrag, `payout.entries` lückenlos ab Platz 1,
-   `buyIn ≥ 0`, Blinds monoton steigend (Warnung, kein harter Fehler).
+   `buyIn ≥ 0`. Ab 7.23 prüft `configValidation.ts` vor der Vorschau höchstens 200 Abschnitte mit positiver ganzzahliger Sekundenzahl, numerische Blinds mit 0 < SB < BB, nicht negatives Ante und optionale Texte. Chipwerte müssen positiv sein. Auszahlungsart, Rebuy-, Add-on- und Tischdaten werden typgeprüft. Fehlende optionale Gruppen erhalten ihre bisherigen Vorgaben. Die Startprüfung verhindert fallende Big Blinds. Das Austauschformat bleibt bei `v: 1`.
 4. `result`: `players.length === playerCount` (Warnung bei Abweichung),
    `place`-Werte eindeutig oder bei Deal geteilt.
 5. Prototype-Pollution-Schutz: `__proto__`/`constructor`/`prototype` als Keys

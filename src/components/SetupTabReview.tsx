@@ -32,6 +32,7 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
   }, [config.levels, t]);
 
   const duration = useMemo(() => {
+    if (plan.count < 2) return '—';
     const playedLevels = estimatePlayedLevels(config.levels, plan.count, config.startingChips);
     const seconds = estimateDuration(playedLevels);
     const hours = Math.floor(seconds / 3600);
@@ -71,7 +72,7 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         <Row label={t('setup.reviewTables' as Parameters<typeof t>[0])} value={automatic ? t('desk.autoTables', { n: tables }) : config.tables?.length ? `${tables} · ${t('setup.places', { n: plan.seats ?? 0 })}` : String(tables)} onClick={() => onTabChange(1)} />
         <Row label={t('setup.reviewLevels' as Parameters<typeof t>[0])} value={blindSummary} onClick={() => onTabChange(2)} />
         <Row label={t('setup.reviewDuration' as Parameters<typeof t>[0])} value={duration} onClick={() => onTabChange(2)} />
-        <Row label={t('setup.reviewSound' as Parameters<typeof t>[0])} value={settings.soundEnabled ? '\u2713' : '\u2014'} onClick={() => document.getElementById('setup-audio')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
+        <Row label={t('setup.reviewSound' as Parameters<typeof t>[0])} value={settings.soundEnabled || settings.voiceEnabled ? '\u2713' : '\u2014'} onClick={() => document.getElementById('setup-audio')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
       </div>
 
       <div className="rounded-xl border border-gray-200 dark:border-gray-700/40 p-4">
@@ -155,21 +156,23 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         <summary className="min-h-11 cursor-pointer py-3">{t('footer.privacy')}</summary>
         <div className="space-y-2 pb-3">
           <p>{t('privacy.local')}</p>
+          <p>{t('privacy.host')}</p>
+          <p>{t('privacy.sharing')}</p>
           {!vercelMonitoring && !sentryDsn && <p>{t('privacy.noMonitoring')}</p>}
           <p>{t('privacy.pair')}</p>
           {vercelMonitoring && <p>{t('privacy.vercel')}</p>}
           {sentryDsn && <p>{t('privacy.errors')}</p>}
+          <p>{t('privacy.scope')}</p>
+          <a href="https://7mountain-poker.vercel.app/datenschutz" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 underline">
+            {t('privacy.external')}
+          </a>
         </div>
       </details>
 
       {/* Legal footer links */}
-      <div className="flex items-center justify-center gap-4 text-xs text-gray-500 dark:text-gray-400 pt-4 pb-2 no-print">
+      <div className="flex items-center justify-center gap-4 text-xs text-gray-600 dark:text-gray-400 pt-4 pb-2 no-print">
         <a href="https://7mountain-poker.vercel.app/impressum" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
           {t('footer.impressum')}
-        </a>
-        <span>{'\u00B7'}</span>
-        <a href="https://7mountain-poker.vercel.app/datenschutz" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
-          {t('footer.privacy')}
         </a>
       </div>
     </div>
@@ -182,10 +185,10 @@ function Row({ label, value, onClick }: { label: string; value: string; onClick:
       onClick={onClick}
       className="w-full min-h-11 flex justify-between gap-2 items-center py-2 px-2 -mx-2 rounded-lg hover:bg-gray-200/50 dark:hover:bg-gray-700/30 transition-colors text-left group"
     >
-      <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
+      <span className="text-sm text-gray-600 dark:text-gray-400">{label}</span>
       <span className="text-sm text-gray-800 dark:text-gray-200 font-medium flex items-center gap-1 text-right wrap-anywhere tabular-nums">
         {value}
-        <svg className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 group-hover:text-[var(--accent-500)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 group-hover:text-[var(--accent-500)] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
       </span>

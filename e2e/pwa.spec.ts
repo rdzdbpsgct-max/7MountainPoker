@@ -44,7 +44,12 @@ test.describe('PWA Basics', () => {
     const out = page.getByText('Raus', { exact: true });
     await expect(out).toHaveCount(8);
     for (let i = 0; i < 7; i++) await out.first().click();
+    await page.getByRole('button', { name: 'Turnier abschließen' }).click();
     await expect(page.getByTestId('result-back')).toBeEnabled();
+    const [pdf] = await Promise.all([page.waitForEvent('download'),
+      page.getByRole('button', { name: 'PDF herunterladen', exact: true }).click()]);
+    expect(pdf.suggestedFilename()).toMatch(/\.pdf$/);
+    expect(await pdf.failure()).toBeNull();
     await page.getByTestId('result-back').click();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.getByTestId('header-more').click();
@@ -162,6 +167,7 @@ test('defer an update through play and resume twice offline without automatic re
   await toggle.click();
   await expect(update).toHaveCount(0);
   for (let i = 0; i < 6; i++) await out.first().click();
+  await page.getByRole('button', { name: 'Turnier abschließen' }).click();
   await expect(page.getByTestId('result-back')).toBeEnabled();
   await page.getByTestId('result-back').click();
   await expect(update).toBeVisible();

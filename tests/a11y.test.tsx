@@ -174,7 +174,6 @@ describe('a11y: TournamentStats', () => {
         remainingSeconds={600}
         averageStack={5000}
         elapsedSeconds={300}
-        estimatedRemainingSeconds={3600}
         prizePool={100}
       />,
     );

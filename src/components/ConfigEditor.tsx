@@ -37,7 +37,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
   }
 
   const applyGlobalDuration = () => {
-    const seconds = Math.max(60, globalMinutes * 60);
+    const seconds = Math.max(60, Math.round(globalMinutes * 60));
     const newLevels = config.levels.map((l) =>
       l.type === 'level' ? { ...l, durationSeconds: seconds } : l,
     );
@@ -45,7 +45,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
   };
 
   const applyGlobalBreakDuration = () => {
-    const seconds = Math.max(60, globalBreakMinutes * 60);
+    const seconds = Math.max(60, Math.round(globalBreakMinutes * 60));
     const newLevels = config.levels.map((l) =>
       l.type === 'break' ? { ...l, durationSeconds: seconds } : l,
     );
@@ -256,7 +256,7 @@ export function ConfigEditor({ config, onChange, anteEnabled }: Props) {
                 label={`${t('config.min')} (${i + 1})`}
                 value={Math.round(level.durationSeconds / 60)}
                 onChange={(v) =>
-                  updateLevel(i, { durationSeconds: Math.max(60, v * 60) })
+                  updateLevel(i, { durationSeconds: Math.max(60, Math.round(v * 60)) })
                 }
                 min={1}
                 step={1}

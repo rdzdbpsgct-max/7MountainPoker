@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.22.0 · User guide
+# 7Mountain Poker 7.23.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -82,7 +82,7 @@ Open Templates from the menu before starting. Save the settings as “Friday gam
 
 ### 4. Run the game on a phone
 
-Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. When someone goes out, select the correct player and check their place.
+Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. After the last “Out”, check both places on the host. Choose “Undo elimination” to keep both players in the game. “Finish tournament” permanently records the result and any league game day.
 
 ### 5. Settle up
 
@@ -230,7 +230,7 @@ Choose from 3 speeds (Fast/Normal/Slow). The generator creates a matching struct
 
 ### Manual Editing
 
-In the level table you can adjust each level individually: blinds, ante, duration, add/remove breaks. You can also add or delete levels.
+Add or remove levels and breaks and set their duration in setup. During play open Settings and choose “Edit upcoming blinds”. Pick a later level, enter blinds and any ante, then choose “Apply blinds”. A big blind ante follows the big blind. The app checks blind progression and scheduled chip removals. The clock, payments and undo history stay intact.
 
 ### End Time Mode
 
@@ -286,7 +286,7 @@ Timer, tools, and special situations
 
 ### Timer Controls
 
-Start/pause with spacebar or the button. The timer uses wall-clock time (no drift). Use the slider to adjust time within the current level. Timer auto-starts on level change. Below the main buttons you'll find compact icon buttons for Undo/Redo, Last Hand, Hand-for-Hand, and Call the Clock. Reset Level and Restart Tournament are in the ⚙️ settings menu in the header.
+Start or pause with the space bar or the on-screen button. Next and Previous keep a paused clock paused. Only time on the running clock counts toward tournament duration and timed rebuys. Skips, extensions and slider adjustments leave elapsed time intact. Use Settings to reset a level or restart the tournament. Restarting also clears the ledger.
 
 ### Breaks
 
@@ -318,7 +318,7 @@ The 📋 icon in game mode opens the event log — a chronological list of all e
 
 ### Undo / Redo
 
-Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.
+During play, press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Undo the final elimination before confirming it on the host. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.
 
 ### ICM Calculator
 
@@ -326,11 +326,11 @@ The Independent Chip Model calculator computes each player's equity based on chi
 
 ### Deal-Making / Chop Calculator
 
-With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. Choose ICM for equity, Chip Chop for a split by stacks or an even split. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.
+With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. ICM and Chip Chop require a positive chip count for each remaining player. Enter missing stacks in the player list. An even split works without chip counts. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.
 
 ### Side Pot Calculator
 
-Calculates main pot and side pots for all-in situations. Enter the stacks of involved players and see the pot split instantly. Access from the PlayerPanel header.
+Enter each contribution and player status in the side pot calculator. The app groups layers with the same eligible players and automatically returns uncalled chips.
 
 ### Tournament Statistics
 
@@ -344,11 +344,11 @@ Rebuys, add-ons, and bounties
 
 ### Rebuy
 
-Enable rebuys in setup with optional limits (max X rebuys total or per player). Rebuys are only possible up to the configured level. The prize pool updates automatically.
+In setup, select a level or time limit for rebuys. You can also limit rebuys per player. Each rebuy updates the prize pool.
 
 ### Add-On
 
-Add-on is offered automatically after the rebuy phase ends. An amber banner appears. With break: banner during break + next level. Without break: timer pauses automatically.
+When rebuys close after a set level, record add-ons during the following break. If play continues immediately, the timer pauses at the start of that level, including when you resume and count time away.
 
 ### Fixed Bounty
 
@@ -378,7 +378,7 @@ The collapsible player list on the remote shows all active players. You can elim
 
 ### Tournament Info on Controller
 
-The controller shows prize pool, average stack in big blinds, elapsed time, next level, break indicator, and ITM status — in addition to timer and blinds.
+The remote shows the prize pool, average stack in big blinds, elapsed time, next level, breaks and ITM status. Sound mutes effects and announcements together. Tap again to restore the previous selection. With no previous selection it enables effects only.
 
 ### Devices and roles
 
@@ -670,7 +670,7 @@ Swipe left inside the table. With a keyboard, use Tab to focus the scrollable ar
 
 ### How do I share a template or result with another device?
 
-Use the "7MPX link" button (templates dialog, results screen, league table). Shared templates open in a preview. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.
+Use the "7MPX link" button (templates dialog, results screen, league table). The app checks shared templates before preview and rejects invalid blinds or chip values. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.
 
 ### How do I start a tournament?
 
@@ -738,7 +738,7 @@ Yes! Open the player list on the controller and tap the ❌ icon next to the pla
 
 ### How does undo/redo work?
 
-Press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.
+During play, press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Undo the final elimination before confirming it on the host. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.
 
 ### What is the ICM calculator?
 

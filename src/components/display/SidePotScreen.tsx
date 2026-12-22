@@ -33,7 +33,8 @@ export function SidePotScreen({ data }: Props) {
             }`}
           >
             <div className="text-xs text-gray-400 uppercase tracking-wider mb-0.5">
-              {pot.type === 'main' ? t('sidePot.mainPot') : t('sidePot.sidePot', { n: pot.index })}
+              {pot.type === 'return' ? t('sidePot.return') :
+                pot.type === 'main' ? t('sidePot.mainPot') : t('sidePot.sidePot', { n: pot.index })}
             </div>
             <div className="text-2xl font-bold text-white tabular-nums">
               {pot.amount.toLocaleString(language)}
@@ -57,7 +58,7 @@ export function SidePotScreen({ data }: Props) {
             {t('sidePot.payoutTitle')}
           </h3>
           <div className="space-y-1">
-            {data.payouts
+            {[...data.payouts]
               .sort((a, b) => b.net - a.net)
               .map((p) => {
                 const isPositive = p.net > 0;

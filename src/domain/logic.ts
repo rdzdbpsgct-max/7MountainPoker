@@ -5,6 +5,7 @@ export * from './helpers';
 export * from './format';
 export * from './timer';
 export * from './blinds';
+export * from './futureBlinds';
 export * from './players';
 export * from './chips';
 export * from './validation';

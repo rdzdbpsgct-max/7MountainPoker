@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { toggleAudio } from '../domain/audioService';
 import type { Settings, AccentColor, BackgroundImage } from '../domain/types';
 import { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL } from '../domain/configPersistence';
 import { DISPLAY_LAYOUTS } from '../domain/logic';
@@ -82,9 +83,9 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
         <div className="space-y-2">
           <label className="flex items-center justify-between cursor-pointer">
             <span className="text-sm text-gray-700 dark:text-gray-300">{t('settings.sound')}</span>
-            <CheckBox checked={settings.soundEnabled} onChange={() => toggle('soundEnabled')} />
+            <CheckBox checked={settings.soundEnabled || settings.voiceEnabled} onChange={() => onChange(toggleAudio(settings))} />
           </label>
-          {settings.soundEnabled && (
+          {(settings.soundEnabled || settings.voiceEnabled) && (
             <>
               <div className="flex items-center gap-3 pl-1">
                 <span className="text-xs text-gray-600 dark:text-gray-400 w-20 shrink-0">{t('settings.volume')}</span>

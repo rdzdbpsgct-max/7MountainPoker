@@ -1,4 +1,4 @@
-import type { Level, TimerState } from './types';
+import type { Level, TimerState, TournamentConfig } from './types';
 
 // ---------------------------------------------------------------------------
 // Drift-free remaining computation
@@ -10,13 +10,25 @@ export function computeRemaining(
   remainingAtStart: number,
   now: number,
 ): number {
-  const elapsed = (now - startedAt) / 1000;
+  const elapsed = Math.max(0, now - startedAt) / 1000;
   return Math.max(0, remainingAtStart - elapsed);
 }
 
 // ---------------------------------------------------------------------------
 // Level navigation
 // ---------------------------------------------------------------------------
+
+/** A scheduled break already provides time for add-ons. Otherwise pause before the next play level. */
+export function rebuyBoundary({ rebuy, addOn, levels }: Pick<TournamentConfig, 'rebuy' | 'addOn' | 'levels'>) {
+  let count = 0;
+  const lastRebuyLevelIndex = rebuy.enabled && rebuy.limitType === 'levels'
+    ? levels.findIndex(l => l.type === 'level' && ++count === rebuy.levelLimit)
+    : -1;
+  const next = lastRebuyLevelIndex + 1;
+  const addOnPauseLevelIndex = addOn.enabled && lastRebuyLevelIndex >= 0 && levels[next]?.type === 'level'
+    ? next : undefined;
+  return { lastRebuyLevelIndex, addOnPauseLevelIndex };
+}
 
 /** Advances to the next level and resets the timer. Returns stopped state if no more levels. */
 export function advanceLevel(
@@ -34,12 +46,32 @@ export function advanceLevel(
     };
   }
   return {
+    ...state,
     currentLevelIndex: nextIndex,
+    levelStartSeconds: state.elapsedSeconds ?? 0,
     remainingSeconds: levels[nextIndex]!.durationSeconds,
     status: 'stopped',
     startedAt: null,
     remainingAtStart: null,
   };
+}
+
+// Only clock ticks consume time. Manual changes to remainingSeconds never do.
+function withProgress(state: TimerState, remainingSeconds: number): TimerState {
+  const consumed = Math.max(0, state.remainingSeconds - remainingSeconds);
+  const elapsedSeconds = Math.round(((state.elapsedSeconds ?? 0) + consumed) * 1000) / 1000;
+  return { ...state, remainingSeconds, elapsedSeconds };
+}
+
+/** Sample a live clock for rendering, user actions, checkpointing or recovery. */
+export function timerAt(
+  state: TimerState, levels: Level[], now: number, autoAdvance: boolean, pauseAtLevelIndex?: number,
+): TimerState {
+  if (state.status !== 'running' || state.startedAt === null || state.remainingAtStart === null) return state;
+  const remaining = computeRemaining(state.startedAt, state.remainingAtStart, now);
+  if (remaining > 0) return withProgress(state, Math.min(state.remainingSeconds, remaining));
+  if (autoAdvance) return advanceCarryingOverflow(state, levels, now, pauseAtLevelIndex);
+  return { ...withProgress(state, 0), status: 'stopped', startedAt: null, remainingAtStart: null };
 }
 
 /**
@@ -58,7 +90,7 @@ export function advanceCarryingOverflow(
   let levelEnd = prev.startedAt + prev.remainingAtStart * 1000;
   let state: TimerState = prev;
   for (let guard = 0; guard <= levels.length; guard++) {
-    const next = advanceLevel(state, levels);
+    const next = advanceLevel(withProgress(state, 0), levels);
     if (next.currentLevelIndex <= state.currentLevelIndex) {
       return next; // end of structure
     }
@@ -68,11 +100,10 @@ export function advanceCarryingOverflow(
     const remaining = next.remainingSeconds - (now - levelEnd) / 1000;
     if (remaining > 0) {
       return {
-        ...next,
+        ...withProgress(next, remaining),
         status: 'running',
         startedAt: levelEnd,
         remainingAtStart: next.remainingSeconds,
-        remainingSeconds: remaining,
       };
     }
     levelEnd += next.remainingSeconds * 1000;
@@ -92,20 +123,22 @@ export function computeResumedPosition(
   remainingSeconds: number,
   elapsedSeconds: number,
   pauseAtLevelIndex?: number,
-): { levelIndex: number; remainingSeconds: number } {
-  const elapsed = Math.max(0, elapsedSeconds);
-  if (elapsed < remainingSeconds) {
-    return { levelIndex, remainingSeconds: remainingSeconds - elapsed };
-  }
+  autoAdvance = true,
+  savedElapsed = computeTournamentElapsedSeconds(levels, levelIndex, remainingSeconds),
+  levelStartSeconds?: number,
+) {
   const start: TimerState = {
     currentLevelIndex: levelIndex,
     remainingSeconds,
+    elapsedSeconds: savedElapsed,
+    levelStartSeconds,
     status: 'running',
     startedAt: 0,
     remainingAtStart: remainingSeconds,
   };
-  const next = advanceCarryingOverflow(start, levels, elapsed * 1000, pauseAtLevelIndex);
-  return { levelIndex: next.currentLevelIndex, remainingSeconds: Math.max(0, next.remainingSeconds) };
+  const next = timerAt(start, levels, Math.max(0, elapsedSeconds) * 1000, autoAdvance, pauseAtLevelIndex);
+  return { levelIndex: next.currentLevelIndex, remainingSeconds: next.remainingSeconds,
+    elapsedSeconds: next.elapsedSeconds, levelStartSeconds: next.levelStartSeconds, running: next.status === 'running' };
 }
 
 /** Moves back to the previous level and resets the timer. Clamps to the first level. */
@@ -118,7 +151,9 @@ export function previousLevel(
   }
   const prevIndex = Math.max(0, state.currentLevelIndex - 1);
   return {
+    ...state,
     currentLevelIndex: prevIndex,
+    levelStartSeconds: state.elapsedSeconds ?? 0,
     remainingSeconds: levels[prevIndex]!.durationSeconds,
     status: 'stopped',
     startedAt: null,
@@ -149,6 +184,8 @@ export function resetCurrentLevel(
 export function restartTournament(levels: Level[]): TimerState {
   return {
     currentLevelIndex: 0,
+    elapsedSeconds: 0,
+    levelStartSeconds: 0,
     remainingSeconds: levels.length > 0 ? levels[0]!.durationSeconds : 0,
     status: 'stopped',
     startedAt: null,
@@ -160,7 +197,7 @@ export function restartTournament(levels: Level[]): TimerState {
 // Elapsed / Estimated remaining
 // ---------------------------------------------------------------------------
 
-/** Computes total elapsed tournament time in seconds by summing completed levels plus current level progress. */
+/** Approximate baseline for legacy checkpoints without a running-time counter. */
 export function computeTournamentElapsedSeconds(
   levels: Level[],
   currentLevelIndex: number,

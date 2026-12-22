@@ -49,6 +49,7 @@ test.describe('League live table', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     for (let i = 0; i < 4; i++) await eliminateButton.click();
+    await page.getByRole('button', { name: 'Turnier abschließen' }).click();
     await expect(page.getByTestId('finished-tab-settle')).toBeVisible();
     await page.waitForTimeout(700);
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -87,6 +88,7 @@ test.describe('League live table', () => {
       };
     });
     await out.first().click();
+    await page.getByRole('button', { name: 'Turnier abschließen' }).click();
     const retry = page.getByRole('button', { name: 'Erneut versuchen', exact: true });
     await expect(retry).toBeVisible();
     await expect(id('result-back')).toBeDisabled();

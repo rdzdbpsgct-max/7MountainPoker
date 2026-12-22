@@ -188,7 +188,7 @@ describe('PlayerPanel payment tracking', () => {
     fireEvent.change(first, { target: { value: '13.40' } });
     fireEvent.blur(first);
     fireEvent.click(confirm);
-    expect(accept).toHaveBeenCalledExactlyOnceWith(new Map([['p1', 13.4], ['p2', 13.4]]), 'icm');
+    expect(accept).toHaveBeenCalledExactlyOnceWith(new Map([['p1', 13.4], ['p2', 13.4]]), 'even');
   });
 
   it('shows the open count and toggles a payment', () => {

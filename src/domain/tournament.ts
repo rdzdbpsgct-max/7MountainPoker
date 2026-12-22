@@ -112,33 +112,14 @@ export function computeRebuyPot(players: Player[], rebuyCost: number): number {
  * @returns Array of SidePot objects (Main Pot first, then Side Pots)
  */
 export function computeSidePots(stacks: number[]): SidePot[] {
-  // Guard: filter out non-positive values (defensive — UI already prevents these)
-  const validStacks = stacks.filter(s => s > 0);
-  if (validStacks.length < 2) return [];
-
-  // Sort ascending and work through unique levels
-  const sorted = [...validStacks].sort((a, b) => a - b);
-  const pots: SidePot[] = [];
-  let previousLevel = 0;
-
-  for (let i = 0; i < sorted.length; i++) {
-    const currentStack = sorted[i]!;
-    if (currentStack <= previousLevel) continue; // skip duplicate levels
-
-    const contribution = currentStack - previousLevel;
-    const eligiblePlayers = sorted.length - i;
-    const amount = contribution * eligiblePlayers;
-
-    pots.push({
-      amount,
-      eligiblePlayers,
-      label: pots.length === 0 ? 'Main Pot' : `Side Pot ${pots.length}`,
-    });
-
-    previousLevel = currentStack;
-  }
-
-  return pots;
+  const { pots } = calculateSidePots(stacks.map((invested, i) => ({
+    id: String(i), name: '', invested, status: 'all-in',
+  })));
+  return pots.map(({ amount, eligiblePlayerIds, type, index }) => ({
+    amount,
+    eligiblePlayers: eligiblePlayerIds.length,
+    label: type === 'main' ? 'Main Pot' : type === 'return' ? 'Uncalled bet' : `Side Pot ${index}`,
+  }));
 }
 
 /**
@@ -186,36 +167,31 @@ export function calculateSidePots(players: PlayerPotInput[]): SidePotCalculation
   const pots: PotResult[] = [];
   let previousLevel = 0;
 
-  for (let levelIdx = 0; levelIdx < uniqueLevels.length; levelIdx++) {
-    const currentLevel = uniqueLevels[levelIdx]!;
+  for (const currentLevel of uniqueLevels) {
     const contribution = currentLevel - previousLevel;
-    if (contribution <= 0) continue;
+    previousLevel = currentLevel;
+    const contributors = sorted.filter(p => p.invested >= currentLevel);
+    const amount = contribution * contributors.length;
+    const uncalled = contributors.length === 1;
+    const eligible = uncalled ? contributors : contributors.filter(p => p.status !== 'folded');
 
-    // Every player with invested > previousLevel contributes to this pot layer
-    const contributingToLayer = sorted.filter((p) => p.invested > previousLevel);
-    const amount = contributingToLayer.reduce((sum, p) => {
-      const playerContribution = Math.min(p.invested, currentLevel) - previousLevel;
-      return sum + Math.max(0, playerContribution);
-    }, 0);
-
-    // Eligible: active or all-in players whose invested >= currentLevel
-    const eligible = sorted.filter(
-      (p) => p.status !== 'folded' && p.invested >= currentLevel,
-    );
+    // Eligibility only shrinks as the threshold rises. If a folded player
+    // drops out, the same players still contest both layers.
+    const last = pots[pots.length - 1];
+    if (!uncalled && last && last.eligiblePlayerIds.length === eligible.length) {
+      last.amount += amount;
+      continue;
+    }
 
     pots.push({
-      type: levelIdx === 0 ? 'main' : 'side',
-      index: levelIdx,
+      type: uncalled ? 'return' : pots.length === 0 ? 'main' : 'side',
+      index: pots.length,
       amount,
       eligiblePlayerIds: eligible.map((p) => p.id),
       eligiblePlayerNames: eligible.map((p) => p.name || p.id),
     });
 
-    previousLevel = currentLevel;
   }
-
-  // Handle remaining chips from players who invested more than the highest all-in
-  // This is already covered by the unique levels
 
   const total = pots.reduce((sum, p) => sum + p.amount, 0);
 
@@ -277,7 +253,7 @@ export function resolvePotWinners(
   const oddChips: SidePotPayoutResult['oddChips'] = [];
 
   for (const pot of pots) {
-    const potWinners = winnerMap.get(pot.index);
+    const potWinners = pot.type === 'return' ? pot.eligiblePlayerIds : winnerMap.get(pot.index);
     if (!potWinners || potWinners.length === 0) continue;
 
     // Filter to only winners who are actually eligible for this pot
@@ -955,7 +931,7 @@ export function formatSidePotsAsText(
     const names = pot.eligiblePlayerNames.length > 0
       ? pot.eligiblePlayerNames.join(', ')
       : '—';
-    return `${label}: ${amount} between ${names}`;
+    return pot.type === 'return' ? `${amount} returned to ${names}` : `${label}: ${amount} between ${names}`;
   }).join('. ') + '.';
 }
 
