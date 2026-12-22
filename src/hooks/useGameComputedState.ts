@@ -5,7 +5,6 @@ import {
   isTournamentFinished,
   isRebuyActive,
   isLateRegistrationOpen,
-  computeTournamentElapsedSeconds,
   computeAverageStack,
   scheduleToColorUpMap,
   isBubble,
@@ -28,15 +27,14 @@ interface UseGameComputedStateParams {
   timerState: {
     currentLevelIndex: number;
     remainingSeconds: number;
+    elapsedSeconds?: number | undefined;
+    levelStartSeconds?: number | undefined;
     status: 'stopped' | 'running' | 'paused';
   };
   tournamentEvents: TournamentEvent[];
   t: Translate;
   /** Pre-computed lastRebuyLevelIndex (stays in App.tsx for useTimer dependency) */
   lastRebuyLevelIndex: number;
-  /** Track add-on end level for time-based rebuy */
-  addOnEndLevelIndex: number | null;
-  /** Whether rebuy→add-on transition was detected */
   displaySeconds: number;
 }
 
@@ -69,14 +67,9 @@ export function useGameComputedState({
   tournamentEvents,
   t,
   lastRebuyLevelIndex,
-  addOnEndLevelIndex,
   displaySeconds,
 }: UseGameComputedStateParams): GameComputedState {
-  const tournamentElapsed = computeTournamentElapsedSeconds(
-    config.levels,
-    timerState.currentLevelIndex,
-    displaySeconds,
-  );
+  const tournamentElapsed = Math.floor(timerState.elapsedSeconds ?? 0);
 
   const rebuyActive = isRebuyActive(
     config.rebuy,
@@ -105,10 +98,8 @@ export function useGameComputedState({
       return idx === nextIdx;
     }
 
-    // Time-based: use reactive detection (addOnEndLevelIndex)
-    return !rebuyActive
-      && addOnEndLevelIndex !== null
-      && idx === addOnEndLevelIndex;
+    // A resumed or throttled clock may already have passed the entire add-on window.
+    return !rebuyActive && (timerState.levelStartSeconds ?? 0) <= config.rebuy.timeLimit;
   })();
 
   const currentPlayLevel = config.levels
@@ -154,7 +145,9 @@ export function useGameComputedState({
   useEffect(() => { finishedConfigRef.current = config; });
 
   useEffect(() => {
-    if (tournamentFinished && !finishedResult) {
+    // useGameEvents pauses at the finish. Wait for its precise clock sample
+    // instead of freezing the previous displayed second into the result.
+    if (tournamentFinished && !finishedResult && timerState.status !== 'running') {
       const result = buildTournamentResult(finishedConfigRef.current, tournamentElapsed, currentPlayLevel, tournamentEvents);
       if (tournamentId) result.id = tournamentId;
       setFinishedResult(result);
@@ -162,7 +155,7 @@ export function useGameComputedState({
     if (!tournamentFinished && finishedResult) {
       setFinishedResult(null);
     }
-  }, [tournamentId, tournamentFinished, finishedResult, tournamentElapsed, currentPlayLevel, tournamentEvents]);
+  }, [tournamentId, tournamentFinished, finishedResult, timerState.status, tournamentElapsed, currentPlayLevel, tournamentEvents]);
 
   const startErrors = useMemo(() => collectStartErrors(config, t), [config, t]);
 

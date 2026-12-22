@@ -60,6 +60,11 @@
   animation: fade-in 0.2s ease-out;
 }
 
+/* Allow three rows below the clock, including space for an ante. */
+@media (orientation: landscape) and (min-height: 600px) {
+  .tv-short-list { --tv-scale: 1.24; }
+}
+
 @utility animate-timer-glow {
   animation: timer-glow 3s ease-in-out infinite;
 }

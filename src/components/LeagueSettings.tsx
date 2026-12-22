@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { League, TiebreakerCriterion, Season, RankingAlgorithm } from '../domain/types';
-import { saveLeague, createSeason } from '../domain/logic';
+import { localDate, saveLeague, createSeason } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { NumberStepper } from './NumberStepper';
@@ -106,7 +106,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
   const handleCloseSeason = useCallback((id: string) => {
     setSeasons((prev) =>
       prev.map((s) =>
-        s.id === id ? { ...s, endDate: new Date().toISOString().split('T')[0] } : s,
+        s.id === id ? { ...s, endDate: localDate() } : s,
       ),
     );
     if (activeSeasonId === id) setActiveSeasonId(undefined);

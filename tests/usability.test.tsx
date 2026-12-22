@@ -9,12 +9,27 @@ import { SetupTabs } from '../src/components/SetupTabs';
 import { SoundTestButton } from '../src/components/SoundTestButton';
 import { Controls } from '../src/components/Controls';
 import { AppHeader } from '../src/components/AppHeader';
+import { SetupTabBasis } from '../src/components/SetupTabBasis';
+import { defaultConfig, defaultPlayers } from '../src/domain/logic';
 
 function wrap(ui: ReactNode) {
   return render(<ThemeProvider><LanguageProvider>{ui}</LanguageProvider></ThemeProvider>);
 }
 
 const noop = () => {};
+
+it('matches the Standard preset duration to the current roster or the expanded guest count', () => {
+  const config = { ...defaultConfig(), players: defaultPlayers(2) };
+  const props = { config, setConfig: noop, setQuick: noop, pendingCheckpoint: null, onRestoreCheckpoint: noop,
+    onDismissCheckpoint: noop, onSwitchToGame: noop, onConfirm: noop, issues: [], onFix: noop, onOpenBackup: noop };
+  const renderBasis = (preset: string | null) => <ThemeProvider><LanguageProvider>
+    <SetupTabBasis {...props} quick={{ preset, players: 8 }} />
+  </LanguageProvider></ThemeProvider>;
+  const { rerender } = render(renderBasis(null));
+  expect(screen.getByText(/^~2h 20m · 12/)).toBeInTheDocument();
+  rerender(renderBasis('standard'));
+  expect(screen.getByText(/^~3h 18m · 12/)).toBeInTheDocument();
+});
 
 function handlers() {
   return {

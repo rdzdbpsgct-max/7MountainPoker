@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.22.0 · Handbuch
+# 7Mountain Poker 7.23.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -82,7 +82,7 @@ Wähle unter Struktur drei Auszahlungen mit 50, 30 und 20 Prozent. Ohne Gebühre
 
 ### 4. Am Handy spielen
 
-Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Erfasse beim Ausscheiden die richtige Person und prüfe die Platzierung.
+Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Beim letzten „Raus“ prüfst du am Hauptgerät die beiden Plätze. „Ausscheiden zurücknehmen“ lässt beide im Spiel. Erst „Turnier abschließen“ speichert das Ergebnis und gegebenenfalls den Ligaspieltag endgültig.
 
 ### 5. Den Abend abschließen
 
@@ -230,7 +230,7 @@ Wähle aus 3 Geschwindigkeiten (Schnell/Normal/Langsam). Der Generator erstellt 
 
 ### Manuell bearbeiten
 
-In der Level-Tabelle kannst du jedes Level einzeln anpassen: Blinds, Ante, Dauer, Pausen hinzufügen/entfernen. Levels lassen sich auch hinzufügen oder löschen.
+Im Setup kannst du Level und Pausen hinzufügen oder löschen und deren Dauer festlegen. Im Spiel öffnest du über das Zahnrad „Kommende Blinds ändern“. Wähle ein späteres Level, ändere die Blinds und gegebenenfalls das Ante und tippe auf „Blinds übernehmen“. Beim Big-Blind-Ante folgt das Ante dem Big Blind. Die App prüft die Blindfolge und geplante Chipwechsel. Uhr, Zahlungen und Rückgängig-Verlauf bleiben erhalten.
 
 ### Endzeit-Modus
 
@@ -286,7 +286,7 @@ Timer, Tools und besondere Situationen
 
 ### Timer-Steuerung
 
-Start/Pause mit der Leertaste oder dem Button. Der Timer nutzt Wall-Clock-Zeit (keine Drift). Per Slider kannst du die Zeit im aktuellen Level anpassen. Timer startet automatisch bei Levelwechsel. Unter den Hauptbuttons findest du kompakte Icon-Buttons für Undo/Redo, Letzte Hand, Hand-for-Hand und Call the Clock. Level zurücksetzen und Turnier-Neustart erreichst du über das ⚙️-Menü im Header.
+Starte oder pausiere die Uhr per Leertaste oder Taste am Bildschirm. Bei pausierter Uhr kannst du mit „Weiter“ und „Zurück“ das Level wechseln, ohne die Uhr zu starten. Nur die laufende Uhr zählt für Spielzeit und zeitbasierte Rebuys. Überspringen, Verlängern und der Zeitregler ändern die bisherige Spielzeit nicht. Über das Zahnrad setzt du ein Level zurück oder startest das Turnier neu. Ein Neustart löscht auch das Zahlungsjournal.
 
 ### Pausen
 
@@ -318,19 +318,19 @@ Das 📋-Symbol im Spielmodus öffnet das Turnier-Protokoll — eine chronologis
 
 ### Undo / Redo
 
-Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.
+Mit Strg+Z oder ⌘Z nimmst du während des Spiels etwa ein Ausscheiden oder einen Rebuy zurück. Das letzte Ausscheiden kannst du vor der Bestätigung am Hauptgerät zurücknehmen. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.
 
 ### ICM-Rechner
 
-Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Exakte Berechnung bis 10 Spieler, Monte-Carlo-Simulation bei mehr. Zugriff über das Spielmodus-Seitenleiste.
+Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Exakte Berechnung bis 10 Spieler, Monte-Carlo-Simulation bei mehr. Öffne den Rechner in den Spieleinstellungen.
 
 ### Deal-Making / Chop-Rechner
 
-Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Wähle ICM nach Gewinnchancen, Chip Chop nach Stacks oder eine gleichmäßige Aufteilung. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Bei gleicher Aufteilung bleibt Platz eins auch mit einem Restcent geteilt. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.
+Öffne bei zwei bis sechs Aktiven unter „Weitere Aktionen“ den Deal. Gewinne bereits ausgeschiedener Spieler bleiben reserviert. Bei 80 € Preisgeld und 16 € für den dritten Platz können die beiden Finalisten 64 € teilen. Für ICM und Chip Chop braucht jede aktive Person einen positiven Chipstand. Fehlende Werte kannst du in der Spielerliste ergänzen. Gleichmäßig teilen kannst du auch ohne Chipstände. Passe Beträge bei Bedarf an. Die Summe muss centgenau stimmen. Bei gleicher Aufteilung bleibt Platz eins auch mit einem Restcent geteilt. Der Deal beendet die Runde. Buche ausgezahltes Geld anschließend separat unter Abrechnung.
 
 ### Side-Pot-Rechner
 
-Berechnet Main-Pot und Side-Pots bei All-In-Situationen. Gib die Stacks der beteiligten Spieler ein und sieh sofort die Pot-Aufteilung. Zugriff über den PlayerPanel-Header.
+Gib im Side-Pot-Rechner die Einsätze und den Status aller Beteiligten ein. Die App fasst Beträge mit denselben Gewinnberechtigten zusammen und gibt den nicht mitgegangenen Einsatz automatisch zurück.
 
 ### Turnier-Statistiken
 
@@ -344,11 +344,11 @@ Nachkauf, Zusatzchips und Kopfgeld
 
 ### Rebuy
 
-Aktiviere Rebuys im Setup mit optionalem Limit (maximal X Rebuys gesamt oder pro Spieler). Rebuys sind nur bis zum konfigurierten Level möglich. Der Prizepool aktualisiert sich automatisch.
+Lege im Setup eine Levelgrenze oder ein Zeitlimit für Rebuys fest. Du kannst zusätzlich die Anzahl pro Person begrenzen. Die App berechnet das Preisgeld nach jedem Nachkauf neu.
 
 ### Add-On
 
-Add-On wird automatisch nach Ende der Rebuy-Phase angeboten. Ein amber Banner erscheint. Mit Pause: Banner während Pause + nächstem Level. Ohne Pause: Timer pausiert automatisch.
+Enden die Rebuys nach einem festgelegten Level, kannst du in der anschließenden Pause Add-ons erfassen. Folgt direkt ein Spiellevel, hält die Uhr zu Beginn dieses Levels an. Das gilt auch beim Fortsetzen mit nachgeholter Zeit.
 
 ### Fixed Bounty
 
@@ -378,7 +378,7 @@ Die aufklappbare Spielerliste auf der Fernbedienung zeigt alle aktiven Spieler. 
 
 ### Turnier-Infos auf dem Controller
 
-Der Controller zeigt neben Timer und Blinds auch Prizepool, durchschnittlichen Stack in Big Blinds, bisherige Spielzeit, das nächste Level, Pausen-Anzeige und ITM-Status.
+Die Fernbedienung zeigt Preisgeld, durchschnittlichen Stack in Big Blinds, Spielzeit, nächstes Level, Pausen und ITM-Status. „Sound“ schaltet Töne und Ansagen gemeinsam stumm. Erneutes Tippen stellt die vorige Auswahl wieder her. Ohne vorherige Auswahl aktiviert es nur Töne.
 
 ### Geräte und Rollen
 
@@ -670,7 +670,7 @@ Wische in der Tabelle nach links. Mit der Tastatur wählst du den Tabellenbereic
 
 ### Wie teile ich eine Vorlage oder ein Ergebnis mit einem anderen Gerät?
 
-Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Geteilte Vorlagen öffnen sich als Vorschau. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.
+Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Die App prüft geteilte Vorlagen vor der Vorschau. Ungültige Blinds oder Chipwerte werden abgelehnt. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.
 
 ### Wie starte ich ein Turnier?
 
@@ -698,7 +698,7 @@ Ja, über den "Vorlagen"-Button im Setup. Speichere beliebig viele Konfiguration
 
 ### Wie funktionieren Rebuys?
 
-Aktiviere Rebuys im Setup und konfiguriere Limit und Phase. Im Spielmodus können Spieler über den Rebuy-Button nachkaufen. Der Prizepool aktualisiert sich automatisch. Re-Entry ermöglicht Wiedereinstieg nach Elimination.
+Aktiviere Rebuys im Setup und konfiguriere Limit und Phase. Im Spielmodus können Spieler über den Rebuy-Button nachkaufen. Das Preisgeld aktualisiert sich automatisch. Re-Entry ermöglicht Wiedereinstieg nach Elimination.
 
 ### Was ist Mystery Bounty?
 
@@ -738,7 +738,7 @@ Ja! Öffne die Spielerliste auf dem Controller und tippe auf das ❌-Symbol nebe
 
 ### Wie funktioniert Undo/Redo?
 
-Mit Strg+Z oder ⌘Z nimmst du etwa eine Elimination oder einen Rebuy zurück. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.
+Mit Strg+Z oder ⌘Z nimmst du während des Spiels etwa ein Ausscheiden oder einen Rebuy zurück. Das letzte Ausscheiden kannst du vor der Bestätigung am Hauptgerät zurücknehmen. Halte zusätzlich die Umschalttaste zum Wiederholen. Zahlungen und bestätigte Aufnahmen leeren die Liste. Nimmst du eine Nachmeldung zurück und setzt die Person später auf die Warteliste, entfällt die widersprüchliche Wiederholung. Nutze bei falschen Buchungen die Stornofunktion.
 
 ### Was ist der ICM-Rechner?
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useEffect, useLayoutEffect } from 'react';
+import { useCallback, useRef, useEffect, useLayoutEffect, useState } from 'react';
 import type { TournamentConfig, TableMove, TournamentEvent } from '../domain/types';
 import {
   canReEntry,
@@ -269,9 +269,9 @@ export function useTournamentActions({
   // --- Eliminate player handler ---
   const pendingTableMovesRef = useRef<TableMove[]>([]);
   const pendingDissolutionRef = useRef<string | null>(null);
-  const eliminatePlayer = useCallback((playerId: string, eliminatedBy: string | null) => {
-    if (!config.players.some(p => p.id === playerId && p.status === 'active')) return;
-    if (eliminatedBy && !config.players.some(p => p.id === eliminatedBy && p.id !== playerId && p.status === 'active')) return;
+  const commitElimination = useCallback((playerId: string, eliminatedBy: string | null) => {
+    if (available.current !== config) return;
+    available.current = null;
     pushUndo('undo.actions.eliminate');
     pendingTableMovesRef.current = [];
     pendingDissolutionRef.current = null;
@@ -359,6 +359,31 @@ export function useTournamentActions({
       announceMysteryBounty(mysteryBountyAward, t, config.currency);
     }
   }, [config, setConfig, pushUndo, mode, settings.voiceEnabled, t]);
+
+  // Both the roster and remote controllers can request the last KO. Keep it
+  // outside the checkpoint, event log and bounty draw until the host approves.
+  const [proposal, setProposal] = useState<{
+    config: TournamentConfig;
+    playerId: string;
+    eliminatedBy: string | null;
+    winner: string;
+    runnerUp: string;
+  }>();
+  if (proposal && (proposal.config !== config || mode !== 'game')) setProposal(undefined);
+
+  const eliminatePlayer = useCallback((playerId: string, eliminatedBy: string | null) => {
+    if (mode !== 'game' || available.current !== config || proposal) return;
+    const active = config.players.filter(p => p.status === 'active');
+    const player = active.find(p => p.id === playerId);
+    if (!player || active.length < 2) return;
+    if (eliminatedBy !== null && !active.some(p => p.id === eliminatedBy && p !== player)) return;
+    if (active.length === 2) {
+      const winner = active.find(p => p !== player)!;
+      setProposal(prev => prev ?? { config, playerId, eliminatedBy, winner: winner.name, runnerUp: player.name });
+      return;
+    }
+    commitElimination(playerId, eliminatedBy);
+  }, [config, mode, proposal, commitElimination]);
 
   // Process pending table moves from elimination handler (dissolution, balance, merge)
   useEffect(() => {
@@ -451,6 +476,15 @@ export function useTournamentActions({
     handleReEntry,
     reinstatePlayer,
     eliminatePlayer,
+    finalElimination: proposal && {
+      winner: proposal.winner,
+      runnerUp: proposal.runnerUp,
+      onCancel: () => setProposal(undefined),
+      onConfirm: () => {
+        setProposal(undefined);
+        commitElimination(proposal.playerId, proposal.eliminatedBy);
+      },
+    },
     acceptDeal,
   };
 }

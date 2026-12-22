@@ -14,6 +14,10 @@ import {
   parseLeagueFile,
   importLeague,
   getBuiltInPresets,
+  estimatePlayedLevels,
+  estimateDuration,
+  formatDuration,
+  type TournamentPreset,
   defaultPlayers,
   defaultConfig,
   loadTournamentHistory,
@@ -100,6 +104,12 @@ export function SetupTabBasis({
   }, []);
 
   const { preset: expandedPresetId, players: quickStartPlayers } = quick;
+  const rosterSize = config.players.filter(p => !p.originalPlayerId).length;
+  function presetDuration(preset: TournamentPreset) {
+    const count = expandedPresetId === preset.id || rosterSize < 2 ? quickStartPlayers : rosterSize;
+    const { levels, startingChips } = preset.config;
+    return formatDuration(estimateDuration(estimatePlayedLevels(levels, count, startingChips)));
+  }
 
   // League import handler
   const handleImportLeagueInSetup = useCallback(() => {
@@ -264,7 +274,9 @@ export function SetupTabBasis({
                 className="w-full min-h-11 px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 group"
               >
                 <span className="block text-sm font-medium text-gray-800 dark:text-gray-100 group-hover:text-[var(--accent-600)]">{t(preset.nameKey as Parameters<typeof t>[0])}</span>
-                <span className="block text-xs text-gray-600 dark:text-gray-400">{t(preset.descKey as Parameters<typeof t>[0])}</span>
+                <span className="block text-xs text-gray-600 dark:text-gray-400">
+                  {t(preset.descKey as Parameters<typeof t>[0], { duration: presetDuration(preset) })}
+                </span>
               </button>
               <div className="flex border-l border-gray-200 dark:border-gray-700/40">
                 <button

@@ -4,7 +4,7 @@ import { CURRENCY_SYMBOLS } from '../../domain/types';
 import type { PrizePoolAdjustments } from '../../domain/logic';
 import {
   computePrizePool, computeTotalRebuys, computeTotalAddOns, computeRebuyPot,
-  computeAverageStackInBB, formatElapsedTime, computeEstimatedRemainingSeconds,
+  computeAverageStackInBB, formatElapsedTime,
   computeLiveRemainingDuration, computeHistoricalDurationEstimate, getCached,
 } from '../../domain/logic';
 import { useTranslation } from '../../i18n';
@@ -56,8 +56,7 @@ export function StatsScreen({
   const currentLevel = levels[currentLevelIndex];
   const currentBB = currentLevel?.type === 'level' ? (currentLevel.bigBlind ?? 0) : 0;
   const avgBB = currentBB > 0 ? computeAverageStackInBB(averageStack, currentBB) : 0;
-  const estRemaining = computeEstimatedRemainingSeconds(levels, currentLevelIndex, remainingSeconds);
-  const liveEstimate = computeLiveRemainingDuration(levels, currentLevelIndex, remainingSeconds, activePlayerCount);
+  const liveEstimate = computeLiveRemainingDuration(levels, currentLevelIndex, remainingSeconds, activePlayerCount, averageStack);
 
   const totalRebuys = rebuy.enabled ? computeTotalRebuys(players) : 0;
   const totalAddOns = addOn.enabled ? computeTotalAddOns(players) : 0;
@@ -76,7 +75,6 @@ export function StatsScreen({
     stats.push({ label: t('display.avgStack'), value: `${avgBB} BB` });
   }
   stats.push({ label: t('display.elapsed'), value: formatElapsedTime(tournamentElapsed) });
-  stats.push({ label: t('display.remaining'), value: `~${formatElapsedTime(estRemaining)}` });
   stats.push({ label: t('stats.liveEstimate'), value: `~${formatElapsedTime(liveEstimate)}` });
   if (historicalEstimate) {
     const indicator = historicalEstimate.confidence === 'high' ? '\u{1F7E2}'

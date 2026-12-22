@@ -10,6 +10,10 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const basePath = process.env.VITE_BASE_PATH || '/'
+// Exclude only isolated dynamic imports, never a shared static dependency.
+// PDF export uses text, tables and images, not jsPDF's HTML or SVG renderers.
+const onlineOnly = new Set<string>()
+let monitoringEnabled = false
 
 /**
  * Emits audio-index.json ({ version, de: [...], en: [...] }) listing all voice MP3s.
@@ -92,11 +96,22 @@ export default defineConfig({
     {
       name: 'offline-index',
       apply: 'build',
+      configResolved(config) {
+        monitoringEnabled = config.env.VITE_MONITORING === 'true'
+      },
       enforce: 'post',
       generateBundle: {
         order: 'post',
         handler(_, bundle) {
-          const files = Object.keys(bundle).filter(f => /\.(js|css)$/.test(f)).sort()
+          onlineOnly.clear()
+          const staticImports = new Set(Object.values(bundle).flatMap(chunk => chunk.type === 'chunk' ? chunk.imports : []))
+          for (const chunk of Object.values(bundle)) {
+            if (chunk.type !== 'chunk' || chunk.isEntry || staticImports.has(chunk.fileName)) continue
+            const renderer = chunk.moduleIds.some(id => /\/node_modules\/(?:html2canvas|canvg|dompurify)\//.test(id))
+            const monitoring = chunk.moduleIds.some(id => /\/node_modules\/(?:@sentry|@vercel)\//.test(id))
+            if (renderer || (monitoring && !monitoringEnabled)) onlineOnly.add(chunk.fileName)
+          }
+          const files = Object.keys(bundle).filter(f => /\.(js|css)$/.test(f) && !onlineOnly.has(f)).sort()
           this.emitFile({ type: 'asset', fileName: 'offline-index.json', source: JSON.stringify({ files }) })
         },
       },
@@ -145,6 +160,10 @@ export default defineConfig({
       workbox: {
         // Voice MP3s are cached per language at runtime (see voiceCache.ts), not precached.
         globPatterns: ['**/*.{js,css,html,svg,png}', 'audio-index.json', 'offline-index.json'],
+        manifestTransforms: [async entries => ({
+          manifest: entries.filter(entry => !onlineOnly.has(entry.url)),
+          warnings: [],
+        })],
         runtimeCaching: [
           {
             urlPattern: /\.mp3$/,

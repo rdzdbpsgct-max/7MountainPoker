@@ -8,6 +8,7 @@ import {
   saveSettings,
   loadSettings,
   loadCheckpoint,
+  rebuyBoundary,
   getCached,
   fallbackUpdatedAt,
   loadAudioBytes,
@@ -17,7 +18,6 @@ import {
   saveTemplate,
   saveAtomically,
   createEvent,
-  computePrizePool,
 } from './domain/logic';
 import { UndoStack } from './domain/undoStack';
 import { useGameUiState } from './hooks/useGameUiState';
@@ -34,7 +34,7 @@ import { useWakeLock } from './hooks/useWakeLock';
 import { useAudioBlocked } from './hooks/useAudioBlocked';
 import { initAudio } from './domain/sounds';
 import { useVisibleViewport } from './hooks/useVisibleViewport';
-import { useDialogA11y } from './hooks/useDialogA11y';
+import { WhatsNewDialog } from './components/WhatsNewDialog';
 import { useConfirmDialog } from './hooks/useConfirmDialog';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useVoiceCacheWarmup } from './hooks/useVoiceCacheWarmup';
@@ -73,6 +73,8 @@ import { SetupModeContainer } from './components/modes/SetupModeContainer';
 const LeagueModeContainer = lazy(() => import('./components/modes/LeagueModeContainer').then(m => ({ default: m.LeagueModeContainer })));
 const TournamentFinishedContainer = lazy(() => import('./components/modes/TournamentFinishedContainer').then(m => ({ default: m.TournamentFinishedContainer })));
 import { GameModeContainer } from './components/modes/GameModeContainer';
+import { FinalEliminationDialog } from './components/FinalEliminationDialog';
+import { GameDialogs } from './components/GameDialogs';
 import { AppHeader } from './components/AppHeader';
 import { FeatureGateModal } from './components/FeatureGateModal';
 import { useFeatureGate } from './hooks/useFeatureGate';
@@ -93,20 +95,13 @@ const SeatingOverlay = lazy(() => import('./components/SeatingOverlay').then(m =
 const RemoteHostModal = lazy(() => import('./components/RemoteControl').then(m => ({ default: m.RemoteHostModal })));
 const OnboardingTour = lazy(() => import('./components/OnboardingTour').then(m => ({ default: m.OnboardingTour })));
 const PWAInstallGuide = lazy(() => import('./components/PWAInstallGuide').then(m => ({ default: m.PWAInstallGuide })));
-const HelpCenter = lazy(() => import('./components/HelpCenter').then(m => ({ default: m.HelpCenter })));
-const StatsDashboard = lazy(() => import('./components/StatsDashboard').then(m => ({ default: m.StatsDashboard })));
 const TemplateManager = lazy(() => import('./components/TemplateManager').then(m => ({ default: m.TemplateManager })));
 const TournamentHistory = lazy(() => import('./components/TournamentHistory').then(m => ({ default: m.TournamentHistory })));
-const TournamentLog = lazy(() => import('./components/TournamentLog').then(m => ({ default: m.TournamentLog })));
-const PayoutOverlay = lazy(() => import('./components/PayoutOverlay').then(m => ({ default: m.PayoutOverlay })));
 const SeriesManager = lazy(() => import('./components/SeriesManager').then(m => ({ default: m.SeriesManager })));
 const CustomAudioEditor = lazy(() => import('./components/CustomAudioEditor').then(m => ({ default: m.CustomAudioEditor })));
 const ShareHub = lazy(() => import('./components/ShareHub').then(m => ({ default: m.ShareHub })));
-const IcmCalculator = lazy(() => import('./components/IcmCalculator').then(m => ({ default: m.IcmCalculator })));
-const LeagueLiveTable = lazy(() => import('./components/LeagueLiveTable').then(m => ({ default: m.LeagueLiveTable })));
 const DataBackupModal = lazy(() => import('./components/DataBackupModal').then(m => ({ default: m.DataBackupModal })));
 const LicenseActivation = lazy(() => import('./components/LicenseActivation').then(m => ({ default: m.LicenseActivation })));
-const GameSettingsModal = lazy(() => import('./components/GameSettingsModal').then(m => ({ default: m.GameSettingsModal })));
 
 type Mode = 'setup' | 'game' | 'league';
 
@@ -197,12 +192,11 @@ function App() {
   // Give an explicit share link priority. Only one startup dialog may own focus.
   const sharedDialog = !!(sharedResult || sharedLeague);
   const newsVisible = showWhatsNew && !sharedDialog && !modals.showInstallGuide && !modals.showShareHub;
-  const newsRef = useDialogA11y(closeNews, { open: newsVisible });
   const printing = usePrintView();
   const {
     lastHandActive, setLastHandActive, handForHandActive, setHandForHandActive,
     showDealerBadges, setShowDealerBadges, sidePotData, setSidePotData,
-    recentTableMoves, setRecentTableMoves, addOnEndLevelIndex, setAddOnEndLevelIndex,
+    recentTableMoves, setRecentTableMoves,
   } = useGameUiState();
   const { confirmAction, dialogRef: confirmDialogRef, confirm: confirmBeforeAction, dismiss: dismissConfirm, execute: executeConfirm } = useConfirmDialog();
 
@@ -228,30 +222,7 @@ function App() {
     return () => clearTimeout(id);
   }, [mode, language]);
 
-  // Index of the last rebuy level (for level-based rebuy).
-  // Used by addOnPauseLevelIndex, addOnWindowOpen, and voice announcements.
-  const lastRebuyLevelIndex = useMemo(() => {
-    if (!config.rebuy.enabled || config.rebuy.limitType !== 'levels') return -1;
-    let playCount = 0;
-    for (let i = 0; i < config.levels.length; i++) {
-      if (config.levels[i]!.type === 'level') {
-        playCount++;
-        if (playCount === config.rebuy.levelLimit) return i;
-      }
-    }
-    return -1;
-  }, [config.rebuy, config.levels]);
-
-  // When add-on is enabled and no break follows the last rebuy level,
-  // the timer should pause at that level so players can take their add-on.
-  const addOnPauseLevelIndex = useMemo(() => {
-    if (!config.addOn.enabled || lastRebuyLevelIndex < 0) return undefined;
-    const nextIdx = lastRebuyLevelIndex + 1;
-    if (nextIdx >= config.levels.length) return undefined;
-    // Only pause if there's NO break — breaks already give players time
-    if (config.levels[nextIdx]?.type === 'break') return undefined;
-    return nextIdx;
-  }, [config.addOn.enabled, lastRebuyLevelIndex, config.levels]);
+  const { lastRebuyLevelIndex, addOnPauseLevelIndex } = useMemo(() => rebuyBoundary(config), [config]);
 
   const clock = useTimer(config.levels, settings, addOnPauseLevelIndex);
   const startHand = useCallback(() => {
@@ -314,9 +285,7 @@ function App() {
     mode,
     config,
     settings,
-    currentLevelIndex: timer.timerState.currentLevelIndex,
-    remainingSeconds: timer.timerState.remainingSeconds,
-    timerStatus: timer.timerState.status,
+    timerState: timer.timerState,
     tournamentEvents,
   });
 
@@ -442,6 +411,7 @@ function App() {
     handleReEntry,
     reinstatePlayer,
     eliminatePlayer,
+    finalElimination,
     acceptDeal,
     changeDesk,
   } = useTournamentActions({
@@ -506,7 +476,6 @@ function App() {
     tournamentEvents,
     t,
     lastRebuyLevelIndex,
-    addOnEndLevelIndex,
     displaySeconds,
   });
   const {
@@ -531,26 +500,13 @@ function App() {
 
   // Voice: Late registration closed
   const prevLateRegRef = useRef(lateRegOpen);
-  const audioBlocked = useAudioBlocked(mode === 'game' && !tournamentFinished && settings.soundEnabled);
+  const audioBlocked = useAudioBlocked(mode === 'game' && !tournamentFinished && (settings.soundEnabled || settings.voiceEnabled));
   useEffect(() => {
     if (mode === 'game' && settings.voiceEnabled && prevLateRegRef.current && !lateRegOpen && config.lateRegistration?.enabled) {
       announceLateRegistrationClosed(t);
     }
     prevLateRegRef.current = lateRegOpen;
   }, [mode, settings.voiceEnabled, lateRegOpen, config.lateRegistration?.enabled, t]);
-
-  // Compute add-on window: show announcement at the END of the last rebuy level
-  // (when timer reaches 0) and during the break/next level after it.
-  // For time-based rebuy: detect transition reactively.
-  const prevRebuyActive = useRef(rebuyActive);
-  useEffect(() => {
-    // Time-based rebuy: track the level where rebuy ended
-    if (prevRebuyActive.current && !rebuyActive && config.addOn.enabled && config.rebuy.enabled
-        && config.rebuy.limitType !== 'levels') {
-      setAddOnEndLevelIndex(timer.timerState.currentLevelIndex);
-    }
-    prevRebuyActive.current = rebuyActive;
-  }, [rebuyActive, config.addOn.enabled, config.rebuy.enabled, config.rebuy.limitType, timer.timerState.currentLevelIndex, setAddOnEndLevelIndex]);
 
   // Break detection for skip/extend buttons (also in computed, but needed for local callbacks)
 
@@ -779,7 +735,7 @@ function App() {
     handleRestart,
     handleExitToSetup,
   } = useTournamentModeTransitions({
-    state: { config, settings, pendingCheckpoint, finishPending },
+    state: { config, settings, pendingCheckpoint, finishPending, language },
     timer,
     t,
     setters: {
@@ -788,7 +744,6 @@ function App() {
       setSettings,
       setMode,
       setPendingCheckpoint,
-      setAddOnEndLevelIndex,
       setRecentTableMoves,
       setCleanView: modals.setCleanView,
       setShowPlayerPanel: modals.setShowPlayerPanel,
@@ -1226,88 +1181,16 @@ function App() {
         </Suspense>
       )}
 
-      {/* Help Center */}
-      {modals.showHelp && (
-        <SectionErrorBoundary><Suspense fallback={null}>
-          <HelpCenter onClose={() => modals.setShowHelp(false)} />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Statistics Dashboard */}
-      {modals.showStats && (
-        <SectionErrorBoundary><Suspense fallback={null}>
-          <StatsDashboard onClose={() => modals.setShowStats(false)} />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Tournament Log */}
-      {modals.showTournamentLog && mode === 'game' && (
-        <SectionErrorBoundary><Suspense fallback={null}>
-          <TournamentLog
-            events={tournamentEvents}
-            players={config.players}
-            onClose={() => modals.setShowTournamentLog(false)}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Payout Overlay */}
-      {modals.showPayoutOverlay && mode === 'game' && (
-        <SectionErrorBoundary><Suspense fallback={null}>
-          <PayoutOverlay
-            config={config}
-            players={config.players}
-            onClose={() => modals.setShowPayoutOverlay(false)}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Game Settings Modal */}
-      {modals.showGameSettings && mode === 'game' && (
-        <SectionErrorBoundary><Suspense fallback={null}>
-          <GameSettingsModal
-            open={modals.showGameSettings}
-            onClose={() => modals.setShowGameSettings(false)}
-            settings={settings}
-            onSettingsChange={setSettings}
-            onToggleFullscreen={toggleFullscreen}
-            onShowInstallGuide={() => modals.setShowInstallGuide(true)}
-            onShowIcm={() => modals.setShowIcm(true)}
-            onResetLevel={handleResetLevel}
-            onRestartTournament={handleRestartTournament}
-            onExitToSetup={handleExitToSetup}
-            canUseCustomAccent={canUseCustomAccent}
-            canUseCustomBackground={canUseCustomBackground}
-            canUseCustomLayout={canUseCustomLayout}
-            onOpenFeatureGate={openFeatureGate}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* ICM Calculator */}
-      {modals.showIcm && mode === 'game' && (
-        <SectionErrorBoundary><Suspense fallback={null}>
-          <IcmCalculator
-            players={config.players}
-            payout={config.payout}
-            prizePool={computePrizePool(config.players, config.buyIn, config.rebuy.enabled ? config.rebuy.rebuyCost : undefined, config.addOn.enabled ? config.addOn.cost : 0, config.rebuy.separatePot, config.payout)}
-            currency={config.currency}
-            onClose={() => modals.setShowIcm(false)}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Live league table */}
-      {modals.showLeagueLive && mode === 'game' && leagueDisplayData && (
-        <SectionErrorBoundary><Suspense fallback={null}>
-          <LeagueLiveTable
-            leagueName={leagueDisplayData.name}
-            standings={leagueDisplayData.standings}
-            isLive={leagueDisplayData.isLive}
-            onClose={() => modals.setShowLeagueLive(false)}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
+      <GameDialogs mode={mode} modals={modals} config={config}
+        tournamentEvents={tournamentEvents} leagueDisplayData={leagueDisplayData}
+        settingsProps={{
+          settings, onSettingsChange: setSettings, timer: timer.timerState,
+          onSaveLevels: levels => setConfig(prev => ({ ...prev, levels })),
+          onToggleFullscreen: toggleFullscreen, onResetLevel: handleResetLevel,
+          onRestartTournament: handleRestartTournament, onExitToSetup: handleExitToSetup,
+          canUseCustomAccent, canUseCustomBackground, canUseCustomLayout, onOpenFeatureGate: openFeatureGate,
+        }}
+      />
 
       {/* Data backup & restore */}
       {modals.showDataBackup && (
@@ -1345,6 +1228,8 @@ function App() {
           />
         </Suspense></SectionErrorBoundary>
       )}
+
+      {finalElimination && <FinalEliminationDialog {...finalElimination} />}
 
       {/* Confirm Action Modal */}
       {confirmAction && (
@@ -1403,36 +1288,7 @@ function App() {
           />
         </Suspense></SectionErrorBoundary>
       )}
-      {/* What's New Modal */}
-      {newsVisible && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={closeNews} />
-          <div ref={newsRef} role="dialog" aria-modal="true" aria-labelledby="whats-new-title" className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full p-6 animate-scale-in">
-            <h2 id="whats-new-title" tabIndex={-1} data-dialog-focus className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t('whatsNew.title')}</h2>
-            <div className="space-y-4">
-              {whatsNewReleases.map(release => (
-                <div key={release.version}>
-                  <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">v{release.version}</h3>
-                  <ul className="space-y-2">
-                    {release.features.map(f => (
-                      <li key={f.key} className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
-                        <span className="text-base shrink-0">{f.icon}</span>
-                        <span>{t(f.key as Parameters<typeof t>[0])}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={closeNews}
-              className="mt-5 w-full py-2.5 rounded-xl text-white font-medium text-sm btn-accent-gradient"
-            >
-              {t('whatsNew.dismiss')}
-            </button>
-          </div>
-        </div>
-      )}
+      {newsVisible && <WhatsNewDialog releases={whatsNewReleases} onClose={closeNews} />}
       <ToastContainer />
     </div>
     </>

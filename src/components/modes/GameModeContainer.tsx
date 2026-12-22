@@ -10,7 +10,7 @@ import type {
   TournamentConfig,
 } from '../../domain/types';
 import type { useTimer } from '../../hooks/useTimer';
-import { occupiedTables, readyForNextHand, advanceTableDealer, computeEstimatedRemainingSeconds, formatTime } from '../../domain/logic';
+import { occupiedTables, readyForNextHand, advanceTableDealer, computeLiveRemainingDuration, formatTime } from '../../domain/logic';
 import type { AppFeature } from '../../domain/entitlements';
 import { useTranslation } from '../../i18n';
 import { SectionErrorBoundary } from '../ErrorBoundary';
@@ -129,8 +129,9 @@ export const GameModeContainer = memo(function GameModeContainer({ checkpoint, o
   const { onUpdateTables } = actions;
 
   const estimatedRemaining = useMemo(
-    () => computeEstimatedRemainingSeconds(config.levels, timer.timerState.currentLevelIndex, timer.timerState.remainingSeconds),
-    [config.levels, timer.timerState.currentLevelIndex, timer.timerState.remainingSeconds],
+    () => computeLiveRemainingDuration(config.levels, timer.timerState.currentLevelIndex, timer.timerState.remainingSeconds,
+      config.players.filter(p => p.status === 'active').length, state.averageStack),
+    [config.levels, config.players, state.averageStack, timer.timerState.currentLevelIndex, timer.timerState.remainingSeconds],
   );
 
   function jumpToPanel(target: 'game-players' | 'game-info' | 'game-timer') {
@@ -308,7 +309,7 @@ export const GameModeContainer = memo(function GameModeContainer({ checkpoint, o
             id="game-players"
             aria-label={t('app.players')}
             tabIndex={0}
-            className="scroll-mt-14 w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 overflow-y-auto max-h-[75dvh] xl:max-h-[calc(100dvh-5rem)]"
+            className="scroll-mt-14 w-full min-w-0 md:flex-1 xl:flex-none xl:w-72 xl:order-first border-t xl:border-t-0 xl:border-r border-gray-200/80 dark:border-gray-700/20 bg-white/80 dark:bg-gray-900/60 p-3 sm:p-4 xl:overflow-y-auto xl:max-h-[calc(100dvh-5rem)]"
           >
             {config.desk && checkpoint && onDeskChange && <Suspense fallback={null}>
               <DirectorPanel onToggleTimer={timer.toggleStartPause} paused={timer.timerState.status !== 'running'} config={config} index={timer.timerState.currentLevelIndex} checkpoint={checkpoint}

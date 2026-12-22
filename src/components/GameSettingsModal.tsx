@@ -1,7 +1,8 @@
 import { memo, lazy, Suspense } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import type { Dispatch, SetStateAction } from 'react';
-import type { Settings } from '../domain/types';
+import { FutureBlinds } from './FutureBlinds';
+import type { Settings, TournamentConfig, TimerState, Level } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
 import { useTranslation } from '../i18n';
 import { LoadingFallback } from './LoadingFallback';
@@ -12,6 +13,9 @@ interface Props {
   open: boolean;
   onClose: () => void;
   settings: Settings;
+  config: TournamentConfig;
+  timer: TimerState;
+  onSaveLevels: (levels: Level[]) => void;
   onSettingsChange: Dispatch<SetStateAction<Settings>>;
   onToggleFullscreen: () => void;
   onShowInstallGuide: () => void;
@@ -28,7 +32,7 @@ interface Props {
 export const GameSettingsModal = memo(function GameSettingsModal({
   open,
   onClose,
-  settings,
+  settings, config, timer, onSaveLevels,
   onSettingsChange,
   onToggleFullscreen,
   onShowInstallGuide,
@@ -79,6 +83,8 @@ export const GameSettingsModal = memo(function GameSettingsModal({
 
         {/* Body */}
         <div className="p-5 space-y-4">
+          <FutureBlinds config={config} timer={timer} autoAdvance={settings.autoAdvance}
+            onSave={levels => { onSaveLevels(levels); onClose(); }} />
           <Suspense fallback={<LoadingFallback />}>
             <SettingsPanel
               settings={settings}

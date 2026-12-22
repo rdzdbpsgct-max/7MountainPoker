@@ -122,6 +122,9 @@ it.each(rounds)('settles and reopens a complete $seats-seat game', async ({ seat
     // Third place keeps 20% (EUR 19). The last two divide the remaining EUR 76.
     const offers = state().players.filter(p => p.status === 'active').map(p => [p.id, 38] as const);
     act(() => result.current.actions.acceptDeal(new Map(offers), 'even'));
+  } else {
+    expect(result.current.actions.finalElimination?.winner).toBe('P01');
+    act(() => result.current.actions.finalElimination!.onConfirm());
   }
   const finished = buildTournamentResult(state(), 1200, 2, events);
   expect(finished.dealApplied ?? false).toBe(tied);

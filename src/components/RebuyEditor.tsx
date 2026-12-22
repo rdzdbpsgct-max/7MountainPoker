@@ -34,7 +34,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
   };
 
   const setTimeLimitFromHoursMinutes = (hours: number, minutes: number) => {
-    const totalSeconds = Math.max(60, hours * 3600 + minutes * 60);
+    const totalSeconds = Math.max(60, Math.round(hours * 3600 + minutes * 60));
     onChange({ ...rebuy, timeLimit: totalSeconds });
   };
 

@@ -1,7 +1,8 @@
+import { useRefSync } from './useRefSync';
 import { useCallback, useState } from 'react';
 import type { SetStateAction } from 'react';
 import type { Settings, TableMove, TournamentCheckpoint, TournamentConfig, TournamentEvent } from '../domain/types';
-import { register, startDesk, prepareField, generateId, clearCheckpoint, computeResumedPosition, freshTournament, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
+import { register, startDesk, prepareField, generateId, clearCheckpoint, computeResumedPosition, rebuyBoundary, freshTournament, loadLeagues, loadAllSeries, sanitizeRecoveredConfig } from '../domain/logic';
 import { announceTournamentStart, cancelSpeech, initSpeech } from '../domain/speech';
 import { collectStartErrors } from '../domain/startValidation';
 import { showToast } from '../domain/toast';
@@ -12,7 +13,7 @@ type AppMode = 'setup' | 'game' | 'league';
 export interface TimerModeTransitions {
   restart: (levels?: TournamentConfig['levels']) => void;
   resetLevel: () => void;
-  restoreLevel: (levelIndex: number, remainingSeconds: number, levels: TournamentConfig['levels']) => void;
+  restoreLevel: (levelIndex: number, remainingSeconds: number, levels: TournamentConfig['levels'], elapsedSeconds?: number, levelStartSeconds?: number) => void;
   start?: (() => void) | undefined;
 }
 
@@ -31,6 +32,7 @@ export interface TransitionState {
   settings: Settings;
   pendingCheckpoint: TournamentCheckpoint | null;
   finishPending?: boolean | undefined;
+  language?: 'de' | 'en' | undefined;
 }
 
 /** All setState dispatchers used during mode transitions. */
@@ -40,7 +42,6 @@ export interface TransitionSetters {
   setSettings: (value: SetStateAction<Settings>) => void;
   setMode: (value: SetStateAction<AppMode>) => void;
   setPendingCheckpoint: (value: SetStateAction<TournamentCheckpoint | null>) => void;
-  setAddOnEndLevelIndex: (value: SetStateAction<number | null>) => void;
   setRecentTableMoves: (value: SetStateAction<TableMove[]>) => void;
   setCleanView: (value: SetStateAction<boolean>) => void;
   setShowPlayerPanel: (value: SetStateAction<boolean>) => void;
@@ -82,7 +83,6 @@ export function useTournamentModeTransitions({
     setSettings,
     setMode,
     setPendingCheckpoint,
-    setAddOnEndLevelIndex,
     setRecentTableMoves,
     setCleanView,
     setShowPlayerPanel,
@@ -106,7 +106,6 @@ export function useTournamentModeTransitions({
     const current = { ...freshTournament(prepareField(candidate, t)), desk: startDesk(id, []) };
     setConfig(register(current, candidate.waitingNames ?? [], 'waiting'));
 
-    setAddOnEndLevelIndex(null);
     setRecentTableMoves([]);
     setCleanView(false);
     setShowPlayerPanel(true);
@@ -128,7 +127,6 @@ export function useTournamentModeTransitions({
     setSession,
     setConfig,
     setPendingCheckpoint,
-    setAddOnEndLevelIndex,
     setRecentTableMoves,
     setCleanView,
     setShowPlayerPanel,
@@ -166,7 +164,6 @@ export function useTournamentModeTransitions({
     cancelSpeech();
     timer.restart();
     setShowSeatingOverlay(false);
-    setAddOnEndLevelIndex(null);
     setLastHandActive(false);
     setHandForHandActive(false);
     closeTVWindow();
@@ -181,7 +178,6 @@ export function useTournamentModeTransitions({
     setConfig,
     finishPending,
     timer,
-    setAddOnEndLevelIndex,
     setLastHandActive,
     setHandForHandActive,
     closeTVWindow,
@@ -221,14 +217,20 @@ export function useTournamentModeTransitions({
         pendingCheckpoint.timer.currentLevelIndex,
         pendingCheckpoint.timer.remainingSeconds,
         Number.isFinite(elapsed) ? elapsed : 0,
+        rebuyBoundary(sanitizedConfig).addOnPauseLevelIndex,
+        pendingCheckpoint.settings.autoAdvance,
+        pendingCheckpoint.timer.elapsedSeconds,
+        pendingCheckpoint.timer.levelStartSeconds,
       );
-      timer.restoreLevel(pos.levelIndex, pos.remainingSeconds, sanitizedConfig.levels);
-      if (pos.remainingSeconds > 0) timer.start?.();
+      timer.restoreLevel(pos.levelIndex, pos.remainingSeconds, sanitizedConfig.levels, pos.elapsedSeconds, pos.levelStartSeconds);
+      if (pos.running) timer.start?.();
     } else {
       timer.restoreLevel(
         pendingCheckpoint.timer.currentLevelIndex,
         pendingCheckpoint.timer.remainingSeconds,
         sanitizedConfig.levels,
+        pendingCheckpoint.timer.elapsedSeconds,
+        pendingCheckpoint.timer.levelStartSeconds,
       );
     }
     // Restore tournament events from checkpoint (if available)
@@ -272,13 +274,25 @@ export function useTournamentModeTransitions({
     );
   }, [confirmBeforeAction, t, timer]);
 
+  const currentRows = useRefSync(config.desk?.rows);
   const handleRestart = useCallback(() => {
     if (finishPending) return;
+    const rows = config.desk?.rows;
+    const warning = rows?.length ? ' ' + t(rows.length === 1 ? 'confirm.restartTournament.single' : 'confirm.restartTournament.bookings', {
+      count: rows.length,
+      amount: (rows.reduce((sum, row) => sum + row.amount, 0) / 100).toLocaleString(state.language, {
+        style: 'currency', currency: config.currency ?? 'EUR',
+      }),
+    }) : '';
     confirmBeforeAction(
       t('confirm.restartTournament.title'),
-      t('confirm.restartTournament.message'),
+      t('confirm.restartTournament.message') + warning,
       t('confirm.restartTournament.confirm'),
       () => {
+        if (currentRows.current !== rows) {
+          showToast(t('confirm.restartTournament.changed'));
+          return;
+        }
         const id = generateId();
         setSession({ id, restored: false });
         setTournamentEvents([]);
@@ -286,14 +300,13 @@ export function useTournamentModeTransitions({
         setPendingCheckpoint(null);
         timer.restart();
         setConfig(prev => ({ ...freshTournament(prev), desk: startDesk(id, []) }));
-        setAddOnEndLevelIndex(null);
         setHandForHandActive(false);
         setShowSeatingOverlay(false);
         resetGameEvents();
       },
     );
   }, [
-    finishPending,
+    finishPending, config.desk, config.currency, currentRows, state.language,
     confirmBeforeAction,
     t,
     timer,
@@ -301,7 +314,6 @@ export function useTournamentModeTransitions({
     setTournamentEvents,
     setConfig,
     setPendingCheckpoint,
-    setAddOnEndLevelIndex,
     setHandForHandActive,
     resetGameEvents,
   ]);

@@ -120,6 +120,7 @@ test('payout and reversal survive switching away from settlement', async ({ page
   await page.getByTestId('payments-toggle').click();
   const out = page.getByText('Raus', { exact: true });
   for (let i = 0; i < 7; i++) await out.first().click();
+  await page.getByRole('button', { name: 'Turnier abschließen' }).click();
   await expect(page.getByTestId('result-back')).toBeEnabled();
   const open = async () => {
     await page.getByTestId('finished-tab-settle').click();

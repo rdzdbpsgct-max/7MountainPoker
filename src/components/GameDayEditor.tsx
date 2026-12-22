@@ -1,7 +1,7 @@
 import { TableScroller } from './TableScroller';
 import { useState, useCallback, useMemo } from 'react';
 import { CURRENCY_SYMBOLS, type Currency, type League, type GameDay, type GameDayParticipant, type RegisteredPlayer } from '../domain/types';
-import { saveGameDay, loadGameDaysForLeague, loadPlayerDatabase, normalizePlayerName } from '../domain/logic';
+import { localDate, saveGameDay, loadGameDaysForLeague, loadPlayerDatabase, normalizePlayerName } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -33,7 +33,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
   const registeredPlayers = useMemo(() => registeredPlayersDb.map((p) => p.name).sort(), [registeredPlayersDb]);
 
   const [date, setDate] = useState(() =>
-    editingGameDay?.date ?? new Date().toISOString().split('T')[0]!,
+    editingGameDay?.date ?? localDate(),
   );
   const [label, setLabel] = useState(() => {
     if (editingGameDay?.label) return editingGameDay.label;

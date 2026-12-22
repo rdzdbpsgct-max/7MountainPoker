@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Player, PayoutConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { cents, fromCents, dealBudget, moneyDigits, computeEvenChop, computeChipChop, computeIcmChop } from '../domain/logic';
+import { cents, fromCents, dealBudget, missingStackNames, moneyDigits, computeEvenChop, computeChipChop, computeIcmChop } from '../domain/logic';
 import type { DealShare } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -29,7 +29,7 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
     [players],
   );
 
-  const [method, setMethod] = useState<DealMethod>('icm');
+  const [selectedMethod, setMethod] = useState<DealMethod>('icm');
   const [manualAmounts, setManualAmounts] = useState<number[] | null>(null);
   const [icmAmounts, setIcmAmounts] = useState<number[] | null>(null);
 
@@ -39,7 +39,8 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
   );
 
   const stacks = useMemo(() => activePlayers.map((p) => p.chips ?? 0), [activePlayers]);
-  const hasStacks = stacks.some((s) => s > 0);
+  const missing = missingStackNames(activePlayers, stacks);
+  const method = missing.length ? 'even' : selectedMethod;
 
   // Sync computation for even/chip methods
   const computedAmounts = useMemo((): number[] | null => {
@@ -47,18 +48,10 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
       return computeEvenChop(activePlayers.length, prizePool).map((s) => s.amount);
     }
     if (method === 'chip') {
-      if (hasStacks) {
-        return computeChipChop(stacks, prizePool).map((s) => s.amount);
-      }
-      return computeEvenChop(activePlayers.length, prizePool).map((s) => s.amount);
+      return computeChipChop(stacks, prizePool).map((s) => s.amount);
     }
-    // ICM: use async result or fallback to even
-    if (icmAmounts) return icmAmounts;
-    if (!hasStacks || payoutAmounts.length === 0) {
-      return computeEvenChop(activePlayers.length, prizePool).map((s) => s.amount);
-    }
-    return null; // Still computing
-  }, [method, activePlayers.length, prizePool, hasStacks, stacks, icmAmounts, payoutAmounts.length]);
+    return icmAmounts;
+  }, [method, activePlayers.length, prizePool, stacks, icmAmounts]);
 
   // Reset manual overrides when method changes
   const handleMethodChange = useCallback((m: DealMethod) => {
@@ -69,7 +62,7 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
 
   // Async ICM computation
   useEffect(() => {
-    if (method !== 'icm' || !hasStacks || payoutAmounts.length === 0) return;
+    if (method !== 'icm' || payoutAmounts.length === 0) return;
     let cancelled = false;
     void computeIcmChop(stacks, payoutAmounts).then((shares: DealShare[]) => {
       if (!cancelled) {
@@ -77,10 +70,10 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
       }
     });
     return () => { cancelled = true; };
-  }, [method, stacks, payoutAmounts, hasStacks]);
+  }, [method, stacks, payoutAmounts]);
 
   // Derive computing state from whether ICM result is pending
-  const computing = method === 'icm' && hasStacks && payoutAmounts.length > 0 && !icmAmounts;
+  const computing = method === 'icm' && payoutAmounts.length > 0 && !icmAmounts;
 
   // Effective amounts: manual > computed > zeros
   const amounts = manualAmounts ?? computedAmounts ?? activePlayers.map(() => 0);
@@ -147,16 +140,24 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
               <button
                 key={tab.key}
                 onClick={() => handleMethodChange(tab.key)}
-                className={`flex-1 min-h-11 px-1 py-2 rounded-lg text-sm font-medium transition-colors ${
+                aria-pressed={method === tab.key}
+                disabled={tab.key !== 'even' && missing.length > 0}
+                className={`flex-1 min-h-11 px-1 py-2 rounded-lg text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:line-through ${
                   method === tab.key
                     ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                 }`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
+
+          {missing.length > 0 && (
+            <p role="status" className="text-sm break-words text-amber-800 dark:text-amber-300">
+              {t('deal.missingStacks', { names: missing.join(', ') })}
+            </p>
+          )}
 
           {/* Prize pool info */}
           <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/60 text-sm">

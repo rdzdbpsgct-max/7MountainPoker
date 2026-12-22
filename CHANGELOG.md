@@ -5,6 +5,19 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.23.0 — Auditkorrekturen und Blindänderungen im Spiel / Audit fixes and live blind changes
+
+- Das Hauptgerät bestätigt den letzten Platzwechsel. Doppeltipps entfernen keine zweite Person. Die Fernbedienung stellt nach dem Stummschalten die vorige Tonwahl wieder her.
+- Übersprungene Level und manuelle Zeitkorrekturen zählen nicht als Spielzeit. Die Wiederaufnahme beachtet den Add-on-Halt. Änderungen an kommenden Blinds und Ante behalten Zeit, Zahlungen und Spielerrücknahme bei.
+- Ungültige Vorlagen werden vor der Vorschau abgelehnt. ICM und Chip Chop benötigen vollständige Chipstände. Der Side-Pot-Rechner weist nicht mitgegangene Einsätze als Rückgabe aus.
+- Die Startübersicht im hellen Design hat stärkere Kontraste. Beim Neustart zeigt die App Anzahl und Saldo der Buchungen. Das Offline-Paket lässt optionale Bibliotheken aus.
+
+**English** · Confirm the last elimination on the host. Mute and restore audio, edit upcoming blinds and resume with accurate elapsed time. Shared templates and deal inputs are validated. Uncalled bets are returned. The update also improves light theme contrast, restart warnings and offline installation size.
+
+[Umsetzung und Testergebnisse / Audit results](docs/AUDIT_IMPLEMENTATION.md)
+
+---
+
 ## 7.22.0 — 18.12.2026 · Druck, PDF und Langzeitbetrieb / Printing, PDF and long sessions
 
 - Die erste Druckvorschau enthält sofort die passende Ansicht. In der Einrichtung erscheint der Blindplan, nach dem Turnier das Ergebnis und in der Liga die gewählte Tabelle.

@@ -267,9 +267,10 @@ export function decodeTemplate7mpx(input: string): TournamentConfig | null {
       return { ...p, id: typeof p.id === 'string' && p.id ? p.id : generatePlayerId() };
     });
   }
-  const parsed = parseConfigObject(hydrated);
-  if (!parsed || !parsed.levels.some(level => level.type === 'level') ||
-      (typeof raw.buyIn === 'number' && raw.buyIn < 0)) return null;
+  const parsed = parseConfigObject(hydrated, { template: true });
+  if (!parsed || !parsed.levels.some(level => level.type === 'level')) return null;
+  const places = parsed.payout.entries.map(entry => entry.place).sort((a, b) => a - b);
+  if (!places.length || places.some((place, i) => place !== i + 1)) return null;
   return { ...parsed, players: parsed.players.map(withoutPayments) };
 }
 

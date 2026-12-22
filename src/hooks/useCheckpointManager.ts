@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BEFORE_DIRECTOR_RETIRE } from '../domain/directorLock';
-import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint } from '../domain/types';
-import { CHECKPOINT_SCHEMA_VERSION, createFullBackup, requestBackupDownload, saveAtomically, saveCheckpoint, isTournamentFinished } from '../domain/logic';
+import type { TournamentConfig, Settings, TournamentEvent, TournamentCheckpoint, TimerState } from '../domain/types';
+import { CHECKPOINT_SCHEMA_VERSION, createFullBackup, requestBackupDownload, saveAtomically, saveCheckpoint, isTournamentFinished, timerAt, rebuyBoundary } from '../domain/logic';
 
 type Mode = 'setup' | 'game' | 'league';
 
@@ -10,9 +10,7 @@ interface UseCheckpointManagerParams {
   mode: Mode;
   config: TournamentConfig;
   settings: Settings;
-  currentLevelIndex: number;
-  remainingSeconds: number;
-  timerStatus: 'stopped' | 'running' | 'paused';
+  timerState: TimerState;
   tournamentEvents: TournamentEvent[];
 }
 
@@ -32,23 +30,24 @@ export function useCheckpointManager({
   tournamentId,
   config,
   settings,
-  currentLevelIndex,
-  remainingSeconds,
-  timerStatus,
+  timerState,
   tournamentEvents,
 }: UseCheckpointManagerParams) {
+  const { currentLevelIndex, remainingSeconds, status: timerStatus } = timerState;
   const enabled = mode === 'game' && !isTournamentFinished(config.players);
   const checkpointIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const manualSeconds = timerStatus === 'running' ? undefined : remainingSeconds;
 
   // Keep refs for values that change frequently so saves always read fresh data
-  const latestRef = useRef({ tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents, savedImmediately: false });
+  const latestRef = useRef({ tournamentId, config, settings, timerState, tournamentEvents, savedImmediately: false });
   useLayoutEffect(() => {
-    latestRef.current = { tournamentId, config, settings, currentLevelIndex, remainingSeconds, timerStatus, tournamentEvents, savedImmediately: false };
+    latestRef.current = { tournamentId, config, settings, timerState, tournamentEvents, savedImmediately: false };
   });
 
   const buildSnapshotRef = useRef((): TournamentCheckpoint => {
     const l = latestRef.current;
+    const now = Date.now();
+    const clock = timerAt(l.timerState, l.config.levels, now, l.settings.autoAdvance, rebuyBoundary(l.config).addOnPauseLevelIndex);
     return {
       version: 1,
       schemaVersion: CHECKPOINT_SCHEMA_VERSION,
@@ -56,11 +55,13 @@ export function useCheckpointManager({
       config: l.config,
       settings: l.settings,
       timer: {
-        currentLevelIndex: l.currentLevelIndex,
-        remainingSeconds: l.remainingSeconds,
-        wasRunning: l.timerStatus === 'running',
+        currentLevelIndex: clock.currentLevelIndex,
+        remainingSeconds: clock.remainingSeconds,
+        elapsedSeconds: clock.elapsedSeconds,
+        levelStartSeconds: clock.levelStartSeconds,
+        wasRunning: clock.status === 'running',
       },
-      savedAt: new Date().toISOString(),
+      savedAt: new Date(now).toISOString(),
       events: l.tournamentEvents,
     };
   });
@@ -80,7 +81,7 @@ export function useCheckpointManager({
     };
     void saveAtomically(() => saveCheckpoint(snapshot)).then(() => update(false), () => update(true));
     return () => { active = false; };
-  }, [enabled, config.desk, config.players, attempt, timerStatus, tournamentId]);
+  }, [enabled, config.desk, config.players, config.levels, attempt, timerStatus, tournamentId]);
 
   // Other edits share a trailing save.
   useEffect(() => {

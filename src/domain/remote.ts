@@ -50,6 +50,7 @@ interface Connection {
 }
 
 interface Grant {
+  rateLimiter: RateLimiter;
   role: SessionRole;
   id: string;
   key: CryptoKey;
@@ -94,7 +95,6 @@ export class RemoteHost {
   private expires = Date.now() + INVITATION_MS;
   private grants = new Map<string, Grant>();
   private connections = new Set<Connection>();
-  private rateLimiter = new RateLimiter();
   private keepalive: ReturnType<typeof setInterval>;
   private snapshot?: RemoteState['data'];
   private displaySnapshot: (() => DisplayMessage[]) | undefined;
@@ -212,7 +212,7 @@ export class RemoteHost {
       if (!grant.approved || grant.active !== channel) return;
       if (isRecord(msg) && msg.type === 'pong') {
         channel.deadline = Date.now() + STALE_MS;
-      } else if (isSignedCommand(msg) && permits(grant.role, msg.action) && this.rateLimiter.allow()) {
+      } else if (isSignedCommand(msg) && permits(grant.role, msg.action) && grant.rateLimiter.allow()) {
         // Keep delivery order even when Web Crypto resolves out of order.
         channel.queue = channel.queue.then(() => this.dispatch(channel, grant, msg)).catch(() => this.drop(channel));
       }
@@ -268,7 +268,7 @@ export class RemoteHost {
     // Consume this invitation atomically before showing the request. The device
     // must use its derived key to reconnect, even if it kept the original link.
     this.invitations[role] = generateSecret();
-    c.grant = { role, id: c.nonce, key: nextKey, approved: false, active: c };
+    c.grant = { rateLimiter: new RateLimiter(), role, id: c.nonce, key: nextKey, approved: false, active: c };
     c.deadline = Math.min(this.expires, Date.now() + 120_000);
     this.grants.set(c.nonce, c.grant);
     send(c.conn, { type: 'confirm', version: VERSION });

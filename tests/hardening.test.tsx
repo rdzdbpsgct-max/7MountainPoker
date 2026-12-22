@@ -85,7 +85,9 @@ describe('advanceCarryingOverflow', () => {
 
 describe('computeResumedPosition', () => {
   it('stays in the same level when little time passed', () => {
-    expect(computeResumedPosition(levels, 0, 300, 120)).toEqual({ levelIndex: 0, remainingSeconds: 180 });
+    expect(computeResumedPosition(levels, 0, 300, 120)).toEqual({
+      levelIndex: 0, remainingSeconds: 180, elapsedSeconds: 420, running: true,
+    });
   });
 
   it('walks into later levels when the browser was gone for long', () => {
@@ -95,7 +97,9 @@ describe('computeResumedPosition', () => {
   });
 
   it('ignores negative elapsed time (clock skew)', () => {
-    expect(computeResumedPosition(levels, 1, 100, -50)).toEqual({ levelIndex: 1, remainingSeconds: 100 });
+    expect(computeResumedPosition(levels, 1, 100, -50)).toEqual({
+      levelIndex: 1, remainingSeconds: 100, elapsedSeconds: 1100, running: true,
+    });
   });
 });
 
@@ -248,11 +252,12 @@ describe('useCheckpointManager', () => {
   it('saves a manual time correction while paused without another config change', () => {
     vi.useFakeTimers();
     try {
-      const props = { mode: 'game', config: defaultConfig(), settings, currentLevelIndex: 0,
-        timerStatus: 'paused' } as const;
+      const props = { mode: 'game', config: defaultConfig(), settings } as const;
       const events: never[] = [];
       const { rerender } = renderHook((remainingSeconds: number) =>
-        useCheckpointManager({ ...props, tournamentEvents: events, remainingSeconds }), { initialProps: 300 });
+        useCheckpointManager({ ...props, tournamentEvents: events,
+          timerState: { remainingSeconds, currentLevelIndex: 0, status: 'paused', startedAt: null, remainingAtStart: null },
+        }), { initialProps: 300 });
       act(() => vi.advanceTimersByTime(600));
       expect(loadCheckpoint()?.timer.remainingSeconds).toBe(300);
       rerender(95);
@@ -266,8 +271,8 @@ describe('useCheckpointManager', () => {
     config.players = defaultPlayers(8);
     config.desk = startDesk('round', config.players);
     const { rerender, unmount } = renderHook((players: typeof config.players) => useCheckpointManager({
-      mode: 'game', config: { ...config, players }, settings, tournamentId: 'round', currentLevelIndex: 1,
-      remainingSeconds: 359, timerStatus: 'paused', tournamentEvents: [],
+      mode: 'game', config: { ...config, players }, settings, tournamentId: 'round', tournamentEvents: [],
+      timerState: { remainingSeconds: 359, currentLevelIndex: 1, status: 'paused', startedAt: null, remainingAtStart: null },
     }), { initialProps: config.players });
     rerender(config.players.map((player, index) => index ? player : { ...player, status: 'eliminated', placement: 8 }));
     expect(loadCheckpoint()?.config.players[0]).toMatchObject({ status: 'eliminated', placement: 8 });
@@ -281,8 +286,8 @@ describe('useCheckpointManager', () => {
       config.desk = startDesk('round', config.players);
       const events: never[] = [];
       const { unmount } = renderHook(() => useCheckpointManager({
-        mode: 'game', config, settings, tournamentId: 'round', currentLevelIndex: 0,
-        remainingSeconds: 42, timerStatus: 'paused', tournamentEvents: events,
+        mode: 'game', config, settings, tournamentId: 'round', tournamentEvents: events,
+        timerState: { remainingSeconds: 42, currentLevelIndex: 0, status: 'paused', startedAt: null, remainingAtStart: null },
       }));
       const snapshot = getCached('checkpoint');
       expect(snapshot?.timer.remainingSeconds).toBe(42);
@@ -296,15 +301,14 @@ describe('useCheckpointManager', () => {
     const session = runDirector({ start: vi.fn(), blocked: vi.fn(), retire: async () => {}, reload: vi.fn() });
     const config = defaultConfig();
     renderHook(() => useCheckpointManager({
-      mode: 'game', config, settings, currentLevelIndex: 2, remainingSeconds: 42,
-      timerStatus: 'running', tournamentEvents: [],
+      mode: 'game', config, settings, timerState: running(2, Date.now(), 42), tournamentEvents: [],
     }));
     act(() => { window.dispatchEvent(new Event('pagehide')); });
     await session;
     const cp = loadCheckpoint();
     expect(cp).not.toBeNull();
     expect(cp!.timer.currentLevelIndex).toBe(2);
-    expect(cp!.timer.remainingSeconds).toBe(42);
+    expect(cp!.timer.remainingSeconds).toBeCloseTo(42, 0);
     expect(cp!.timer.wasRunning).toBe(true);
   });
 });

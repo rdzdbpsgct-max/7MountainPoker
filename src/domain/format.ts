@@ -98,3 +98,9 @@ export function gameDayDate(value: string, language: string) {
   const date = calendarDate(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleDateString(language) : null;
 }
+
+/** Calendar day for date inputs. Keep instants (results, checkpoints) in UTC. */
+export function localDate(date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-');
+}

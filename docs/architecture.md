@@ -3,6 +3,16 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.23.0
+
+- `timer.ts` ermittelt in `timerAt` die Restzeit und die kumulierte Laufzeit gemeinsam. `useTimer`, `useCheckpointManager` und `useTournamentModeTransitions` verwenden dieselbe Logik und die Add-on-Grenze aus `rebuyBoundary`. Fehlt `timer.elapsedSeconds`, dient die Levelposition einmalig als Schätzung. Der gespeicherte Laufzeitstand `levelStartSeconds` bei Eintritt in das Level begrenzt das zeitbasierte Add-on auch nach einer Wiederaufnahme. Die Prognose im Spiel verwendet die aktiven Spieler und den Durchschnittsstack.
+- `GameDialogs.tsx` gruppiert die nachgeladenen Dialoge. `WhatsNewDialog.tsx` kapselt die Versionshinweise. `FutureBlinds.tsx` prüft beim Speichern die aktuelle Zeit. `futureBlinds.ts` ersetzt nur das gewählte spätere Level und prüft Blindfolge und verfügbare Chips nach Color-up. Der Checkpoint speichert die Änderung sofort.
+- `useEliminationLock.ts` schützt beide Spielerlisten vor Doppeltipps. `useTournamentActions` hält das letzte Ausscheiden vorläufig. `FinalEliminationDialog.tsx` bestätigt es am Hauptgerät. Eine Konfigurationsänderung verwirft den Vorschlag. `toggleAudio` in `audioService.ts` sichert die Tonwahl in `mutedOutput`. Jede Gerätefreigabe in `remote.ts` hat ein eigenes Befehlslimit.
+- `configValidation.ts` bündelt die Eingabeprüfungen für Vorlage, Sicherung und Wiederaufnahme. `dealMaking.ts` meldet fehlende Chipstände, `icm.ts` reserviert sichere Plätze, `tournament.ts` trennt nicht mitgegangene Einsätze. `format.ts` trennt örtliche Kalendertage von Zeitstempeln.
+- `DisplayMode.tsx` und `index.css` vergrößern Uhr und Blinds auf der TV-Spielerseite bei bis zu neun Einträgen im Standardlayout. Die Breitenbegrenzung für lange Zahlen bleibt erhalten.
+- `main.tsx` startet im Frame keine App. `vite.config.ts` filtert optionale dynamische Pakete für Workbox und Offline-Index mit derselben Liste. Bei aktivierter Messung bleiben ihre Bibliotheken enthalten.
+- Neue Tests unter `tests/` sind `tournament-clock.test.ts`, `future-blinds.test.ts`, `remote-audio.test.ts`, `template-import.test.ts` und `deal-side-pots.test.tsx`. Aus `logic.test.ts` stammen `timer.test.ts`, `deal-making.test.ts` und `side-pots.test.ts`. Die Browserfälle in `e2e/audit.spec.ts` und `e2e/display-modes.spec.ts` ergänzen die Abnahme. `e2e/peer-transport.js` ersetzt nur den Transport zwischen den beiden Browserkontexten. [Ergebnis](AUDIT_IMPLEMENTATION.md)
+
 ## Stand 7.22.0
 
 - `usePrintView.ts` zeigt die Druckansicht bei `beforeprint` synchron per `flushSync` und reagiert auf das Druckmedium. `afterprint` gibt sie wieder frei. Es gibt keinen zeitgesteuerten Vorab-Download und keine Wartezeit auf ein nachgeladenes Druckmodul.
@@ -549,7 +559,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1738 tests** across 44 test files + 1 setup file (+ 145 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1794 tests** across 52 test files + 1 setup file (+ 155 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

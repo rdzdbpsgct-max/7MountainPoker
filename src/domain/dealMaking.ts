@@ -9,11 +9,15 @@
 import { computeIcmEquity } from './icm';
 import { cents, fromCents } from './settlement';
 import { computePayouts } from './tournament';
-import type { PayoutConfig } from './types';
+import type { PayoutConfig, Player } from './types';
 
 export interface DealShare {
   playerIndex: number;
   amount: number;
+}
+
+export function missingStackNames(players: Player[], stacks: number[]) {
+  return players.filter((_, i) => !Number.isFinite(stacks[i]) || !(stacks[i]! > 0)).map(p => p.name);
 }
 
 // The lower paid places have already earned their awards. Only the

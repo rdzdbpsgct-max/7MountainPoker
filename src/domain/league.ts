@@ -1,5 +1,5 @@
 import { parseCurrency, type Currency } from './types';
-import { moneyDigits } from './format';
+import { localDate, moneyDigits } from './format';
 import { normalizePlayerName } from './helpers';
 import { careerProfile } from './career';
 import type {
@@ -805,7 +805,7 @@ export function createSeason(name: string): Season {
   return {
     id: `season_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     name,
-    startDate: new Date().toISOString().split('T')[0]!,
+    startDate: localDate(),
   };
 }
 

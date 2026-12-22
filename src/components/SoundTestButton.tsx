@@ -21,14 +21,14 @@ export function SoundTestButton({ voiceEnabled, soundEnabled, className }: Props
   const [state, setState] = useState<TestState>('idle');
 
   const runTest = () => {
-    if (!soundEnabled) {
+    if (!soundEnabled && !voiceEnabled) {
       setState('muted');
       return;
     }
     initAudio();
     initSpeech();
     setState('playing');
-    void playChimeSound()
+    void (soundEnabled ? playChimeSound() : Promise.resolve())
       .then(() => {
         if (voiceEnabled) announceTournamentStart(t);
         const ctx = getSharedAudioContext();

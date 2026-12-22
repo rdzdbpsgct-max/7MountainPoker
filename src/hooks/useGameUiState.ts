@@ -13,7 +13,6 @@ export interface GameUiState {
   showDealerBadges: boolean;
   sidePotData: SidePotState | null;
   recentTableMoves: TableMove[];
-  addOnEndLevelIndex: number | null;
 }
 
 export interface GameUiActions {
@@ -22,7 +21,6 @@ export interface GameUiActions {
   setShowDealerBadges: React.Dispatch<React.SetStateAction<boolean>>;
   setSidePotData: React.Dispatch<React.SetStateAction<SidePotState | null>>;
   setRecentTableMoves: React.Dispatch<React.SetStateAction<TableMove[]>>;
-  setAddOnEndLevelIndex: React.Dispatch<React.SetStateAction<number | null>>;
 }
 
 /**
@@ -35,7 +33,6 @@ export function useGameUiState(): GameUiState & GameUiActions {
   const [showDealerBadges, setShowDealerBadges] = useState(true);
   const [sidePotData, setSidePotData] = useState<SidePotState | null>(null);
   const [recentTableMoves, setRecentTableMoves] = useState<TableMove[]>([]);
-  const [addOnEndLevelIndex, setAddOnEndLevelIndex] = useState<number | null>(null);
 
   // Auto-dismiss recent table moves after 30 seconds
   useEffect(() => {
@@ -53,12 +50,10 @@ export function useGameUiState(): GameUiState & GameUiActions {
     showDealerBadges,
     sidePotData,
     recentTableMoves,
-    addOnEndLevelIndex,
     setLastHandActive,
     setHandForHandActive,
     setShowDealerBadges,
     setSidePotData,
     setRecentTableMoves,
-    setAddOnEndLevelIndex,
   };
 }

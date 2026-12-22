@@ -7,11 +7,12 @@ const peers = new Map<string, FakePeer>();
 const links: Link[] = [];
 class Link extends EventEmitter {
   open = true;
+  duplicateCommands = false;
   other!: Link;
   constructor(public peer: string) { super(); }
   send(data: string) {
     queueMicrotask(() => this.other.emit('data', data));
-    if (JSON.parse(data).type === 'command') queueMicrotask(() => this.other.emit('data', data));
+    if (this.duplicateCommands && JSON.parse(data).type === 'command') queueMicrotask(() => this.other.emit('data', data));
   }
   close() {
     if (!this.open) return;
@@ -91,6 +92,7 @@ it('waits for approval, sends a paused snapshot, deduplicates commands, reconnec
     expect(host.access.invitations.admin).not.toBe(secret);
     host.access.approve(admin.id);
     await vi.waitFor(() => expect(state).toHaveBeenCalledWith(expect.objectContaining({ remainingSeconds: 358 })));
+    links[0]!.duplicateCommands = true;
     await phone.sendCommand('play');
     await phone.sendCommand('togglePaid', { playerId: 'a' });
     await vi.waitFor(() => expect(commands).toHaveBeenCalledTimes(1));
@@ -108,6 +110,42 @@ it('waits for approval, sends a paused snapshot, deduplicates commands, reconnec
     expect(host.controllerCount).toBe(0);
     await phone.sendCommand('pause');
     expect(commands).toHaveBeenCalledTimes(1);
+  } finally {
+    clients.forEach(c => c.destroy());
+    host.destroy();
+    links.length = 0;
+  }
+});
+
+it('limits a burst per approved device and allows other operators to keep working', async () => {
+  const commands: string[] = [];
+  const host = new RemoteHost({ onCommand: cmd => commands.push(cmd.action), onStatusChange: vi.fn() });
+  const clients: RemoteController[] = [];
+  try {
+    await vi.waitFor(() => expect(host.status).toBe('ready'));
+    for (let i = 0; i < 2; i++) {
+      const onStatusChange = vi.fn();
+      const phone = new RemoteController(host.peerId, { onStatusChange }, host.access.invitations.admin, 'admin');
+      clients.push(phone);
+      await vi.waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('confirming'));
+      host.access.approve(host.access.devices[i]!.id);
+      await vi.waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('connected'));
+    }
+
+    const start = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(start);
+    try {
+      for (let i = 0; i < 11; i++) await clients[0]!.sendCommand('next');
+      await clients[1]!.sendCommand('pause');
+      clock.mockReturnValue(start + 1000);
+      await clients[0]!.sendCommand('play');
+    } finally {
+      clock.mockRestore();
+    }
+    // The host processes each device's messages in order, even during verification.
+    await vi.waitFor(() => expect(commands).toContain('play'));
+    await vi.waitFor(() => expect(commands).toContain('pause'));
+    expect(commands.filter(action => action === 'next')).toHaveLength(10);
   } finally {
     clients.forEach(c => c.destroy());
     host.destroy();

@@ -17,10 +17,16 @@ export async function computeIcmEquity(stacks: number[], payouts: number[]): Pro
   const activeIndices = stacks.map((s, i) => ({ s, i })).filter(({ s }) => s > 0);
   if (activeIndices.length === 0) return stacks.map(() => 0);
 
-  // Single player gets all payouts combined (shouldn't happen in practice)
+  // Zero stacks have finished behind the live players. Divide tied places
+  // equally, including any unpaid places. Never redistribute these prizes.
+  const out = stacks.length - activeIndices.length;
+  const livePrizes = payouts.slice(0, out ? activeIndices.length : payouts.length);
+  // dealBudget pads unpaid positions with zeros. Avoid simulating them.
+  while (livePrizes[livePrizes.length - 1] === 0) livePrizes.pop();
+  const tiedShare = out ? payouts.slice(activeIndices.length).reduce((a, b) => a + b, 0) / out : 0;
+  const result = stacks.map(() => tiedShare);
   if (activeIndices.length === 1) {
-    const result = stacks.map(() => 0);
-    result[activeIndices[0]!.i] = payouts.reduce((a, b) => a + b, 0);
+    result[activeIndices[0]!.i] = livePrizes.reduce((a, b) => a + b, 0);
     return result;
   }
 
@@ -29,14 +35,13 @@ export async function computeIcmEquity(stacks: number[], payouts: number[]): Pro
 
   let activeEquities: number[];
   if (activeIndices.length <= 10) {
-    activeEquities = exactIcm(activeStacks, payouts, totalChips);
+    activeEquities = exactIcm(activeStacks, livePrizes, totalChips);
   } else {
     await new Promise<void>(resolve => setTimeout(resolve, 0));
-    activeEquities = monteCarloIcm(activeStacks, payouts, totalChips, 10_000);
+    activeEquities = monteCarloIcm(activeStacks, livePrizes, totalChips, 10_000);
   }
 
   // Map back to original indices
-  const result = stacks.map(() => 0);
   activeIndices.forEach(({ i }, ai) => {
     result[i] = activeEquities[ai]!;
   });

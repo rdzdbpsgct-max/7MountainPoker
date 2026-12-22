@@ -4,6 +4,7 @@ import { CURRENCY_SYMBOLS, parseCurrency } from '../domain/types';
 import { StatsCurrency } from './StatsCurrency';
 import { showToast } from '../domain/toast';
 import {
+  localDate,
   loadLeagues,
   saveLeague,
   deleteLeague,
@@ -165,7 +166,7 @@ export function LeagueView({ onStartTournament }: Props) {
       playerName: correctionPlayer.trim(),
       points: correctionPoints,
       reason: correctionReason.trim() || 'Manual correction',
-      date: new Date().toISOString().split('T')[0]!,
+      date: localDate(),
     };
     const updated: League = {
       ...selectedLeague,

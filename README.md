@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.22.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.23.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1738%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1794%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -64,6 +64,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Mobil und Laptop | Kompaktmenü, Uhr neben den Blinds im Querformat, Sprungnavigation zu Spielern und Turnierinfos, Zeitregler per Touch und Tastatur. |
 | Korrekturen | Mystery-Lose einzeln zurückgeben, Nachmeldungen und Re-Entry mit Sitzprüfung, Ergebnis nach einem Schreibfehler erneut speichern. |
 | Sprache | DE/EN-Umschalter im Setup, alle Texte zweisprachig |
+| Laufendes Spiel | Kommende Blinds und Ante über das Zahnrad ändern. Vor dem endgültigen Ergebnis das letzte Ausscheiden bestätigen oder zurücknehmen. |
 | Timer | Drift-freier Countdown mit Fortschrittsbalken und Countdown-Warnung (letzte 10 Sek.) |
 | Blindstruktur | Generator mit 3 Geschwindigkeiten + vollständig anpassbare Levels und Pausen |
 | Ante | Standard (~12,5 % BB) oder Big Blind Ante (BBA) — umschaltbar im Setup |
@@ -132,7 +133,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Eigene Ansagen | Eigene Audio-Dateien (MP3/WAV/OGG, max 5 MB) hochladen und beliebigen der 36 Sprachansagen zuordnen — ersetzt die Standard-Stimme für einzelne Events |
 | Druck und PDF | Blindplan, Turnierergebnis oder Ligatabelle drucken. Nummerierte Ergebnis- und Liga-PDFs lokal speichern. Ligawertung, Sortierung und Währung bleiben erhalten. Ergebnisse unterscheiden Personen und Einstiege. |
 | Turnierdauer-Prognose | Geschätzte Turnierdauer basierend auf Spieleranzahl und Blindstruktur |
-| Undo/Redo | Alle Turnieraktionen rückgängig machen (Cmd+Z / Cmd+Shift+Z) — Elimination, Rebuy, Add-On, Reinstate, Dealer, Late Reg, Re-Entry, Stack-Änderungen |
+| Undo/Redo | Spieleraktionen rückgängig machen (Cmd+Z / Cmd+Shift+Z) — Elimination, Rebuy, Add-On, Reinstate, Dealer, Late Reg, Re-Entry, Stack-Änderungen |
 | ICM-Rechner | Independent Chip Model Equity-Berechnung — exakt (≤10 Spieler) oder Monte Carlo (>10 Spieler). Modal im Spielmodus |
 | Deal-Making | Zwei bis sechs Aktive teilen das restliche Preisgeld über ICM, Chip Chop oder Even Split. Vergebene Preise bleiben reserviert. Manuelle Beträge werden centgenau geprüft. |
 | Liga-Charts | SVG-Diagramme im Liga-Modus — kumulative Punkte, Platzierungsverlauf und Finanzbilanz über alle Spieltage |
@@ -206,6 +207,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Mobile and laptop | Compact menu, clock next to blinds in landscape, shortcuts to players and event details, touch and keyboard time adjustments. |
 | Corrections | Return individual mystery prizes, require seats for late entries and re-entries and retry saving after a failed result transaction. |
 | Language | DE/EN toggle in setup, all texts bilingual |
+| During play | Change upcoming blinds and antes in Settings. Review or undo the last elimination before saving the result. |
 | Timer | Drift-free countdown with progress bar and countdown warning (last 10 sec.) |
 | Blind structure | Generator with 3 speeds + fully customizable levels and breaks |
 | Ante | Standard (~12.5% BB) or Big Blind Ante (BBA) — switchable in setup |
@@ -278,7 +280,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Custom Announcements | Upload custom audio files (MP3/WAV/OGG, max 5 MB) and assign them to any of the 36 voice announcements — replaces the default voice for individual events |
 | Print and PDF | Print the blind schedule, results or league standings. Save numbered results and league PDFs locally. Standings retain the ranking method, sort order and currency. Results distinguish players from entries. |
 | Duration Estimate | Estimated tournament duration based on player count and blind structure |
-| Undo/Redo | Undo any tournament action (Cmd+Z / Cmd+Shift+Z) — elimination, rebuy, add-on, reinstate, dealer, late reg, re-entry, stack changes |
+| Undo/Redo | Undo player actions (Cmd+Z / Cmd+Shift+Z) — elimination, rebuy, add-on, reinstate, dealer, late reg, re-entry, stack changes |
 | ICM Calculator | Independent Chip Model equity calculation — exact (≤10 players) or Monte Carlo (>10 players). Modal in game mode |
 | Deal-Making | Two to six players split the remaining prizes by ICM, chip count or even split. Earned prizes stay reserved. Manual splits must match to the cent. |
 | League Charts | SVG charts in league mode — cumulative points, placement history, and financial balance across all game days |
@@ -315,13 +317,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1738_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1794_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1738 Tests / Unit tests
+- **Vitest 5** — 1794 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -357,9 +359,9 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1738 Tests
+npm run test        # 1794 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 145 × Chromium + 145 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 155 × Chromium + 155 × WebKit
 npm run test:duration            # Beschleunigter Offline-Test / accelerated offline test
 npm run test:duration -- --real  # Drei echte Stunden / three hours of wall-clock time
 ```
@@ -464,7 +466,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1738 Tests (44 Testdateien / test files)
+                        # gesamt / total: 1794 Tests (52 Testdateien / test files)
 e2e/
   output.spec.ts        # Druck, PDF und Tastatur / printing, PDF and keyboard
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
@@ -474,141 +476,13 @@ e2e/
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
 
-## Änderungen in 7.22.0 / Changes in 7.22.0
+## Änderungen in 7.23.0 / Changes in 7.23.0
 
-Drucke die Blindstruktur im letzten Einrichtungsschritt. Nach der Runde liefert „Ergebnis drucken“ die Platzierungen und Beträge. In der Ligatabelle kannst du zuerst die Saison, die Währung und die gewünschte Reihenfolge wählen und dann drucken oder ein PDF herunterladen.
+Die Spielzeit zählt nur bei laufender Uhr. Im Spiel lassen sich kommende Blinds ändern. Das letzte Ausscheiden wird erst nach Bestätigung am Hauptgerät gespeichert. Die Fernbedienung merkt sich beim Stummschalten die Tonwahl. Vorlagen und Deals prüfen die Eingaben vor der Übernahme.
 
-Print the blind schedule from the final setup step. After play, choose “Print Results” for places and amounts. In standings, choose the season, currency and sort order before printing or downloading a PDF.
+Only a running clock adds to elapsed time. Edit upcoming blinds during play and confirm the last elimination on the host. Muting from the remote preserves audio preferences. Templates and deals validate inputs before use.
 
-[Prüfbericht / Test results](docs/pruefbericht-7.22.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md#v7220)
-
-## Änderungen in 7.21.0 / Changes in 7.21.0
-
-Öffne das TV-Fenster nach einer Unterbrechung erneut. Es übernimmt die aktuelle Uhr, den Pausenstatus und die Blinds. Bei großen Runden blätterst du durch Spieler und Tische. Eine fehlende Ansage hält die Runde nicht auf. Öffentliche Dateien lassen auch Spieltags- und Seriennotizen weg. Die vollständige Datensicherung bleibt privat.
-
-Reopen the TV window after an interruption to sync the current clock, pause status and blinds. Browse players and tables by page in larger tournaments. Play continues if a recording is missing. Shared files also exclude game day and series notes. Keep your full backup private.
-
-[Prüfbericht / Test results](docs/pruefbericht-7.21.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md#v7210)
-
-## Änderungen in 7.20.0 / Changes in 7.20.0
-
-Öffne **Ligen → Tabelle → Name → Saisonvergleich**. Ab zwei Saisons kannst du dieselbe Person über zwei Zeiträume vergleichen. Wenn ein Name fehlt, wähle zuvor **Alle Saisons**. Die Auswahl im Profil ändert weder die aktive Saison noch die gespeicherten Spieltage. Die aktuellen Ligaregeln bestimmen den Rang. Bei Änderungen siehst du die erfassten und die neu gewerteten Punkte getrennt. Persönliche Rekorde zählen auch Gastspiele und Streichergebnisse. Bei mehreren Währungen kannst du die Geldbeträge in Tabelle, Finanzen und Diagrammen getrennt ansehen.
-
-Go to **Leagues → Standings → player name → Compare seasons**. Once a league has two seasons, select any two to compare a player's results. If a name is missing, choose **All Seasons** first. The comparison leaves the active season and saved games unchanged. Current league rules determine rank. When scoring changes, you can see both recorded and recalculated points. Personal records include guest appearances and dropped scores. For leagues with multiple currencies, view amounts separately in Standings, Finances and Charts.
-
-[Prüfbericht / Test results](docs/pruefbericht-7.20.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
-
-## Änderungen in 7.19.0 / Changes in 7.19.0
-
-Prüfe vor dem Nachrücken oder Wiedereinstieg Namen, Platz und Betrag. Suche und Scrollposition bleiben in der Turnierleitung je Bereich erhalten. Ein zweiter Tipp hebt eine Zahlung nicht auf. Storniere einzelne Buchungen in der Kasse oder bestätige einen Gesamtstorno am Hauptgerät. Die gekoppelte Kasse kann offene Beträge bar buchen. Beim Deal bleibt der Gewinn für bereits ausgeschiedene Spieler reserviert. Ein Restcent ändert beim gleichmäßigen Teilen den gemeinsamen ersten Platz nicht.
-
-Review the player, seat and amount before confirming admission or re-entry. The director remembers each section’s search and scroll position. A second tap keeps a payment intact. Reverse one payment in the ledger or confirm a full reversal on the host. A paired cashier can collect outstanding cash. Deals reserve prizes earned by eliminated players. A spare cent in an even split keeps first place shared.
-
-[Prüfbericht / Test results](docs/pruefbericht-7.19.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
-
-## Änderungen in 7.18.0 / Changes in 7.18.0
-
-Acht Personen sind beim ersten Besuch mit einem Tipp startklar. Favorit und Ligaspieltag brauchen je zwei Aktionen. „Fortsetzen“ oben öffnet den gespeicherten Stand mit angehaltener Uhr. Auf der Übersichtsseite führen Warnungen zum betroffenen Feld.
-
-Start a first game for eight in one tap. A favorite or a league game takes two actions. “Resume” in the header opens your saved game with the clock paused. Warnings on the overview take you to the relevant field.
-
-[Prüfbericht / Test results](docs/pruefbericht-7.18.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
-
-## Änderungen in 7.17.0 / Changes in 7.17.0
-
-Namen und Beträge bleiben beim Drehen im Fokus. In kleinen Fenstern lassen sich auch die letzten Aktionen erreichen. Auch die Level-Tabelle und beide Ansichten des Side-Pot-Rechners passen auf schmale Handys. Geteilte Ligatabellen öffnen sich vor Versionshinweisen und Einrichtungsassistent.
-
-Names and amounts keep focus when you rotate the screen. Scroll to the last action even in a short window. Level controls and both side pot modes fit narrow screens. Shared standings open before release notes and the setup wizard.
-
-[Prüfbericht / Test results](docs/pruefbericht-7.17.0.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
-
-## Änderungen in 7.16.2 / Changes in 7.16.2
-
-Auch bei pausierter Uhr speichert die App die korrigierte Restzeit. Vor dem Schließen des Turnierfensters löst sie die letzte Speicherung aus. Scheitert ein Schreibvorgang im Ersatzspeicher, versucht sie den vorherigen Stand wiederherzustellen. Bleibt ein Speicherfehler sichtbar, halte das Fenster offen und sichere deine Daten.
-
-Time corrections are saved while paused. The app requests a final save before the tournament window closes. If a write to fallback storage fails, it attempts to restore the previous values. If a storage warning persists, keep the window open and export your data.
-
-[Prüfbericht / Test results](docs/pruefbericht-7.16.2.md) · [Arbeitsplan / Development plan](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md)
-
-## Änderungen in 7.16.1 / Changes in 7.16.1
-
-Unter **Statistiken** kannst du die Währung wählen und die Tabelle per Tastatur sortieren. Im Diagramm steht jeder Punkt beim zugehörigen Turnier. Die Wiederherstellung prüft Zahlungen, Sitzplätze und Anzeigeeinstellungen. Bei älteren Sicherungen ohne Serienliste entscheidest du, ob Verknüpfungen zu fehlenden Turnieren entfernt werden dürfen.
-
-In **Statistics**, choose the currency and sort the table with the keyboard. Chart points line up by tournament. Restoring a backup checks payments, seats and display settings. If an older file omits series, you decide whether to unlink missing tournaments.
-
-## Änderungen in 7.16.0 / Changes in 7.16.0
-
-Öffne **Datensicherung → Gerät wechseln**. Pausiere vor dem Export die Uhr. Übertrage die JSON-Datei privat, prüfe sie am Ziel und sichere die bisherigen Daten vor dem Ersetzen. Unter **Lokalen Betrieb prüfen** siehst du, was für die Offline-Runde bereit ist.
-
-Open **Data backup → Move to another device**. Pause the timer before exporting. Transfer the JSON file privately, review it on the new device and back up existing data before replacement. Select **Check local services** to check offline readiness.
-
-## Änderungen in 7.15.0 / Changes in 7.15.0
-
-Öffne unter **Statistiken → Profile** den [Karriereverlauf](docs/handbuch.de.md#career) oder wähle einen Namen in der Liga. Aktiviere bei Bedarf **Saisonhighlights** in den TV-Einstellungen. Nach dem Spiel kannst du den Rückblick prüfen und teilen.
-
-Open **Statistics → Profiles** for [career history](docs/manual.en.md#career) or select a name in the league standings. Enable **Season highlights** in TV settings if desired. After the game, review and share the recap.
-
-## Änderungen in 7.14.1 / Changes in 7.14.1
-
-Die [Heimrunde](docs/handbuch.de.md#home-night), [Turnierleitung](docs/handbuch.de.md#director-guide), [Monatsliga mit Finale](docs/handbuch.de.md#monthly-league) und [Offline-Probe](docs/handbuch.de.md#offline-check) führen Schritt für Schritt durch den Spielabend. Beträge in Liga, Ergebnis und Druck behalten ihre Centbeträge. Die Fernbedienung übernimmt die Währung des Hauptgeräts.
-
-Follow the [home game](docs/manual.en.md#home-night), [director](docs/manual.en.md#director-guide), [monthly league and final](docs/manual.en.md#monthly-league) and [offline rehearsal](docs/manual.en.md#offline-check) walkthroughs. League, results and print views preserve cents. The remote uses the host currency.
-
-## Änderungen in 7.14.0 / Changes in 7.14.0
-
-Markiere Vorlagen mit einem Stern. Unter „Basis“ findest du sie zusammen mit dem nächsten Ligaspieltag. Starte aus der Vorschau oder lade den Entwurf zum Bearbeiten. Bei der Ligaauswahl kannst du Blinds, Einsätze und Auszahlung als Vorgaben speichern. Ohne Vorgaben gelten die Standardwerte. Unter Spieler wählst du Stammgäste aus. Im Spiel steuert die mobile Leiste die Uhr. Offene Beträge führen direkt zu den Zahlungen.
-
-Star a template to find it alongside the next league game in Basics. Start from the preview or load the draft to make changes. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments.
-
-Die Stammspielerauswahl sortiert nach letzter Teilnahme. „Hinzufügen“ behält die aktuelle Liste bei. „Spielerliste ersetzen“ übernimmt nur die Auswahl. Der nächste Ligaspieltag verwendet die Besetzung der aktiven Saison, zum Saisonstart die letzte verfügbare Besetzung. Für einen fortsetzbaren Spielstand hat die Wiederaufnahme Vorrang. Im Spielerbereich zeigt die Leitung den offenen Betrag pro Einstieg einschließlich Nachkäufen und Bountys. Die mobile Uhr wartet wie die Hauptuhr auf alle Tischfreigaben.
-
-Regulars appear in order of most recent attendance. Add to the existing list or replace it with a selection. The next game uses the active season's most recent roster, falling back to the previous roster for a season opener. Recovery takes priority over shortcuts. The director and approved cashiers see unpaid amounts including rebuys and bounties. Both clock controls wait for all required table confirmations.
-
-## Änderungen in 7.13.0 / Changes in 7.13.0
-
-Öffne in der Liga unter Tabelle das Saisonfinale. Wähle eine Saison und mindestens zwei Qualifikationsplätze in den Ligaeinstellungen. Der Bonus gilt je Platz vor dem letzten Finalisten. Der Beitrag pro Teilnahme errechnet einen optionalen Zuschuss, auch über alle Saisons. Prüfe bereits verwendete Beiträge vor der Übernahme. Das Finale startet als separater Entwurf ohne Ligapunkte.
-
-Select a season and at least two qualifying places, then open the final in the league standings. Set a chip bonus per rank and an optional contribution per attendance across one or all seasons. Check prior spending before creating a standalone draft without league points.
-
-## Änderungen in 7.12 / Changes in 7.12
-
-**Spieler → Startplätze bis** bietet 20, 48 und 96 an. Schnellstart und Assistent gehen bis 48. Wähle die Grenze vor der Listenübernahme. Bei Überhang kannst du weitere Personen auf die Warteliste setzen. Für eine Nachmeldung braucht es einen freien Platz und eine offene Nachmeldephase. Ohne Tischplan gibt es bis zu 20 Plätze. Bei mehr als 20 Teilnehmenden erzeugt die App zum Start bis zu zwölf Achtertische. Eigene Pläne haben Vorrang.
-
-Im Spiel mit den Pfeiltasten durch die Suchtreffer gehen. Tab führt zu den Aktionen und Escape zurück zur Suche. Bei Hand für Hand kann die Leitung unter **Regeln** eine begründete Ausnahme für die aktuelle Hand erfassen. Der Timer startet danach erst auf ausdrückliche Freigabe. Beim Neuladen öffnet ein fortsetzbarer Spielstand die Grundlagen. Die Betriebsprüfung testet das Schreiben und Lesen in einer eigenen temporären Datenbank.
-
-**Players → Starting seats up to** offers 20, 48 or 96. Quick start and the wizard support up to 48. Select the limit before importing names. Extra names can join the waiting list. Late entries require a free seat and an open registration period. For more than 20 players the app creates up to twelve tables of eight unless you provide a layout.
-
-Use the arrow keys to navigate search results, Tab for actions and Escape to return to search. Under **Rules**, record the reason for a one-hand exception and start the clock separately. Reloading a recoverable game opens the recovery tab. The local readiness check writes and reads a temporary database.
-
-## Änderungen in 7.11 / Changes in 7.11
-
-**Spieler → Turnierleitung** öffnet die Kasse. „Bezahlt“ verbucht den Restbetrag bar. Für unbare Zahlungen die Geldart in der Kasse wählen. Ein Storno behält den ursprünglichen Beleg. Buchungen und bestätigtes Nachrücken setzen die Rückgängig-Liste zurück. Die vollständige Sicherung enthält private Daten im Klartext und gehört an einen geschützten Ort.
-
-In 7.11 war die Einrichtung auf 20 Startplätze begrenzt. Bei mehr Namen lässt sich der Rest für die Nachmeldung vormerken. Unter **Datensicherung** gibt es eine getrennte Wiederherstellungsprobe. [Abnahme und offene Schritte](docs/ausbauplan-7.10.md)
-
-**Players → Tournament director** opens the ledger. “Paid” records the outstanding amount as cash. Select the payment method for digital payments. A reversal keeps the original receipt. Recording payments and confirming admissions reset undo history. Full backups contain private data in plain text. Store them securely.
-
-Version 7.11 supported 20 starting seats. Extra names can join a waiting list for late registration. Use **Data safety** for a separate restore rehearsal.
-
-## Änderungen in 7.10 / Changes in 7.10
-
-Das erste Laden und Aktualisierungen erfolgen über den statischen Host. Danach läuft ein kompletter Spielabend lokal. Lade für Ansagen im Flugmodus vorab das Sprachpaket. Für den zweiten Monitor genügt das TV-Fenster. Geräteübergreifende Steuerung benötigt eine ausdrücklich gestartete PeerJS-Verbindung mit Internetzugang. Externes Monitoring ist standardmäßig deaktiviert.
-
-Vor dem Ersetzen mit Vorab-Export bestätigst du das Speichern der geprüften Datei. Ältere Downloads zählen als unbestätigt. Bei früheren Mystery-Spielständen kann eine bereits verlorene Zuordnung von Prämien nicht rekonstruiert werden. Vor der Übernahme Restlose und Kasse vergleichen.
-
-The initial load and updates use a static host. Once cached, a complete event runs locally. Download the voice pack before using airplane mode. A second monitor can use the local TV window. Pairing another device uses the internet and requires an explicit action. External monitoring is off by default.
-
-When restoring with a safety export, confirm that you saved the validated file before replacement. Older downloads count as unconfirmed. Previously lost mystery prize assignments cannot be reconstructed. Check remaining prizes and the cash box before resuming older games.
-
-[Prüfergebnisse und Ausbauplan](docs/ausbauplan-7.10.md) · [Produktvergleich und Primärquellen](docs/produktvergleich-7.10.md)
-
-## Änderungen in 7.9 / Changes in 7.9
-
-Ein neuer QR-Code gilt für ein Gerät und höchstens zehn Minuten. Alte Freigaben müssen neu erstellt werden. Nur die Kasse erhält offene Beträge. Beim Kopieren einer geteilten Vorlage bleibt der Entwurf erhalten. Bei einem Speicherfehler bleibt die Vorschau zum erneuten Versuch geöffnet. Beim Fortsetzen bleiben Zahlungen, Zeitstand und Turnier-ID erhalten. Offline-Ansagen sind unter **Datensicherung** verfügbar.
-
-Each new QR code works for one device for up to ten minutes. Create fresh invitations for older links. Only cashiers receive outstanding amounts. Saving a shared template as a copy preserves your draft. If saving fails, the preview stays open so you can retry. Resuming preserves payments, time and tournament ID. Offline voice downloads are available under **Data backup**.
-
-[Prüfstand, Betriebsgrenzen und Rückfall / Verification and operational notes](docs/audit-7.9.md)
+[Audit und Tests / Audit results](docs/AUDIT_IMPLEMENTATION.md) · [Changelog](CHANGELOG.md) · [Archiv / Previous releases](docs/archive/release-notes-7.9-7.22.md)
 
 ## Architektur / Architecture
 

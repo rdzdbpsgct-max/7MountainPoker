@@ -340,8 +340,9 @@ export function DisplayMode({
   // Bound both dimensions. Tabular digits must fit on one line even with ten-digit blinds.
   const blinds = getBlindsText({ ...currentLevel, ante: undefined }, t, language);
   const time = formatTime(remaining);
-  const blindsStyle = { fontSize: 'min(' + 13.5 * layoutConfig.blindsFontScale + 'dvh, ' + 128 / blinds.length + 'vw)' };
-  const timerStyle = { fontSize: 'min(' + 17 * layoutConfig.timerFontScale + 'dvh, ' + 134 / time.length + 'vw)' };
+  const shortList = activeSecondary === 'players' && players.length <= 9 && (displayLayout ?? 'standard') === 'standard';
+  const blindsStyle = { fontSize: 'min(' + 13.5 * layoutConfig.blindsFontScale + 'dvh * var(--tv-scale, 1), ' + 128 / blinds.length + 'vw)' };
+  const timerStyle = { fontSize: 'min(' + 17 * layoutConfig.timerFontScale + 'dvh * var(--tv-scale, 1), ' + 134 / time.length + 'vw)' };
 
   return (
     <div
@@ -433,7 +434,8 @@ export function DisplayMode({
       </div>
 
       {/* Keep the current action and the level in one row. */}
-      <div className="flex flex-col items-center justify-center px-[2vw] py-[1vh]" style={{ flex: layoutConfig.timerFlex }}>
+      <div className={`flex flex-col items-center justify-center px-[2vw] py-[1vh] ${shortList ? 'tv-short-list' : ''}`}
+        style={{ flex: layoutConfig.timerFlex }}>
         <div className="flex items-center justify-center max-w-full gap-[1vw] font-bold uppercase tracking-wider mb-[0.5vh] text-[min(2.8vh,3.2vw)]">
           <span data-testid="tv-level" className="truncate text-[var(--accent-400)]">
             {isBreak ? t('display.break') : label}

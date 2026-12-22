@@ -59,6 +59,7 @@ test('failed result save keeps the game recoverable until retry succeeds', async
     };
   });
   await out.first().click();
+  await page.getByRole('button', { name: 'Turnier abschließen' }).click();
   const retry = page.getByRole('button', { name: 'Erneut versuchen' });
   await expect(retry).toBeVisible();
   await expect(page.getByTestId('result-back')).toBeDisabled();

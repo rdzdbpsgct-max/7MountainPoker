@@ -657,15 +657,6 @@ function loadAllFromLocalStorage(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Event Log helpers
-// ---------------------------------------------------------------------------
-
-/** Clears all events from cache and persists the empty array. */
-export function clearEvents(): void {
-  setCached('events', []);
-}
-
-// ---------------------------------------------------------------------------
 // Retention Policies
 // ---------------------------------------------------------------------------
 

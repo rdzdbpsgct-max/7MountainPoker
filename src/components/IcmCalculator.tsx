@@ -1,7 +1,7 @@
 import { TableScroller } from './TableScroller';
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { moneyDigits, computeIcmDeal } from '../domain/logic';
+import { moneyDigits, computeIcmDeal, dealBudget, missingStackNames } from '../domain/logic';
 import type { IcmResult } from '../domain/logic';
 import type { Player, PayoutConfig, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
@@ -32,44 +32,31 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
     [players],
   );
 
-  const [stacks, setStacks] = useState<number[]>(() =>
-    activePlayers.map((p) => p.chips ?? 0),
+  const [manualStacks, setManualStacks] = useState(new Map<string, number>());
+  const stacks = useMemo(() =>
+    activePlayers.map((p) => manualStacks.get(p.id) ?? p.chips ?? 0),
+    [activePlayers, manualStacks],
+  );
+  const missing = missingStackNames(activePlayers, stacks);
+  const { payouts: payoutAmounts, remaining: totalPayout } = useMemo(
+    () => dealBudget(payout, prizePool, activePlayers.length),
+    [payout, prizePool, activePlayers.length],
   );
 
-  const hasTrackedStacks = activePlayers.some((p) => p.chips != null && p.chips > 0);
-
-  const handleStackChange = useCallback((index: number, value: number) => {
-    setStacks((prev) => {
-      const next = [...prev];
-      next[index] = Math.max(0, value);
-      return next;
-    });
-  }, []);
-
-  // Compute payout amounts from config
-  const payoutAmounts = useMemo(() => {
-    if (payout.entries.length === 0) return [];
-    if (payout.mode === 'percent') {
-      return payout.entries.map((e) => Math.round((e.value / 100) * prizePool));
-    }
-    return payout.entries.map((e) => e.value);
-  }, [payout, prizePool]);
-
   // Compute ICM (async)
-  const hasValidInputs = !stacks.every((s) => s === 0) && payoutAmounts.length > 0;
-  const [icmResultsRaw, setIcmResultsRaw] = useState<IcmResult[] | null>(null);
+  const hasValidInputs = missing.length === 0 && totalPayout > 0;
+  const [computed, setComputed] = useState<{ stacks: number[]; payoutAmounts: number[]; results: IcmResult[] }>();
   useEffect(() => {
     if (!hasValidInputs) return;
     let cancelled = false;
     void computeIcmDeal(stacks, payoutAmounts).then((results) => {
-      if (!cancelled) setIcmResultsRaw(results);
+      if (!cancelled) setComputed({ stacks, payoutAmounts, results });
     });
     return () => { cancelled = true; };
   }, [stacks, payoutAmounts, hasValidInputs]);
-  const icmResults = hasValidInputs ? icmResultsRaw : null;
+  const icmResults = computed?.stacks === stacks && computed.payoutAmounts === payoutAmounts ? computed.results : null;
 
   const totalChips = stacks.reduce((a, b) => a + b, 0);
-  const totalPayout = payoutAmounts.reduce((a, b) => a + b, 0);
 
   const content = (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -86,7 +73,7 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
           <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">{t('icm.title')}</h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label={t('icm.close')}
           >
             ✕
@@ -100,8 +87,8 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
           </p>
 
           {/* Prize pool info */}
-          <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/60 text-sm">
-            <span className="text-gray-500 dark:text-gray-400">{t('icm.prizePool')}:</span>
+          <div className="flex flex-wrap items-center gap-3 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800/60 text-sm">
+            <span className="text-gray-600 dark:text-gray-400">{t('deal.remaining')}:</span>
             <span className="font-semibold text-gray-900 dark:text-gray-100">
               {totalPayout > 0 ? `${sym}${totalPayout.toLocaleString(language)}` : '—'}
             </span>
@@ -117,14 +104,14 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
             <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
               {t('icm.playerStacks')}
             </h3>
-            {!hasTrackedStacks && (
-              <p className="text-xs text-amber-600 dark:text-amber-400">
-                {t('icm.noStacksHint')}
+            {missing.length > 0 && (
+              <p role="status" className="break-words text-sm text-amber-800 dark:text-amber-300">
+                {t('icm.noStacksHint', { names: missing.join(', ') })}
               </p>
             )}
             <div className="space-y-1.5">
               {activePlayers.map((player, i) => (
-                <div key={player.id} className="flex items-center gap-3">
+                <div key={player.id} className="flex flex-wrap items-center gap-3">
                   <span className="w-24 truncate text-sm text-gray-700 dark:text-gray-300">
                     {player.name}
                   </span>
@@ -132,7 +119,7 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
                     <NumberStepper
                       label={player.name}
                       value={stacks[i]!}
-                      onChange={(v) => handleStackChange(i, v)}
+                      onChange={(v) => setManualStacks(prev => new Map(prev).set(player.id, v))}
                       min={0}
                       step={1000}
                     />
@@ -143,7 +130,7 @@ export function IcmCalculator({ onClose, players, payout, prizePool, currency }:
           </div>
 
           {/* Payout structure info */}
-          {payoutAmounts.length === 0 && (
+          {totalPayout === 0 && (
             <div className="px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 text-sm text-amber-700 dark:text-amber-300">
               {t('icm.noPayoutHint')}
             </div>

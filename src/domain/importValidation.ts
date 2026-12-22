@@ -2,37 +2,12 @@ import { cents } from './settlement';
 import type { EntryPaymentCents, Player, Table } from './types';
 import { validDesk, validResultDesk } from './desk';
 import { CHECKPOINT_SCHEMA_VERSION, parseConfigObject } from './configPersistence';
+import { type Row, record, text, amount, amounts, rows, collection, validTable, validRuleFields, validLevel } from './configValidation';
+export { record } from './configValidation';
 
 export const MAX_IMPORT_BYTES = 32 * 1024 * 1024;
 
-type Row = Record<string, unknown>;
-export function record(value: unknown): value is Row {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
-const amount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER / 100;
 const date = (v: unknown) => text(v) && Number.isFinite(Date.parse(v));
-const amounts = (r: Row, keys: string[]) => keys.every(k => r[k] === undefined || amount(r[k]));
-const rows = (items: unknown, check: (item: Row) => boolean) =>
-  Array.isArray(items) && items.every(item => record(item) && check(item));
-
-function collection(items: unknown, check: (item: Row) => boolean): items is Row[] {
-  const ids = new Set<string>();
-  return rows(items, item => {
-    if (!text(item.id) || ids.has(item.id)) return false;
-    ids.add(item.id);
-    return check(item);
-  });
-}
-
-function validTable(table: Row) {
-  const { seats, maxSeats } = table;
-  return typeof table.name === 'string' && Array.isArray(seats) && seats.length > 0 &&
-    (maxSeats === undefined || maxSeats === seats.length) &&
-    seats.every((seat, i) => record(seat) && seat.seatNumber === i + 1 &&
-      (seat.playerId === null || text(seat.playerId)) &&
-      (seat.locked === undefined || typeof seat.locked === 'boolean'));
-}
 
 function validSettings(settings: unknown) {
   return record(settings) && amounts(settings, ['volume']) &&
@@ -80,6 +55,9 @@ function validEvent(e: Row) {
 function validCheckpoint(c: unknown) {
   if (!record(c) || c.version !== 1 || !date(c.savedAt) || !record(c.timer) || !validSettings(c.settings) ||
     (c.timer.wasRunning !== undefined && typeof c.timer.wasRunning !== 'boolean') ||
+    (c.timer.elapsedSeconds !== undefined && !amount(c.timer.elapsedSeconds)) ||
+    (c.timer.levelStartSeconds !== undefined && (!amount(c.timer.levelStartSeconds) ||
+      !amount(c.timer.elapsedSeconds) || c.timer.levelStartSeconds > c.timer.elapsedSeconds)) ||
     (c.tournamentId !== undefined && !text(c.tournamentId)) ||
     (c.schemaVersion !== undefined && c.schemaVersion !== CHECKPOINT_SCHEMA_VERSION)) return false;
   const index = c.timer.currentLevelIndex;
@@ -120,7 +98,9 @@ function validPoints(p: unknown) {
 }
 
 export function validCompetition(leagues: unknown, history: unknown, days: unknown) {
-  if (!collection(leagues, l => text(l.name) && validPoints(l.pointSystem)) ||
+  if (!collection(leagues, l => text(l.name) && validPoints(l.pointSystem) &&
+        (l.defaultConfig === undefined || (record(l.defaultConfig) && validRuleFields(l.defaultConfig) &&
+          (l.defaultConfig.levels === undefined || collection(l.defaultConfig.levels, validLevel))))) ||
       !collection(history, r => typeof r.name === 'string' && date(r.date) && amount(r.buyIn) && amount(r.prizePool)
         && rows(r.players, validPlayer)
         && (r.desk === undefined || validResultDesk(r.desk, r.id, r.players as import('./types').PlayerResult[])) && amounts(r, ['rebuyCost', 'addOnCost', 'bountyAmount', 'rake', 'addedMoney', 'guaranteeTopUp'])

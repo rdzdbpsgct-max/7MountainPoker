@@ -1,3 +1,4 @@
+import { useRefSync } from './useRefSync';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Settings } from '../domain/types';
 import type { TranslationKey } from '../i18n/translations';
@@ -30,6 +31,7 @@ export function useGameEvents({
   pause,
   t,
 }: Params): GameEventsReturn {
+  const voice = useRefSync(settings.voiceEnabled);
   const [showItmFlash, setShowItmFlash] = useState(false);
 
   // Auto-pause timer and play victory sound/voice when tournament finishes
@@ -41,7 +43,7 @@ export function useGameEvents({
         victoryPlayedRef.current = true;
         const play = async () => {
           if (settings.soundEnabled) await playVictorySound();
-          if (settings.voiceEnabled) {
+          if (voice.current) {
             if (winnerName) {
               announceTournamentWinner(winnerName, t);
             } else {
@@ -55,18 +57,23 @@ export function useGameEvents({
     if (!tournamentFinished) {
       victoryPlayedRef.current = false;
     }
-  }, [mode, tournamentFinished, winnerName, pause, settings.soundEnabled, settings.voiceEnabled, t]);
+  }, [mode, tournamentFinished, winnerName, pause, settings.soundEnabled, voice, t]);
 
   // Bubble & ITM sound/voice/visual effects
   const prevBubbleRef = useRef(false);
-  const itmFlashTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!showItmFlash) return;
+    const timeout = setTimeout(() => setShowItmFlash(false), 5000);
+    return () => clearTimeout(timeout);
+  }, [showItmFlash]);
+
   useEffect(() => {
     if (mode === 'game') {
       // Bubble just started
       if (bubbleActive && !prevBubbleRef.current) {
         const play = async () => {
           if (settings.soundEnabled) await playBubbleSound();
-          if (settings.voiceEnabled) announceBubble(t);
+          if (voice.current) announceBubble(t);
         };
         void play();
       }
@@ -76,33 +83,20 @@ export function useGameEvents({
         setShowItmFlash(true);
         const play = async () => {
           if (settings.soundEnabled) await playInTheMoneySound();
-          if (settings.voiceEnabled) announceInTheMoney(t);
+          if (voice.current) announceInTheMoney(t);
         };
         void play();
-        if (itmFlashTimeoutRef.current) clearTimeout(itmFlashTimeoutRef.current);
-        itmFlashTimeoutRef.current = setTimeout(() => setShowItmFlash(false), 5000);
       }
 
       prevBubbleRef.current = bubbleActive;
     }
-
-    return () => {
-      if (itmFlashTimeoutRef.current) {
-        clearTimeout(itmFlashTimeoutRef.current);
-        itmFlashTimeoutRef.current = null;
-      }
-    };
-  }, [mode, bubbleActive, inTheMoney, settings.soundEnabled, settings.voiceEnabled, t]);
+  }, [mode, bubbleActive, inTheMoney, settings.soundEnabled, voice, t]);
 
   // Reset function for switchToSetup
   const reset = useCallback(() => {
     setShowItmFlash(false);
     prevBubbleRef.current = false;
     victoryPlayedRef.current = false;
-    if (itmFlashTimeoutRef.current) {
-      clearTimeout(itmFlashTimeoutRef.current);
-      itmFlashTimeoutRef.current = null;
-    }
   }, []);
 
   return { showItmFlash, reset };

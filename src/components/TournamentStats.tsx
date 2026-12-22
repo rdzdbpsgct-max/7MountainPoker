@@ -17,7 +17,6 @@ interface Props {
   remainingSeconds: number;
   averageStack: number;
   elapsedSeconds: number;
-  estimatedRemainingSeconds: number;
   prizePool: number;
   rebuyPot?: number;
   currency?: Currency;
@@ -30,7 +29,6 @@ export function TournamentStats({
   remainingSeconds,
   averageStack,
   elapsedSeconds,
-  estimatedRemainingSeconds,
   prizePool,
   rebuyPot,
   currency,
@@ -45,7 +43,7 @@ export function TournamentStats({
   const avgStackBB = computeAverageStackInBB(averageStack, currentBB);
 
   const liveEstimate = computeLiveRemainingDuration(
-    levels, currentLevelIndex, remainingSeconds, activePlayers,
+    levels, currentLevelIndex, remainingSeconds, activePlayers, averageStack,
   );
 
   const history = useMemo(() => (getCached('history') as TournamentResult[]) ?? [], []);
@@ -86,10 +84,6 @@ export function TournamentStats({
         />
       )}
       <StatItem label={t('stats.elapsed')} value={formatElapsedTime(elapsedSeconds)} />
-      <StatItem
-        label={t('stats.remaining')}
-        value={t('stats.structureEstimate', { time: formatElapsedTime(estimatedRemainingSeconds) })}
-      />
       <StatItem label={t('stats.liveEstimate')} value={`~${formatElapsedTime(liveEstimate)}`} />
       {historicalEstimate && (
         <StatItem
