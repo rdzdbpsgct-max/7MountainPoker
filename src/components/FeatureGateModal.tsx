@@ -81,8 +81,7 @@ export function FeatureGateModal({
           </button>
           <button
             onClick={onUpgrade}
-            className="px-4 py-2 rounded-lg text-sm font-semibold text-white transition-all duration-200 shadow-md active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
+            className="px-4 py-2 rounded-lg text-sm font-semibold btn-primary transition-all duration-200 active:scale-[0.97]"
           >
             {t('paywall.upgrade')}
           </button>

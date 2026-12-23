@@ -714,8 +714,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
             {allPotsResolved && (
               <button
                 onClick={() => setShowPayout((v) => !v)}
-                className="w-full mt-1 px-4 py-2 text-white rounded-lg text-sm font-medium transition-all active:scale-[0.97]"
-                style={{ background: 'linear-gradient(to bottom, var(--accent-500), var(--accent-700))', boxShadow: '0 2px 6px var(--accent-glow)' }}
+                className="w-full mt-1 px-4 py-2 btn-primary rounded-lg text-sm transition-all active:scale-[0.97]"
               >
                 {showPayout ? t('sidePot.hidePayout') : t('sidePot.showPayout')}
               </button>

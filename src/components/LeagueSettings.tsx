@@ -427,8 +427,7 @@ export function LeagueSettings({ league, onClose, onSaved }: Props) {
           </button>
           <button
             onClick={handleSave}
-            className="px-4 py-2 text-white rounded-lg text-sm font-medium shadow-md transition-all duration-200 active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
+            className="px-4 py-2 btn-primary rounded-lg text-sm transition-all duration-200 active:scale-[0.97]"
           >
             {t('league.settings.save')}
           </button>

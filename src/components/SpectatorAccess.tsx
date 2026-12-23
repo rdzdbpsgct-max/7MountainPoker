@@ -40,7 +40,7 @@ export function SpectatorAccess({ peerId, access }: Props) {
       {spectators && url && (
         <>
           <p role="status">{t('spectator.active', { count: spectators.count, max: MAX_SPECTATORS })}</p>
-          <button type="button" className="min-h-11 w-full rounded-lg px-3 btn-accent-gradient text-white" onClick={copy}>
+          <button type="button" className="min-h-11 w-full rounded-lg px-3 btn-primary" onClick={copy}>
             {t('spectator.copy')}
           </button>
           <details>

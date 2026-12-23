@@ -98,7 +98,7 @@ export function SeatingOverlay({ tables, players, onDismiss }: Props) {
         <div className="px-6 pb-5 pt-2">
           <button
             onClick={onDismiss}
-            className="w-full px-6 py-3 btn-accent-gradient text-white rounded-xl text-base font-bold transition-all duration-200 active:scale-[0.97]"
+            className="w-full px-6 py-3 btn-primary rounded-xl text-base font-bold transition-all duration-200 active:scale-[0.97]"
           >
             {t('seating.start')}
           </button>

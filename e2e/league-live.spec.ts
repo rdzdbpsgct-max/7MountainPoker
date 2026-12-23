@@ -20,7 +20,7 @@ async function startLeague(page: Page) {
   const quickStartButton = page.locator('button:has-text("Schnellstart"), button:has-text("Quick Start")').first();
   await expect(quickStartButton).toBeVisible({ timeout: 10000 });
   await quickStartButton.click();
-  await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 15000 });
 }
 
 test.describe('League live table', () => {

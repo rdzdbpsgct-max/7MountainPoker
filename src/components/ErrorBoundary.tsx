@@ -1,3 +1,4 @@
+import { BrandLogo } from './BrandLogo';
 import { storedLanguage, translations, type TranslationKey } from '../i18n/translations';
 import { sentryDsn } from '../monitoring/policy';
 import { Component } from 'react';
@@ -41,7 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-6">
           <div className="text-center space-y-4 max-w-md">
-            <p className="text-4xl">♠</p>
+            <BrandLogo className="text-2xl" />
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">
               {t('errorBoundary.title')}
             </h1>

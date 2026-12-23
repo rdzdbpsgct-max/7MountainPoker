@@ -87,7 +87,7 @@ test('one favorite preview then start, preserving custom blinds and legacy payou
   await expect(page.getByRole('dialog')).toContainText(String(first + 3) + '%');
   await fits(page);
   await page.getByTestId('draft-start').click();
-  await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toHaveText('17:00');
+  await expect(page.getByTestId('game-time')).toHaveText('17:00');
   await ready(page);
 });
 
@@ -193,7 +193,7 @@ test('review opens the duplicate name and the wrong payout, including on a phone
 
 test('aborting replacement keeps the exact paused timer and the saved players', async ({ page }) => {
   await startTournamentFast(page);
-  const timer = page.locator('.font-mono.font-bold.tabular-nums').first();
+  const timer = page.getByTestId('game-time');
   await page.getByTitle('Nächstes Level (N)').click();
   await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'true');
   await expect(timer).not.toHaveText('06:00');
@@ -329,5 +329,5 @@ test('template manager and favorite preview agree on legacy rules and payout ord
   await page.getByTestId('setup-tab-3').click();
   await expect(page.getByText(/65% \/ 35%/)).toBeVisible();
   await page.getByRole('button', { name: /Turnier starten/ }).click();
-  await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toHaveText('13:00');
+  await expect(page.getByTestId('game-time')).toHaveText('13:00');
 });

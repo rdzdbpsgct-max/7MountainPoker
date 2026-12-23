@@ -14,7 +14,7 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180], 
     const play = page.getByTestId('play-pause');
     await expect(play).toBeInViewport({ ratio: 1 });
     await expect(page.getByTestId('level-label')).toBeInViewport({ ratio: 1 });
-    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId('game-time')).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     const box = await play.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);

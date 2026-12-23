@@ -1,3 +1,4 @@
+import { BrandLogo } from '../BrandLogo';
 import { SeasonHighlights } from './SeasonHighlights';
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, memo } from 'react';
 import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Table, DisplayScreenConfig, DisplayLayout, Currency, DisplayBranding } from '../../domain/types';
@@ -360,7 +361,7 @@ export function DisplayMode({
           )}
           {branding?.clubName && <span className="text-gray-600" aria-hidden="true">·</span>}
           <h1 className="text-[max(1rem,2.1vh)] font-bold text-gray-300 tracking-tight truncate">
-            {tournamentName || t('app.title')}
+            {tournamentName || (branding?.logoDataUrl || branding?.clubName ? t('app.title') : <BrandLogo onDark />)}
           </h1>
         </div>
         <div className="flex w-full sm:w-auto shrink-0 justify-between items-center gap-1 lg:gap-3">
@@ -463,7 +464,7 @@ export function DisplayMode({
         )}
 
         {/* Timer */}
-        <p data-testid="tv-time" data-status={timerState.status} className={`font-mono font-bold tabular-nums whitespace-nowrap leading-none ${
+        <p data-testid="tv-time" data-status={timerState.status} className={`font-timer font-bold tabular-nums whitespace-nowrap leading-none ${
           isCountdown
             ? 'text-red-500 animate-countdown-pulse'
             : timerState.status === 'paused'

@@ -112,7 +112,7 @@ function ShareHubInner({
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={onOpenLocalTV}
-                className="min-h-11 flex-1 text-sm px-3 py-2 rounded-lg btn-accent-gradient text-white font-medium transition-all active:scale-[0.97]"
+                className="min-h-11 flex-1 text-sm px-3 py-2 rounded-lg btn-primary transition-all active:scale-[0.97]"
               >
                 {t(localTVActive ? 'shareHub.closeSecondWindow' : 'shareHub.openSecondWindow')}
               </button>

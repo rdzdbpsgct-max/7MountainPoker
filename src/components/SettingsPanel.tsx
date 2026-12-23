@@ -24,7 +24,7 @@ interface Props {
 }
 
 const ACCENT_OPTIONS: { value: AccentColor; color: string }[] = [
-  { value: 'emerald', color: '#10b981' },
+  { value: 'emerald', color: '#32daa0' },
   { value: 'blue',    color: '#3b82f6' },
   { value: 'purple',  color: '#8b5cf6' },
   { value: 'red',     color: '#ef4444' },

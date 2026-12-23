@@ -2,6 +2,7 @@ import { memo } from 'react';
 import type { TimerState } from '../domain/types';
 import { GAME_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useTranslation } from '../i18n';
+import { AppIcon } from './AppIcon';
 
 interface Props {
   shortcutsEnabled?: boolean | undefined;
@@ -32,6 +33,8 @@ interface Props {
   /** Fine time correction in seconds (−60 / +60). */
   onAdjustTime?: ((deltaSeconds: number) => void) | undefined;
 }
+
+const levelButton = 'inline-flex items-center justify-center gap-1 min-h-12 min-w-12 px-3 sm:px-5 rounded-xl font-semibold text-sm bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 text-gray-950 dark:text-gray-50 transition-colors active:scale-[0.97]';
 
 export const Controls = memo(function Controls({
   timerState,
@@ -64,45 +67,51 @@ export const Controls = memo(function Controls({
   const { t } = useTranslation();
   const isRunning = timerState.status === 'running';
   const isStopped = timerState.status === 'stopped';
-  const playLabel = isRunning ? t('controls.pause') : isStopped && timerState.remainingSeconds <= 0 ? t('controls.end') : t('controls.start');
+  const atEnd = isStopped && timerState.remainingSeconds <= 0;
+  const playLabel = isRunning ? t('controls.pause') : atEnd ? t('controls.end') : t('controls.start');
 
   return (
     <div className="game-transport flex flex-col items-center gap-3 sm:gap-4 max-w-full">
       {/* Row 1: Main transport controls */}
-      <div className="flex items-center justify-center gap-1 sm:gap-3 max-w-full">
+      <div className="flex items-center justify-center gap-2 sm:gap-3 max-w-full">
         <button
           onClick={onPrevious}
-          className="min-h-11 px-2 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
+          className={levelButton}
           title={shortcutsEnabled ? t('controls.previousTooltip', { key: GAME_SHORTCUTS.previous }) : undefined}
           aria-keyshortcuts={shortcutsEnabled ? GAME_SHORTCUTS.previous : undefined}
         >
-          {t('controls.previous')}
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-5 rotate-180">
+            <path d="M4 5v14l11-7zM16 5h3v14h-3z" />
+          </svg>
+          <span className="max-[380px]:sr-only">{t('controls.previous')}</span>
         </button>
 
         <button
           disabled={handBlocked && !isRunning}
           onClick={onToggleStartPause}
-          className="px-4 sm:px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
-          style={isRunning
-            ? { background: 'linear-gradient(to bottom, #a16207, #854d0e)', boxShadow: '0 10px 15px -3px rgba(113,63,18,0.3)' }
-            : { background: `linear-gradient(to bottom, var(--accent-700), var(--accent-800))`, boxShadow: `0 10px 15px -3px var(--accent-900)` }
-          }
+          className="btn-primary inline-flex items-center justify-center gap-2 min-h-12 min-w-32 sm:min-w-40 px-4 py-2 rounded-xl text-lg font-bold transition-colors active:scale-[0.97] disabled:opacity-50"
           title={shortcutsEnabled ? t('controls.startPauseTooltip') : undefined}
           aria-keyshortcuts={shortcutsEnabled ? GAME_SHORTCUTS.startPause : undefined}
           aria-label={playLabel}
           aria-pressed={isRunning}
           data-testid="play-pause"
         >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-5">
+            <path d={isRunning ? 'M5 4h5v16H5zm9 0h5v16h-5z' : atEnd ? 'M5 5h14v14H5z' : 'M6 3v18l15-9z'} />
+          </svg>
           {playLabel}
         </button>
 
         <button
           onClick={onNext}
-          className="min-h-11 px-2 sm:px-4 py-2 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md shadow-gray-300/30 dark:shadow-black/20 active:scale-[0.97] active:shadow-sm border border-gray-200 dark:border-gray-600/30"
+          className={levelButton}
           title={shortcutsEnabled ? t('controls.nextTooltip', { key: GAME_SHORTCUTS.next }) : undefined}
           aria-keyshortcuts={shortcutsEnabled ? GAME_SHORTCUTS.next : undefined}
         >
-          {t('controls.next')}
+          <span className="max-[380px]:sr-only">{t('controls.next')}</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-5">
+            <path d="M4 5v14l11-7zM16 5h3v14h-3z" />
+          </svg>
         </button>
       </div>
 
@@ -142,8 +151,7 @@ export const Controls = memo(function Controls({
         <button
           disabled={handBlocked}
           onClick={onNextHand}
-          className="px-4 sm:px-8 py-3 rounded-xl text-lg font-bold transition-all duration-200 active:scale-[0.97] active:shadow-md text-white shadow-lg"
-          style={{ background: `linear-gradient(to bottom, var(--accent-700), var(--accent-800))`, boxShadow: `0 10px 15px -3px var(--accent-900)` }}
+          className="btn-primary min-h-12 px-4 sm:px-8 py-3 rounded-xl text-lg font-bold transition-colors active:scale-[0.97] disabled:opacity-50"
           title={t('controls.nextHandTooltip')}
         >
           {t('controls.nextHand')}
@@ -151,7 +159,7 @@ export const Controls = memo(function Controls({
       )}
 
       {/* Row 3: Action icon buttons */}
-      <div className="flex items-center justify-center gap-1.5 flex-wrap">
+      <div className="flex items-center justify-center gap-1.5 flex-wrap max-[375px]:gap-0.5 max-[375px]:[&>button]:px-1.5">
         {onAdjustTime && !isStopped && (
           <>
             <button
@@ -188,7 +196,9 @@ export const Controls = memo(function Controls({
             title={`${t('undo.undo')}${undoLabel ? ` (${undoLabel})` : ''}`}
             aria-label={t('undo.undo')}
           >
-            {'\u21A9'}
+            <svg className="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2" />
+            </svg>
           </button>
         )}
         {onRedo && (
@@ -203,7 +213,9 @@ export const Controls = memo(function Controls({
             title={`${t('undo.redo')}${redoLabel ? ` (${redoLabel})` : ''}`}
             aria-label={t('undo.redo')}
           >
-            {'\u21AA'}
+            <svg className="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 5l6 6-6 6m5-6H10a6 6 0 0 0-6 6v2" />
+            </svg>
           </button>
         )}
         {onLastHand && (
@@ -217,7 +229,9 @@ export const Controls = memo(function Controls({
             title={t('controls.lastHand')}
             aria-label={t('controls.lastHand')}
           >
-            {'\u270B'}
+            <svg className="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-13 3l-3-5c-1-2 1-3 2-2l2 2Z" />
+            </svg>
           </button>
         )}
         {showHandForHand && onHandForHand && !handForHandActive && (
@@ -243,11 +257,11 @@ export const Controls = memo(function Controls({
         {onCallTheClock && callTheClockSeconds != null && (
           <button
             onClick={onCallTheClock}
-            className="min-w-11 h-11 px-3 rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40"
+            className="inline-flex items-center gap-1 min-w-11 h-11 px-3 rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm touch-manipulation bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600/40"
             title={t('controls.callTheClock')}
             aria-label={`${t('controls.callTheClock')} ${callTheClockSeconds}s`}
           >
-            {'\u23F1'} {callTheClockSeconds}s
+            <AppIcon name="clock" size={16} /> {callTheClockSeconds}s
           </button>
         )}
       </div>
@@ -256,7 +270,7 @@ export const Controls = memo(function Controls({
       {onToggleDetails && (
         <button
           onClick={onToggleDetails}
-          className={`min-h-11 px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm ${
+          className={`inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-lg text-xs font-medium transition-all duration-200 active:scale-[0.97] border shadow-sm ${
             detailsHidden
               ? 'bg-white dark:bg-gray-800/80 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-600/40'
               : 'bg-gray-100 dark:bg-gray-800/40 hover:bg-gray-200 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700/30'
@@ -264,7 +278,11 @@ export const Controls = memo(function Controls({
           title={detailsHidden ? t('controls.detailsShow') : t('controls.detailsHide')}
           aria-label={detailsHidden ? t('controls.detailsShow') : t('controls.detailsHide')}
         >
-          {detailsHidden ? '\u2630' : '\u2715'} {detailsHidden ? t('controls.detailsShow') : t('controls.detailsHide')}
+          <svg className="size-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 4h18v16H3z" />
+            <path d={detailsHidden ? 'M8 4v16m8-16v16' : 'm9 9 6 6m-6 0 6-6'} />
+          </svg>
+          {detailsHidden ? t('controls.detailsShow') : t('controls.detailsHide')}
         </button>
       )}
     </div>

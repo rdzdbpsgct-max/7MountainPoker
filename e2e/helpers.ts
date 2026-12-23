@@ -37,9 +37,8 @@ export async function completeWizard(page: Page) {
   // Step 5: Review — open the setup for fine-tuning (instead of starting right away)
   await page.getByTestId('wizard-customize').click();
 
-  // Now we should be on the setup page — wait for the start button with the ▶ prefix
   // Use a more specific selector to avoid matching the wizard's "Turnier starten!" button
-  await expect(page.locator('button:has-text("▶")').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('header-start')).toBeVisible({ timeout: 15000 });
 }
 
 /**
@@ -49,8 +48,7 @@ export async function completeWizard(page: Page) {
 export async function goToSetup(page: Page) {
   await skipWizard(page);
   await page.goto('/');
-  // Wait for setup page to be ready — the start button with ▶ prefix
-  await expect(page.locator('button:has-text("▶")').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('header-start')).toBeVisible({ timeout: 15000 });
 }
 
 /**
@@ -59,14 +57,13 @@ export async function goToSetup(page: Page) {
 export async function startTournament(page: Page) {
   await completeWizard(page);
 
-  // Click start tournament — button has "▶ Turnier starten" text
-  const startBtn = page.locator('button:has-text("▶")').first();
+  const startBtn = page.getByTestId('header-start');
   await expect(startBtn).toBeEnabled({ timeout: 5000 });
   await startBtn.click();
 
-  // Wait for game mode — timer display (large font-mono font-bold tabular-nums element)
+  // Wait for game mode — timer display
   // Increase timeout for CI where lazy-loaded chunks may be slower
-  await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 15000 });
 }
 
 /**
@@ -80,5 +77,5 @@ export async function startTournamentFast(page: Page) {
   await page.getByTestId('quick-start-toggle-turbo').click();
   await page.getByTestId('quick-start-go-turbo').click();
 
-  await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 15000 });
 }

@@ -5,6 +5,14 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.25.0 — Ein gemeinsamer Auftritt für Website und App
+
+- Das Berg-Pik, die Wortmarke und die App-Symbole entsprechen der Website. Beim Start begrüßt das Bergpanorama aus der Website die Spieler.
+- Der Schnellstart stellt die drei Vorlagen auf breiten Geräten nebeneinander. Auf dem Handy bleiben die Karten untereinander. Die Hilfe und beide Handbücher beschreiben die Auswahl unabhängig von der Position.
+- Der Timer zeigt die Restzeit über den aktuellen und nächsten Blinds. Mintfarbene Hauptaktionen, die neue Schrift und einheitliche Symbole erleichtern die Orientierung. Eigene Akzentfarben, Hintergründe und Clublogos bleiben erhalten.
+- Schriften und Bilddateien sind lokal eingebunden und im Offline-Cache enthalten. Das PWA-Manifest enthält ein eigenes Symbol für zugeschnittene App-Icons.
+- Die Fernbedienung zeigt den tatsächlichen Uhrstatus. In den Ligadiagrammen passen die Datumsangaben zur gewählten Sprache. Bei unvollständigen lokalen Entwürfen ergänzt die App fehlende Regelblöcke beim Laden.
+
 ## 7.24.1 — Sicherheit, Einstellungen und zweisprachige Anleitungen
 
 - Die Paketprüfung der Offline-Werkzeuge findet nach dem Wechsel auf `glob@14.0.9` keine der vier bisherigen Meldungen mehr. Die CI stoppt künftig bereits bei mittleren Meldungen. Doppelte Einträge für App-Symbole entfallen.

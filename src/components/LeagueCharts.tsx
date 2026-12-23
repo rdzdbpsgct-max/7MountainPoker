@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { parseCurrency, type Currency, type GameDay, type ExtendedLeagueStanding } from '../domain/types';
-import { computeLeaguePlayerStats, normalizePlayerName } from '../domain/logic';
+import { calendarDate, computeLeaguePlayerStats, normalizePlayerName } from '../domain/logic';
 import { useTranslation } from '../i18n';
 
 type ChartType = 'points' | 'placement' | 'balance';
@@ -42,18 +42,12 @@ function buildPolyline(points: { x: number; y: number }[]): string {
   return points.map((p) => `${p.x},${p.y}`).join(' ');
 }
 
-/** Format short date label from ISO string */
-function shortDate(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getDate()}.${d.getMonth() + 1}`;
-}
-
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 export function LeagueCharts({ standings, gameDays, currency, currencySymbol }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [chartType, setChartType] = useState<ChartType>('points');
   const [selectedPlayers, setSelectedPlayers] = useState<Set<string>>(() => {
     // Default: top 5 players
@@ -62,7 +56,11 @@ export function LeagueCharts({ standings, gameDays, currency, currencySymbol }: 
 
   const sortedGameDays = [...gameDays].sort((a, b) => a.date.localeCompare(b.date));
 
-  const dateLabels = sortedGameDays.map((gd) => shortDate(gd.date));
+  const dateFormat = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'numeric' });
+  const dateLabels = sortedGameDays.map((gd) => {
+    const day = calendarDate(gd.date);
+    return Number.isFinite(day.getTime()) ? dateFormat.format(day) : '–';
+  });
 
   // Player color mapping (stable by standings order)
   const playerColors = (() => {
@@ -248,7 +246,7 @@ export function LeagueCharts({ standings, gameDays, currency, currencySymbol }: 
               <text
                 x={PAD.left - 6} y={tick.y + 3}
                 textAnchor="end" fontSize={9}
-                className="fill-gray-400 dark:fill-gray-500"
+                className="fill-gray-600 dark:fill-gray-400"
               >
                 {formatY(tick.value)}
               </text>
@@ -266,7 +264,7 @@ export function LeagueCharts({ standings, gameDays, currency, currencySymbol }: 
                 x={scaleX(i, dateLabels.length)}
                 y={CHART_H - 6}
                 textAnchor="middle" fontSize={8}
-                className="fill-gray-400 dark:fill-gray-500"
+                className="fill-gray-600 dark:fill-gray-400"
               >
                 {label}
               </text>
@@ -278,7 +276,7 @@ export function LeagueCharts({ standings, gameDays, currency, currencySymbol }: 
             x={12} y={PAD.top + INNER_H / 2}
             textAnchor="middle" fontSize={9}
             transform={`rotate(-90, 12, ${PAD.top + INNER_H / 2})`}
-            className="fill-gray-400 dark:fill-gray-500"
+            className="fill-gray-600 dark:fill-gray-400"
           >
             {yLabel}
           </text>

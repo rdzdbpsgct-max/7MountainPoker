@@ -53,8 +53,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
           )}
           <button
             onClick={onStartGameDay}
-            className="px-3 py-1.5 text-white rounded-lg text-sm font-medium transition-all duration-200 shadow-md active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
+            className="px-3 py-1.5 btn-primary rounded-lg text-sm transition-all duration-200 active:scale-[0.97]"
           >
             {t('league.gameDays.startNew')}
           </button>
@@ -67,8 +66,7 @@ export function LeagueGameDays({ gameDays, onStartGameDay, onRefresh, onManualEn
           <p className="text-gray-500 dark:text-gray-400 mb-4">{t('league.gameDays.noGameDays')}</p>
           <button
             onClick={onStartGameDay}
-            className="px-4 py-2 text-white rounded-lg font-medium"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
+            className="px-4 py-2 btn-primary rounded-lg"
           >
             {t('league.gameDays.startFirst')}
           </button>

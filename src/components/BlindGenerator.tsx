@@ -211,7 +211,7 @@ export function BlindGenerator({ startingChips, anteEnabled, anteMode, playerCou
         {/* Apply button */}
         <button
           onClick={() => onApply(preview)}
-          className="w-full px-4 py-2 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.98]"
+          className="w-full px-4 py-2 btn-primary rounded-lg text-sm transition-all duration-200 active:scale-[0.98]"
         >
           {t('blindGenerator.apply')}
         </button>

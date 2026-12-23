@@ -203,8 +203,7 @@ export function LeagueCreationModal({ onClose, onCreate }: Props) {
           </button>
           <button
             onClick={handleCreate}
-            className="px-4 py-2 text-white rounded-lg text-sm font-medium shadow-md transition-all duration-200 active:scale-[0.97]"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
+            className="px-4 py-2 btn-primary rounded-lg text-sm transition-all duration-200 active:scale-[0.97]"
           >
             {t('league.view.create')}
           </button>

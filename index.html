@@ -2,12 +2,13 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon.png" sizes="256x256" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- CSP: inline scripts use SHA-256 hashes; 'unsafe-inline' kept in style-src for Tailwind 4 -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FgeQNv9b74bs2261ug8+pPFc90dpyOWuYLyulDKcOG8=' 'sha256-WVVjBY1d5CtFutW2XJuH6wG84pu0bmRzYQC0zrDh5mk=' 'sha256-bVLCbseEyYSfAPHMFrVTn2mGcRoSvczQWJEVlUKhtLg='; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: wss://*.peerjs.com https://*.peerjs.com https://stun.l.google.com:19302 https://va.vercel-scripts.com https://*.ingest.sentry.io; media-src 'self' blob:; img-src 'self' data: blob:; font-src 'self'; worker-src 'self';" />
-    <meta name="theme-color" content="#111827" />
+    <!-- CSP: the early theme and language script uses a SHA-256 hash; 'unsafe-inline' kept in style-src for Tailwind 4 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GBAt58rmmbzXPCGLoUROfnuw2Sgg6ZDRksblsr9cF8c='; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: wss://*.peerjs.com https://*.peerjs.com https://stun.l.google.com:19302 https://va.vercel-scripts.com https://*.ingest.sentry.io; media-src 'self' blob:; img-src 'self' data: blob:; font-src 'self'; worker-src 'self';" />
+    <meta name="theme-color" content="#080e18" />
     <meta name="description" content="Kostenloser Poker-Turnier-Timer für Home Games. Blindstruktur, Spielerverwaltung, Rebuys, Liga-Modus, TV-Anzeige, Fernsteuerung — alles offline im Browser. Free poker tournament timer for home games." />
     <title>7Mountain Poker - Tournament Timer</title>
 
@@ -20,6 +21,8 @@
     <meta property="og:title" content="7Mountain Poker — Tournament Timer" />
     <meta property="og:description" content="Free poker tournament timer for home games. Manage blinds, players, rebuys, leagues, and payouts — fully offline, installable as PWA." />
     <meta property="og:image" content="https://7mountainpoker.vercel.app/pwa-512x512.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="7Mountain Poker" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
     <meta property="og:locale" content="de_DE" />
@@ -27,10 +30,11 @@
     <meta property="og:site_name" content="7Mountain Poker" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="7Mountain Poker — Tournament Timer" />
     <meta name="twitter:description" content="Free poker tournament timer for home games. Blinds, players, rebuys, leagues — fully offline." />
     <meta name="twitter:image" content="https://7mountainpoker.vercel.app/pwa-512x512.png" />
+    <meta name="twitter:image:alt" content="7Mountain Poker" />
 
     <!-- Additional SEO -->
     <meta name="keywords" content="poker timer, tournament timer, home game, blinds, poker tournament, turnier timer, poker uhr, blind structure, PWA, offline" />
@@ -62,55 +66,41 @@
     }
     </script>
     <script>
-      // Apply theme before first paint to prevent flash of wrong theme
+      // Match ThemeProvider and the stored language before first paint.
       (function() {
-        var stored = null;
-        try { stored = localStorage.getItem('poker-timer-theme'); } catch(e) {}
-        var mode = (stored === 'light' || stored === 'dark') ? stored : null;
-        if (!mode) {
-          // No explicit preference → default to dark
-          mode = 'dark';
-        }
-        if (mode === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', mode === 'dark' ? '#111827' : '#ffffff');
-      })();
-    </script>
-    <script>
-      // Set lang attribute before first paint to avoid wrong screen-reader language
-      (function() {
+        var mode = null;
         try {
-          var lang = localStorage.getItem('poker-timer-language');
-          if (lang === 'en') document.documentElement.lang = 'en';
+          mode = localStorage.getItem('poker-timer-theme');
+          if (localStorage.getItem('poker-timer-language') === 'en') document.documentElement.lang = 'en';
         } catch(e) {}
+        var dark = mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : mode !== 'light';
+        document.documentElement.classList.toggle('dark', dark);
+        if (!dark) document.querySelector('meta[name="theme-color"]').content = '#f4f7fb';
       })();
     </script>
+    <style>
+      #loading-fallback {
+        position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: .75rem;
+        background: #f4f7fb; color: #080e18; font-family: "Instrument Sans", system-ui, sans-serif;
+      }
+      .dark #loading-fallback { background: #080e18; color: #f6f9ff; }
+      #loading-fallback strong { font: 800 1.65rem/1 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.045em; }
+      #loading-fallback strong span { color: #047857; }
+      .dark #loading-fallback strong span { color: #32daa0; }
+      html[lang="de"] #loading-text [lang="en"], html[lang="en"] #loading-text [lang="de"] { display: none; }
+    </style>
+    <noscript><style>#loading-text { display: none; }</style></noscript>
   </head>
   <body>
     <div id="root">
-      <!-- Fallback shown until React mounts (replaced by React render) -->
-      <noscript>
-        <p style="color:#e5e7eb;text-align:center;padding:2rem;font-family:system-ui">
-          JavaScript ist erforderlich. / JavaScript is required.
-        </p>
-      </noscript>
-      <div id="loading-fallback" style="display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;color:#9ca3af;font-family:system-ui;font-size:1.25rem">
-        ♠ <span id="loading-text">Lade...</span>
+      <!-- Replaced by React after storage is ready. -->
+      <div id="loading-fallback" role="status">
+        <img src="/brand-mark.svg" width="48" height="44" alt="" />
+        <strong>7Mountain <span>Poker</span></strong>
+        <span id="loading-text"><span lang="de">Lade…</span><span lang="en">Loading…</span></span>
+        <noscript>JavaScript ist erforderlich. / <span lang="en">JavaScript is required.</span></noscript>
       </div>
-      <script>
-        // Set loading text based on stored language preference
-        (function() {
-          try {
-            var lang = localStorage.getItem('poker-timer-language');
-            if (lang === 'en') {
-              var el = document.getElementById('loading-text');
-              if (el) el.textContent = 'Loading...';
-            }
-          } catch(e) {}
-        })();
-      </script>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

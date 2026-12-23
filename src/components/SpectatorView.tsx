@@ -44,7 +44,7 @@ export function SpectatorView({ peerId, secret }: Props) {
         {state ? (
           <section className="space-y-4 tabular-nums">
             <p role="status" className="font-semibold text-(--accent-text)">{t(`timer.${state.timerStatus}`)}</p>
-            <p role="timer" className="text-[clamp(2rem,18vw,8rem)] leading-none font-bold tracking-tight">
+            <p role="timer" className="font-timer text-[clamp(2rem,18vw,8rem)] leading-none font-bold tracking-tight">
               {formatTime(state.remainingSeconds)}
             </p>
             <p className="text-3xl font-semibold wrap-anywhere">
@@ -65,7 +65,7 @@ export function SpectatorView({ peerId, secret }: Props) {
           <p className="mx-auto max-w-sm">{t('spectator.network')}</p>
         )}
         {(!status || status === 'denied' || status === 'error') && (
-          <button type="button" className="min-h-11 px-5 rounded-lg btn-accent-gradient text-white" onClick={connect}>
+          <button type="button" className="min-h-11 px-5 rounded-lg btn-primary" onClick={connect}>
             {t(status ? 'remote.retry' : 'spectator.watch')}
           </button>
         )}

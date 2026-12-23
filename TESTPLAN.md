@@ -1,6 +1,6 @@
 # Testplan — 7Mountain Poker Timer
 
-## Abnahme 7.24.1
+## Abnahme 7.25.0
 
 Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
 
@@ -34,8 +34,8 @@ npm run test:memory
 - [Unterbrechungen](e2e/pwa.spec.ts) mit zwei Offline-Neustarts prüfen. Das Update erst nach dem Abschluss anzeigen. [Ältere Sicherung](e2e/quality.spec.ts) mit der Freigabe zur Trennung fehlender Verknüpfungen einspielen.
 - [Einstellungsprüfung](e2e/settings-audit.spec.ts) in DE und EN mit getrennten Audiodateien, Warnungen, Design, Computertastatur, TV-Seiten, Spielstand und sofortigem Neuladen. Bei fehlenden TV-Daten muss die Namensliste ausgeblendet bleiben.
 - [Einführung und Installation](e2e/onboarding.spec.ts) sowie [Hilfe und TV](e2e/guide-audit.spec.ts) decken die angezeigten Schritte ab. Prüfe am Gerät zusätzlich die tatsächliche Installation, Audioausgabe und Bildübertragung, bevor du diese im Spiel verwendest.
-- 1.836 Tests in 77 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
-- 171 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- 1.839 Tests in 77 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 174 Szenarien je Browser. [Markenauftritt](e2e/brand.spec.ts) prüft Wortmarke, geladene Schriften, Akzentfarbe, Navigation und Bildschirmdrehung. [Offline-Test](e2e/audit.spec.ts) prüft auch die Symbole und das Bergmotiv. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
 - [TV und Wiederanmeldung](docs/pruefbericht-7.21.0.md) bei 1280 × 720, 1920 × 1080 und 3840 × 2160 prüfen. Sofort wieder öffnen, während die Uhr läuft und nachdem sie angehalten wurde. Im Stillstand müssen die Sekunden identisch sein, im Lauf ist nach Abgleich ein angezeigter Sekundenschritt erlaubt.
 - Bei 24 Personen auf drei Tischen bis zum letzten Platz blättern. Nach dem Wechsel von Nord zu West die neue Belegung und die nächsten Blinds prüfen. Eine private Buchung und Entscheidung dürfen weder im übertragenen Stand noch in öffentlichen Dateien auftauchen. Ohne Sprachpaket muss die Uhr weiterlaufen. Den gespeicherten Clip ohne Netz abrufen. Bei 320 × 568 und 390 × 844 die letzte Person pro Seite und Platz acht im Sitzplan prüfen. Bei laufender Entscheidungsfrist nach zwölf Sekunden neu laden. Die Anzeige übernimmt die Restzeit und schließt bei Ablauf.
 - [Saisonvergleich](e2e/career.spec.ts) in der Ligatabelle über einen Namen öffnen. Bei einem Sieg aus zwei Teilnahmen und zwei Siegen aus vier müssen beide Spalten 50 % zeigen. Bei Saison B ergeben 36 erfasste Punkte nach aktueller Skala 34, nach Streichung 20 und gegenüber Saison A mit 17 Punkten eine Differenz von +3. Spalten tauschen und −3 prüfen. Eine leere Saison und ein ehemaliger Spieler dürfen keine Differenz erzeugen. Danach Filter, Fokus und aktive Saison kontrollieren. [Prüfbericht](docs/pruefbericht-7.20.0.md)

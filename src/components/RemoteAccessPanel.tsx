@@ -26,7 +26,7 @@ export function RemoteAccessPanel({ access, peerId }: Props) {
               {status !== 'pending' && <p className="text-xs">{t(status === 'connected' ? 'remote.connected' : 'remote.offline')}</p>}
             </div>
             {status === 'pending' && (
-              <button onClick={() => access.approve(id)} className="min-h-11 rounded-lg px-3 btn-accent-gradient text-white">
+              <button onClick={() => access.approve(id)} className="min-h-11 rounded-lg px-3 btn-primary">
                 {t('remote.approve')}
               </button>
             )}

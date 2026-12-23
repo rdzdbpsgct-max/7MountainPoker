@@ -7,7 +7,7 @@ test.describe('Navigation — Mode Switching', () => {
     await startTournamentFast(page);
 
     // Verify game mode — timer visible
-    const timerDisplay = page.locator('.font-mono.font-bold.tabular-nums').first();
+    const timerDisplay = page.getByTestId('game-time');
     await expect(timerDisplay).toBeVisible({ timeout: 15000 });
 
     // Header should be visible in game mode

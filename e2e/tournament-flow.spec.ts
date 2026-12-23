@@ -7,17 +7,17 @@ test.describe('Tournament Flow — Core Lifecycle', () => {
     await goToSetup(page);
 
     // A fresh setup has no players: the header start must refuse (validated start path)
-    const startBtn = page.locator('button:has-text("▶")').first();
+    const startBtn = page.getByTestId('header-start');
     await expect(startBtn).toBeVisible({ timeout: 10000 });
     await startBtn.click();
-    await expect(page.locator('.font-mono.font-bold.tabular-nums')).toHaveCount(0);
+    await expect(page.getByTestId('game-time')).toHaveCount(0);
 
     // Quick start creates players and enters game mode
     await page.getByTestId('quick-start-toggle-turbo').click();
     await page.getByTestId('quick-start-go-turbo').click();
 
-    // Verify game mode shows timer (font-mono.font-bold.tabular-nums)
-    const timerDisplay = page.locator('.font-mono.font-bold.tabular-nums').first();
+    // Verify game mode shows timer
+    const timerDisplay = page.getByTestId('game-time');
     await expect(timerDisplay).toBeVisible({ timeout: 15000 });
 
     // Verify controls work — play/pause button exists with aria-pressed
@@ -66,7 +66,7 @@ test.describe('Tournament Flow — Core Lifecycle', () => {
       await expect(toggle).toHaveAttribute('aria-pressed', 'true');
       await page.waitForTimeout(1600);
       if (!running) await toggle.click();
-      const timer = page.locator('.font-mono.font-bold.tabular-nums').first();
+      const timer = page.getByTestId('game-time');
       await page.waitForTimeout(700);
       const before = await timer.innerText();
       await page.reload();
@@ -95,7 +95,7 @@ test.describe('Tournament Flow — Core Lifecycle', () => {
   test('Timer runs and displays correctly', async ({ page }) => {
     await startTournamentFast(page);
 
-    const timerDisplay = page.locator('.font-mono.font-bold.tabular-nums').first();
+    const timerDisplay = page.getByTestId('game-time');
     await expect(timerDisplay).toBeVisible({ timeout: 15000 });
 
     // Read initial timer value

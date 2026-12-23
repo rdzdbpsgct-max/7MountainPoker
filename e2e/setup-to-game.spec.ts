@@ -14,12 +14,12 @@ test.describe('Setup to Game', () => {
     await completeWizard(page);
 
     // Start button should be enabled (6 players from wizard)
-    const startBtn = page.locator('button:has-text("▶")').first();
+    const startBtn = page.getByTestId('header-start');
     await expect(startBtn).toBeEnabled({ timeout: 5000 });
     await startBtn.click();
 
     // Timer should now be visible (game mode)
-    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 15000 });
   });
 
   test('wizard "start now" goes straight into a running-ready tournament', async ({ page }) => {
@@ -31,13 +31,13 @@ test.describe('Setup to Game', () => {
     const next = page.getByTestId('wizard-next');
     for (let i = 0; i < 4; i++) await next.click();
     await page.getByTestId('wizard-start-now').click();
-    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 15000 });
   });
 
   test('wizard is skipped when already completed', async ({ page }) => {
     await goToSetup(page);
     // Should be on setup page directly — no wizard
     await expect(page.locator('text=Willkommen!')).toBeHidden({ timeout: 3000 });
-    await expect(page.locator('button:has-text("▶")').first()).toBeVisible();
+    await expect(page.getByTestId('header-start')).toBeVisible();
   });
 });

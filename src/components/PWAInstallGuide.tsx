@@ -138,8 +138,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
         {canPrompt && !isInstalled && (
           <button
             onClick={onPromptInstall}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white transition-all duration-200 active:scale-[0.97] shadow-lg"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-500), var(--accent-700))', boxShadow: '0 4px 12px var(--accent-glow)' }}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold btn-primary transition-all duration-200 active:scale-[0.97] shadow-lg"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0 0l-4-4m4 4l4-4" />

@@ -32,7 +32,7 @@ export function WhatsNewDialog({ releases, onClose }: Props) {
         </div>
         <button
           onClick={onClose}
-          className="mt-5 w-full py-2.5 rounded-xl text-white font-medium text-sm btn-accent-gradient"
+          className="mt-5 w-full py-2.5 rounded-xl text-sm btn-primary"
         >
           {t('whatsNew.dismiss')}
         </button>

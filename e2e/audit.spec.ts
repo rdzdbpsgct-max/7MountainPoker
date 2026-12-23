@@ -97,16 +97,25 @@ test('the early embedded warning respects the saved language', async ({ page }) 
 
 test('offline index matches precached bundles and includes PDF export', async ({ page }) => {
   await goToSetup(page);
-  const { files, paths } = await page.evaluate(async () => {
+  const { files, paths, manifest } = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     const cache = await caches.open((await caches.keys()).find(n => n.includes('precache'))!);
     const files: string[] = (await (await fetch('offline-index.json')).json()).files;
-    return { files, paths: (await cache.keys()).map(key => new URL(key.url).pathname.slice(location.pathname.length)) };
+    const manifest = await (await fetch('manifest.webmanifest')).json();
+    return { files, manifest, paths: (await cache.keys()).map(key => new URL(key.url).pathname.slice(location.pathname.length)) };
   });
   expect(paths).toEqual(expect.arrayContaining([
     'index.html', 'audio-index.json', 'offline-index.json', 'manifest.webmanifest',
-    'favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png',
+    'favicon.ico', 'favicon.svg', 'icon.png', 'apple-touch-icon.png',
+    'pwa-192x192.png', 'pwa-512x512.png', 'pwa-512x512-maskable.png',
+    'brand-mark.svg', 'table-night.webp', 'fonts/bricolage-grotesque.woff2',
+    'fonts/instrument-sans.woff2', 'fonts/jetbrains-mono.woff2',
   ]));
+  expect(manifest.theme_color).toBe('#080e18');
+  expect(manifest.background_color).toBe(manifest.theme_color);
+  expect(manifest.icons).toContainEqual({
+    src: 'pwa-512x512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable',
+  });
   expect(new Set(paths).size).toBe(paths.length);
   const cached = paths.filter(path => path.startsWith('assets/') && /\.(js|css)$/.test(path));
   expect(cached.sort()).toEqual(files.sort());

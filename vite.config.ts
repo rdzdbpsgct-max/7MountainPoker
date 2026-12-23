@@ -120,14 +120,14 @@ export default defineConfig({
     },
     VitePWA({
       registerType: 'prompt',
-      // Workbox globPatterns already cover the favicon and both manifest icons.
+      // Workbox globPatterns already cover all favicons and manifest icons.
       includeManifestIcons: false,
       manifest: {
         name: '7Mountain Poker - Tournament Timer',
         short_name: '7Mountain Poker',
         description: 'Poker tournament timer for home games',
-        theme_color: '#111827',
-        background_color: '#111827',
+        theme_color: '#080e18',
+        background_color: '#080e18',
         display: 'standalone',
         orientation: 'any',
         start_url: basePath,
@@ -153,7 +153,7 @@ export default defineConfig({
             type: 'image/png',
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'pwa-512x512-maskable.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -165,7 +165,7 @@ export default defineConfig({
         // Updates still wait for the user to accept them or close the app.
         clientsClaim: true,
         // Voice MP3s are cached per language at runtime (see voiceCache.ts), not precached.
-        globPatterns: ['**/*.{js,css,html,svg,png}', 'audio-index.json', 'offline-index.json'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2}', 'fonts/*-OFL.txt', 'audio-index.json', 'offline-index.json'],
         manifestTransforms: [async entries => ({
           manifest: entries.filter(entry => !onlineOnly.has(entry.url)),
           warnings: [],

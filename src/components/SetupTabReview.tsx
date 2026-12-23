@@ -102,12 +102,8 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
         onClick={onSwitchToGame}
         disabled={!canStart}
         className={`w-full py-4 text-xl font-bold rounded-xl transition-all duration-200 active:scale-[0.98] ${
-          !canStart ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed' : 'text-white'
+          !canStart ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed' : 'btn-primary'
         }`}
-        style={canStart ? {
-          background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))',
-          boxShadow: '0 10px 15px -3px var(--accent-900)',
-        } : undefined}
       >
         {t('app.startTournament')}
         {!canStart && (

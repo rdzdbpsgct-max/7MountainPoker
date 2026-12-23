@@ -123,7 +123,7 @@ function renderApp(protectedByLock = true) {
       <ErrorBoundary>
         <ThemeProvider>
           <LanguageProvider>
-            <Suspense fallback={<div style={{ background: '#0a0a0f', width: '100vw', height: '100vh' }} />}>
+            <Suspense fallback={<div style={{ width: '100vw', height: '100vh' }} />}>
               {isLocalDisplayWindow ? (
                 <TVDisplayWindow />
               ) : displayHashResult ? (
