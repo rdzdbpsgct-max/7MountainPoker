@@ -1,11 +1,13 @@
 import type { RemoteAccess } from '../domain/remote';
+import { SpectatorAccess } from './SpectatorAccess';
 import { useTranslation } from '../i18n';
 
 interface Props {
   access: RemoteAccess;
+  peerId: string;
 }
 
-export function RemoteAccessPanel({ access }: Props) {
+export function RemoteAccessPanel({ access, peerId }: Props) {
   const { t } = useTranslation();
   const roles = {
     admin: t('remote.roleAdmin'), cashier: t('remote.roleCashier'),
@@ -13,6 +15,8 @@ export function RemoteAccessPanel({ access }: Props) {
   };
   return (
     <div className="space-y-2 text-sm text-gray-800 dark:text-gray-100">
+      <SpectatorAccess peerId={peerId} access={access} />
+      <h4 className="font-semibold">{t('spectator.single')}</h4>
       <p className="text-xs text-gray-600 dark:text-gray-300">{t('remote.accessHint')}</p>
       <div aria-live="polite">
         {access.devices.map(({ id, role, status }) => (

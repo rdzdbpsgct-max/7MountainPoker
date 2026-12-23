@@ -125,3 +125,24 @@ it('keeps fallback data separate when the primary database becomes available', a
   expect(fallbackUpdatedAt()).toBeTruthy();
   expect(fallbackStores().config).toMatchObject({ name: 'Fallback' });
 });
+
+it('checks names and corrections before importing a profile mapping', () => {
+  const b = backupWithResults(1);
+  b.stores.players = [{ id: 'one', name: 'Test 0', profileName: 'Alex' }];
+  const corrections = [{ playerName: 'Alex', points: -1 }];
+  b.stores.leagues = [{ id: 'club', name: 'Club', pointSystem: { entries: [] }, corrections }];
+  const parse = () => parseFullBackup(JSON.stringify(b));
+  expect(parse()).not.toBeNull();
+  corrections[0]!.points = Infinity;
+  expect(parse()).toBeNull();
+  corrections[0]!.points = 1;
+  corrections[0]!.playerName = '  ';
+  expect(parse()).toBeNull();
+  corrections[0]!.playerName = 'Alex';
+  b.stores.players = [{ id: 'one', name: 'Test 0', profileName: 'a'.repeat(51) }];
+  expect(parse()).toBeNull();
+  b.stores.players = [];
+  expect(parse()).not.toBeNull();
+  (b.stores.history as { players: { eliminatedBy?: unknown }[] }[])[0]!.players[0]!.eliminatedBy = {};
+  expect(parse()).toBeNull();
+});

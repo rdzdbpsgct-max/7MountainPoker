@@ -15,6 +15,7 @@ import type {
   Currency,
 } from './types';
 import { deflateSync, inflateSync } from 'fflate';
+import { record, validResultBounties } from './configValidation';
 import { parseConfigObject } from './configPersistence';
 import { generateId, generatePlayerId } from './helpers';
 
@@ -289,7 +290,7 @@ export function decodeResult7mpx(input: string): TournamentResult | null {
   const env = decode7mpx(input);
   if (!env || env.kind !== 'result') return null;
   const p = env.payload as Record<string, unknown>;
-  if (typeof p.name !== 'string' || !Array.isArray(p.players)) return null;
+  if (typeof p.name !== 'string' || !Array.isArray(p.players) || !p.players.every(record) || !validResultBounties(p)) return null;
 
   const players: PlayerResult[] = p.players.map((raw) => {
     const pr = raw as Record<string, unknown>;
@@ -318,6 +319,8 @@ export function decodeResult7mpx(input: string): TournamentResult | null {
     players,
     bountyEnabled: p.bountyEnabled === true,
     bountyAmount: num(p.bountyAmount, 0),
+    ...(p.bountyType === 'progressive' || p.bountyType === 'fixed' || p.bountyType === 'mystery'
+      ? { bountyType: p.bountyType } : {}),
     rebuyEnabled: p.rebuyEnabled === true,
     totalRebuys: num(p.totalRebuys, 0),
     addOnEnabled: p.addOnEnabled === true,

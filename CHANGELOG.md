@@ -5,6 +5,14 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.24.0 — Spielerprofile, Progressive KO und Zuschauerlink
+
+- Spieler in der Statistik umbenennen oder zusammenführen. Die Vorschau zeigt Konflikte und betroffene Spiele. Einzelne Verknüpfungen lassen sich lösen, die Originalergebnisse bleiben erhalten.
+- Progressive KO teilt das aktuelle Kopfgeld in zwei Teile. Die sofortige Prämie erhält den ungeraden Cent. Der Rest erhöht das eigene Kopfgeld. Sieger und bei einem Deal alle Verbliebenen behalten ihr Kopfgeld.
+- Ein widerrufbarer Link zeigt bis zu acht Zuschauern Uhr, Blinds, Ante, Pausen und Spielerzahlen. Die Rollen für Einzelgeräte bleiben getrennt.
+- Ligaspieltage behalten beim Bearbeiten Kosten, Prämien, Punkte und K. o. Die lokale TV-Anzeige steht nach der Erstinstallation offline bereit. Die Online-Kopplung lädt PeerJS bei Bedarf.
+- Datenschutzangaben zu Website und App abgeglichen, Geräteverwaltung und Teilen-Ansichten ausgelagert, ungenutzte Hilfsfunktionen entfernt und die große Testsammlung nach Themen aufgeteilt. [Prüfbericht](docs/AUDIT_IMPLEMENTATION.md)
+
 ## 7.23.0 — Auditkorrekturen und Blindänderungen im Spiel / Audit fixes and live blind changes
 
 - Das Hauptgerät bestätigt den letzten Platzwechsel. Doppeltipps entfernen keine zweite Person. Die Fernbedienung stellt nach dem Stummschalten die vorige Tonwahl wieder her.

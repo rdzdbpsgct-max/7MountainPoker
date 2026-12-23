@@ -72,7 +72,7 @@ export function RemoteHostModal({ peerId, access, status, onStart, onStop, contr
               </div>
             </div>
 
-            {access && <RemoteAccessPanel access={access} />}
+            {access && <RemoteAccessPanel peerId={peerId} access={access} />}
             {/* Peer ID display */}
             <div className="text-center space-y-1">
               <p className="text-xs text-gray-400 dark:text-gray-500">{t('remote.peerId')}</p>

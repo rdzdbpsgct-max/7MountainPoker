@@ -1,3 +1,4 @@
+import { usePlayerProfiles } from '../hooks/usePlayerProfiles';
 import { StartPreview } from './StartPreview';
 import type { StartIssue } from '../domain/startValidation';
 import { showToast } from '../domain/toast';
@@ -74,7 +75,7 @@ export function SetupTabBasis({
     window.addEventListener('poker-timer-templates', refresh);
     return () => window.removeEventListener('poker-timer-templates', refresh);
   }, []);
-  const days = loadGameDays();
+  const days = usePlayerProfiles().days(loadGameDays());
   const recent = leagues.flatMap(league => {
     const day = latestDay(league, days);
     return day && day.participants.length >= 2 ? [{ league, day }] : [];

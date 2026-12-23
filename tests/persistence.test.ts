@@ -319,4 +319,4 @@ describe('parseConfigObject backward compat', () => {
 // ---------------------------------------------------------------------------
 
 // Wizard state tests (isWizardCompleted, markWizardCompleted) are covered in
-// logic.test.ts line ~3624 where initStorage + localStorage are properly set up.
+// domain-storage.test.ts where initStorage + localStorage are properly set up.

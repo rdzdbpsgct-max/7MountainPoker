@@ -97,8 +97,8 @@ export function SharedResultView({ result, onClose }: Props) {
             )}
             {result.bountyEnabled && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500 dark:text-gray-400">{t('finished.bountyLabel')}</span>
-                <span className="text-gray-900 dark:text-white">{result.bountyAmount.toLocaleString(language)} {currencySymbol} / KO</span>
+                <span className="text-gray-500 dark:text-gray-400">{result.bountyType === 'progressive' ? t('pko.title') : result.bountyType === 'mystery' ? t('bountyEditor.entryFee') : t('finished.bountyLabel')}</span>
+                <span className="text-gray-900 dark:text-white">{result.bountyAmount.toLocaleString(language)} {currencySymbol}{(!result.bountyType || result.bountyType === 'fixed') && ' / KO'}</span>
               </div>
             )}
             <div className="flex justify-between text-sm">

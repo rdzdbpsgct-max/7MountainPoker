@@ -1,7 +1,7 @@
 import { TableScroller } from './TableScroller';
 import { useState, useCallback, useMemo } from 'react';
 import { CURRENCY_SYMBOLS, type Currency, type League, type GameDay, type GameDayParticipant, type RegisteredPlayer } from '../domain/types';
-import { localDate, saveGameDay, loadGameDaysForLeague, loadPlayerDatabase, normalizePlayerName } from '../domain/logic';
+import { cents, fromCents, gameDayFinances, loadTournamentHistory, localDate, playerProfiles, saveGameDay, loadGameDaysForLeague, loadPlayerDatabase, normalizePlayerName } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
@@ -22,15 +22,43 @@ interface EditableParticipant {
   addOnCost: number;
   payout: number;
   isGuest: boolean;
+  recorded?: GameDayParticipant | undefined;
+}
+
+function readAmount(input: HTMLInputElement) {
+  return fromCents(cents(Math.min(Number(input.max), Math.max(0, input.valueAsNumber))));
+}
+
+function unchangedPayments(p: EditableParticipant) {
+  return p.recorded && p.recorded.payout === p.payout && p.recorded.buyIn === p.buyIn &&
+    p.recorded.addOnCost === p.addOnCost && p.recorded.rebuys === p.rebuys;
+}
+
+// The original net captures bounties, multiple entries and special rebuy prices.
+// Only adjust amounts the editor can change. Manual days use one buy-in per rebuy.
+function editedBalance(p: EditableParticipant, rebuyCost?: number) {
+  const prior = p.recorded;
+  if (prior && unchangedPayments(p)) return prior.netBalance;
+  const manual = cents(p.payout) - cents(p.buyIn) - p.rebuys * cents(rebuyCost ?? p.buyIn) - cents(p.addOnCost);
+  if (!prior) return fromCents(manual);
+  const oldManual = cents(prior.payout) - cents(prior.buyIn) * (1 + prior.rebuys) - cents(prior.addOnCost);
+  if (rebuyCost === undefined && !prior.bountyEarned && cents(prior.netBalance) === oldManual) return fromCents(manual);
+  const cost = cents(prior.payout) + cents(prior.bountyEarned ?? 0) - cents(prior.netBalance)
+    + cents(p.buyIn) - cents(prior.buyIn) + cents(p.addOnCost) - cents(prior.addOnCost)
+    + (p.rebuys - prior.rebuys) * cents(rebuyCost ?? prior.buyIn);
+  return fromCents(cents(p.payout) + cents(prior.bountyEarned ?? 0) - Math.max(0, cost));
 }
 
 export function GameDayEditor({ league, editingGameDay, onClose, onSaved, currency }: Props) {
-  const currencySymbol = CURRENCY_SYMBOLS[currency];
+  const currencySymbol = CURRENCY_SYMBOLS[editingGameDay?.currency ?? currency];
+  const resultId = editingGameDay?.tournamentResultId;
+  const linked = useMemo(() => resultId ? loadTournamentHistory().find(r => r.id === resultId) : undefined, [resultId]);
+  const rebuyCost = linked?.rebuyCost ?? linked?.buyIn;
   const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
 
   const registeredPlayersDb = useMemo<RegisteredPlayer[]>(() => loadPlayerDatabase(), []);
-  const registeredPlayers = useMemo(() => registeredPlayersDb.map((p) => p.name).sort(), [registeredPlayersDb]);
+  const registeredPlayers = useMemo(() => [...new Set(registeredPlayersDb.map(p => playerProfiles().name(p.name)))].sort(), [registeredPlayersDb]);
 
   const [date, setDate] = useState(() =>
     editingGameDay?.date ?? localDate(),
@@ -50,6 +78,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
     if (editingGameDay) {
       return editingGameDay.participants.map((p, i) => ({
         id: `p_${i}`,
+        recorded: p,
         name: p.name,
         place: p.place,
         buyIn: p.buyIn,
@@ -124,16 +153,6 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
     [league.pointSystem],
   );
 
-  const totalBuyIns = useMemo(
-    () => participants.reduce((sum, p) => sum + p.buyIn + p.rebuys * p.buyIn + p.addOnCost, 0),
-    [participants],
-  );
-
-  const totalPayouts = useMemo(
-    () => participants.reduce((sum, p) => sum + p.payout, 0),
-    [participants],
-  );
-
   // Build a name→id lookup for registered players (case-insensitive)
   const playerIdMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -142,6 +161,25 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
     }
     return map;
   }, [registeredPlayersDb]);
+
+  const gdParticipants = useMemo(() => participants.map((p): GameDayParticipant => {
+    const registeredPlayerId = p.recorded ? p.recorded.registeredPlayerId : playerIdMap.get(normalizePlayerName(p.name));
+    return {
+      ...p.recorded,
+      name: p.name,
+      place: p.place,
+      points: p.recorded?.place === p.place ? p.recorded.points : pointMap.get(p.place) ?? 0,
+      buyIn: p.buyIn,
+      rebuys: p.rebuys,
+      addOnCost: p.addOnCost,
+      payout: p.payout,
+      netBalance: editedBalance(p, rebuyCost),
+      isGuest: p.isGuest || undefined,
+      ...(registeredPlayerId ? { registeredPlayerId } : {}),
+    };
+  }), [participants, playerIdMap, pointMap, rebuyCost]);
+  const sameLedger = editingGameDay && participants.length === originalRows.length && participants.every(unchangedPayments);
+  const { totalBuyIns, totalPrizePool, cashBalance } = sameLedger ? editingGameDay : gameDayFinances(gdParticipants);
 
   const handleSave = useCallback(() => {
     if (participants.length < 2) return;
@@ -154,22 +192,6 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
       return;
     }
 
-    const gdParticipants: GameDayParticipant[] = participants.map((p) => {
-      const registeredPlayerId = playerIdMap.get(normalizePlayerName(p.name));
-      return {
-        name: p.name,
-        place: p.place,
-        points: pointMap.get(p.place) ?? 0,
-        buyIn: p.buyIn,
-        rebuys: p.rebuys,
-        addOnCost: p.addOnCost,
-        payout: p.payout,
-        netBalance: p.payout - p.buyIn - p.rebuys * p.buyIn - p.addOnCost,
-        isGuest: p.isGuest || undefined,
-        ...(registeredPlayerId ? { registeredPlayerId } : {}),
-      };
-    });
-
     const gameDay: GameDay = {
       id: editingGameDay?.id ?? `gd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       leagueId: league.id,
@@ -178,14 +200,14 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
       ...metadata,
       tournamentResultId: editingGameDay?.tournamentResultId,
       participants: gdParticipants,
-      totalPrizePool: totalPayouts,
+      totalPrizePool,
       totalBuyIns,
-      cashBalance: totalBuyIns - totalPayouts,
+      cashBalance,
     };
 
     saveGameDay(gameDay);
     onSaved();
-  }, [participants, originalRows, pointMap, playerIdMap, editingGameDay, league, currency, date, label, totalPayouts, totalBuyIns, notes, venue, onSaved]);
+  }, [participants, originalRows, gdParticipants, editingGameDay, league, currency, date, label, totalPrizePool, totalBuyIns, cashBalance, notes, venue, onSaved]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -257,7 +279,8 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
               type="number"
               id="day-defaultBuyIn"
               value={defaultBuyIn}
-              onChange={(e) => setDefaultBuyIn(Math.max(0, parseInt(e.target.value, 10) || 0))}
+              onChange={(e) => setDefaultBuyIn(readAmount(e.currentTarget))}
+              step={0.01}
               className="w-20 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-2 py-1 text-sm text-center focus:ring-2 focus:outline-none"
               min={0}
               max={999999}
@@ -311,14 +334,16 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                 </thead>
                 <tbody>
                   {participants.map((p, idx) => {
-                    const netBalance = p.payout - p.buyIn - p.rebuys * p.buyIn - p.addOnCost;
-                    const pts = pointMap.get(p.place) ?? 0;
+                    const { netBalance, points: pts, bountyEarned } = gdParticipants[idx]!;
                     return (
                       <tr key={p.id} className="border-b border-gray-100 dark:border-gray-700/20 hover:bg-gray-50 dark:hover:bg-gray-700/20">
                         <td className="px-2 py-1.5 text-gray-500 dark:text-gray-400 font-medium">{p.place}.</td>
                         <td className="px-2 py-1.5">
                           <div className="flex items-center gap-1">
                             <span className="min-w-28 max-w-48 whitespace-normal wrap-anywhere font-medium text-gray-900 dark:text-white">{p.name}</span>
+                            {!!bountyEarned && <span className="text-xs text-amber-800 dark:text-amber-300">
+                              {t('finished.bountyEarned')} {bountyEarned.toLocaleString(language)} {currencySymbol}
+                            </span>}
                             {p.isGuest && (
                               <span className="text-2xs px-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">G</span>
                             )}
@@ -332,7 +357,8 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                             type="number"
                             aria-label={p.name + ' · ' + t('league.editor.buyInCol')}
                             value={p.buyIn}
-                            onChange={(e) => handleUpdateParticipant(p.id, 'buyIn', Math.max(0, parseInt(e.target.value, 10) || 0))}
+                            onChange={(e) => handleUpdateParticipant(p.id, 'buyIn', readAmount(e.currentTarget))}
+                            step={0.01}
                             className="w-14 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
                             min={0}
                             max={999999}
@@ -343,7 +369,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                             type="number"
                             aria-label={p.name + ' · ' + t('league.editor.rebuysCol')}
                             value={p.rebuys}
-                            onChange={(e) => handleUpdateParticipant(p.id, 'rebuys', Math.max(0, parseInt(e.target.value, 10) || 0))}
+                            onChange={(e) => handleUpdateParticipant(p.id, 'rebuys', Math.min(99, Math.max(0, parseInt(e.target.value, 10) || 0)))}
                             className="w-12 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
                             min={0}
                             max={99}
@@ -354,7 +380,8 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                             type="number"
                             aria-label={p.name + ' · ' + t('league.editor.addOnCol')}
                             value={p.addOnCost}
-                            onChange={(e) => handleUpdateParticipant(p.id, 'addOnCost', Math.max(0, parseInt(e.target.value, 10) || 0))}
+                            onChange={(e) => handleUpdateParticipant(p.id, 'addOnCost', readAmount(e.currentTarget))}
+                            step={0.01}
                             className="w-14 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
                             min={0}
                             max={999999}
@@ -365,7 +392,8 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
                             type="number"
                             aria-label={p.name + ' · ' + t('league.editor.payoutCol')}
                             value={p.payout}
-                            onChange={(e) => handleUpdateParticipant(p.id, 'payout', Math.max(0, parseInt(e.target.value, 10) || 0))}
+                            onChange={(e) => handleUpdateParticipant(p.id, 'payout', readAmount(e.currentTarget))}
+                            step={0.01}
                             className="w-16 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded px-1 py-0.5 text-center text-sm focus:ring-2 focus:outline-none"
                             min={0}
                             max={9999999}
@@ -422,9 +450,9 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
           <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700/40">
             <span>{participants.length} {t('league.editor.players')}</span>
             <span>{t('league.editor.totalBuyIns')}: {totalBuyIns.toLocaleString(language)} {currencySymbol}</span>
-            <span>{t('league.editor.totalPayouts')}: {totalPayouts.toLocaleString(language)} {currencySymbol}</span>
-            <span className={totalBuyIns - totalPayouts >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
-              {t('league.finances.saldo')}: {totalBuyIns - totalPayouts >= 0 ? '+' : ''}{(totalBuyIns - totalPayouts).toLocaleString(language)} {currencySymbol}
+            <span>{t('league.editor.totalPayouts')}: {totalPrizePool.toLocaleString(language)} {currencySymbol}</span>
+            <span className={cashBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
+              {t('league.finances.saldo')}: {cashBalance >= 0 ? '+' : ''}{cashBalance.toLocaleString(language)} {currencySymbol}
             </span>
           </div>
 

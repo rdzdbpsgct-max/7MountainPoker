@@ -152,7 +152,7 @@ function ShareHubInner({
 
         {(status === 'ready' || status === 'connected') && sessionId && access && (
           <>
-            <RemoteAccessPanel access={access} />
+            <RemoteAccessPanel peerId={sessionId} access={access} />
             <div className="text-center py-2">
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
                 {t('shareHub.sessionId' as TKey)}

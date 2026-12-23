@@ -115,6 +115,8 @@ Entspricht der `TournamentConfig`.
   (Hausgebühr in % vom Pool, 0–50), `rakePerEntry` (Hausgebühr pro Einstieg),
   `addedMoney` (Zuschuss) und `guarantee` (garantierter Preispool) enthalten.
   Fehlen sie, gilt der klassische Preispool. `v` bleibt 1.
+- Seit 7.24 ist `bounty.type` auch `progressive`. Der Betrag je Einstieg ist positiv und centgenau. Ergebnisse können das optionale Feld `bountyType` mit `fixed`, `mystery` oder `progressive` enthalten. Bei Progressive KO muss die Summe aller `bountyEarned` der Zahl der Einstiege (`playerCount`) mal `bountyAmount` entsprechen. Für diese Vorlagen benötigen beide Geräte mindestens 7.24. Ältere Versionen können die Variante ablehnen oder als festes Kopfgeld lesen. Bisherige Vorlagen und Ergebnisse ohne das neue Feld bleiben lesbar.
+- Profilzuordnungen bleiben lokal in der Spielerdatenbank und in privaten Sicherungen. Der gesonderte Zuschauerlink `#watch=` ist keine 7MPX-Datei.
 - Seit 7.10 kann `payout.manualSplit` die individuelle Auswahl festhalten. Bei `true` bleibt sie auch dann erhalten, wenn sie bei der aktuellen Personenzahl dem Standard entspricht. Ohne Kennzeichen wird nur der exakte Standard beim Ändern der Anzahl angepasst. Die Ergänzung ist optional, `v` bleibt 1.
 - `players` ist **optional** — eine Vorlage kann ohne konkrete Namen geteilt
   werden. Empfänger erzeugt sonst Default-Namen in seiner UI-Sprache.

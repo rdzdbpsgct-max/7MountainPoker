@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.23.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.24.0-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1794%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1817%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -71,7 +71,9 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Chip-Management | Chip-Farben/-Werte verwalten, editierbarer Color-Up Plan, Chip-Blind-Kompatibilitätsprüfung |
 | Spielerverwaltung | Drag & Drop Sitzordnung, Shuffle, Dealer-Button, Eliminierung mit Killer-Auswahl |
 | Rebuys & Add-Ons | Konfigurierbares Limit (nach Levels oder Zeit), Add-On einmalig pro Spieler |
-| Bounty | Optionales Kopfgeld pro Knockout mit Gesamtauswertung |
+| Bounty | Festes Kopfgeld, Mystery Bounty oder Progressive KO mit centgenauer Aufteilung. |
+| Profilnamen | In der Statistik Namen nach Vorschau korrigieren oder zusammenführen. Jede Zuordnung lässt sich lösen. |
+| Zuschauerlink | Die Uhr für bis zu acht Geräte freigeben. Namen, Beträge und Steuerung bleiben privat. |
 | Auszahlung | Prozentual oder fest, automatischer Vorschlag je nach Spielerzahl |
 | Vorlagen | Turnierkonfigurationen speichern/laden (Browser + JSON-Datei-Export/Import) |
 | Turnier-Protokoll | 📋 Chronologisches Event-Log mit Filter (Alle/Eliminations/Rebuys/Levels), Text-Export, „Verlauf"-Tab auf Ergebnis-Screen |
@@ -214,7 +216,9 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Chip management | Manage chip colors/values, editable color-up schedule, blind-chip compatibility check |
 | Player management | Drag & drop seating, shuffle, dealer button, elimination with killer selection |
 | Rebuys & add-ons | Configurable limit (by levels or time), add-on once per player |
-| Bounty | Optional bounty per knockout with total overview |
+| Bounty | Fixed, mystery or progressive bounties with exact splits in cents. |
+| Player names | Preview, correct or merge profiles in Statistics. Undo individual links at any time. |
+| Spectator link | Share the clock with up to eight devices. Names, amounts and controls stay private. |
 | Payout | Percentage or fixed, automatic suggestion based on player count |
 | Templates | Save/load tournament configurations (browser + JSON file export/import) |
 | Tournament stats | Live: player count, prize pool, avg stack in BB, elapsed time, estimated remaining |
@@ -317,13 +321,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1794_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1817_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1794 Tests / Unit tests
+- **Vitest 5** — 1817 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -359,9 +363,10 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1794 Tests
+npm run test        # 1817 Tests
 npm run build       # Production-Build → ./dist
-npm run test:e2e:cross -- --workers=3 --retries=0   # 155 × Chromium + 155 × WebKit
+npm run test:peerjs  # WebRTC mit lokaler Vermittlung / local signalling
+npm run test:e2e:cross -- --workers=3 --retries=0   # 159 × Chromium + 159 × WebKit
 npm run test:duration            # Beschleunigter Offline-Test / accelerated offline test
 npm run test:duration -- --real  # Drei echte Stunden / three hours of wall-clock time
 ```
@@ -453,7 +458,7 @@ tests/
   quality.test.ts       # Bilanz und Importprüfung / balances and import validation
   transfer.test.ts      # Gerätewechsel und Offline-Betrieb / device handover and offline checks
   career.test.ts        # Profile, Rekorde und Teilen / profiles, records and sharing
-  logic.test.ts         # Domain-Logik / domain logic
+  domain-*.test.ts      # 21 Themensuiten / 21 domain test suites
   league-advanced.test.ts # Saisonwahl und Wertung / season selection and scoring
   league-live.test.ts   # Liga live / live league table
   acceptance.test.ts    # 8, 20, 48, 96 Plätze bis zur Auszahlung / full games through payout
@@ -466,7 +471,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1794 Tests (52 Testdateien / test files)
+                        # gesamt / total: 1817 Tests (75 Testdateien / test files)
 e2e/
   output.spec.ts        # Druck, PDF und Tastatur / printing, PDF and keyboard
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
@@ -476,11 +481,11 @@ e2e/
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
 
-## Änderungen in 7.23.0 / Changes in 7.23.0
+## Änderungen in 7.24.0 / Changes in 7.24.0
 
-Die Spielzeit zählt nur bei laufender Uhr. Im Spiel lassen sich kommende Blinds ändern. Das letzte Ausscheiden wird erst nach Bestätigung am Hauptgerät gespeichert. Die Fernbedienung merkt sich beim Stummschalten die Tonwahl. Vorlagen und Deals prüfen die Eingaben vor der Übernahme.
+Unter „Statistiken“ kannst du Namen zusammenführen, ohne frühere Ergebnisse umzuschreiben. Bei Progressive KO wird die Hälfte des Kopfgelds sofort gutgeschrieben, einschließlich eines ungeraden Cents. Den Rest übernimmt der Gewinner des K. o. als eigenes Kopfgeld. Am Hauptgerät kannst du einen gemeinsamen Zuschauerlink freigeben und widerrufen.
 
-Only a running clock adds to elapsed time. Edit upcoming blinds during play and confirm the last elimination on the host. Muting from the remote preserves audio preferences. Templates and deals validate inputs before use.
+Merge names in Statistics while keeping the original results. In Progressive KO, the player who makes a knockout earns half the bounty immediately, including any odd cent. The rest increases their own bounty. The host can enable or revoke a shared spectator link.
 
 [Audit und Tests / Audit results](docs/AUDIT_IMPLEMENTATION.md) · [Changelog](CHANGELOG.md) · [Archiv / Previous releases](docs/archive/release-notes-7.9-7.22.md)
 

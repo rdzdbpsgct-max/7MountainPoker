@@ -23,7 +23,11 @@ export function StartRules({ config }: Props) {
     if (rebuy.separatePot) rules.push(t('start.separate'));
   }
   if (addOn.enabled) rules.push(t('finished.addOn') + ' · ' + money(addOn.cost));
-  if (bounty.enabled) rules.push((bounty.type === 'mystery' ? t('bountyEditor.mystery') + ' ' : '') + t('setup.reviewBounty') + ' · ' + money(bounty.amount));
+  if (bounty.enabled) {
+    const kind = bounty.type === 'progressive' ? t('pko.title')
+      : (bounty.type === 'mystery' ? t('bountyEditor.mystery') + ' ' : '') + t('setup.reviewBounty');
+    rules.push(kind + ' · ' + money(bounty.amount));
+  }
   if (lateRegistration?.enabled) rules.push(t('start.late', { level: lateRegistration.levelLimit }));
   if (payout.rakePercent) rules.push(t('setup.fee') + ' · ' + payout.rakePercent.toLocaleString(language) + '%');
   if (payout.rakePerEntry) rules.push(t('payoutEditor.rakePerEntry') + ' · ' + money(payout.rakePerEntry));

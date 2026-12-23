@@ -280,6 +280,13 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
+        title: { de: "Namen korrigieren", en: "Correct names" },
+        body: {
+          de: "Öffne unter Statistiken „Spieler umbenennen oder zusammenführen“. Wähle den bisherigen Namen und gib die gewünschte Schreibweise oder ein vorhandenes Profil an. Prüfe in der Vorschau die betroffenen Turniere und Ligaspieltage. Wer am selben Abend getrennt gewertet wurde, lässt sich nicht zusammenführen. Bestätige erst nach der Prüfung. Die Zuordnung gilt lokal und lässt sich einzeln lösen. Originalergebnisse und Abrechnungen bleiben erhalten.",
+          en: "In Statistics, open Rename or merge players. Select the old name and enter the corrected spelling or an existing profile. Review the affected tournaments and league game days. Players recorded separately in the same event cannot be merged. Confirm after checking the preview. Each local link can be undone. Original results and settlements are preserved.",
+        },
+      },
+      {
         title: { de: "2. Verlauf und Duelle lesen", en: "2. Review results and duels" },
         body: {
           de: "Die letzten zehn Plätze beginnen mit dem neuesten. Klappe den Karriereverlauf auf, um Datum, Feldgröße und K. o. zu sehen. Wähle im direkten Duell einen Gegner. Spielen Lea und Tom dreimal gemeinsam und landet Lea zweimal vor Tom und einmal hinter ihm, steht es aus Leas Sicht 2 zu 1. Gleiche Plätze und erfasste direkte K. o. siehst du getrennt.",
@@ -615,6 +622,13 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
+        title: { de: 'Progressive KO', en: 'Progressive KO' },
+        body: {
+          de: 'Jeder Einstieg startet mit dem eingestellten Kopfgeld, auch beim Re-Entry. Wähle bei jedem Ausscheiden den Gewinner des K. o. Die Hälfte des aktuellen Kopfgelds wird ihm gutgeschrieben, der Rest erhöht sein eigenes Kopfgeld. Von 5,01 erhält er sofort 2,51 und sein Kopfgeld steigt um 2,50. Der Sieger behält sein Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal gilt das für alle verbliebenen Spieler. Eine Korrektur berechnet auch spätere K. o. neu.',
+          en: 'Every entry, including a re-entry, starts with the selected bounty. Record who made each knockout. Half the current bounty is secured immediately, with any odd cent, and the rest increases the winner’s bounty. For 5.01, the player earns 2.51 and adds 2.50 to their own bounty. The champion keeps their own bounty on top of the prize. In a deal, every remaining player does so. Corrections also recalculate later knockouts.',
+        },
+      },
+      {
         title: { de: 'Mystery Bounty', en: 'Mystery Bounty' },
         body: {
           de: 'Lege den Bounty-Einsatz je Einstieg fest und füge mindestens ein Los mit positivem Wert hinzu. Beim Ausscheiden wählst du aus, wer den Knockout erzielt hat. Solange Lose übrig sind, zieht die App eine Prämie. Eine Korrektur gibt das zugehörige Los wieder frei.',
@@ -660,8 +674,15 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Geräte und Rollen', en: 'Devices and roles' },
         body: {
-          de: 'Jedes Gerät braucht eine eigene Einladung. Mit der Rolle „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. Nur Geräte mit der Rolle „Kasse“ sehen und ändern offene Beträge pro Einstieg. Zuschauer und TV sehen keine Zahlungsliste. Du kannst jedes Gerät einzeln trennen.',
-          en: 'Each device needs its own invitation. The Controls role can run the timer and manage players. Only paired devices with the Cashier role can see and update amounts due per entry. Viewers and TVs get no payment list. You can disconnect individual devices.',
+          de: 'Bei der Einzelkopplung braucht jedes Gerät eine eigene Einladung. Mit der Rolle „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. Nur Geräte mit der Rolle „Kasse“ sehen und ändern offene Beträge pro Einstieg. Zuschauer und TV sehen keine Zahlungsliste. Du kannst jedes Gerät einzeln trennen.',
+          en: 'Individual pairing requires one invitation per device. The Controls role can run the timer and manage players. Only paired devices with the Cashier role can see and update amounts due per entry. Viewers and TVs get no payment list. You can disconnect individual devices.',
+        },
+      },
+      {
+        title: { de: 'Gemeinsamer Zuschauerlink', en: 'Shared spectator link' },
+        body: {
+          de: 'Starte im Spiel die Online-Kopplung und wähle „Zuschauerlink freigeben“. Teile den Link oder QR-Code mit höchstens acht Zuschauern gleichzeitig. Jeder mit dem Link kann ohne Einzelbestätigung beitreten und sieht Uhr, Blinds, Ante, Pausen und Spielerzahlen. Namen, Beträge und Steuerung bleiben privat. Die Freigabe endet beim Abschalten, beim Turnierende oder beim Verlassen des Hauptgeräts. Für erneuten Zugriff ist ein neuer Link nötig.',
+          en: 'Start online pairing during the game and choose Enable spectator link. Share the link or QR code with up to eight simultaneous spectators. Anyone with the link can join without individual approval to see the timer, blinds, ante, breaks and player counts. Names, amounts and controls stay private. Access ends when disabled, when the tournament ends or when the host leaves. A new link is required to rejoin.',
         },
       },
       {

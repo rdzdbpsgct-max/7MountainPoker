@@ -1,6 +1,7 @@
+import { usePlayerProfiles } from '../hooks/usePlayerProfiles';
 import { useState, useCallback, useMemo } from 'react';
 import type { Player } from '../domain/types';
-import { rosterSelection, regularNames, isPlayerNameTaken, DEFAULT_FIELD_LIMIT, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, previewPlayerNames, applyPlayerNameList } from '../domain/logic';
+import { rosterSelection, regularNames, normalizePlayerName, DEFAULT_FIELD_LIMIT, generatePlayerId, movePlayer, shufflePlayers, loadPlayerDatabase, previewPlayerNames, applyPlayerNameList } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
 
@@ -23,7 +24,7 @@ function PlayerManagerInner({ players, nameIssues, dealerIndex, onChange, multiT
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [showPaste, setShowPaste] = useState(false);
   const [query, setQuery] = useState('');
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [picked, setChosen] = useState<string[]>([]);
   const [find, setFind] = useState('');
   const [pasteText, setPasteText] = useState('');
   const { names: pastedNames, duplicates } = useMemo(() => previewPlayerNames(pasteText), [pasteText]);
@@ -31,16 +32,26 @@ function PlayerManagerInner({ players, nameIssues, dealerIndex, onChange, multiT
   const [showShuffleConfirm, setShowShuffleConfirm] = useState(false);
 
   // Load registered player names for autocomplete (sorted by most recently played)
+  const profiles = usePlayerProfiles();
+  const roster = useMemo(() => profiles.projection(players), [profiles, players]);
   const registeredNames = useMemo(() => {
     const db = loadPlayerDatabase();
     return regularNames([...db]
-      .sort((a, b) => b.lastPlayedAt.localeCompare(a.lastPlayedAt))
-      .map((p) => p.name));
-  }, []);
+      .sort((a, b) => (b.lastPlayedAt ?? '').localeCompare(a.lastPlayedAt ?? ''))
+      .map(p => roster.name(p.name)));
+  }, [roster]);
 
-  const additional = chosen.filter(name => !isPlayerNameTaken(name, players));
+  const chosen = regularNames(picked.map(roster.name));
+  const occupied = new Set(players.map(p => normalizePlayerName(roster.name(p.name))));
+  const additional = chosen.filter(name => !occupied.has(normalizePlayerName(name)));
   const pick = (append: boolean) => {
-    const next = rosterSelection(players, chosen, limit, append);
+    // Match existing seats by the displayed name only when replacing the roster.
+    // Appending guests must leave all previously entered names untouched.
+    const current = append ? players : players.map(player => {
+      const name = roster.name(player.name);
+      return name === player.name ? player : { ...player, name };
+    });
+    const next = rosterSelection(current, append ? additional : chosen, limit, append);
     if (!next) return;
     const dealer = next.findIndex(p => p.id === players[dealerIndex]?.id);
     onChange(next, Math.max(0, dealer));
@@ -139,10 +150,10 @@ function PlayerManagerInner({ players, nameIssues, dealerIndex, onChange, multiT
         {registeredNames.length > 10 && <input type="search" value={query} className="desk-field mb-2"
           aria-label={t('home.regulars')} placeholder={t('desk.byName')} onChange={e => setQuery(e.target.value)} />}
         <div className="flex flex-wrap gap-1 max-h-52 overflow-auto sm:max-h-64">
-          {registeredNames.filter(name => name.toLowerCase().includes(query.trim().toLowerCase())).map(name =>
+          {registeredNames.filter(name => profiles.matches(name, query)).map(name =>
             <button key={name} className="desk-btn max-w-full wrap-anywhere"
               aria-pressed={chosen.includes(name)} disabled={!chosen.includes(name) && chosen.length >= limit}
-              onClick={() => setChosen(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name])}>{name}</button>)}
+              onClick={() => setChosen(chosen.includes(name) ? chosen.filter(n => n !== name) : [...chosen, name])}>{name}</button>)}
         </div>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <button className="desk-primary" disabled={chosen.length < 2 || chosen.length > limit}
@@ -249,7 +260,7 @@ function PlayerManagerInner({ players, nameIssues, dealerIndex, onChange, multiT
           {players.map((player, i) => (
             <li
               key={player.id}
-              hidden={!!find.trim() && !player.name.toLowerCase().includes(find.trim().toLowerCase())}
+              hidden={!profiles.matches(player.name, find)}
               draggable
               onDragStart={(e) => handleDragStart(e, i)}
               onDragOver={(e) => handleDragOver(e, i)}

@@ -109,7 +109,9 @@ export default defineConfig({
             if (chunk.type !== 'chunk' || chunk.isEntry || staticImports.has(chunk.fileName)) continue
             const renderer = chunk.moduleIds.some(id => /\/node_modules\/(?:html2canvas|canvg|dompurify)\//.test(id))
             const monitoring = chunk.moduleIds.some(id => /\/node_modules\/(?:@sentry|@vercel)\//.test(id))
-            if (renderer || (monitoring && !monitoringEnabled)) onlineOnly.add(chunk.fileName)
+            // PeerJS requires online signalling. Local TV uses BroadcastChannel.
+            const pairing = chunk.moduleIds.some(id => id.includes('/node_modules/peerjs/'))
+            if (renderer || pairing || (monitoring && !monitoringEnabled)) onlineOnly.add(chunk.fileName)
           }
           const files = Object.keys(bundle).filter(f => /\.(js|css)$/.test(f) && !onlineOnly.has(f)).sort()
           this.emitFile({ type: 'asset', fileName: 'offline-index.json', source: JSON.stringify({ files }) })
@@ -158,6 +160,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // First installs must serve lazy views offline in the current tab.
+        // Updates still wait for the user to accept them or close the app.
+        clientsClaim: true,
         // Voice MP3s are cached per language at runtime (see voiceCache.ts), not precached.
         globPatterns: ['**/*.{js,css,html,svg,png}', 'audio-index.json', 'offline-index.json'],
         manifestTransforms: [async entries => ({

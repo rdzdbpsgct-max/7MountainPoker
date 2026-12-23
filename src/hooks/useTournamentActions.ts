@@ -245,7 +245,8 @@ export function useTournamentActions({
   const reinstatePlayer = useCallback((playerId: string) => {
     const player = config.players.find(p => p.id === playerId);
     if (!player || !canReinstate(player, config.players)) return;
-    const award = config.bounty.type === 'mystery' ? player.mysteryBountyAward ?? 0 : config.bounty.amount;
+    const award = config.bounty.type === 'progressive' ? 0
+      : config.bounty.type === 'mystery' ? player.mysteryBountyAward ?? 0 : config.bounty.amount;
     const players = shiftEliminationPlaces(config.players, player.placement).map(p => {
       if (p.id === playerId) {
         return {
@@ -290,7 +291,8 @@ export function useTournamentActions({
       ? remainingMysteryPool(prev.bounty, prev.players)
       : [];
     const mysteryBountyAward = pool.length ? drawMysteryBounty(pool).amount : undefined;
-    const bountyInc = !prev.bounty.enabled ? 0
+    // PKO awards are derived from KO links, including later corrections.
+    const bountyInc = !prev.bounty.enabled || prev.bounty.type === 'progressive' ? 0
       : prev.bounty.type === 'mystery' ? mysteryBountyAward ?? 0 : prev.bounty.amount;
     const updatedPlayers = prev.players.map((p) => {
       if (p.id === playerId) {
@@ -377,11 +379,15 @@ export function useTournamentActions({
     const player = active.find(p => p.id === playerId);
     if (!player || active.length < 2) return;
     if (eliminatedBy !== null && !active.some(p => p.id === eliminatedBy && p !== player)) return;
+    const progressive = config.bounty.enabled && config.bounty.type === 'progressive';
     if (active.length === 2) {
       const winner = active.find(p => p !== player)!;
+      if (progressive) eliminatedBy = winner.id;
       setProposal(prev => prev ?? { config, playerId, eliminatedBy, winner: winner.name, runnerUp: player.name });
       return;
     }
+    // A PKO needs an unambiguous recipient even on remote requests.
+    if (progressive && !eliminatedBy) return;
     commitElimination(playerId, eliminatedBy);
   }, [config, mode, proposal, commitElimination]);
 

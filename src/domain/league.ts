@@ -1,3 +1,4 @@
+import { playerProfiles } from './playerIdentities';
 import { parseCurrency, type Currency } from './types';
 import { localDate, moneyDigits } from './format';
 import { normalizePlayerName } from './helpers';
@@ -17,6 +18,7 @@ import type {
   TournamentConfig,
 } from './types';
 import { csvSafe, buildTournamentResult, computePayouts } from './tournament';
+import { progressiveBounties } from './progressiveBounty';
 import { cents, fromCents } from './settlement';
 import { getCached, setCachedItem, deleteCachedItem } from './storage';
 
@@ -96,9 +98,10 @@ export function getLeaguePlayerNames(leagueId: string, maxGameDays = 5): string[
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, maxGameDays);
   const names = new Set<string>();
+  const profiles = playerProfiles();
   for (const gd of gameDays) {
     for (const p of gd.participants) {
-      names.add(p.name);
+      names.add(profiles.name(p.name));
     }
   }
   return [...names].sort((a, b) => a.localeCompare(b));
@@ -172,7 +175,7 @@ export function createGameDayFromResult(
 }
 
 /** Economic totals exclude payments already made and include all bounty chips. */
-function gameDayFinances(participants: GameDayParticipant[]) {
+export function gameDayFinances(participants: GameDayParticipant[]) {
   let costs = 0;
   let prizes = 0;
   for (const p of participants) {
@@ -1022,6 +1025,8 @@ export function loadLeagueScopeGameDays(league: League): GameDay[] {
  */
 export function buildLiveGameDay(config: TournamentConfig, league: League): GameDay | null {
   if (config.players.length < 2) return null;
+  // Setup can still contain an incomplete draft while the host edits the rules.
+  if (config.bounty.enabled && config.bounty.type === 'progressive' && !progressiveBounties(config.players, config.bounty)) return null;
 
   // Re-entry groups: a person is "in" when any of their entries is active
   const groups = new Map<string, TournamentConfig['players']>();

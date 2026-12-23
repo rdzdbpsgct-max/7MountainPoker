@@ -78,7 +78,7 @@ export function clearTournamentHistory(): void {
  */
 export function importPlayersFromHistory(): number {
   const history = loadTournamentHistory();
-  const db = loadPlayerDatabase();
+  const db = [...loadPlayerDatabase()];
   const existingNames = new Set(db.map((p) => p.name.toLowerCase()));
   let added = 0;
   const now = new Date().toISOString();

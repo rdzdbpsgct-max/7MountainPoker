@@ -8,6 +8,7 @@ import {
   deleteLeague,
   defaultPointSystem,
   loadTournamentHistory,
+  playerProfiles,
   computeLeagueStandings,
   formatLeagueAsText,
   formatLeagueAsCSV,
@@ -83,7 +84,7 @@ export function LeagueManager({ onClose, currentConfig }: Props) {
   }, [expandedId]);
 
   const handleCopyText = useCallback(async (league: League) => {
-    const history = loadTournamentHistory();
+    const history = playerProfiles().results(loadTournamentHistory());
     const standings = computeLeagueStandings(league.id, history, league.pointSystem);
     try {
       await navigator.clipboard.writeText(formatLeagueAsText(league, standings));
@@ -95,7 +96,7 @@ export function LeagueManager({ onClose, currentConfig }: Props) {
   }, [t]);
 
   const handleDownloadCSV = useCallback((league: League) => {
-    const history = loadTournamentHistory();
+    const history = playerProfiles().results(loadTournamentHistory());
     const standings = computeLeagueStandings(league.id, history, league.pointSystem);
     const csv = formatLeagueAsCSV(standings);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -275,7 +276,7 @@ function LeagueEntry({
   const { t, language } = useTranslation();
 
   const standings = expanded
-    ? computeLeagueStandings(league.id, loadTournamentHistory(), league.pointSystem)
+    ? computeLeagueStandings(league.id, playerProfiles().results(loadTournamentHistory()), league.pointSystem)
     : [];
 
   const dateStr = new Date(league.createdAt).toLocaleDateString(language === 'de' ? 'de-DE' : 'en-US', {

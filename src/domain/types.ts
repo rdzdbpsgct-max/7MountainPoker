@@ -31,7 +31,7 @@ export interface Player {
   rebuyTimestamps?: number[] | undefined;
   /** Mystery prize paid to the eliminating player for this entry. */
   mysteryBountyAward?: number | undefined;
-  /** Cumulative bounty earned (mystery bounties may vary per knockout) */
+  /** Fixed or mystery awards. Progressive amounts derive from eliminatedBy links. */
   bountyEarned?: number | undefined;
   /** Agreed payout from a deal/chop (overrides computed payout) */
   dealPayout?: number | undefined;
@@ -108,7 +108,7 @@ export interface AddOnConfig {
 export interface BountyConfig {
   enabled: boolean;
   amount: number;
-  type: 'fixed' | 'mystery';
+  type: 'fixed' | 'mystery' | 'progressive';
   mysteryPool?: number[] | undefined;
 }
 
@@ -266,6 +266,8 @@ export interface TournamentCheckpoint {
 }
 
 export interface RegisteredPlayer {
+  /** Optional local display name shared by historical aliases. */
+  profileName?: string | undefined;
   id: string;
   name: string;
   createdAt: string; // ISO timestamp
@@ -319,6 +321,7 @@ export interface TournamentResult {
   players: PlayerResult[];
   bountyEnabled: boolean;
   bountyAmount: number;
+  bountyType?: BountyConfig['type'] | undefined;
   /** Tournament currency for display. Defaults to EUR for old results. */
   currency?: Currency | undefined;
   rebuyEnabled: boolean;

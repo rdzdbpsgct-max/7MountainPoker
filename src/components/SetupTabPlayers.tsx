@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { TournamentConfig, Table, MultiTableConfig } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
-import { markFeatureDiscovered } from '../domain/entitlements';
 import {
   FIELD_LIMITS, fieldLimit, SINGLE_TABLE_LIMIT, suggestedTableCount, prepareField,
   createTable,
@@ -176,7 +175,6 @@ export function SetupTabPlayers({
             <div className="space-y-3">
               <button
                 onClick={() => {
-                  markFeatureDiscovered('multiTable');
                   if (canUseMultiTable === false && onOpenFeatureGate) {
                     onOpenFeatureGate('multiTable');
                     return;

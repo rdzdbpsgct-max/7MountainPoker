@@ -91,7 +91,7 @@ describe('monitoring build policy', () => {
     vi.stubEnv('VITE_MONITORING', 'true');
     const main = await import('../src/monitoring/policy');
     expect(main.sentryDsn).toBe('test-dsn');
-    for (const hash of ['#display', '#display=invitation', '#remote=invitation']) {
+    for (const hash of ['#display', '#display=invitation', '#remote=invitation', '#watch=invitation']) {
       history.replaceState(null, '', hash);
       vi.resetModules();
       const secondary = await import('../src/monitoring/policy');

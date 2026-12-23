@@ -2,7 +2,7 @@ import { recordRestore } from './transfer';
 import { publicFields } from './desk';
 // Cloud Export — unified export module for tournament data.
 // Provides JSON, CSV, and share-ready formats for tournament results and league data.
-// All client-side — no server needed. Uses Web Share API or File System Access API.
+// All client-side — no server needed.
 
 import type { TournamentResult, TournamentConfig, TournamentCheckpoint } from './types';
 import { formatResultAsCSV, formatResultAsText } from './tournament';
@@ -71,22 +71,6 @@ export function downloadExport(result: ExportResult): void {
   a.href = url;
   a.download = result.filename;
   try { a.click(); } finally { URL.revokeObjectURL(url); }
-}
-
-/**
- * Share an export result via Web Share API (mobile).
- * Returns true if shared, false if unsupported.
- */
-export async function shareExport(result: ExportResult): Promise<boolean> {
-  if (!navigator.share) return false;
-  try {
-    const file = new File([result.content], result.filename, { type: result.mimeType });
-    await navigator.share({ files: [file] });
-    return true;
-  } catch {
-    // User cancelled or share failed
-    return false;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -179,27 +163,4 @@ export async function restoreFullBackup(backup: FullBackup, code = '', allowUnli
   if (impact && !allowUnlink) throw new Error('Series links require confirmation');
   await replaceStores(impact ? { ...checked.stores, series: impact.series } : checked.stores);
   recordRestore(code);
-}
-
-/**
- * Save using File System Access API (for cloud-synced folders).
- * Returns true if saved, false if unsupported or cancelled.
- */
-export async function saveToFileSystem(result: ExportResult): Promise<boolean> {
-  if (!('showSaveFilePicker' in window)) return false;
-  try {
-    const handle = await (window as unknown as { showSaveFilePicker: (opts: unknown) => Promise<FileSystemFileHandle> }).showSaveFilePicker({
-      suggestedName: result.filename,
-      types: [{
-        description: result.mimeType.includes('json') ? 'JSON' : result.mimeType.includes('csv') ? 'CSV' : 'Text',
-        accept: { [result.mimeType]: [`.${result.filename.split('.').pop()}`] },
-      }],
-    });
-    const writable = await handle.createWritable();
-    await writable.write(result.content);
-    await writable.close();
-    return true;
-  } catch {
-    return false;
-  }
 }

@@ -58,6 +58,34 @@ test.describe('PWA Basics', () => {
     await context.setOffline(false);
   });
 
+  test('offline TV works without downloading PeerJS and pairing returns when online', async ({ context, page }) => {
+    await context.routeWebSocket(/^wss?:/, socket => socket.send(JSON.stringify({ type: 'OPEN' })));
+    await startTournamentFast(page);
+    await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+    const files = await page.evaluate(async () => {
+      const index = await caches.match(new URL('offline-index.json', location.href), { ignoreSearch: true });
+      const names = await caches.keys();
+      const precache = await caches.open(names.find(n => n.includes('precache'))!);
+      return { list: (await index!.json()).files as string[], urls: (await precache.keys()).map(r => r.url) };
+    });
+    expect(files.list.length).toBeGreaterThan(0);
+    expect([...files.list, ...files.urls].some(url => url.includes('vendor-peerjs-'))).toBe(false);
+    await context.setOffline(true);
+    await page.getByRole('button', { name: 'Teilen / Anzeigen' }).click();
+    await expect(page.getByTestId('pairing-start')).toBeDisabled();
+    const popup = page.waitForEvent('popup');
+    await page.getByRole('button', { name: 'Zweites Fenster öffnen' }).click();
+    const tv = await popup;
+    await expect(tv).toHaveURL(/#display$/);
+    await expect(tv.locator('body')).toContainText(/\d+:\d{2}/);
+    await page.getByRole('button', { name: 'Zweites Fenster schließen' }).click();
+    await context.setOffline(false);
+    await expect(page.getByTestId('pairing-start')).toBeEnabled();
+    await page.getByTestId('pairing-start').click();
+    await expect(page.getByTestId('pairing-stop')).toBeVisible();
+    await page.getByTestId('pairing-stop').click();
+  });
+
   test('Service worker registers', async ({ page }) => {
     await skipWizard(page);
     await page.goto('/');

@@ -539,7 +539,7 @@ export function TournamentFinished({
             </div>
             {bounty.enabled && (
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600 dark:text-gray-400">{bounty.type === 'mystery' ? t('bountyEditor.entryFee') : t('finished.bountyLabel')}</span>
+                <span className="text-gray-600 dark:text-gray-400">{bounty.type === 'progressive' ? t('pko.title') : bounty.type === 'mystery' ? t('bountyEditor.entryFee') : t('finished.bountyLabel')}</span>
                 <span className="text-gray-900 dark:text-white">{bounty.amount.toLocaleString(language)} {sym}{bounty.type === 'fixed' && ' / KO'}</span>
               </div>
             )}

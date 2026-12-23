@@ -160,6 +160,7 @@ export function SetupTabReview({ config, settings, onSettingsChange, onShowCusto
           <p>{t('privacy.sharing')}</p>
           {!vercelMonitoring && !sentryDsn && <p>{t('privacy.noMonitoring')}</p>}
           <p>{t('privacy.pair')}</p>
+          <p>{t('privacy.audience')}</p>
           {vercelMonitoring && <p>{t('privacy.vercel')}</p>}
           {sentryDsn && <p>{t('privacy.errors')}</p>}
           <p>{t('privacy.scope')}</p>

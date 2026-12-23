@@ -1,5 +1,6 @@
 import type { TranslationKey } from '../i18n';
 import { validateConfig, validatePayoutConfig, loadLeagues } from './logic';
+import { validProgressiveAmount } from './progressiveBounty';
 import { fieldLimit } from './players';
 import { openingSummary } from './startPlan';
 import type { TournamentConfig } from './types';
@@ -78,6 +79,10 @@ export function collectStartIssues(config: TournamentConfig, t: Translate) {
   // Bounty amount must be positive when bounty is enabled
   if (config.bounty.enabled && config.bounty.amount <= 0 && config.bounty.type === 'fixed') {
     add('format', t('app.bountyAmountMustBePositive'));
+  }
+
+  if (config.bounty.enabled && config.bounty.type === 'progressive' && !validProgressiveAmount(config.bounty.amount)) {
+    add('format', t('pko.invalid'));
   }
 
   if (config.bounty.enabled && config.bounty.type === 'mystery' && !config.bounty.mysteryPool?.some(amount => amount > 0)) {

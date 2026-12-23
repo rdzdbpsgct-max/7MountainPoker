@@ -15,11 +15,12 @@ interface Props {
   players: Player[];
   payout: PayoutConfig;
   prizePool: number;
+  progressive?: ReadonlyMap<string, { headCents: number }> | null | undefined;
   currency?: Currency | undefined;
   onAcceptDeal: (payouts: Map<string, number>, method: string) => void;
 }
 
-export function DealMaker({ onClose, players, payout, prizePool: pool, currency, onAcceptDeal }: Props) {
+export function DealMaker({ onClose, players, payout, prizePool: pool, progressive, currency, onAcceptDeal }: Props) {
   const { t, language } = useTranslation();
   const dialogRef = useDialogA11y(onClose);
   const sym = CURRENCY_SYMBOLS[currency ?? 'EUR'];
@@ -171,6 +172,7 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
             {t('deal.reserved', { amount: reserved.toLocaleString(language, moneyDigits) + ' ' + sym })}
           </p>}
 
+          {progressive && <p className="text-sm text-amber-800 dark:text-amber-300">{t('pko.deal')}</p>}
           {/* Player amounts */}
           {computing ? (
             <div className="text-center py-4 text-sm text-gray-500 dark:text-gray-400">
@@ -186,6 +188,9 @@ export function DealMaker({ onClose, players, payout, prizePool: pool, currency,
                   <div key={player.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="w-full sm:w-28 break-words text-sm text-gray-700 dark:text-gray-300">
                       {player.name}
+                      {progressive && <span className="block text-xs text-amber-800 dark:text-amber-300">
+                        {t('pko.head', { amount: fromCents(progressive.get(player.id)!.headCents).toLocaleString(language, moneyDigits) + ' ' + sym })}
+                      </span>}
                     </span>
                     <div className="min-w-0">
                       <NumberStepper

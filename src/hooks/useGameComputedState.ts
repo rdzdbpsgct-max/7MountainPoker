@@ -11,6 +11,7 @@ import {
   isInTheMoney,
   buildTournamentResult,
   loadLeagues,
+  playerProfiles,
   computeLiveLeagueStandings,
   loadLeagueScopeGameDays,
   getActiveSeason,
@@ -22,6 +23,7 @@ import type { TranslationKey } from '../i18n';
 type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
 interface UseGameComputedStateParams {
+  mode: 'setup' | 'game' | 'league';
   tournamentId?: string | undefined;
   config: TournamentConfig;
   timerState: {
@@ -61,6 +63,7 @@ export interface GameComputedState {
 }
 
 export function useGameComputedState({
+  mode,
   tournamentId,
   config,
   timerState,
@@ -127,7 +130,8 @@ export function useGameComputedState({
 
   const isBreak = config.levels[timerState.currentLevelIndex]?.type === 'break';
 
-  const tournamentFinished = isTournamentFinished(config.players);
+  // Setup drafts can contain old eliminations while the host changes the rules.
+  const tournamentFinished = mode === 'game' && isTournamentFinished(config.players);
 
   const winner = (() => {
     if (!tournamentFinished) return null;
@@ -160,15 +164,17 @@ export function useGameComputedState({
   const startErrors = useMemo(() => collectStartErrors(config, t), [config, t]);
 
   const leagueDisplayData = (() => {
-    if (!config.leagueId) return undefined;
+    if (mode !== 'game' || !config.leagueId) return undefined;
     const leagues = loadLeagues();
     const league = leagues.find((l) => l.id === config.leagueId);
     if (!league) return undefined;
     const season = getActiveSeason(league);
+    const profiles = playerProfiles();
+    const view = profiles.projection(config.players);
     const { standings, isLive } = computeLiveLeagueStandings(
-      league,
-      loadLeagueScopeGameDays(league),
-      config,
+      view.league(league),
+      view.days(loadLeagueScopeGameDays(league)),
+      profiles.aliases.size ? { ...config, players: config.players.map(p => ({ ...p, name: view.name(p.name) })) } : config,
       finishedResult?.id ?? null,
     );
     if (standings.length === 0) return undefined;

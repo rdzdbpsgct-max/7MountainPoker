@@ -6,7 +6,7 @@ import { useTournamentEventLog } from '../src/hooks/useTournamentEventLog';
 import { useCheckpointManager } from '../src/hooks/useCheckpointManager';
 import { useRemoteControl } from '../src/hooks/useRemoteControl';
 import { useDisplayBridge } from '../src/hooks/useDisplayBridge';
-import { defaultConfig, defaultSettings, loadCheckpoint, clearCheckpoint } from '../src/domain/logic';
+import { defaultConfig, defaultPlayers, defaultSettings, loadCheckpoint, clearCheckpoint } from '../src/domain/logic';
 import type { RemoteHost } from '../src/domain/remote';
 
 // Mock isWizardCompleted — default: wizard completed (showWizard = false)
@@ -188,10 +188,24 @@ function makeComputedConfig(overrides?: Partial<ReturnType<typeof defaultConfig>
 }
 
 describe('useGameComputedState', () => {
+  it('does not settle a setup draft with old KOs after switching to progressive bounties', () => {
+    const players = defaultPlayers(2);
+    players[1] = { ...players[1]!, status: 'eliminated', placement: 2, eliminatedBy: null };
+    const config = makeComputedConfig({ players, bounty: { enabled: true, type: 'progressive', amount: 5 } });
+    const { result } = renderHook(() => useGameComputedState({
+      mode: 'setup', config, timerState: { currentLevelIndex: 0, remainingSeconds: 300, status: 'stopped' },
+      tournamentEvents: [], t: stubT, lastRebuyLevelIndex: -1, displaySeconds: 300,
+    }));
+    expect(result.current.tournamentFinished).toBe(false);
+    expect(result.current.finishedResult).toBeNull();
+    expect(result.current.winner).toBeNull();
+  });
+
   it('computes activePlayerCount from config.players', () => {
     const config = makeComputedConfig();
     const { result } = renderHook(() =>
       useGameComputedState({
+        mode: 'game',
         config,
         timerState: { currentLevelIndex: 0, remainingSeconds: 600, status: 'stopped' },
         tournamentEvents: [],
@@ -216,6 +230,7 @@ describe('useGameComputedState', () => {
     );
     const { result } = renderHook(() =>
       useGameComputedState({
+        mode: 'game',
         config: { ...config, players },
         timerState: { currentLevelIndex: 0, remainingSeconds: 300, status: 'paused' },
         tournamentEvents: [],
@@ -235,6 +250,7 @@ describe('useGameComputedState', () => {
     if (breakIndex < 0) return; // No break in default config — skip
     const { result } = renderHook(() =>
       useGameComputedState({
+        mode: 'game',
         config,
         timerState: { currentLevelIndex: breakIndex, remainingSeconds: 300, status: 'running' },
         tournamentEvents: [],
@@ -250,6 +266,7 @@ describe('useGameComputedState', () => {
     const config = makeComputedConfig();
     const { result } = renderHook(() =>
       useGameComputedState({
+        mode: 'game',
         config,
         timerState: { currentLevelIndex: 0, remainingSeconds: 600, status: 'stopped' },
         tournamentEvents: [],
