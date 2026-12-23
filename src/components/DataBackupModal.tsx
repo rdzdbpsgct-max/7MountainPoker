@@ -249,8 +249,8 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
             <>
               <dt className="text-gray-500 dark:text-gray-400">{t('backup.usage')}</dt>
               <dd className="text-gray-900 dark:text-gray-100">
-                {formatBytes(status.usageBytes)}
-                {status.quotaBytes ? ` / ${formatBytes(status.quotaBytes)}` : ''}
+                {formatBytes(status.usageBytes, language)}
+                {status.quotaBytes ? ` / ${formatBytes(status.quotaBytes, language)}` : ''}
               </dd>
             </>
           )}

@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import type { TournamentEvent, Player } from '../domain/types';
 import { formatEventAsText } from '../domain/logic';
-import { useTranslation } from '../i18n';
+import { useTranslation, type TranslationKey } from '../i18n';
 import { BottomSheet } from './BottomSheet';
 import { showToast } from '../domain/toast';
 
@@ -13,7 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-const FILTER_TYPES: { key: FilterType; translationKey: string; matchTypes: string[] }[] = [
+const FILTER_TYPES: { key: FilterType; translationKey: TranslationKey; matchTypes: string[] }[] = [
   { key: 'all', translationKey: 'log.filter.all', matchTypes: [] },
   { key: 'eliminations', translationKey: 'log.filter.eliminations', matchTypes: ['player_eliminated', 'player_reinstated'] },
   { key: 'rebuys', translationKey: 'log.filter.rebuys', matchTypes: ['rebuy_taken', 'addon_taken', 're_entry'] },
@@ -48,7 +48,7 @@ export function TournamentLog({ events, players, onClose }: Props) {
     const text = filteredEvents
       .slice()
       .reverse() // Copy in chronological order
-      .map((e) => formatEventAsText(e, playerNameMap, t as never, language))
+      .map((e) => formatEventAsText(e, playerNameMap, t, language))
       .join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -64,13 +64,13 @@ export function TournamentLog({ events, players, onClose }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700/40">
         <h2 id="log-title" className="text-lg font-bold text-gray-900 dark:text-white">
-          {t('log.title' as Parameters<typeof t>[0])}
+          {t('log.title')}
         </h2>
         <button
           onClick={onClose}
           className="px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
         >
-          {t('log.close' as Parameters<typeof t>[0])}
+          {t('log.close')}
         </button>
       </div>
 
@@ -82,6 +82,7 @@ export function TournamentLog({ events, players, onClose }: Props) {
             <button
               key={key}
               onClick={() => setFilter(key)}
+              aria-pressed={isActive}
               className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 border ${
                 isActive
                   ? 'text-white shadow-sm'
@@ -89,7 +90,7 @@ export function TournamentLog({ events, players, onClose }: Props) {
               }`}
               style={isActive ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-500)' } : undefined}
             >
-              {t(translationKey as Parameters<typeof t>[0])}
+              {t(translationKey)}
             </button>
           );
         })}
@@ -99,15 +100,15 @@ export function TournamentLog({ events, players, onClose }: Props) {
       <div className="flex-1 overflow-y-auto px-5 pb-5 space-y-1">
         {filteredEvents.length === 0 ? (
           <p className="text-gray-500 dark:text-gray-400 text-center py-8 text-sm">
-            {t('log.empty' as Parameters<typeof t>[0])}
+            {t('log.empty')}
           </p>
         ) : (
           filteredEvents.map((event) => (
             <div
               key={event.id}
-              className="px-3 py-2 bg-gray-50/80 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/40 rounded-lg text-sm text-gray-700 dark:text-gray-300 font-mono"
+              className="px-3 py-2 bg-gray-50/80 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/40 rounded-lg text-sm text-gray-700 dark:text-gray-300 font-mono wrap-anywhere"
             >
-              {formatEventAsText(event, playerNameMap, t as never, language)}
+              {formatEventAsText(event, playerNameMap, t, language)}
             </div>
           ))
         )}
@@ -121,8 +122,8 @@ export function TournamentLog({ events, players, onClose }: Props) {
             className="px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
           >
             {copied
-              ? t('log.copied' as Parameters<typeof t>[0])
-              : t('log.copyText' as Parameters<typeof t>[0])}
+              ? t('log.copied')
+              : t('log.copyText')}
           </button>
         </div>
       )}

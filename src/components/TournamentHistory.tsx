@@ -1,7 +1,7 @@
 import { TableScroller } from './TableScroller';
 import { EveningRecap } from './EveningRecap';
 import { StatsCurrency } from './StatsCurrency';
-import { historyByCurrency, moneyDigits } from '../domain/logic';
+import { calendarDate, historyByCurrency, moneyDigits } from '../domain/logic';
 import { useState, useCallback, useMemo } from 'react';
 import { SettlementPanel } from './SettlementPanel';
 import type { TournamentResult, PlayerStat, Currency } from '../domain/types';
@@ -215,7 +215,7 @@ function HistoryEntry({
   const [showSettle, setShowSettle] = useState(false);
   const sym = CURRENCY_SYMBOLS[(result.currency ?? 'EUR') as Currency];
   const winner = result.players.find((p) => p.place === 1);
-  const dateStr = new Date(result.date).toLocaleDateString(language === 'de' ? 'de-DE' : 'en-US', {
+  const dateStr = calendarDate(result.date).toLocaleDateString(language === 'de' ? 'de-DE' : 'en-US', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -405,7 +405,7 @@ function StatsTable({ stats, currency }: { stats: PlayerStat[]; currency: Curren
               }`} style={s.netBalance > 0 ? { color: 'var(--accent-text)' } : undefined}>
                 {s.netBalance > 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)} {sym}
               </td>
-              <td className="py-2 pr-2 text-center tabular-nums">{s.avgPlace}</td>
+              <td className="py-2 pr-2 text-center tabular-nums">{s.avgPlace.toLocaleString(language)}</td>
               <td className="py-2 text-center tabular-nums">{s.knockouts}</td>
             </tr>
           ))}

@@ -262,6 +262,7 @@ export function useVoiceAnnouncements({
 
   // Helper to fire a single alert (sound + voice)
   const fireAlert = useCallback((alert: AlertConfig, levelIdx: number, players: number) => {
+    if (settings.audioCategories?.alerts === false) return;
     if (settings.soundEnabled && alert.sound === 'beep') playBeep(880, 200);
     if (settings.soundEnabled && alert.sound === 'chime') void playChimeSound();
     if (settings.voiceEnabled && alert.voice && alert.text) {
@@ -272,33 +273,35 @@ export function useVoiceAnnouncements({
       });
       speakCustomText(interpolated);
     }
-  }, [config, settings.soundEnabled, settings.voiceEnabled]);
+  }, [config, settings.soundEnabled, settings.voiceEnabled, settings.audioCategories?.alerts]);
 
   const fireAlertRef = useRef(fireAlert);
   useEffect(() => { fireAlertRef.current = fireAlert; }, [fireAlert]);
 
-  // Reset fired alerts on level change
+  // Leaving the game can keep the level index at zero across two tournaments.
   const prevLevelForAlertsRef = useRef(timerState.currentLevelIndex);
   useEffect(() => {
-    if (timerState.currentLevelIndex !== prevLevelForAlertsRef.current) {
+    if (mode !== 'game' || timerState.currentLevelIndex !== prevLevelForAlertsRef.current) {
       firedAlertsRef.current = new Set();
       prevLevelForAlertsRef.current = timerState.currentLevelIndex;
     }
-  }, [timerState.currentLevelIndex]);
+  }, [mode, timerState.currentLevelIndex]);
 
   // Custom alerts: level_start + break_start
   useEffect(() => {
-    if (modeRef.current !== 'game' || customAlertsRef.current.length === 0) return;
+    if (mode !== 'game' || customAlertsRef.current.length === 0) return;
     const idx = timerState.currentLevelIndex;
     const level = configLevelsRef.current[idx];
     if (!level) return;
 
     const triggerType = level.type === 'break' ? 'break_start' : 'level_start';
+    // Match the number shown by the timer. Breaks are not playing levels.
+    const playIndex = configLevelsRef.current.slice(0, idx).filter(item => item.type === 'level').length;
 
     for (const alert of customAlertsRef.current) {
       if (firedAlertsRef.current.has(alert.id)) continue;
       if (shouldFireAlert(alert, triggerType, {
-        levelIndex: idx,
+        levelIndex: playIndex,
         remainingSeconds: displaySecondsRef.current,
         activePlayers: activePlayerCountRef.current,
         prevActivePlayers: activePlayerCountRef.current,
@@ -307,7 +310,7 @@ export function useVoiceAnnouncements({
         fireAlertRef.current(alert, idx, activePlayerCountRef.current);
       }
     }
-  }, [timerState.currentLevelIndex, activePlayerCountRef, configLevelsRef, customAlertsRef, displaySecondsRef, modeRef]);
+  }, [mode, timerState.currentLevelIndex, activePlayerCountRef, configLevelsRef, customAlertsRef, displaySecondsRef]);
 
   // Custom alerts: time_remaining
   useEffect(() => {

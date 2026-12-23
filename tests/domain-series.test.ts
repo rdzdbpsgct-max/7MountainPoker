@@ -129,6 +129,10 @@ describe('Tournament Series', () => {
     expect(text).toContain('Weekend');
     expect(text).toContain('Alice');
     expect(text).toContain('10 Pts');
+    expect(text).toContain('Avg. 1.5');
+    const german = formatSeriesStandingsAsText(s, standings, 'de');
+    expect(german).toContain('14.3.2026');
+    expect(german).toContain('10 Pkt., 2 T, Ø 1,5');
   });
 
   it('formatSeriesStandingsAsCSV includes all columns', () => {

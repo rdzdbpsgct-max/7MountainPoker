@@ -27,7 +27,7 @@ export function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   const tag = target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return true;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A') return true;
   const role = target.getAttribute('role');
   return role === 'button' || role === 'slider' || role === 'switch' || role === 'tab' || role === 'checkbox' || role === 'menuitem' || role === 'option' || role === 'spinbutton';
 }
@@ -60,8 +60,10 @@ export function useKeyboardShortcuts({
       // Allow Ctrl/Cmd+Z (undo) and Ctrl/Cmd+Shift+Z (redo)
       if (e.altKey) return;
       if (e.ctrlKey || e.metaKey) {
-        if (e.code === 'KeyZ') {
+        // On a German QWERTZ keyboard the Z key reports the physical code KeyY.
+        if (e.key ? e.key.toLowerCase() === 'z' : e.code === 'KeyZ') {
           e.preventDefault();
+          if (e.repeat) return;
           if (e.shiftKey) {
             onRedo();
           } else {

@@ -61,18 +61,18 @@ export function shouldFireAlert(
 
   switch (trigger) {
     case 'level_start':
-      return context.levelIndex === alert.levelIndex;
+      return context.levelIndex === (alert.levelIndex ?? 0);
 
     case 'time_remaining':
-      return context.remainingSeconds === (alert.secondsBefore ?? 0);
+      return context.remainingSeconds === (alert.secondsBefore ?? 60);
 
     case 'break_start':
       return true; // fires for every break
 
     case 'player_count':
       return (
-        context.activePlayers === alert.playerCount &&
-        context.prevActivePlayers > (alert.playerCount ?? 0)
+        context.activePlayers === (alert.playerCount ?? 2) &&
+        context.prevActivePlayers > (alert.playerCount ?? 2)
       );
 
     default:

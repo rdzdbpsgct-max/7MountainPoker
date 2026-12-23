@@ -1,7 +1,9 @@
 import { useState, useEffect, useEffectEvent, useRef } from 'react';
+import { isCategoryEnabled } from '../domain/audioCategories';
 import { playBeep } from '../domain/sounds';
 import { announceCallTheClock, announceCallTheClockExpired, announceCallTheClockCountdown } from '../domain/speech';
 import { useTranslation } from '../i18n';
+import { GAME_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface Props {
@@ -9,12 +11,13 @@ interface Props {
   endsAt?: number | undefined;
   soundEnabled: boolean;
   voiceEnabled: boolean;
+  keyboardShortcutsEnabled?: boolean | undefined;
   onClose: () => void;
 }
 
-export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabled, onClose }: Props) {
+export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabled, keyboardShortcutsEnabled = true, onClose }: Props) {
   const { t } = useTranslation();
-  const dialogRef = useDialogA11y(onClose);
+  const dialogRef = useDialogA11y(onClose, { isolate: true });
   const [localEnd] = useState(() => Date.now() + durationSeconds * 1000);
   const deadline = endsAt ?? localEnd;
   const [remaining, setRemaining] = useState(() => Math.max(0, (deadline - Date.now()) / 1000));
@@ -31,7 +34,7 @@ export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabl
   // Tension beeps + voice countdown in last 10 seconds
   useEffect(() => {
     const secs = Math.ceil(remaining);
-    if (secs <= 10 && secs > 0 && secs !== lastBeepRef.current) {
+    if (isCategoryEnabled('countdown') && secs <= 10 && secs > 0 && secs !== lastBeepRef.current) {
       lastBeepRef.current = secs;
       if (voiceEnabled) {
         announceCallTheClockCountdown(secs);
@@ -54,12 +57,16 @@ export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabl
 
   // Close on C key (Escape handled by useDialogA11y)
   useEffect(() => {
+    if (!keyboardShortcutsEnabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'KeyC') onClose();
+      if (e.code !== `Key${GAME_SHORTCUTS.clock}` || e.repeat || e.isComposing || e.defaultPrevented ||
+          e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || dialogRef.current?.closest('[inert]')) return;
+      e.preventDefault();
+      onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [keyboardShortcutsEnabled, onClose, dialogRef]);
 
   const displaySeconds = Math.ceil(remaining);
   const progress = remaining / durationSeconds;
@@ -83,7 +90,7 @@ export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabl
         <h2 className="text-lg font-bold text-white mb-2 uppercase tracking-wider">
           {t('callTheClock.title')}
         </h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{t('callTheClock.subtitle')}</p>
+        <p className="text-sm text-gray-300 mb-6">{t('callTheClock.subtitle')}</p>
 
         {/* Large countdown */}
         <div className={`text-8xl font-mono font-bold tabular-nums mb-6 transition-colors ${
@@ -106,16 +113,18 @@ export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabl
         {/* Close button */}
         <button
           onClick={onClose}
-          className="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-colors"
+          className="min-h-11 px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition-colors"
         >
           {t('callTheClock.dismiss')}
         </button>
 
         {/* Hint */}
-        <p className="text-xs text-gray-600 mt-3">
-          <kbd className="px-1.5 py-0.5 bg-gray-800/80 rounded-md border border-gray-700/50 text-gray-500 shadow-sm shadow-black/10">C</kbd>
-          {' '}{t('callTheClock.shortcutHint')}
-        </p>
+        {keyboardShortcutsEnabled && (
+          <p className="text-xs text-gray-300 mt-3">
+            <kbd className="px-1.5 py-0.5 bg-gray-800 rounded-md border border-gray-600 text-gray-200">{GAME_SHORTCUTS.clock}</kbd>
+            {' '}{t('callTheClock.shortcutHint')}
+          </p>
+        )}
       </div>
     </div>
   );

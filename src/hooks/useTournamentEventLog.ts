@@ -1,11 +1,12 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import type { TournamentEvent } from '../domain/types';
+import type { Level, TournamentEvent } from '../domain/types';
 import { createEvent } from '../domain/logic';
 
 type Mode = 'setup' | 'game' | 'league';
 
 interface UseTournamentEventLogParams {
   mode: Mode;
+  levels?: Level[] | undefined;
   currentLevelIndex: number;
   timerStatus: 'stopped' | 'running' | 'paused';
   tournamentFinished: boolean;
@@ -21,6 +22,7 @@ interface UseTournamentEventLogReturn {
 
 export function useTournamentEventLog({
   mode,
+  levels,
   currentLevelIndex,
   timerStatus,
   tournamentFinished,
@@ -39,9 +41,14 @@ export function useTournamentEventLog({
     const lvl = currentLevelIndex;
     if (lvl !== prevLevelForEventsRef.current) {
       prevLevelForEventsRef.current = lvl;
-      handleAppendEvent(createEvent('level_start', lvl, { levelNumber: lvl + 1 }));
+      const current = levels?.[lvl];
+      // Store the schedule's position separately from the visible playing level.
+      const details = current?.type === 'break'
+        ? { breakLabel: current.label ?? '' }
+        : { levelNumber: levels?.slice(0, lvl + 1).filter(level => level.type === 'level').length ?? lvl + 1 };
+      handleAppendEvent(createEvent('level_start', lvl, details));
     }
-  }, [mode, currentLevelIndex, handleAppendEvent]);
+  }, [mode, currentLevelIndex, levels, handleAppendEvent]);
 
   // --- Timer events: pause/resume ---
   const prevTimerStatusForEventsRef = useRef(timerStatus);

@@ -38,7 +38,7 @@ interface Props {
 }
 
 export function LeagueManager({ onClose, currentConfig }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [leagues, setLeagues] = useState<League[]>(() => loadLeagues());
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -87,13 +87,13 @@ export function LeagueManager({ onClose, currentConfig }: Props) {
     const history = playerProfiles().results(loadTournamentHistory());
     const standings = computeLeagueStandings(league.id, history, league.pointSystem);
     try {
-      await navigator.clipboard.writeText(formatLeagueAsText(league, standings));
+      await navigator.clipboard.writeText(formatLeagueAsText(league, standings, language));
       setCopiedId(league.id);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
       showToast(t('clipboard.copyFailed'));
     }
-  }, [t]);
+  }, [t, language]);
 
   const handleDownloadCSV = useCallback((league: League) => {
     const history = playerProfiles().results(loadTournamentHistory());
@@ -451,7 +451,7 @@ function LeagueEntry({
 type SortColumn = 'points' | 'tournaments' | 'wins' | 'cashes' | 'avgPlace' | 'bestPlace';
 
 function LeagueLeaderboard({ standings }: { standings: LeagueStanding[] }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [sortCol, setSortCol] = useState<SortColumn>('points');
   const [sortAsc, setSortAsc] = useState(false);
 
@@ -505,11 +505,11 @@ function LeagueLeaderboard({ standings }: { standings: LeagueStanding[] }) {
             >
               <td className="py-1.5 pr-2 tabular-nums">{MEDAL[i] ?? i + 1}</td>
               <td className="py-1.5 pr-2 font-medium">{s.name}</td>
-              <td className="py-1.5 pr-2 text-center tabular-nums font-bold">{s.points}</td>
+              <td className="py-1.5 pr-2 text-center tabular-nums font-bold">{s.points.toLocaleString(language)}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.tournaments}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.wins}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.cashes}</td>
-              <td className="py-1.5 pr-2 text-center tabular-nums">{s.avgPlace}</td>
+              <td className="py-1.5 pr-2 text-center tabular-nums">{s.avgPlace.toLocaleString(language)}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.bestPlace || '-'}</td>
             </tr>
           ))}

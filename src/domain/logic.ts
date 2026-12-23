@@ -2,6 +2,7 @@
 // Existing imports from '../domain/logic' keep working unchanged.
 
 export * from './helpers';
+export * from './shortcutKeyLabel';
 export * from './format';
 export * from './timer';
 export * from './blinds';

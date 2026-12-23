@@ -7,6 +7,8 @@
 // ---------------------------------------------------------------------------
 
 import type { TournamentEvent, TournamentEventType } from './types';
+import { breakLabel } from './format';
+import { t as translate, type TranslationKey } from '../i18n/translations';
 
 // ---------------------------------------------------------------------------
 // Event ID generation
@@ -86,7 +88,7 @@ export function getRebuyEvents(
 // Formatting
 // ---------------------------------------------------------------------------
 
-/** Formats a timestamp as HH:MM:SS in de-DE locale. */
+/** Formats an event timestamp in the selected locale, including seconds. */
 export function formatEventTimestamp(timestamp: number, locale = 'de-DE'): string {
   const date = new Date(timestamp);
   return date.toLocaleTimeString(locale, {
@@ -96,83 +98,32 @@ export function formatEventTimestamp(timestamp: number, locale = 'de-DE'): strin
   });
 }
 
-type TranslateFn = (key: string, params?: Record<string, unknown>) => string;
+type TranslateFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
+
+export function dealMethodLabel(method: unknown, t: TranslateFn): string {
+  if (method === 'icm') return t('deal.icmChop');
+  if (method === 'chip') return t('deal.chipChop');
+  if (method === 'even') return t('deal.evenChop');
+  return typeof method === 'string' ? method : '';
+}
 
 /**
  * Formats a single event as compact text with emojis (WhatsApp-friendly).
  * @param event The event to format
  * @param playerNameMap Map from player ID to display name
- * @param t Optional translation function for i18n; falls back to German if omitted
+ * @param translator Optional translation function. Defaults to the timestamp locale.
  */
 export function formatEventAsText(
   event: TournamentEvent,
   playerNameMap: Record<string, string>,
-  t?: TranslateFn,
+  translator?: TranslateFn,
   locale = 'de-DE',
 ): string {
   const time = formatEventTimestamp(event.timestamp, locale);
+  const t: TranslateFn = translator ?? ((key, params) => translate(key, params, locale.startsWith('en') ? 'en' : 'de'));
   const playerName = (id: unknown) =>
     typeof id === 'string' ? (playerNameMap[id] ?? id) : String(id ?? '');
 
-  if (!t) {
-    // Backward-compatible German hardcoded fallback
-    switch (event.type) {
-      case 'player_eliminated': {
-        const name = playerName(event.data.playerId);
-        const eliminator = event.data.eliminatorId
-          ? ` (von ${playerName(event.data.eliminatorId)})`
-          : '';
-        const placement = event.data.placement != null
-          ? ` → Platz ${event.data.placement}`
-          : '';
-        return `${time} ❌ ${name} ausgeschieden${eliminator}${placement}`;
-      }
-      case 'rebuy_taken':
-        return `${time} 🔄 ${playerName(event.data.playerId)} Rebuy`;
-      case 'addon_taken':
-        return `${time} ➕ ${playerName(event.data.playerId)} Add-On`;
-      case 'level_start':
-        return `${time} ▶ Level ${typeof event.data.levelNumber === 'number' ? event.data.levelNumber : event.levelIndex + 1} gestartet`;
-      case 'timer_paused':
-        return `${time} ⏸ Timer pausiert`;
-      case 'timer_resumed':
-        return `${time} ▶ Timer fortgesetzt`;
-      case 'break_extended':
-        return `${time} ☕ Pause verlängert (+${event.data.seconds ?? 0}s)`;
-      case 'break_skipped':
-        return `${time} ⏭ Pause übersprungen`;
-      case 'tournament_started':
-        return `${time} 🃏 Turnier gestartet`;
-      case 'tournament_finished':
-        return `${time} 🏆 Turnier beendet`;
-      case 'player_reinstated':
-        return `${time} ↩ ${playerName(event.data.playerId)} zurück im Turnier`;
-      case 'late_registration':
-        return `${time} 📝 ${playerName(event.data.playerId)} nachgemeldet`;
-      case 're_entry':
-        return `${time} 🔁 ${playerName(event.data.playerId)} Re-Entry`;
-      case 'dealer_advanced':
-        return `${time} 🎯 Dealer weitergerückt`;
-      case 'table_move':
-        return `${time} 🔀 ${playerName(event.data.playerId)} Tischwechsel`;
-      case 'table_dissolved':
-        return `${time} 🚫 Tisch ${event.data.tableNumber ?? ''} aufgelöst`;
-      case 'call_the_clock_started':
-        return `${time} ⏱ Call the Clock gestartet`;
-      case 'call_the_clock_expired':
-        return `${time} ⏱ Call the Clock abgelaufen`;
-      case 'level_skip_forward':
-        return `${time} ⏩ Level vorgesprungen`;
-      case 'level_skip_backward':
-        return `${time} ⏪ Level zurückgesprungen`;
-      case 'deal_accepted':
-        return `${time} 🤝 Deal vereinbart (${event.data.method ?? ''})`;
-      default:
-        return `${time} ${event.type}`;
-    }
-  }
-
-  // i18n-aware formatting
   switch (event.type) {
     case 'player_eliminated': {
       const name = playerName(event.data.playerId);
@@ -189,13 +140,16 @@ export function formatEventAsText(
     case 'addon_taken':
       return `${time} ${t('event.addonTaken', { name: playerName(event.data.playerId) })}`;
     case 'level_start':
+      if (typeof event.data.breakLabel === 'string') {
+        return `${time} ${t('event.breakStart', { label: breakLabel(event.data.breakLabel, t) })}`;
+      }
       return `${time} ${t('event.levelStart', { level: typeof event.data.levelNumber === 'number' ? event.data.levelNumber : event.levelIndex + 1 })}`;
     case 'timer_paused':
       return `${time} ${t('event.timerPaused')}`;
     case 'timer_resumed':
       return `${time} ${t('event.timerResumed')}`;
     case 'break_extended':
-      return `${time} ${t('event.breakExtended', { seconds: event.data.seconds ?? 0 })}`;
+      return `${time} ${t('event.breakExtended', { seconds: String(event.data.seconds ?? 0) })}`;
     case 'break_skipped':
       return `${time} ${t('event.breakSkipped')}`;
     case 'tournament_started':
@@ -213,7 +167,7 @@ export function formatEventAsText(
     case 'table_move':
       return `${time} ${t('event.tableMove', { name: playerName(event.data.playerId) })}`;
     case 'table_dissolved':
-      return `${time} ${t('event.tableDissolved', { table: event.data.tableNumber ?? '' })}`;
+      return `${time} ${t('event.tableDissolved', { table: String(event.data.tableNumber ?? '') })}`;
     case 'call_the_clock_started':
       return `${time} ${t('event.callTheClockStarted')}`;
     case 'call_the_clock_expired':
@@ -223,7 +177,7 @@ export function formatEventAsText(
     case 'level_skip_backward':
       return `${time} ${t('event.levelSkipBackward')}`;
     case 'deal_accepted':
-      return `${time} ${t('event.dealAccepted', { method: event.data.method ?? '' })}`;
+      return `${time} ${t('event.dealAccepted', { method: dealMethodLabel(event.data.method, t) })}`;
     default:
       return `${time} ${event.type}`;
   }

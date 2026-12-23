@@ -51,22 +51,23 @@ function PlatformIcon({ platform }: { platform: Platform }) {
 
 function PlatformCard({ platform, defaultOpen }: { platform: Platform; defaultOpen: boolean }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(defaultOpen);
+  const [expanded, setExpanded] = useState<boolean>();
+  const open = expanded ?? defaultOpen;
 
   const titleKey = `pwa.${platform}.title` as const;
-  const steps = [1, 2, 3, 4, 5].map(i => t(`pwa.${platform}.step${i}` as never));
+  const steps = ([1, 2, 3, 4, 5] as const).map(i => t(`pwa.${platform}.step${i}`));
 
   return (
     <div className="bg-gray-100/80 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/40 rounded-xl overflow-hidden">
       <button
         type="button"
-        onClick={() => setOpen(v => !v)}
+        onClick={() => setExpanded(!open)}
         aria-expanded={open}
         className="group w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-200/50 dark:hover:bg-gray-700/30 transition-all duration-200 text-left"
       >
         <PlatformIcon platform={platform} />
         <span className="flex-1 text-sm font-semibold text-gray-800 dark:text-gray-200">
-          {t(titleKey as never)}
+          {t(titleKey)}
         </span>
         <ChevronIcon open={open} className="text-gray-500 dark:text-gray-400 group-hover:text-gray-800 dark:group-hover:text-gray-200" />
       </button>
@@ -105,11 +106,11 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
             id="pwa-install-title"
             className="text-base font-bold text-gray-900 dark:text-white"
           >
-            {t('pwa.title' as never)}
+            {t('pwa.title')}
           </h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
             aria-label={t('accessibility.close')}
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -124,13 +125,13 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
             <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
-            {t('pwa.alreadyInstalled' as never)}
+            {t('pwa.alreadyInstalled')}
           </div>
         )}
 
         {/* Description */}
         <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-          {t('pwa.description' as never)}
+          {t('pwa.description')}
         </p>
 
         {/* Native install button (Chromium only) */}
@@ -143,7 +144,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0 0l-4-4m4 4l4-4" />
             </svg>
-            {t('pwa.installNow' as never)}
+            {t('pwa.installNow')}
           </button>
         )}
 
@@ -151,7 +152,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
         {!isInstalled && (
           <div className="space-y-2">
             <h3 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-              {t('pwa.instructions' as never)}
+              {t('pwa.instructions')}
             </h3>
             {sortedPlatforms.map((p, i) => (
               <PlatformCard key={p} platform={p} defaultOpen={i === 0 && !canPrompt} />
@@ -162,7 +163,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
         {/* Benefits */}
         <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
           <h3 className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-            {t('pwa.benefitsTitle' as never)}
+            {t('pwa.benefitsTitle')}
           </h3>
           <div className="grid grid-cols-1 gap-1.5">
             {(['benefit1', 'benefit2', 'benefit3'] as const).map((key) => (
@@ -170,7 +171,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
                 <svg className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-500)' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-                {t(`pwa.${key}` as never)}
+                {t(`pwa.${key}`)}
               </div>
             ))}
           </div>
@@ -179,7 +180,7 @@ export function PWAInstallGuide({ onClose, canPrompt, isInstalled, onPromptInsta
         {/* iOS note */}
         {platform === 'ios' && !isInstalled && (
           <p className="text-xs text-gray-500 dark:text-gray-400 italic leading-relaxed">
-            {t('pwa.iosNote' as never)}
+            {t('pwa.iosNote')}
           </p>
         )}
       </div>

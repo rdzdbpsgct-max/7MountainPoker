@@ -5,6 +5,13 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 7.24.1 — Sicherheit, Einstellungen und zweisprachige Anleitungen
+
+- Die Paketprüfung der Offline-Werkzeuge findet nach dem Wechsel auf `glob@14.0.9` keine der vier bisherigen Meldungen mehr. Die CI stoppt künftig bereits bei mittleren Meldungen. Doppelte Einträge für App-Symbole entfallen.
+- Spieleinstellungen und eigene Audiozuordnungen bleiben beim sofortigen Neuladen erhalten. Der Import prüft Werte vor dem Ersetzen. Getrennte Schalter für Countdown, Hinweise und Sprachansagen sowie die Wiederholung bei langem Drücken wurden korrigiert.
+- Die TV-Anzeige zeigt bei fehlenden Daten den Blindplan. Die Entscheidungsuhr spielt den Ton am Hauptgerät. Der CSV-Export der Ligakasse sichert Datum und Bezeichnung als Textfelder ab.
+- Die deutsche und englische Hilfe, 57 häufige Fragen, die Einführung sowie Installations- und TV-Anleitungen sind aktualisiert. Der Sprachwechsel berücksichtigt frühe Fehlermeldungen, Platzhalter in Namen und das Protokoll nach einer Pause. Rückgängig und Wiederholen funktionieren auf QWERTZ-Tastaturen.
+
 ## 7.24.0 — Spielerprofile, Progressive KO und Zuschauerlink
 
 - Spieler in der Statistik umbenennen oder zusammenführen. Die Vorschau zeigt Konflikte und betroffene Spiele. Einzelne Verknüpfungen lassen sich lösen, die Originalergebnisse bleiben erhalten.

@@ -74,6 +74,9 @@ const result: TournamentResult = {
 };
 
 it('formats human-readable results in both languages and keeps CSV machine-readable', () => {
+  const calendarDay = { ...result, date: '2026-03-08' };
+  expect(formatResultAsText(calendarDay, 'en')).toContain('03/08/2026');
+  expect(formatResultAsText(calendarDay, 'de')).toContain('08.03.2026');
   expect(formatResultAsText(result, 'en')).toContain('Rebuy pot: 10.25 $');
   expect(formatResultAsText(result, 'de')).toContain('Rebuy-Topf: 10,25 $');
   expect(formatResultAsCSV(result)).toContain('Payout ($)');

@@ -12,6 +12,7 @@ const SettingsPanel = lazy(() => import('./SettingsPanel').then(m => ({ default:
 interface Props {
   open: boolean;
   onClose: () => void;
+  flushSettings: () => Promise<void>;
   settings: Settings;
   config: TournamentConfig;
   timer: TimerState;
@@ -31,7 +32,7 @@ interface Props {
 
 export const GameSettingsModal = memo(function GameSettingsModal({
   open,
-  onClose,
+  onClose, flushSettings,
   settings, config, timer, onSaveLevels,
   onSettingsChange,
   onToggleFullscreen,
@@ -47,7 +48,11 @@ export const GameSettingsModal = memo(function GameSettingsModal({
 }: Props) {
   const { t } = useTranslation();
 
-  const dialogRef = useDialogA11y(onClose, { isolate: true, open });
+  const saveAndClose = async () => {
+    await flushSettings();
+    onClose();
+  };
+  const dialogRef = useDialogA11y(saveAndClose, { isolate: true, open });
 
   if (!open) return null;
 
@@ -62,7 +67,7 @@ export const GameSettingsModal = memo(function GameSettingsModal({
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
+        onClick={saveAndClose}
       />
 
       {/* Modal card */}
@@ -73,7 +78,7 @@ export const GameSettingsModal = memo(function GameSettingsModal({
             {t('settings.modalTitle')}
           </h2>
           <button
-            onClick={onClose}
+            onClick={saveAndClose}
             className="min-w-11 min-h-11 p-1.5 text-gray-600 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label={t('shared.close')}
           >
@@ -103,26 +108,26 @@ export const GameSettingsModal = memo(function GameSettingsModal({
         <div className="px-5 py-3 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-t border-gray-200/60 dark:border-gray-700/30 rounded-b-2xl space-y-2">
           <button
             onClick={() => { onShowIcm(); onClose(); }}
-            className="w-full px-3 py-2 bg-gray-100/80 dark:bg-gray-800/50 hover:bg-gray-200/80 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200/60 dark:border-gray-700/30 hover:border-gray-300 dark:hover:border-gray-600/40"
+            className="w-full min-h-11 px-3 py-2 bg-gray-100/80 dark:bg-gray-800/50 hover:bg-gray-200/80 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200/60 dark:border-gray-700/30 hover:border-gray-300 dark:hover:border-gray-600/40"
           >
             {t('icm.title')}
           </button>
           <div className="border-t border-gray-200/60 dark:border-gray-700/30 my-1" />
           <button
             onClick={() => { onResetLevel(); onClose(); }}
-            className="w-full px-3 py-2 bg-gray-100/80 dark:bg-gray-800/50 hover:bg-gray-200/80 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200/60 dark:border-gray-700/30 hover:border-gray-300 dark:hover:border-gray-600/40"
+            className="w-full min-h-11 px-3 py-2 bg-gray-100/80 dark:bg-gray-800/50 hover:bg-gray-200/80 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200/60 dark:border-gray-700/30 hover:border-gray-300 dark:hover:border-gray-600/40"
           >
             {t('controls.levelReset')}
           </button>
           <button
             onClick={() => { onRestartTournament(); onClose(); }}
-            className="w-full px-3 py-2 bg-red-50/80 dark:bg-red-900/20 hover:bg-red-100/80 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl text-sm font-medium transition-all duration-200 border border-red-200/60 dark:border-red-700/30 hover:border-red-300 dark:hover:border-red-600/40"
+            className="w-full min-h-11 px-3 py-2 bg-red-50/80 dark:bg-red-900/20 hover:bg-red-100/80 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl text-sm font-medium transition-all duration-200 border border-red-200/60 dark:border-red-700/30 hover:border-red-300 dark:hover:border-red-600/40"
           >
             {t('controls.tournamentRestart')}
           </button>
           <button
             onClick={() => { onExitToSetup(); onClose(); }}
-            className="w-full px-3 py-2 bg-gray-100/80 dark:bg-gray-800/50 hover:bg-gray-200/80 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200/60 dark:border-gray-700/30 hover:border-gray-300 dark:hover:border-gray-600/40"
+            className="w-full min-h-11 px-3 py-2 bg-gray-100/80 dark:bg-gray-800/50 hover:bg-gray-200/80 dark:hover:bg-gray-700/60 text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200/60 dark:border-gray-700/30 hover:border-gray-300 dark:hover:border-gray-600/40"
           >
             {t('settings.backToSetup')}
           </button>

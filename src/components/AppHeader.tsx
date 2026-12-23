@@ -432,7 +432,7 @@ export const AppHeader = memo(function AppHeader({
               { key: 'history', label: t('app.history'), icon: '🗂️', onClick: onShowHistory },
               ...(onShowStats ? [{ key: 'stats', label: t('dashboard.title' as Parameters<typeof t>[0]), icon: '📊', onClick: onShowStats }] : []),
               ...(mode === 'setup' ? [{ key: 'install', label: t('settings.installApp' as Parameters<typeof t>[0]), icon: '⬇️', onClick: onShowInstallGuide }] : []),
-              ...(mode === 'setup' && onShowWizard ? [{ key: 'wizard', label: t('wizard.restartWizard' as Parameters<typeof t>[0]), icon: '🧭', onClick: onShowWizard }] : []),
+              ...(mode === 'setup' && !onResume && onShowWizard ? [{ key: 'wizard', label: t('wizard.restartWizard' as Parameters<typeof t>[0]), icon: '🧭', onClick: onShowWizard }] : []),
               ...(mode === 'setup' && onShowTour ? [{ key: 'tour', label: t('tour.restartTour' as Parameters<typeof t>[0]), icon: '💡', onClick: onShowTour }] : []),
             ]}
           />
@@ -441,8 +441,8 @@ export const AppHeader = memo(function AppHeader({
         {!compact && <button
           onClick={onShowHelp}
           className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
-          title={t('help.title' as Parameters<typeof t>[0])}
-          aria-label={t('help.title' as Parameters<typeof t>[0])}
+          title={t('help.title')}
+          aria-label={t('help.title')}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <circle cx="12" cy="12" r="10" />

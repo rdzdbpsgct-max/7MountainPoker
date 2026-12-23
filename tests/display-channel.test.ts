@@ -8,6 +8,7 @@
 import {
   applyDisplayTick,
   displayClockMessage,
+  receiveDisplayClock,
   serializeColorUpMap,
   deserializeColorUpMap,
   createDisplayChannel,
@@ -248,6 +249,13 @@ describe('display message for cross-device', () => {
     expect(JSON.stringify(approved)).not.toContain('endsAt');
     expect(displayClockMessage(clock, 32_000).type).toBe('call-the-clock-dismiss');
     expect(displayClockMessage(null, 14_500).type).toBe('call-the-clock-dismiss');
+  });
+
+  it('leaves decision clock audio on the director, even with an older display or sender', () => {
+    const clock = { durationSeconds: 30, soundEnabled: true, voiceEnabled: true };
+    const muted = { soundEnabled: false, voiceEnabled: false };
+    expect(displayClockMessage({ ...clock, endsAt: 30000 }, 0)).toMatchObject({ payload: muted });
+    expect(receiveDisplayClock(clock)).toMatchObject(muted);
   });
 
   it('timer-tick message is valid DisplayMessage', () => {

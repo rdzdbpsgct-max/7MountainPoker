@@ -8,7 +8,7 @@ import App from './App.tsx'
 import { initStorage, closeStorageForNavigation } from './domain/storage'
 import { runDirector } from './domain/directorLock'
 import { sentryDsn, vercelMonitoring } from './monitoring/policy'
-import { setCurrentLanguage } from './i18n/translations'
+import { setCurrentLanguage, storedLanguage } from './i18n/translations'
 import { requestPersistentStorage } from './domain/dataSafety'
 import { installAudioResumeListeners } from './domain/audioContext'
 import { trackSessionStarted } from './domain/monetizationTelemetry'
@@ -16,6 +16,8 @@ import { clearHostSession, parseDisplayHash, parseRemoteHash, parseSpectatorHash
 // @ts-expect-error — virtual module provided by vite-plugin-pwa at build time
 import { registerSW } from 'virtual:pwa-register';
 
+// Boot messages and secondary windows render before the language provider mounts.
+setCurrentLanguage(storedLanguage());
 const embedded = window.self !== window.top;
 const updateSW = !embedded && registerSW({
   onNeedRefresh() {
@@ -155,9 +157,6 @@ function renderApp(protectedByLock = true) {
 
 // Offer a retry without mounting autosave against an empty or stale cache.
 function showBootMessage(key: 'storage.wait' | 'storage.bootFailed' | 'storage.anotherWindow') {
-  try {
-    setCurrentLanguage(localStorage.getItem('poker-timer-language') === 'en' ? 'en' : 'de');
-  } catch { /* The browser may deny access to local storage. */ }
   const root = document.getElementById('root')!;
   const panel = document.createElement('main');
   panel.className = 'mx-auto max-w-lg p-6 text-center space-y-4 rounded-xl bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100';

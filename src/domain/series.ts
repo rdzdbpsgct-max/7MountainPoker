@@ -6,6 +6,8 @@ import { saveAtomically, getCached, setCachedItem, deleteCachedItem } from './st
 import { publicFields } from './desk';
 import { csvSafe } from './tournament';
 import { cents, fromCents } from './settlement';
+import { gameDayDate } from './format';
+import { t, type Language } from '../i18n/translations';
 
 // ---------------------------------------------------------------------------
 // Default Point System (same as leagues)
@@ -207,17 +209,23 @@ export function computeSeriesStandings(
 export function formatSeriesStandingsAsText(
   series: TournamentSeries,
   standings: SeriesStanding[],
+  language: Language = 'en',
 ): string {
   const lines: string[] = [];
   lines.push(`\u{1F3C6} ${series.name}`);
-  lines.push(`${series.startDate}${series.endDate ? ` \u2013 ${series.endDate}` : ''}`);
+  const date = (value: string) => gameDayDate(value, language) ?? value;
+  lines.push(`${date(series.startDate)}${series.endDate ? ` \u2013 ${date(series.endDate)}` : ''}`);
   lines.push('');
 
   const medals = ['\u{1F3C6}', '\u{1F948}', '\u{1F949}'];
   for (const s of standings) {
     const medal = s.rank <= 3 ? medals[s.rank - 1] : `${s.rank}.`;
     const qualified = s.qualified ? '' : ' (*)';
-    lines.push(`${medal} ${s.name}: ${s.points} Pts, ${s.tournaments} T, \u00D8 ${s.avgPlace.toFixed(1)}${qualified}`);
+    const summary = t('series.standingsText', {
+      points: s.points.toLocaleString(language), games: s.tournaments,
+      average: s.avgPlace.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    }, language);
+    lines.push(`${medal} ${s.name}: ${summary}${qualified}`);
   }
 
   return lines.join('\n');

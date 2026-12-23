@@ -1,3 +1,4 @@
+import { parseSettings } from './settings';
 import { progressiveBounties } from './progressiveBounty';
 import { cents } from './settlement';
 import type { EntryPaymentCents, Player, Table } from './types';
@@ -9,12 +10,6 @@ export { record } from './configValidation';
 export const MAX_IMPORT_BYTES = 32 * 1024 * 1024;
 
 const date = (v: unknown) => text(v) && Number.isFinite(Date.parse(v));
-
-function validSettings(settings: unknown) {
-  return record(settings) && amounts(settings, ['volume']) &&
-    (settings.displayScreens === undefined || rows(settings.displayScreens, screen =>
-      text(screen.id) && typeof screen.enabled === 'boolean'));
-}
 
 function validConfig(value: unknown, checkpoint = false) {
   if (!record(value) || typeof value.name !== 'string' || !record(value.chips)
@@ -54,7 +49,7 @@ function validEvent(e: Row) {
 }
 
 function validCheckpoint(c: unknown) {
-  if (!record(c) || c.version !== 1 || !date(c.savedAt) || !record(c.timer) || !validSettings(c.settings) ||
+  if (!record(c) || c.version !== 1 || !date(c.savedAt) || !record(c.timer) || !parseSettings(c.settings, true) ||
     (c.timer.wasRunning !== undefined && typeof c.timer.wasRunning !== 'boolean') ||
     (c.timer.elapsedSeconds !== undefined && !amount(c.timer.elapsedSeconds)) ||
     (c.timer.levelStartSeconds !== undefined && (!amount(c.timer.levelStartSeconds) ||
@@ -110,7 +105,8 @@ export function validCompetition(leagues: unknown, history: unknown, days: unkno
         && (r.events === undefined || collection(r.events, validEvent)))) return false;
   const leagueIds = new Set(leagues.map(l => l.id));
   const results = new Map(history.map(r => [r.id, r]));
-  return collection(days, d => leagueIds.has(d.leagueId) && date(d.date) && rows(d.participants, validPlayer)
+  return collection(days, d => leagueIds.has(d.leagueId) && date(d.date)
+    && (d.label === undefined || typeof d.label === 'string') && rows(d.participants, validPlayer)
     && amount(d.totalBuyIns) && amount(d.totalPrizePool) && Number.isFinite(d.cashBalance)
     && (d.tournamentResultId === undefined || results.get(d.tournamentResultId)?.leagueId === d.leagueId));
 }
@@ -122,7 +118,7 @@ export function validBackupStores(s: Row) {
   if (Object.keys(s).some(k => !(BACKUP_STORES as readonly string[]).includes(k))) return false;
   // v1 files predating the event, series and mapping stores retain their original scope.
   if (!BACKUP_STORES.slice(0, 8).every(k => Object.prototype.hasOwnProperty.call(s, k))) return false;
-  if ((s.config !== null && !validConfig(s.config)) || (s.settings !== null && !validSettings(s.settings)) ||
+  if ((s.config !== null && !validConfig(s.config)) || (s.settings !== null && !parseSettings(s.settings, true)) ||
       (s.checkpoint !== null && !validCheckpoint(s.checkpoint))) return false;
   if (!collection(s.templates, t => text(t.name) && validConfig(t.config)) ||
       !collection(s.players, p => text(p.name) &&
@@ -135,7 +131,7 @@ export function validBackupStores(s: Row) {
       && Array.isArray(series.tournamentIds) && series.tournamentIds.every(id => results.has(id))
       && new Set(series.tournamentIds).size === series.tournamentIds.length)) &&
     (s.audioMappings === undefined || collection(s.audioMappings, m =>
-      text(m.audioFileId) && text(m.announcementKey) && ['de', 'en', 'all'].includes(String(m.language))));
+      text(m.audioFileId) && text(m.announcementKey) && typeof m.language === 'string' && ['de', 'en', 'all'].includes(m.language)));
 }
 
 export function parseImportJSON(json: string): unknown {

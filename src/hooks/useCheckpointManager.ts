@@ -122,6 +122,16 @@ export function useCheckpointManager({
   const current = receipt && receipt.desk === config.desk && receipt.players === config.players ? receipt : undefined;
   return { snapshot: enabled ? () => buildSnapshotRef.current() : undefined,
     saved: current && !current.failed ? current.at : '', failed: !!current?.failed,
+    // A reload after closing settings must resume the same preferences as the host.
+    flushSettings: async () => {
+      if (!enabled) return;
+      const snapshot = buildSnapshotRef.current();
+      try {
+        await saveAtomically(() => saveCheckpoint(snapshot));
+      } catch {
+        setReceipt({ desk: snapshot.config.desk, players: snapshot.config.players, at: snapshot.savedAt, failed: true });
+      }
+    },
     retry: () => setAttempt(n => n + 1),
     rescue: () => {
       const backup = createFullBackup(__APP_VERSION__);

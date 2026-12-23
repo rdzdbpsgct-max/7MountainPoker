@@ -8,7 +8,7 @@ import { withDisplayContract, type DisplayMessage } from '../src/domain/displayC
 import { DisplayMode } from '../src/components/display/DisplayMode';
 import { PlayerManager } from '../src/components/PlayerManager';
 import { LeagueScreen } from '../src/components/display/LeagueScreen';
-import { defaultConfig } from '../src/domain/logic';
+import { defaultConfig, defaultPlayers } from '../src/domain/logic';
 
 function wrap(ui: ReactNode) {
   return render(<ThemeProvider><LanguageProvider>{ui}</LanguageProvider></ThemeProvider>);
@@ -61,6 +61,33 @@ it('ignores a foreign level when interpolating a coupled TV clock', () => {
     view.unmount();
     vi.useRealTimers();
   }
+});
+
+it('uses the blind schedule if no selected TV screen has data, keeping deselected names hidden', () => {
+  const view = wrap(<CrossDeviceDisplay hostPeerId="test" secret="local" />);
+  const config = defaultConfig();
+  const players = defaultPlayers(2);
+  players[0]!.name = 'Private name';
+  for (const displayScreens of [
+    [{ id: 'players', enabled: true }], [{ id: 'players', enabled: false }],
+    [{ id: 'league', enabled: true }], [{ id: 'highlights', enabled: true }], [],
+  ] as const) {
+    act(() => deliver(withDisplayContract({ type: 'full-state', payload: {
+      timerState: { remainingSeconds: 100, currentLevelIndex: 0, status: 'paused', startedAt: null, remainingAtStart: null },
+      levels: config.levels, tournamentName: 'Test', activePlayerCount: 2, totalPlayerCount: 2,
+      isBubble: false, isLastHand: false, isHandForHand: false, players, dealerIndex: 0, buyIn: 0,
+      payout: config.payout, rebuy: config.rebuy, addOn: config.addOn, bounty: config.bounty,
+      averageStack: 0, tournamentElapsed: 0, displayScreens: [...displayScreens],
+    } })));
+    const panel = screen.getByTestId('tv-secondary');
+    if (displayScreens[0]?.id === 'players' && displayScreens[0].enabled) {
+      expect(panel).toHaveTextContent('Private name');
+    } else {
+      expect(panel).not.toHaveTextContent('Private name');
+      expect(panel).toHaveTextContent('Blindstruktur');
+    }
+  }
+  view.unmount();
 });
 
 describe('TV branding', () => {

@@ -179,6 +179,7 @@ describe('formatLeagueAsText', () => {
     expect(text).toContain('Friday League');
     expect(text).toContain('Alice');
     expect(text).toContain('17 Pts');
+    expect(formatLeagueAsText(league, standings, 'de')).toContain('17 Pkt. (2 T, 1 S)');
     expect(text).toContain('Bob');
   });
 });

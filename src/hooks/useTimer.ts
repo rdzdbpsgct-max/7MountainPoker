@@ -56,7 +56,7 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
       const displaySec = Math.floor(remaining);
       const isPlayLevel = levels[prev.currentLevelIndex]?.type === 'level';
 
-      if (settings.countdownEnabled) {
+      if (settings.countdownEnabled && settings.audioCategories?.countdown !== false) {
         if (displaySec <= 10 && displaySec >= 0 && displaySec !== lastCountdownSecRef.current) {
           lastCountdownSecRef.current = displaySec;
           if (displaySec === 0) {
@@ -88,7 +88,7 @@ export function useTimer(levels: Level[], settings: Settings, pauseAtLevelIndex?
       if (Math.floor(remaining) === Math.floor(prev.remainingSeconds)) return prev;
       return current;
     });
-  }, [levels, sample, settings.countdownEnabled, settings.soundEnabled, settings.voiceEnabled]);
+  }, [levels, sample, settings.countdownEnabled, settings.audioCategories?.countdown, settings.soundEnabled, settings.voiceEnabled]);
 
   // Start the interval when running. tickEpoch ensures the interval restarts
   // when nextLevel/previousLevel are called while already running (status

@@ -3,7 +3,7 @@ import { formatLeagueScore, leagueScoreColumn } from './league';
 import type { TournamentResult, ExtendedLeagueStanding, League } from './types';
 import type { TranslationKey } from '../i18n/translations';
 import { CURRENCY_SYMBOLS } from './types';
-import { moneyDigits, formatResultPlayers, sanitizeFilename, formatDuration } from './format';
+import { calendarDate, moneyDigits, formatResultPlayers, sanitizeFilename, formatDuration } from './format';
 
 type TranslateFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
@@ -53,7 +53,7 @@ export async function exportTournamentResultAsPdf(
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(100);
-  const dateStr = new Date(result.date).toLocaleDateString(locale, {
+  const dateStr = calendarDate(result.date).toLocaleDateString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

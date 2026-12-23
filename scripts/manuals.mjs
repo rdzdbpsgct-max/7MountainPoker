@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { helpSections, faqEntries, shortcutEntries } from '../src/domain/helpContent.ts';
+import { shortcutKeyLabel } from '../src/domain/shortcutKeyLabel.ts';
 import { WHATS_NEW } from '../src/domain/whatsNew.ts';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
@@ -12,8 +13,8 @@ function manual(language) {
   const lines = [
     '# 7Mountain Poker ' + version + (de ? ' · Handbuch' : ' · User guide'), '',
     de ? '[English](manual.en.md) · [Projekt](../README.md)' : '[Deutsch](handbuch.de.md) · [Project](../README.md)', '',
-    de ? 'Öffne in der App die Hilfe über das Fragezeichen oder das Menü. Unter Anleitung und FAQ kannst du suchen.'
-      : 'Open Help & Guide using the question mark or the menu. Search the guide or the FAQ in the app.', '',
+    de ? 'Öffne „Hilfe & Anleitung“ über das Fragezeichen in der Kopfzeile oder über „Weitere Funktionen“ (⋯). Anleitung und FAQ haben jeweils eine eigene Suche.'
+      : 'Open Help & Guide using the question mark in the header or the More menu (⋯). The guide and FAQ each have their own search field.', '',
     ...helpSections.map(section => '- [' + section.title[language] + '](#' + section.id + ')'),
     '- [FAQ](#faq)', de ? '- [Tastenkürzel](#keys)' : '- [Keyboard shortcuts](#keys)', '',
   ];
@@ -24,8 +25,8 @@ function manual(language) {
   lines.push('## FAQ', '');
   for (const entry of faqEntries) lines.push('### ' + entry.question[language], '', entry.answer[language], '');
   lines.push('<a id="keys"></a>', '', de ? '## Tastenkürzel' : '## Keyboard shortcuts', '',
-    de ? '| Taste | Aktion im Spiel |' : '| Key | In-game action |', '| --- | --- |');
-  for (const entry of shortcutEntries) lines.push('| ' + entry.key + ' | ' + entry.label[language] + ' |');
+    de ? '| Taste | Aktion |' : '| Key | Action |', '| --- | --- |');
+  for (const entry of shortcutEntries) lines.push('| ' + shortcutKeyLabel(entry.key, language) + ' | ' + entry.label[language] + ' |');
   return lines.join('\n') + '\n';
 }
 

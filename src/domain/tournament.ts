@@ -22,7 +22,7 @@ import { CURRENCY_SYMBOLS, parseCurrency, type Currency } from './types';
 import { progressiveBounties } from './progressiveBounty';
 import { generatePlayerId } from './helpers';
 import { cents, computeEntryPaymentCents, fromCents } from './settlement';
-import { t as moduleT } from '../i18n/translations';
+import { t as moduleT, type Language } from '../i18n/translations';
 
 // ---------------------------------------------------------------------------
 // Prize Pool & Payouts
@@ -599,7 +599,7 @@ export function formatResultAsText(result: TournamentResult, locale: string = 'd
   const sym = CURRENCY_SYMBOLS[result.currency ?? 'EUR'];
   const lines: string[] = [];
   lines.push(`\u2660\u2665 ${result.name || (isEn ? 'Poker Tournament' : 'Pokerturnier')} \u2666\u2663`);
-  lines.push(new Date(result.date).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }));
+  lines.push(calendarDate(result.date).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }));
   lines.push('');
   for (const p of result.players) {
     const emoji = PLACE_EMOJI[p.place - 1] ?? `${p.place}.`;
@@ -791,14 +791,17 @@ export function computeLeagueStandings(
   return standings;
 }
 
-export function formatLeagueAsText(league: League, standings: LeagueStanding[]): string {
+export function formatLeagueAsText(league: League, standings: LeagueStanding[], language: Language = 'en'): string {
   const lines: string[] = [];
   lines.push(`\u2660 ${league.name}`);
   lines.push('');
   for (let i = 0; i < standings.length; i++) {
     const s = standings[i]!;
     const medal = i === 0 ? '\u{1F3C6}' : i === 1 ? '\u{1F948}' : i === 2 ? '\u{1F949}' : `${i + 1}.`;
-    lines.push(`${medal} ${s.name} — ${s.points} Pts (${s.tournaments} T, ${s.wins} W)`);
+    const summary = moduleT('league.standingsText', {
+      points: s.points.toLocaleString(language), games: s.tournaments, wins: s.wins,
+    }, language);
+    lines.push(`${medal} ${s.name} — ${summary}`);
   }
   return lines.join('\n');
 }

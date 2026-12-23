@@ -1,19 +1,10 @@
 import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import type { Language } from './translations';
-import { translations, setCurrentLanguage } from './translations';
-import { LanguageContext } from './languageContextValue';
-
-const LANGUAGE_KEY = 'poker-timer-language';
+import { LANGUAGE_KEY, setCurrentLanguage, storedLanguage, t as translate } from './translations';
+import { LanguageContext, type LanguageContextValue } from './languageContextValue';
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    try {
-      const stored = localStorage.getItem(LANGUAGE_KEY);
-      return stored === 'en' ? 'en' : 'de';
-    } catch {
-      return 'de';
-    }
-  });
+  const [language, setLanguageState] = useState(storedLanguage);
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
@@ -23,25 +14,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       // localStorage unavailable (e.g. private browsing)
     }
     setCurrentLanguage(lang);
-    document.documentElement.lang = lang;
   }, []);
 
-  // Sync on mount
-  useEffect(() => {
-    setCurrentLanguage(language);
-    document.documentElement.lang = language;
-  }, [language]);
+  useEffect(() => setCurrentLanguage(language), [language]);
 
-  const t = useCallback(
-    (key: string, params?: Record<string, string | number>) => {
-      let text: string = (translations[language] as Record<string, string>)[key] ?? key;
-      if (params) {
-        for (const [k, v] of Object.entries(params)) {
-          text = text.split(`{${k}}`).join(String(v));
-        }
-      }
-      return text;
-    },
+  const t = useCallback<LanguageContextValue['t']>(
+    (key, params) => translate(key, params, language),
     [language],
   );
 

@@ -15,7 +15,6 @@ import type {
   Table,
   Seat,
   MultiTableConfig,
-  DisplayScreenConfig,
 } from './types';
 import { parseCurrency } from './types';
 import { generateBlindStructure } from './blinds';
@@ -24,6 +23,8 @@ import { defaultChipConfig } from './chips';
 import { defaultPayoutConfig } from './tournament';
 import { defaultLateRegistrationConfig } from './validation';
 import { amount as validMoney, collection, validLevel, validRuleFields } from './configValidation';
+import { parseSettings } from './settings';
+export { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL, defaultSettings } from './settings';
 import { defaultMultiTableConfig } from './tables';
 
 // ---------------------------------------------------------------------------
@@ -64,34 +65,6 @@ export function defaultAddOnConfig(buyIn = 10, startingChips = 20000): AddOnConf
 /** Create a default bounty configuration (disabled, fixed type). */
 export function defaultBountyConfig(): BountyConfig {
   return { enabled: false, amount: 5, type: 'fixed' };
-}
-
-/** Default TV Display Mode secondary screens (all enabled). */
-export const DEFAULT_DISPLAY_SCREENS: DisplayScreenConfig[] = [
-  { id: 'players', enabled: true },
-  { id: 'stats', enabled: true },
-  { id: 'payout', enabled: true },
-  { id: 'schedule', enabled: true },
-  { id: 'chips', enabled: true },
-  { id: 'seating', enabled: true },
-  { id: 'league', enabled: true },
-  { id: 'highlights', enabled: false },
-];
-
-/** Default rotation interval for TV Display Mode in seconds. */
-export const DEFAULT_ROTATION_INTERVAL = 15;
-
-/** Create default application settings (sound, voice, auto-advance all enabled). */
-export function defaultSettings(): Settings {
-  return {
-    soundEnabled: true,
-    countdownEnabled: true,
-    autoAdvance: true,
-    largeDisplay: true,
-    voiceEnabled: true,
-    volume: 100,
-    callTheClockSeconds: 30,
-  };
 }
 
 /**
@@ -400,7 +373,8 @@ export function saveSettings(settings: Settings): void {
 
 /** Load application settings from storage. Returns null if absent. */
 export function loadSettings(): Settings | null {
-  return getCached('settings');
+  const stored = getCached('settings');
+  return stored === null ? null : parseSettings(stored);
 }
 
 // ---------------------------------------------------------------------------
@@ -453,7 +427,7 @@ export function loadCheckpoint(): TournamentCheckpoint | null {
       tournamentId: typeof raw.tournamentId === 'string' && raw.tournamentId.trim() ? raw.tournamentId : undefined,
       schemaVersion: CHECKPOINT_SCHEMA_VERSION,
       config,
-      settings: { ...defaultSettings(), ...(raw.settings && typeof raw.settings === 'object' ? sanitize(raw.settings as Record<string, unknown>) : {}) },
+      settings: parseSettings(raw.settings),
       timer: timer as TournamentCheckpoint['timer'],
       savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : new Date().toISOString(),
       events: Array.isArray(raw.events) ? raw.events : [],

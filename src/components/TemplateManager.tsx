@@ -93,7 +93,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
       try {
         const handle = await fsWindow.showSaveFilePicker({
           suggestedName: fileName,
-          types: [{ description: 'Poker Template (JSON)', accept: { 'application/json': ['.json'] } }],
+          types: [{ description: t('templates.fileType'), accept: { 'application/json': ['.json'] } }],
         });
         const writable = await handle.createWritable();
         await writable.write(json);
@@ -113,7 +113,7 @@ export function TemplateManager({ config, onLoad, onClose, onOpenBackup }: Props
     link.download = fileName;
     link.click();
     URL.revokeObjectURL(url);
-  }, [newName, config]);
+  }, [newName, config, t]);
 
   const handleLoadFromFile = useCallback(() => {
     const input = document.createElement('input');

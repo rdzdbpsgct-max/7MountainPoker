@@ -850,7 +850,7 @@ export function formatLeagueFinancesAsCSV(
   const finances = computeLeagueFinances(gameDays);
   const header = 'Date,Label,BuyIns,Payouts,CashBalance,Cumulative';
   const rows = finances.perGameDay.map((gd) =>
-    `${gd.date},${csvSafe(gd.label)},${gameDays.find((g) => g.id === gd.id)?.totalBuyIns.toFixed(2) ?? '0.00'},${gameDays.find((g) => g.id === gd.id)?.totalPrizePool.toFixed(2) ?? '0.00'},${gd.cashBalance.toFixed(2)},${gd.cumulative.toFixed(2)}`,
+    `${csvSafe(gd.date)},${csvSafe(gd.label)},${gameDays.find((g) => g.id === gd.id)?.totalBuyIns.toFixed(2) ?? '0.00'},${gameDays.find((g) => g.id === gd.id)?.totalPrizePool.toFixed(2) ?? '0.00'},${gd.cashBalance.toFixed(2)},${gd.cumulative.toFixed(2)}`,
   );
   return [header, ...rows].join('\n');
 }

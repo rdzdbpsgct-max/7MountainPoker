@@ -46,13 +46,17 @@ export function useInstallPrompt() {
 
   const promptInstall = useCallback(async () => {
     if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setDeferredPrompt(null);
-      setIsInstalled(true);
+    // Each event is single-use, even if the user dismisses the prompt.
+    setDeferredPrompt(null);
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') setIsInstalled(true);
+      return outcome === 'accepted';
+    } catch {
+      // The browser may have revoked the prompt. Keep the manual steps available.
+      return false;
     }
-    return outcome === 'accepted';
   }, [deferredPrompt]);
 
   return {

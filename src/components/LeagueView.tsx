@@ -170,7 +170,7 @@ export function LeagueView({ onStartTournament }: Props) {
       id: `corr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       playerName: correctionPlayer.trim(),
       points: correctionPoints,
-      reason: correctionReason.trim() || 'Manual correction',
+      reason: correctionReason.trim() || t('league.correction.manual'),
       date: localDate(),
     };
     const updated: League = {
@@ -183,7 +183,7 @@ export function LeagueView({ onStartTournament }: Props) {
     setCorrectionPoints(0);
     setCorrectionReason('');
     setShowCorrectionModal(false);
-  }, [selectedLeague, correctionPlayer, correctionPoints, correctionReason]);
+  }, [selectedLeague, correctionPlayer, correctionPoints, correctionReason, t]);
 
   const h2hMatrix = useMemo(
     () => computeHeadToHeadMatrix(gameDays),

@@ -221,6 +221,7 @@ function App() {
     handleAppendEvent,
   } = useTournamentEventLog({
     mode,
+    levels: config.levels,
     currentLevelIndex: timer.timerState.currentLevelIndex,
     timerStatus: timer.timerState.status,
     tournamentFinished: isTournamentFinished(config.players),
@@ -942,6 +943,7 @@ function App() {
         <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <CallTheClock
             {...decisionClock}
+            keyboardShortcutsEnabled={settings.keyboardShortcutsEnabled}
             onClose={() => modals.setShowCallTheClock(false)}
           />
         </Suspense></SectionErrorBoundary>
@@ -1022,7 +1024,7 @@ function App() {
       <GameDialogs mode={mode} modals={modals} config={config}
         tournamentEvents={tournamentEvents} leagueDisplayData={leagueDisplayData}
         settingsProps={{
-          settings, onSettingsChange: setSettings, timer: timer.timerState,
+          settings, onSettingsChange: setSettings, timer: timer.timerState, flushSettings: checkpoint.flushSettings,
           onSaveLevels: levels => setConfig(prev => ({ ...prev, levels })),
           onToggleFullscreen: toggleFullscreen, onResetLevel: handleResetLevel,
           onRestartTournament: handleRestartTournament, onExitToSetup: handleExitToSetup,
