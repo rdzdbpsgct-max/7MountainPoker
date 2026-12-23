@@ -255,7 +255,7 @@ export const AppHeader = memo(function AppHeader({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 md:gap-2 justify-end">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 xl:gap-2 justify-end">
         {!compact && preferences}
 
         {mode === 'game' && !tournamentFinished && onShowShareHub && (
@@ -345,14 +345,14 @@ export const AppHeader = memo(function AppHeader({
           <button
             onClick={onResume ?? onToggleSetupGame}
             data-testid={onResume ? 'header-resume' : mode === 'setup' ? 'header-start' : undefined}
-            className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-200 ${
               mode === 'league'
                 ? 'border header-tool'
-                : 'btn-primary gap-1.5 max-[360px]:px-2 max-[360px]:text-xs'
+                : 'btn-primary gap-1.5 max-[375px]:px-2 max-[360px]:text-xs'
             }`}
             title={onResume ? t('checkpoint.restore') : mode === 'setup' ? t('app.startGame') : t('app.setup')}
           >
-            {mode === 'setup' && <AppIcon name="play" size={14} />}
+            {mode === 'setup' && <span className="hidden min-[375px]:inline-flex"><AppIcon name="play" size={14} /></span>}
             {onResume ? t('start.resume') : mode === 'setup' ? t('app.startGame') : t('app.setup')}
           </button>
         )}

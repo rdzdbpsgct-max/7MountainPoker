@@ -34,7 +34,7 @@ test('welcome and game use the same local artwork and type on a narrow phone', a
   }
 });
 
-test('English wordmark fits at navigation breakpoints and keeps a separate user accent', async ({ page }) => {
+test('Wordmark fits at navigation breakpoints and keeps a separate user accent', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('poker-timer-language', 'en');
     localStorage.setItem('poker-timer-accent', 'purple');
@@ -45,10 +45,18 @@ test('English wordmark fits at navigation breakpoints and keeps a separate user 
   const start = page.getByTestId('header-start');
   await expect(start).toHaveAccessibleName('Start Game');
   await expect(start).toHaveCSS('background-color', 'rgb(167, 139, 250)');
-  for (const width of [320, 350, 360, 390, 768, 1088, 1089, 1280]) {
-    await page.setViewportSize({ width, height: 720 });
-    await expect.poll(() => title.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await expect(start).toBeInViewport({ ratio: 1 });
+  for (const language of ['Deutsch', 'English']) {
+    await page.getByTitle(language, { exact: true }).click();
+    await expect(start).toHaveAccessibleName(language === 'Deutsch' ? 'Spiel starten' : 'Start Game');
+    for (const width of [320, 350, 360, 374, 375, 390, 768, 1088, 1089, 1095, 1280]) {
+      await page.setViewportSize({ width, height: 720 });
+      const compact = await page.evaluate(() => matchMedia('(max-width: 68rem)').matches);
+      await expect(page.getByTitle('English', { exact: true })).toBeVisible({ visible: !compact });
+      await expect.poll(() => title.evaluate(el => el.scrollWidth - el.clientWidth), {
+        message: `Wordmark overflow at ${width}px (${language})`,
+      }).toBeLessThanOrEqual(1);
+      await expect(start).toBeInViewport({ ratio: 1 });
+    }
   }
   await page.getByRole('button', { name: 'Light', exact: true }).click();
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f4f7fb');
