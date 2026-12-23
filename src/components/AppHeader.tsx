@@ -251,7 +251,7 @@ export const AppHeader = memo(function AppHeader({
           ) : <BrandLogo />}
         </h1>
         {mode === 'game' && (
-          <span className="hidden min-[360px]:inline text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-mono tabular-nums shrink-0">{clockTime}</span>
+          <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-mono tabular-nums shrink-0">{clockTime}</span>
         )}
       </div>
 

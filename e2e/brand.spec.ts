@@ -25,7 +25,7 @@ test('welcome and game use the same local artwork and type on a narrow phone', a
   });
   expect(fonts).toEqual(expect.arrayContaining(['Bricolage Grotesque', 'Instrument Sans', 'JetBrains Mono']));
   await expect(page.getByTestId('play-pause')).toBeInViewport({ ratio: 1 });
-  for (const width of [360, 390, 420]) {
+  for (const width of [320, 360, 390, 420]) {
     await page.setViewportSize({ width, height: 640 });
     await expect(page.locator('header').getByText(/^\d{2}:\d{2}/)).toBeInViewport({ ratio: 1 });
     await expectLogo(page.locator('header h1'));
