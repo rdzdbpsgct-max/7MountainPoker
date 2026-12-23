@@ -8,6 +8,7 @@ async function expectLogo(root: Locator) {
   const wordmark = logo.locator('..');
   await expect(wordmark).toHaveText('7Mountain Poker');
   await expect(wordmark).toHaveCSS('font-family', /Bricolage Grotesque/);
+  await expect(wordmark).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(wordmark.locator('b')).toHaveCSS('color', 'rgb(50, 218, 160)');
 }
 
