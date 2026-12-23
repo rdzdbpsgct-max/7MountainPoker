@@ -93,7 +93,20 @@ describe('keyboard shortcut guards', () => {
     expect(h.onNextLevel).not.toHaveBeenCalled();
   });
 
+  it('uses the printed undo and redo keys on QWERTZ and ignores held keys', () => {
+    const h = handlers();
+    renderHook(() => useKeyboardShortcuts({ mode: 'game', ...h }));
+    fireEvent.keyDown(window, { code: 'KeyZ', key: 'y', ctrlKey: true });
+    expect(h.onUndo).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { code: 'KeyY', key: 'z', ctrlKey: true });
+    fireEvent.keyDown(window, { code: 'KeyY', key: 'z', ctrlKey: true, repeat: true });
+    fireEvent.keyDown(window, { code: 'KeyY', key: 'Z', shiftKey: true, metaKey: true });
+    expect(h.onUndo).toHaveBeenCalledOnce();
+    expect(h.onRedo).toHaveBeenCalledOnce();
+  });
+
   it('classifies interactive targets', () => {
+    expect(isInteractiveTarget(document.createElement('summary'))).toBe(true);
     const slider = document.createElement('div');
     slider.setAttribute('role', 'slider');
     expect(isInteractiveTarget(slider)).toBe(true);

@@ -397,7 +397,7 @@ export function LeagueStandingsTable({ league, standings, gameDays, allDays, onU
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.tournaments}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.wins}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.cashes}</td>
-                      <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.avgPlace}</td>
+                      <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.avgPlace.toLocaleString(language)}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalCost.toLocaleString(language, moneyDigits)} {currencySymbol}</td>
                       <td className="px-2 py-2 text-gray-600 dark:text-gray-300">{s.totalPayout.toLocaleString(language, moneyDigits)} {currencySymbol}</td>
                       <td className={`px-2 py-2 font-medium ${s.netBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>

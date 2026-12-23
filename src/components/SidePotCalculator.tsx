@@ -339,6 +339,8 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
               onClick={() => setShowInfo((v) => !v)}
               className="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
               title={t('sidePot.infoTitle')}
+              aria-label={t('sidePot.infoTitle')}
+              aria-expanded={showInfo}
             >
               ?
             </button>
@@ -362,12 +364,13 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
           </div>
         )}
 
-        {/* Mode toggle — only shown when tournament players with stacks are available */}
+        {/* Mode toggle — quick mode needs at least two active players. */}
         {hasQuickModeData && (
           <div className="px-5 pt-4 pb-1">
             <div className="inline-flex rounded-lg border border-gray-200 dark:border-gray-700/40 overflow-hidden text-xs font-medium">
               <button
                 onClick={() => setMode('quick')}
+                aria-pressed={mode === 'quick'}
                 className={`px-3 py-1.5 transition-colors ${
                   mode === 'quick'
                     ? 'text-white'
@@ -379,6 +382,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
               </button>
               <button
                 onClick={() => setMode('advanced')}
+                aria-pressed={mode === 'advanced'}
                 className={`px-3 py-1.5 transition-colors ${
                   mode === 'advanced'
                     ? 'text-white'
@@ -413,7 +417,7 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                           : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
                       }`}
                       style={isInHand ? { backgroundColor: 'var(--accent-700)' } : undefined}
-                      aria-label={isInHand ? t('sidePot.quickDeselectPlayer') : t('sidePot.quickSelectPlayer')}
+                      aria-label={`${isInHand ? t('sidePot.quickDeselectPlayer') : t('sidePot.quickSelectPlayer')} · ${player.name}`}
                     >
                       {isInHand && <span className="text-xs">✓</span>}
                     </button>
@@ -445,6 +449,8 @@ export function SidePotCalculator({ onClose, onResultChange, tournamentPlayers }
                           : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-600/60 hover:border-gray-400 dark:hover:border-gray-500'
                       }`}
                       title={t('sidePot.quickToggleAllIn')}
+                      aria-label={`${isAllIn ? t('sidePot.quickAllIn') : t('sidePot.quickStillPlaying')} · ${player.name} · ${t('sidePot.quickToggleAllIn')}`}
+                      aria-pressed={isAllIn}
                     >
                       {isAllIn ? t('sidePot.quickAllIn') : t('sidePot.quickStillPlaying')}
                     </button>

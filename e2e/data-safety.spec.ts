@@ -116,12 +116,14 @@ test('opening a template keeps the saved draft until the user applies it', async
   }))).toBe('My local draft');
   const payload = { name: 'Shared', players: [], levels: [
     { type: 'level', durationSeconds: 300, smallBlind: 5, bigBlind: 10 },
+    { type: 'break', durationSeconds: 60 },
+    { type: 'level', durationSeconds: 300, smallBlind: 10, bigBlind: 20 },
   ] };
   const encoded = Buffer.from(JSON.stringify({ fmt: '7mpx', kind: 'template', v: 1, payload })).toString('base64url');
   const open = async () => {
     await page.goto('about:blank');
     await page.goto('/#7mpx=' + encoded);
-    await expect(page.getByTestId('shared-preview')).toBeVisible();
+    await expect(page.getByTestId('shared-preview')).toContainText('Blindlevel (2) · Pausen (1)');
     await expect(input).toHaveValue('My local draft');
   };
   await open();

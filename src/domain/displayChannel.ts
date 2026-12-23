@@ -94,14 +94,16 @@ export type DisplayClock = Omit<ClockPayload, 'remainingSeconds'> & { endsAt: nu
 
 export function displayClockMessage(clock: DisplayClock | null, now = Date.now()): DisplayMessage {
   if (!clock || clock.endsAt <= now) return withDisplayContract({ type: 'call-the-clock-dismiss' });
-  const { durationSeconds, soundEnabled, voiceEnabled } = clock;
+  // Only the director plays audio. Keep both flags for older display clients.
+  const { durationSeconds } = clock;
   const remainingSeconds = Math.min(durationSeconds, (clock.endsAt - now) / 1000);
-  return withDisplayContract({ type: 'call-the-clock', payload: { durationSeconds, remainingSeconds, soundEnabled, voiceEnabled } });
+  return withDisplayContract({ type: 'call-the-clock', payload: { durationSeconds, remainingSeconds, soundEnabled: false, voiceEnabled: false } });
 }
 
 // Transport a relative duration, as an external device may have a different system clock.
-export function receiveDisplayClock({ remainingSeconds, ...clock }: ClockPayload): DisplayClock {
-  return { ...clock, endsAt: Date.now() + (remainingSeconds ?? clock.durationSeconds) * 1000 };
+export function receiveDisplayClock({ durationSeconds, remainingSeconds }: ClockPayload): DisplayClock {
+  return { durationSeconds, endsAt: Date.now() + (remainingSeconds ?? durationSeconds) * 1000,
+    soundEnabled: false, voiceEnabled: false };
 }
 
 type DisplayMessageBody =

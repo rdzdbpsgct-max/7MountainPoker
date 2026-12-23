@@ -1,8 +1,8 @@
-# 7Mountain Poker 7.24.0 · User guide
+# 7Mountain Poker 7.24.1 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
-Open Help & Guide using the question mark or the menu. Search the guide or the FAQ in the app.
+Open Help & Guide using the question mark in the header or the More menu (⋯). The guide and FAQ each have their own search field.
 
 - [Getting Started](#getting-started)
 - [Home game for eight](#home-night)
@@ -17,7 +17,7 @@ Open Help & Guide using the question mark or the menu. Search the guide or the F
 - [Rebuy / Add-On / Bounty](#rebuy-addon-bounty)
 - [Remote Control](#remote-control)
 - [TV Display Mode](#tv-display)
-- [Voice & Sounds](#voice-sounds)
+- [Voice announcements and sounds](#voice-sounds)
 - [Export & Sharing](#export-sharing)
 - [League & Series](#league-series)
 - [Settings & Customization](#settings-customization)
@@ -38,9 +38,9 @@ On your first visit, choose “Start with 8 placeholder players” for a €10 b
 
 Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league. Switching setup tabs keeps your selected player count.
 
-### Setup Overview
+### Customize the tournament
 
-Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats, the opening cash box, payouts and active rules. Select a duplicate name or payout warning to jump to the input. Expand the tools at the bottom of the overview to print, export blinds as CSV or show a QR code.
+Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats, the opening cash box, payouts and active rules. Select a duplicate name or payout warning to jump to the input. Expand the tools at the bottom of the overview to print, export blinds as CSV or show the installation QR code.
 
 ### Entering data on phones and laptops
 
@@ -58,9 +58,13 @@ Choose Turbo, Standard or Deep Stack under “Quick Start”. Tap the preset nam
 
 Open the same address in the same browser profile. Basics shows the saved stage, time left and active player count. “Resume” in the header opens the game with the clock paused. If it was running, the recovery notice also lets you count elapsed time. You can prepare a new game alongside it. Cancel the replacement prompt to keep the saved tournament.
 
-### Share via 7MPX Link
+### Share a 7MPX link
 
-The "7MPX link" button (in the templates dialog, on the results screen, and in the league table) copies a link that opens the template, result, or league standings in the app on any other device. Perfect for moving a tournament structure from your phone to the TV laptop or sharing results with your players.
+Choose “7MPX link” on a template, in the results or in the league standings. Paste the copied link into a message to the intended recipients. The link contains the shared data. Anyone who receives a forwarded copy can also read it. To transfer a game in progress, use a backup.
+
+### Revisit the introduction
+
+In setup, open “More” and choose “Start guided tour”. On a phone, the tour also points to the menu for more options. When there is no saved game to resume, choose “Start setup wizard” to run the wizard again. Save any draft you want to keep as a template first.
 
 <a id="home-night"></a>
 
@@ -70,19 +74,19 @@ From your first draft to settling up on a phone.
 
 ### 1. Prepare the game
 
-Under Basics, tap the Standard preset name and leave the league empty. Set the buy-in to €10. Under Players, select eight regulars or paste eight distinct names. Check for missing guests before replacing the list. Use Quick Start with placeholder names for a practice run.
+Under “Basics”, tap the Standard preset name and leave the league empty. Set the buy-in to €10. Under “Players”, select eight regulars or paste eight distinct names. Check for missing guests before replacing the list. Use Quick Start with placeholder names for a practice run.
 
 ### 2. Check the amounts
 
 Under Structure, set three payouts of 50, 30 and 20 percent. With no fees, added money, bounties or rebuys, eight entries bring in €80 and fund an €80 prize pool. Check the three payouts of €40, €24 and €16 before starting.
 
-### 3. Save a favourite
+### 3. Save a favorite
 
-Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. Empty seats stay in the list. Load the draft and fill in the missing names before starting. Payouts appear in place order. Viewing the split leaves automatic payouts enabled if they were active.
+Before starting, open “Templates”, under “More” on small screens. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in “Basics”. Check names, fees and rules. “Start Tournament” opens the clock. Choose “Load draft” to fill in missing names or change the split. The preview shows payouts in place order.
 
 ### 4. Run the game on a phone
 
-Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. After the last “Out”, check both places on the host. Choose “Undo elimination” to keep both players in the game. “Finish tournament” permanently records the result and any league game day.
+Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. After the last “Out”, check both places on the host. Choose “Undo elimination” to keep both players in the game. “Finish tournament” records the result and any league game day. If an error appears, verify that the result was saved before closing the dialog.
 
 ### 5. Settle up
 
@@ -96,7 +100,7 @@ Open Players → Tournament director for the ledger, registration, seating and h
 
 ### 1. Seats and waiting list
 
-Choose 20, 48 or 96 seats before starting. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration. Under Registration, import names from the first CSV column or paste a list. Players on the waiting list have no seat or fee due. Preview the seat and check the name, table, seat, stack and amount. Tick the cash box only if you received the money. Confirm admission.
+Before starting, choose 20, 48 or 96 seats under “Players”. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration under “Structure”. During play, open the tournament director and select “Registration”. Import names from the first CSV column or paste a list. Players on the waiting list have no seat or fee due. Preview the seat and check the name, table, seat, stack and amount. Tick the cash box only if you received the money. Confirm admission.
 
 ### 2. Record payments
 
@@ -122,7 +126,7 @@ An example with twelve game days, two dropped results and two finalists.
 
 ### 1. Set up the season
 
-Create a league and a season. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.
+Create a league and add a season under “League Settings”. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots. To count the best ten results, enter 10. Review the order of the tie-breakers, then choose “Save Settings”.
 
 ### 2. Start the next game day
 
@@ -138,7 +142,7 @@ Open Season final under Standings. Three appearances including guests at €0.35
 
 ### 5. Prepare the final
 
-With two qualifiers, a 500-chip bonus per rank and a starting stack of 20,000, first place gets 20,500 chips and second place gets 20,000. Create the separate draft. Check stacks under Players, then check the buy-in and payouts. The final awards no league points.
+With two qualifiers, a 500-chip bonus per rank and a starting stack of 20,000, first place gets 20,500 chips and second place gets 20,000. Create the separate draft. Check stacks under “Players”, then check the buy-in and payouts. The final awards no league points.
 
 ### 6. Review past seasons
 
@@ -156,7 +160,7 @@ Open Statistics in the menu and choose Profiles or tap a name in the table. The 
 
 ### Correct names
 
-In Statistics, open Rename or merge players. Select the old name and enter the corrected spelling or an existing profile. Review the affected tournaments and league game days. Players recorded separately in the same event cannot be merged. Confirm after checking the preview. Each local link can be undone. Original results and settlements are preserved.
+In “Statistics”, open “Rename or merge players”. Select the current name, enter the new spelling or an existing profile and choose “Review change”. Check the tournaments, league game days and points adjustments. Only merge names belonging to the same person. A link is blocked if both names occur together in a tournament, saved game or game day. Choose “Unlink” to undo a link. Original results, settlements and saved games stay unchanged.
 
 ### 2. Review results and duels
 
@@ -194,7 +198,7 @@ The confirmed backup shows when the last file you confirmed saving was created. 
 
 ### 3. Check the file on the destination
 
-Transfer the JSON file privately. It contains names and payments in plain text. Custom recordings stay on the old device. Open Data backup in setup in the intended browser profile and import the file. The app tests it in a separate database first. Check the date, version and the Here and File columns. Optionally enter the twelve-character code from the old device. If it differs, check the file before replacing data.
+Transfer the JSON file privately. It contains names and payments in plain text. Custom recordings stay on the old device. In the intended browser profile on the destination device, open “Data backup” in setup and choose “Import backup”. The app tests the file in a separate database first. Check the date, version and the “Here” and “File” columns. Optionally enter the twelve-character file code from the old device. If it differs, cancel and check that you have the right file.
 
 ### 4. Back up, replace and verify
 
@@ -216,7 +220,7 @@ Download a JSON backup. Find it in Downloads before confirming that you saved it
 
 ### 3. After an interruption
 
-Return to the same address and browser profile and resume the saved game. If the clock was running, decide whether to count elapsed time. If saving fails, retry or export the game. Keep the results dialog open to retry a failed finish.
+Return to the same address and browser profile and resume the saved game. If the clock was running, decide whether to count elapsed time. If saving fails, retry or export the game. If the tournament fails to finish, keep the results dialog open and retry there.
 
 ### 4. Move to another device
 
@@ -228,25 +232,25 @@ Vercel and GitHub Pages have separate local storage. Transfer the verified backu
 
 Generate and customize blinds
 
-### Blind Generator
+### Generate blinds
 
-Choose from 3 speeds (Fast/Normal/Slow). The generator creates a matching structure based on your starting chips. With chips enabled, values are auto-rounded to chip denominations. Estimated tournament duration is displayed.
+Under “Structure”, open the blind generator. Choose “By Speed” and select “Fast”, “Normal” or “Slow”. The preview uses the starting stack and, if chip management is enabled, the chip denominations. Check the duration, levels and breaks. Tap “Apply Blind Structure”.
 
 ### Manual Editing
 
 Add or remove levels and breaks and set their duration in setup. During play open Settings and choose “Edit upcoming blinds”. Pick a later level, enter blinds and any ante, then choose “Apply blinds”. A big blind ante follows the big blind. The app checks blind progression and scheduled chip removals. The clock, payments and undo history stay intact.
 
-### End Time Mode
+### Plan by duration
 
-Enter your target duration under “By End Time”. The generator suggests blinds for that duration. Actual finishing time depends on play.
+Select “By End Time” and set “Target Duration” to between 60 and 480 minutes. For three hours, enter 180 minutes. Check the estimate against your plan, then choose “Apply Blind Structure”. The actual finish time depends on play.
 
-### Ante Options
+### Choose an ante
 
-Enable ante in setup. Choose between standard ante (~12.5% of big blind) or Big Blind Ante (BBA, ante = big blind, as in WSOP/EPT).
+Enable the ante under “Structure”. The standard ante defaults to about one eighth of the big blind, rounded. The big blind ante (BBA) equals the big blind. Check the amounts in the level table.
 
-### Printable Blind Structure
+### Print or export blinds
 
-In the last setup step, open “Print, blind schedule and QR code” and choose “Print Blind Structure”. The sheet includes levels, breaks and planned payouts. It also shows chip values when chips are enabled.
+In the last setup step, open “Print, blind schedule and QR code”. Choose “Print Blind Structure” for levels, breaks, planned payouts and chip values if enabled. “Export blind structure” downloads the levels as a CSV file. The QR code opens the app.
 
 <a id="player-management"></a>
 
@@ -254,21 +258,21 @@ In the last setup step, open “Print, blind schedule and QR code” and choose 
 
 Players, seats, stacks, and dealer
 
-### Add Players
+### Create a player list
 
-Tap "+ Player" in setup. Player names are saved automatically and suggested via autocomplete in future tournaments. You can also import players from history.
+Open “Players” in setup, set “Number of Players” and enter distinct names. Use “Choose regulars” to add familiar names or replace the roster. Alternatively, choose “Paste list”, check the names and duplicates, then confirm the new list.
 
-### Seats & Shuffle
+### Choose seats and dealer
 
-Assign seats via drag & drop or use the shuffle button for random placement. The dealer button is assigned automatically.
+Move names with the arrows or drag them by the handle. Tap D next to a name to select the first dealer. For random seating, choose “Shuffle Seats & Dealer”, then “Shuffle now”. This replaces the previous order.
 
-### Dealer Rotation
+### Move the dealer button
 
-Advance the dealer button after each hand. The app skips eliminated players. Check positions after a table move.
+In the player list, press D on screen to show the dealer marker. Choose D → after each hand to move the button. The app skips eliminated players. Check positions after a table move.
 
-### Stack Tracking
+### Track chip stacks
 
-Optional: track individual chip stacks per player. "Initialize stacks" calculates starting chips + rebuys + add-ons. The chip leader gets a "CL" badge. Stacks adjust automatically on rebuy/add-on/elimination.
+Choose “Initialize stacks” in the player list. For active players, the app adds starting chips, rank bonuses, rebuys and add-ons. Enter the actual chip counts and keep them up to date after hands. Check all active stacks before a deal or ICM calculation.
 
 ### Multi-Table
 
@@ -292,17 +296,17 @@ Timer, tools, and special situations
 
 Start or pause with the space bar or the on-screen button. Next and Previous keep a paused clock paused. Only time on the running clock counts toward tournament duration and timed rebuys. Skips, extensions and slider adjustments leave elapsed time intact. Use Settings to reset a level or restart the tournament. Restarting also clears the ledger.
 
-### Breaks
+### Breaks and colour-ups
 
-Breaks are inserted automatically after the configured level. A warning is announced 30 seconds before break ends. Color-up events can be tied to breaks.
+Schedule breaks in the blind structure. With auto-advance enabled, a break starts when the previous level ends. If announcements are on, you hear a reminder 30 seconds before the end of the break. For a scheduled colour-up, check which denominations to remove.
 
-### Clean View
+### Hide details
 
-Press F to hide sidebars (players, level preview, chips, multi-table) and the rebuy status. Info bar and all control buttons remain visible — ideal for focused play.
+Press F or choose “Hide details” to give the clock more room. Press F again or choose “Show details” to restore the player list and other information.
 
-### Bubble & In The Money
+### Bubble and paid places
 
-When one more player than payout places remains, the "BUBBLE!" banner appears. On burst, an "In The Money" flash shows. Sound effects and voice announcements accompany both events.
+The bubble indicator appears when one more player remains than there are paid places. Once all remaining players have made the money, “In The Money” appears. Sounds and announcements depend on your audio settings.
 
 ### Last Hand & Hand-for-Hand
 
@@ -310,35 +314,35 @@ Press L to announce the last hand or H for hand-for-hand play. With multiple tab
 
 ### Call the Clock
 
-Press C or select “Call the Clock”. The decision timer defaults to 30 seconds. Choose a duration from 10 to 300 seconds in settings. During the final ten seconds you hear a countdown or beeps depending on your settings. A reconnected display shows the time left.
+Press C or select “Call the Clock”. The decision timer defaults to 30 seconds. Choose a duration from 10 to 300 seconds in settings. During the final ten seconds you hear a countdown or beeps depending on your settings. A reconnected display shows the time left. Only the host plays audio.
 
-### Break Controls
+### Control a break
 
-During a break, three buttons are available: skip break (jumps immediately to the next level), +2 min and +5 min (extends the current break). Each action is recorded in the event log and confirmed by voice announcement.
+During a break, choose “+2 min” or “+5 min” to extend it. “Skip Break” advances directly to the next level. Check the tournament log to review these changes.
 
-### Tournament Event Log
+### Tournament log
 
-The 📋 icon in game mode opens the event log — a chronological list of all events (eliminations, rebuys, level changes, deals, etc.). With filter function (All/Eliminations/Rebuys/Levels) and text export. Available as "History" tab on the results screen.
+Open “Tournament Log” during play. On small screens, look under “More”. Filter by eliminations, rebuys or levels. Choose “Copy Log” to copy the text to the clipboard. After the tournament, open the “Log” tab in the results.
 
 ### Undo / Redo
 
 During play, press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Undo the final elimination before confirming it on the host. Hold Shift as well to redo. Payments and confirmed admissions clear the list. If you undo a late entry and later put that player on the waiting list, you cannot redo the conflicting entry. Use a reversal for incorrect bookings.
 
-### ICM Calculator
+### ICM calculator
 
-The Independent Chip Model calculator computes each player's equity based on chip stacks and payout structure. Exact calculation up to 10 players, Monte Carlo simulation for more. Access from game mode sidebar.
+During play, open the gear menu and select “ICM Calculator”. The Independent Chip Model estimates the monetary value of each stack using chip counts and payouts. The app calculates exact values for up to ten players and runs a Monte Carlo simulation for larger groups.
 
 ### Deal-Making / Chop Calculator
 
 With two to six players left, open Deal under More Actions. Players already out keep their prizes. With an €80 pool and €16 reserved for third place, the two finalists can split €64. ICM and Chip Chop require a positive chip count for each remaining player. Enter missing stacks in the player list. An even split works without chip counts. Adjust the amounts if needed. The total must match to the cent. A spare cent in an even split keeps first place shared. Confirming the deal ends the game. Record actual payouts separately in settlement.
 
-### Side Pot Calculator
+### Side pot calculator
 
-Enter each contribution and player status in the side pot calculator. The app groups layers with the same eligible players and automatically returns uncalled chips.
+In the player list, open “More Actions” and choose “Side Pot Calculator”. In quick mode, select the players in the hand and mark all-ins. Check each amount. A positive recorded stack counts as the full amount invested. For different amounts or folded players, choose “Advanced” and enter the actual contributions and statuses. The calculator shows uncalled amounts as returns.
 
-### Tournament Statistics
+### Tournament statistics
 
-Live display in game mode: active players, prize pool, average stack in big blinds, elapsed and estimated remaining time.
+In the game view, check how many players remain, the prize pool, the average stack in big blinds and the elapsed playing time. The remaining duration is an estimate.
 
 <a id="rebuy-addon-bounty"></a>
 
@@ -348,19 +352,19 @@ Rebuys, add-ons, and bounties
 
 ### Rebuy
 
-In setup, select a level or time limit for rebuys. You can also limit rebuys per player. Each rebuy updates the prize pool.
+Under “Structure”, set the price, chips and level or time limit for rebuys. You can cap the number of rebuys per player. Record each rebuy in the player list. “Separate Pot” keeps rebuy money separate from the prize pool.
 
-### Add-On
+### Add-on
 
-When rebuys close after a set level, record add-ons during the following break. If play continues immediately, the timer pauses at the start of that level, including when you resume and count time away.
+Enable rebuys and add-ons, then set the price and extra chips. Each active entry can take one add-on. With a level limit, use the break that follows. If a playing level follows immediately, the clock pauses at its start. With a time limit, watch for the notice when rebuy time expires. Record add-ons while the window is open.
 
-### Fixed Bounty
+### Fixed bounty
 
-Each player has a fixed bounty. On elimination, the bounty goes to the eliminator. Knockouts are shown in the player panel and results.
+Set a fixed bounty per entry. A player who makes a knockout earns the eliminated player’s bounty. The winner also keeps their own bounty on top of the prize money. After a deal, each remaining player keeps their own bounty.
 
-### Progressive KO
+### Progressive knockouts (PKO)
 
-Every entry, including a re-entry, starts with the selected bounty. Record who made each knockout. Half the current bounty is secured immediately, with any odd cent, and the rest increases the winner’s bounty. For 5.01, the player earns 2.51 and adds 2.50 to their own bounty. The champion keeps their own bounty on top of the prize. In a deal, every remaining player does so. Corrections also recalculate later knockouts.
+Each entry, including a re-entry, starts with the selected bounty. Record who made each knockout. That player immediately earns half the current bounty, including any odd cent. The rest increases their own bounty. For €5.01, the player earns €2.51 and adds €2.50 to their own bounty. The champion keeps their own bounty on top of the prize. In a deal, every remaining player does so. Corrections also recalculate later knockouts.
 
 ### Mystery Bounty
 
@@ -372,17 +376,17 @@ Set the bounty fee per entry and add at least one prize with a positive value. S
 
 Use your smartphone as remote
 
-### Connect
+### Pair individual devices
 
-In the game, open 📡 “Share / Display” and choose “Connect devices online”. PeerJS then sets up the connection over the internet. Scan the QR code or open the invitation link on the second device. Check the role and short code, then approve access on the host.
+During play, open “Share / Display” and choose “Connect devices online”. PeerJS sets up the connection over the internet. The devices may exchange IP addresses. Open the appropriate invitation link on the intended device or scan the QR code. Check the role and short code on both devices. Approve access on the host only if they match.
 
-### Controller Functions
+### Control the clock from a phone
 
-From your smartphone: play/pause, next/previous level, advance dealer, sound on/off, call the clock, reset level. Large touch targets for easy use.
+Use the invitation under “Control with smartphone”. With the “Controls” role, you can start and pause the clock, change or reset the level, move the dealer button, toggle sound and start the decision timer.
 
-### Player Management
+### Player list on the phone
 
-The collapsible player list on the remote shows all active players. You can eliminate players (with bounty picker when bounties are active), assign rebuys, and grant add-ons — all from your smartphone.
+With the “Controls” role, expand the player list. You can record rebuys and add-ons while eligible. Tap “Out” next to an eliminated player. If bounties are enabled, also select who made the knockout. Confirm the result on the host.
 
 ### Tournament Info on Controller
 
@@ -390,11 +394,11 @@ The remote shows the prize pool, average stack in big blinds, elapsed time, next
 
 ### Devices and roles
 
-Individual pairing requires one invitation per device. The Controls role can run the timer and manage players. Only paired devices with the Cashier role can see and update amounts due per entry. Viewers and TVs get no payment list. You can disconnect individual devices.
+Individual pairing requires one invitation per device. “Controls” runs the timer and manages players. “Cashier” shows amounts due per entry and can record them as paid in full in cash. Record partial payments and corrections on the host. Viewers and TVs receive no payment list. You can disconnect individual devices.
 
 ### Shared spectator link
 
-Start online pairing during the game and choose Enable spectator link. Share the link or QR code with up to eight simultaneous spectators. Anyone with the link can join without individual approval to see the timer, blinds, ante, breaks and player counts. Names, amounts and controls stay private. Access ends when disabled, when the tournament ends or when the host leaves. A new link is required to rejoin.
+After starting online pairing, choose “Enable spectator link”. Share the link or QR code. Guests open it and tap “Watch live”. Up to eight devices at a time can see the clock, blinds, ante, breaks and player count. Names, amounts and controls stay private. Even a forwarded link works without individual approval. To end access, choose “Disable link and disconnect all spectators”. Enabling access again creates a new link.
 
 ### Connection Status
 
@@ -410,13 +414,13 @@ Fullscreen display for TV, projector, or other devices
 
 In the game, open 📡 “Share / Display” and choose “Open second window” or press T. Move the display window to your connected monitor or projector. This also works offline. If no window opens, allow pop-ups for the app. Reopen the window from the host to sync the level, blinds and clock. The display requests the data again if needed.
 
-### Layout Variants
+### Choose a TV layout
 
-4 layouts available: Standard (55/45 split), Compact (40/60, more info), Timer-Only (timer only, no secondary screens), Ultra Large (70/30, oversized timer). Configurable via settings.
+During play, open “TV / Display” via the gear icon. “Standard” splits the space between the clock and extra information. “Compact” makes more room for information. “Ultra Large” enlarges the clock. “Timer Only” hides the rotating screens.
 
-### Rotating Screens
+### Rotating screens
 
-Depending on layout and available data, up to ten screens rotate through players, stats, payouts, blinds, chips, seating, league, optional season highlights, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.
+In “TV / Display”, select screens for players, statistics, payouts, blinds, chips, seating, league and season highlights. At least one screen stays selected. Choose the “Timer Only” layout to hide all extra screens. If none of the selected screens have data, the blind schedule appears. A sponsor slide and side pots can appear automatically.
 
 ### What can guests see?
 
@@ -430,31 +434,35 @@ Pairing a separate tablet, laptop or smart TV needs internet access. Choose “C
 
 Use the arrow keys to move between screens and pages. Landscape pages show up to 15 players or two tables. Portrait pages show up to six players or one table. On a touchscreen use the arrows at the top. Press P to pause or resume rotation. Select a dot to pin a screen. Escape or T closes the window.
 
-### Wireless Connections
+### Connect an external screen
 
-The Share Hub shows platform-specific guides for AirPlay (Apple), Chromecast (Google), and HDMI cables. In Chrome/Edge, the browser Presentation API is also available.
+Open “Share / Display” for instructions on AirPlay, Chromecast and HDMI, depending on your device. If your browser supports it, you can also choose “Open on External Display (Browser)” after starting online pairing.
 
 <a id="voice-sounds"></a>
 
-## 🔊 Voice & Sounds
+## 🔊 Voice announcements and sounds
 
-Professional announcements and sound effects
+Test audio, set the countdown and add custom announcements
 
-### Voice Announcements
+### Enable announcements
 
-Enable voice with the microphone button. Open Data backup to download the current language for offline use. Repeat the download to repair missing files. If a recording is missing, a matching voice installed on the device can take over. If none is available, play continues without that announcement.
+Select the microphone in the header for voice announcements or the musical note for tones only. On small screens look under “More”. For offline play, download the current language under “Data backup”. Download again to fill gaps. If a recording is missing, a compatible device voice may be able to read it aloud.
 
-### Sound Effects
+### Check volume and sound
 
-Beep sounds during countdown (last 10 seconds), tension sound at bubble, fanfare at in the money, victory sound for tournament winner. Volume adjustable in settings or setup under Audio.
+Open “Audio & Announcements” in the last setup step or via the settings icon during play. “Sound” mutes and restores the current output. Turn it on, adjust the volume and test playback. During play, also check the individual switches for voice announcements, sound effects, countdown and alerts.
 
-### Verbal Countdown
+### Countdown
 
-In the last 10 seconds of a play level, numbers are spoken (10, 9, 8...). During breaks, only beeps sound instead. Toggleable in setup under Audio.
+In the final setup step, “Level countdown (last 10 s)” controls highlighting and audio at the end of levels and breaks. With voice enabled, you hear the numbers during playing levels. During breaks you hear beeps if tones are on. “Countdown sounds and voice” in game settings toggles countdown audio, including “Call the Clock”, without changing the display.
 
-### Custom Audio Files
+### Custom audio files
 
-Upload your own MP3/WAV/OGG files and assign them to specific announcements (e.g., custom level change melody, personal tournament start sound). Drag-and-drop editor in setup under Audio. Max 5 MB per file.
+In the final setup step, open “Audio & Announcements”, then “Custom Audio Files”. Select an MP3, WAV, OGG or M4A file or drag it into the box. You can store up to 20 files of up to 5 MB each. Preview a file. Under “Mappings”, find the announcement and select the language first, then the file. DE or EN takes priority over “All”. “None” clears the mapping for that language so “All” can apply again.
+
+### Schedule custom announcements
+
+In the last setup step, open “Audio & Announcements”, then “Custom Announcements” and “Add Announcement”. Choose a trigger based on the start of a level, time remaining, start of a break or player count. Count only playing levels when entering a level number. Enter the text, choose voice and sound options, then check that the announcement is enabled.
 
 <a id="export-sharing"></a>
 
@@ -462,13 +470,13 @@ Upload your own MP3/WAV/OGG files and assign them to specific announcements (e.g
 
 Share, export, and archive results
 
-### Share Tournament Results
+### Share tournament results
 
-After tournament end, several options are available: copy text (WhatsApp-friendly with emoji placements), screenshot as PNG, QR code for sharing with other app users, or PDF export for professional documentation.
+After the tournament, choose “Copy Text” or use “Share Results / Screenshot” for a PNG image. “7MPX link” copies a link to the result. The “Install App” QR code opens the app. Before sharing, consider who should see player names and amounts.
 
-### CSV Export
+### Results as CSV
 
-Download complete tournament data as CSV file (place, name, payout, rebuys, add-on, knockouts, net balance). Also available in tournament history.
+Choose “Download CSV” in the results or history. Each row lists place, name, payout, rebuys, add-on, knockouts and net balance. The file uses commas between fields and a decimal point. Use a backup to transfer all tournament data.
 
 ### PDF Export
 
@@ -478,9 +486,9 @@ After a tournament, choose “Print Results” for places, payouts and balances.
 
 Open “History” for saved results, player statistics and text or CSV exports. The app can also keep event logs for the latest 100 tournaments. Older results stay available.
 
-### Repeat Tournament
+### Repeat a tournament
 
-In the tournament history, you can clone a past tournament by clicking "Repeat". The complete configuration (blind structure, buy-in, players, etc.) is loaded into setup — ideal for regular home games with the same settings.
+In setup, open “More”, then “History”. Expand a result with saved settings and choose “Repeat”. Check the names, blinds and fees carried over. The new game starts without previous results or payments. Select a league or series again if needed.
 
 <a id="league-series"></a>
 
@@ -488,53 +496,53 @@ In the tournament history, you can clone a past tournament by clicking "Repeat".
 
 Manage long-term leagues and tournament series
 
-### Create League & Point System
+### Create a league and scoring system
 
-Click "+ New League" to open the creation modal. There you set the league name and point system: places 1–10 (or more) with individually configurable points. Presets make it easy: Standard (10-7-5-4-3-2-1), Simple (5-3-1), or Top 10 (1–10 each 1 point). You can freely add or remove places and select the ranking algorithm right away. All settings can be adjusted at any time via ⚙️.
+Open “Leagues” and choose “New League”. Enter a name and choose a preset. “Standard” awards 10, 7, 5, 4, 3, 2 and 1 point. “Simple” awards 5, 3 and 1 point. “Top 10” awards ten points for first place, nine for second and so on down to one point for tenth. Adjust places and points as needed and choose the ranking method.
 
-### League Mode
+### Record a game day
 
-Link tournaments to your league — game days are created automatically on tournament end or manually via the 📝 button. Standings show points, finances, and statistics. The sort order (by points, balance, etc.) is saved.
+Select a league in setup or choose “Start New Game Day” in the league. Check the league and active season before starting. Confirming the result records the game day. To add a game you already played, open “Game Days” and select “Manual Entry”.
 
-### Live League Table
+### Live league standings
 
-While a tournament linked to a league is running, the 🏆 button in game mode opens the live league table. Every elimination is counted immediately: eliminated players count with their final place, players still in with the place they are already guaranteed (e.g. 7th with 7 players left). Arrows show the change compared to before the tournament. The league screen in TV mode updates live as well. The active season is counted.
+During a league tournament, select “Show live league table”, under “More” on small screens. The active season preview includes the finishing positions of eliminated players. Active players provisionally receive the place they have secured, such as seventh with seven remaining. Arrows show changes from the previous standings. The TV screen updates too.
 
-### Yearly League with Seasons
+### Manage seasons
 
-For a yearly league with monthly tournaments: create a league, then create and activate a season (e.g. "2027") under ⚙️. Every linked tournament is saved automatically as a game day of that season when it ends. The league view shows the active season by default; all seasons are available via the filter. At year end, simply end the season and activate a new one.
+Under “Seasons” in league settings, create a season, tap its name and save the settings. Check the active season before the first game day. Select “All Seasons” in the standings to include older games. At the end of the year you can close the season and activate a new one.
 
-### Ranking Algorithms
+### Choose a ranking method
 
-Three ranking modes: standard points, ELO rating (with configurable K-factor), and weighted points with decay (recent tournaments count more). Head-to-head matrix available as NxN heatmap.
+“Points” uses the league’s scoring scale. For “ELO Rating”, the K-factor controls how much results affect ratings. With “Weighted Points”, a decay factor below 1 gives recent games more weight. Open the “H2H” tab to compare players head to head.
 
 ### Check amounts by currency
 
 For a league with multiple currencies, select a currency in Standings, Finances or Charts. The choice affects monetary values only. Rank, wins and appearances still cover all selected games. Older games without a currency use euros. Game Days shows each game in its own currency. Changing just the date, label, venue or notes preserves the recorded results.
 
-### Game Day Editor
+### Edit a game day or adjust points
 
-Game days can also be created manually (without tournament timer). Player autocomplete, individual buy-ins, guest player flag, point corrections with reason.
+Under “Game Days”, enter participants, buy-ins and guest status for a manual game day. To award a bonus or apply a penalty, select “Correction” in the standings. Choose the player, enter positive or negative points and give a reason. Check the effect in other seasons the player participated in as well.
 
-### Tournament Series
+### Create a tournament series
 
-Create tournament series with their own ranking. 3 ranking modes: points, best-N (only top N results count), average. Standings table, JSON import/export, text and CSV export.
+In setup, choose “More”, “Series” and “Create Series”. Enter a name and date range. Rank by points, net balance or average place and optionally require a minimum number of tournaments. Choose “Link Tournament” before starting the game. To change the ranking later, expand the series and choose “Point System”. Export the standings as text or CSV and the series as a JSON file.
 
-### Share League
+### Share a league
 
-Share league standings via QR code or as JSON file. Recipients see the standings directly in the app. League table also available in TV mode as rotating screen.
+In the league standings, choose “QR” or “7MPX link” to share a snapshot for viewing. To transfer league data, choose “Export JSON”, then “Import League” on the destination device. Check names and amounts before sharing. Use a backup for a full device transfer.
 
-### Player Pre-Fill from League
+### Roster from league games
 
-When you start a tournament from league mode, the league players are automatically pre-filled in setup. This saves you from re-entering all names.
+Starting a new game day from the league uses names from that league’s last five game days. “Next game day” under “Basics” starts with the most recent roster. Check the list before starting. Remove anyone who is absent and add new guests.
 
-### Sort Persistence
+### Sort the standings
 
-The sort order of the league standings table (e.g., by points, balance, or name) is saved and automatically restored the next time you open it.
+Select a column heading such as points, balance or name. Select it again to reverse the order. The app remembers the sort order next time you open the table.
 
-### League Charts
+### Read league charts
 
-In the Charts tab of the league, you can see three chart types: cumulative points progression, placement history, and financial balance across all game days. Toggle individual players on/off. Requires at least 2 game days.
+After at least two game days, open “Charts”. Choose “Points Trend”, “Placements” or “Balance”. Show or hide individual players. With multiple currencies, check which currency is selected for balances.
 
 <a id="settings-customization"></a>
 
@@ -542,29 +550,45 @@ In the Charts tab of the league, you can see three chart types: cumulative point
 
 Personalize and configure the app
 
-### Dark / Light Mode
+### Light, dark or automatic
 
-In setup, choose System, Light or Dark. System follows your device appearance. The app remembers your choice.
+In the setup header, choose “System”, “Light” or “Dark”. On small screens, open “More” first. “System” follows your device’s appearance. The app remembers your choice.
 
-### Accent Color
+### Accent colour
 
-6 selectable accent colors (Emerald, Blue, Purple, Red, Amber, Cyan). Affects buttons, timer glow, progress bars, and all interactive elements. Configurable via settings.
+During play, use the gear icon to open “Settings”, then “Appearance”. Under “Accent Color”, choose one of six colours for buttons and highlights.
 
-### Background Patterns
+### Background
 
-9 CSS gradient backgrounds: None, Felt Green/Blue/Red, Casino, Dark Wood, Abstract, Midnight, Sunset. Preview grid in settings.
+During play, choose one of eight background previews under “Appearance”. Choose “None” to remove the pattern.
 
-### Language
+### Switch language
 
-Use DE/EN in setup to choose the language for the interface and announcements. Download the matching voice pack under “Data backup” for offline play.
+Choose DE or EN in setup or league mode, under “More” on small screens. This changes the interface and announcement language. Your own text stays as entered. For offline use, download the corresponding language pack under “Data backup”.
 
 ### Data backup and restore
 
 Choose “Export backup” and locate the named JSON file in your downloads before confirming that you saved it. During import you can download a backup of your current data before replacing it. Check for this file before confirming too.
 
-### PWA & Offline
+### Install and test the app offline
 
-Open the app online before the game and let it finish loading. Test an offline launch in the same browser. The timer, cash box and local TV work without an account. Download voice announcements in advance under “Data backup”.
+In setup, select “More”, then “Install App”. Follow the instructions for your device. Before the game, open the app online, download any announcements you need and check offline readiness under “Data backup”. Test opening the app without a network connection in the browser or installed app you plan to use.
+
+### Automatic level changes and display
+
+During play, open “Timer & Game Flow” via the gear icon. “Auto-advance” moves the clock into the next level or break. With it turned off, the clock stops at zero. Advance manually and start the clock again. “Large display” enlarges the clock and blinds. “Fullscreen” uses the entire screen if your browser supports it.
+
+### Set the decision time
+
+Under “Timer & Game Flow”, set “Call the Clock” to between 10 and 300 seconds. The default is 30 seconds. During play, press C or select the corresponding action to start the decision timer.
+
+### Single keys and undo
+
+During play, open “Settings” and find “Keyboard Shortcuts”. Turn off single keys to prevent accidental actions. They already pause while a dialog is open or a field or button has focus. Ctrl+Z and Ctrl+Shift+Z still work when single keys are turned off. On a Mac, use ⌘ instead of Ctrl.
+
+### Set up the TV display
+
+During play, open “TV / Display” under “Settings”. Choose the layout and screens, then set the rotation interval to 5–60 seconds. The default is 15 seconds. Optionally add your club name, logo, tagline and sponsor text. Burn-in protection shifts the picture by a few pixels every two minutes.
 
 ## FAQ
 
@@ -618,7 +642,7 @@ Choose Test a restore under Data backup and open the JSON file. The trial uses a
 
 ### What does a backup contain?
 
-The JSON file saves tournaments, game progress, payments, templates, leagues, series and settings. Custom recordings stay on this device. The restore preview shows record counts and missing recordings. Keep the file private.
+The JSON file saves tournaments, game progress, payments, templates, leagues, series and game settings. Language, light or dark mode, accent color and background stay in your browser profile. Custom recordings stay on this device. The restore preview shows record counts and missing recordings. Keep the file private.
 
 ### Why does “Confirmed backup” say “never”?
 
@@ -646,15 +670,15 @@ Payments belong to individual entries. A correction updates the same result and 
 
 ### Can weak results be dropped in a season-long league?
 
-Yes: league → ⚙️ settings → "Drop results: only the best N count". With 12 monthly tournaments and N = 10 only each player's ten best game days count; dropped points show in brackets. "Qualification spots" sets how many players qualify for a season final – they get a "Q", also in the live table and on the TV.
+In league settings, set how many of the best results to count. With twelve tournaments and a value of 10, each player’s ten best results count towards the points total. Use “Qualification spots” to set how many players can reach the final. Check minimum participation and look for the Q marker in the standings.
 
 ### How do I get our club logo onto the TV?
 
-In game mode ⚙️ → "TV / display" → "Club branding for the TV": enter club name, tagline (shown in the ticker), logo and a text for the club/sponsor slide. The logo is scaled down automatically and sent to second screens too. Burn-in protection shifts the display by a few pixels every 2 minutes.
+During play, use the gear icon to open “TV / Display”, then “Club branding for the TV”. Upload your logo and optionally add your club name, tagline and sponsor text. The logo also appears on paired TV displays. Check the preview before showing the screen.
 
 ### Can I take the player list from WhatsApp?
 
-Yes: setup → players → "📋 Paste list". Paste the message with the sign-ups – numbers, bullets and check marks are removed, duplicates ignored.
+Yes. In setup, open “Players” and choose “Paste list”. Enter one name per line or separate names with commas. The app removes numbering and bullets. Check which names appear only once in the preview, then confirm the new roster.
 
 ### How do I settle up after the tournament ("who pays whom")?
 
@@ -666,11 +690,11 @@ Open 💶 in the player panel. Tap an outstanding amount to record cash. Rebuys 
 
 ### Can I set a house fee, added money or a guaranteed prize pool?
 
-Yes: setup → structure → payout → "House fee, added money & guarantee". The fee (in % and/or per entry) goes to the cash box; added money and any top-up to the guarantee are paid by the host. Prize pool, payouts, TV display and settle-up all use the net pool automatically.
+In setup, open “Structure”, then “Payout” and “House fee, added money & guarantee”. The fee, as a percentage or amount per entry, goes to the cash box. The host pays the added money and any top-up to the guaranteed amount. Review the prize pool and payouts before starting.
 
-### I hear no sound / no announcements — what can I do?
+### Why can’t I hear sounds or announcements?
 
-On the host, choose “Test sound” under Audio & announcements and check the volume, mute switch and microphone button. Tap the page if your browser blocks playback. For missing announcements, download the active language pack again under Data backup. The clock and level changes work without sound.
+Open “Audio & Announcements” on the host. Enable “Sound” and check volume and output with “Test sound”. For announcements, select the microphone and check the audio switches in game settings. Tap the page if your browser blocks playback. For missing announcements, download the active language pack again under “Data backup”. Sounds and announcements come from the host.
 
 ### Can I turn off the keyboard shortcuts?
 
@@ -682,7 +706,7 @@ Swipe left inside the table. With a keyboard, use Tab to focus the scrollable ar
 
 ### How do I share a template or result with another device?
 
-Use the "7MPX link" button (templates dialog, results screen, league table). The app checks shared templates before preview and rejects invalid blinds or chip values. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.
+Choose “7MPX link” on a template or in the results. Only send the copied link to the intended recipients. The app checks shared templates before preview and rejects invalid blinds or chip values. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.
 
 ### How do I start a tournament?
 
@@ -694,11 +718,11 @@ Open 📡 “Share / Display” in the game and select “Connect devices online
 
 ### Can I customize the blind structure?
 
-Yes! Use the blind generator (3 speeds) or edit each level individually in the table. You can also enter a target end time and have the structure generated automatically.
+Yes. In “Structure”, edit individual levels or generate blinds. Choose a speed or use “By End Time” to enter the duration in minutes. Check the preview before applying the structure.
 
 ### What happens at the bubble?
 
-A red "BUBBLE!" banner appears, accompanied by a tension sound. You can activate hand-for-hand (key H). When the bubble bursts, a green "In The Money" flash shows with fanfare.
+The bubble starts when one more player remains than there are paid places. Press H to enable “Hand for Hand”. Once all remaining players have made the money, the app shows “In The Money”. Sounds and announcements depend on your settings.
 
 ### How does TV mode work?
 
@@ -706,11 +730,11 @@ For a connected TV, choose “Open second window” under 📡 “Share / Displa
 
 ### Can I save tournament templates?
 
-Yes, via the "Templates" button in setup. Save any number of configurations, export them as JSON, or import templates from other devices.
+Yes. In setup, open “Templates”, under “More” on small screens. Choose “Save current configuration”, enter a name and save the template. Use “Save as File” and “Load from File” to transfer templates as JSON.
 
 ### How do rebuys work?
 
-Enable rebuys in setup and configure limits and phase. In game mode, players can rebuy via the rebuy button. The prize pool updates automatically. Re-entry allows rejoining after elimination.
+Under “Structure”, enable rebuys and choose the price, chip count, time or level limit and optional cap per player. Record the rebuy in the player list. Rebuy money increases the prize pool unless you enable “Separate Pot”.
 
 ### What is Mystery Bounty?
 
@@ -726,11 +750,11 @@ Select DE/EN in setup to change the language for text and announcements. If you 
 
 ### How do I share tournament results?
 
-Share the recap, copy the text or use CSV, PDF or a QR code from the results. Public files omit payment records and private notes. Game day and series notes stay on your device when you share files. To move your own data to another device, use a full backup and keep it private.
+In the results, share the recap, text, image, CSV, PDF or “7MPX link”. The “Install App” QR code opens only the app. Public files omit payment records and private notes. Names and amounts may be visible. Use a full backup to move your own data to another device and keep that file private.
 
 ### How does the league work?
 
-Click "+ New League" in league mode. In the creation modal you configure name, point system (places 1–N fully configurable, presets: Standard/Simple/Top 10) and ranking algorithm. Then link tournaments to the league — game days are created automatically or manually. Standings show points, finances, statistics, and head-to-head comparisons. Settings (tiebreaker, seasons, ELO config) are accessible anytime via ⚙️.
+Under “Leagues”, choose “New League”. Set a name, points per place and ranking method. Start a game day from the league or select the league in tournament setup. Confirming the result records the game day. To add earlier games, open “Game Days” and choose “Manual Entry”.
 
 ### Why is the points difference missing when I compare seasons?
 
@@ -738,15 +762,15 @@ Only completed games assigned to a selected season count. If you did not play, t
 
 ### Can I see the league table during the tournament?
 
-Yes. If the tournament is linked to a league, the 🏆 button in game mode opens the live table of the active season. When someone is eliminated, their final place and points show up in the overall table immediately; players still in are listed with their guaranteed minimum points. The league screen in TV mode shows the live standings too.
+Yes. During a league game, select “Show live league table”, under “More” on small screens. Eliminated players count with their finishing place. Active players provisionally count with the place they have secured. The TV view shows the live standings too.
 
 ### Can I keep the screen on during the tournament?
 
-On supported devices the app requests a screen wake lock while the timer runs. Check power-saving and auto-lock settings before play.
+During a game and in TV mode, the app requests that supported devices keep the screen awake, even when the clock is paused. Check your device’s power saving and automatic lock settings before the game.
 
 ### Can I eliminate players via the remote control?
 
-Yes! Open the player list on the controller and tap the ❌ icon next to the player. With bounties active, an eliminator picker appears to select who made the knockout.
+Yes. With the “Controls” role, open the player list and tap “Out”. If bounties are enabled, select who made the knockout. Confirm the result on the host.
 
 ### How does undo/redo work?
 
@@ -754,7 +778,7 @@ During play, press Ctrl+Z or ⌘Z to undo an elimination or rebuy. Undo the fina
 
 ### What is the ICM calculator?
 
-The ICM (Independent Chip Model) calculator computes each player's equity (tournament dollar value) based on chip stacks and payout structure. Useful for deal negotiations at the final table. Access from the sidebar in game mode.
+The Independent Chip Model estimates the value of the remaining stacks using chip counts and payouts. During play, use the gear icon to open “ICM Calculator” and compare values before a deal.
 
 ### How do I export results as PDF?
 
@@ -766,15 +790,15 @@ Under 📡 “Share / Display”, choose “Connect devices online”. Use a sep
 
 ### What are tournament series?
 
-Tournament series combine multiple tournaments into an overall ranking. 3 ranking modes: points, best-N (only top N results), average. Create series via "Series" in header, link tournaments in setup.
+A series combines several tournaments. Rank by points, net balance or average place. In setup, open “More”, then “Series”. Select or create a series and choose “Link Tournament” before starting the game.
 
 ### What is re-entry?
 
-Re-entry allows eliminated players to rejoin with a fresh stack (unlike rebuy: new tournament entry, like a new registration). Enable it in rebuy settings and set a maximum limit.
+A re-entry gives an eliminated player a fresh stack and a separate payment record. Enable “Re-Entry” in the rebuy settings and late registration under “Structure”. Check the re-entry limit. While registration is open and a seat is available, choose “Re-Entry” next to the eliminated player and confirm the details.
 
 ### How do display layouts work?
 
-4 layouts for TV mode: Standard (classic split), Compact (more info area), Timer-Only (maximum timer without secondary screens), Ultra Large (oversized timer). Choose the layout in settings (gear menu).
+During play, open “TV / Display” via the gear icon. “Compact” shows more information, while “Ultra Large” enlarges the clock. “Standard” splits the screen roughly evenly. “Timer Only” hides the rotating screens.
 
 ### Are all features available for free?
 
@@ -782,17 +806,25 @@ The standard version includes all features. You can run the timer, a league and 
 
 ### Can I repeat a past tournament?
 
-Yes! Open the tournament history via the "History" button in the setup header. Each entry has a "Repeat" button that loads the full configuration (blind structure, players, buy-in, etc.) into setup. Perfect for regular home games.
+Yes, if the settings were saved with the result. In setup, open “More”, then “History”. Expand the tournament and choose “Repeat”. Check the roster and select a league or series again if needed.
 
 ### What does the offline banner mean?
 
 Your device reports it is offline. You can continue running the tournament locally. Pairing new devices and downloading missing voice files need internet access. The notice disappears when you are back online.
 
+### Who can use the spectator link?
+
+Anyone with the link can choose “Watch live”, even if it was forwarded. Up to eight devices can see the clock, blinds, ante, breaks and player count at a time. Pairing requires internet access. Under “Share / Display”, select “Disable link and disconnect all spectators” to end access. Use individual pairing if you want to approve each device.
+
+### Why can’t I merge two names?
+
+Check whether both names occur together in a tournament, saved game or league game day, or whether the target name is already linked. In “Statistics”, open “Rename or merge players” and review the saved links. Choose “Unlink” to undo an incorrect link.
+
 <a id="keys"></a>
 
 ## Keyboard shortcuts
 
-| Key | In-game action |
+| Key | Action |
 | --- | --- |
 | Space | Start / Pause |
 | N | Next Level |
@@ -800,11 +832,11 @@ Your device reports it is offline. You can continue running the tournament local
 | R | Reset Level |
 | F | Clean View toggle |
 | L | Last Hand |
-| T | TV Mode toggle |
+| T | Open or close the TV window |
 | H | Hand-for-Hand |
 | C | Call the Clock |
-| ⌘Z | Undo |
-| ⌘⇧Z | Redo |
-| Esc | Exit TV Mode |
-| ← → | Switch TV screens |
-| P | Pause TV rotation / pin screen |
+| Ctrl+Z / ⌘Z | Undo |
+| Ctrl+Shift+Z / ⌘⇧Z | Redo |
+| Esc | Exit the TV display |
+| ← → | Switch TV screens or pages |
+| P | Pause or resume TV rotation |

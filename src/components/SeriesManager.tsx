@@ -39,7 +39,7 @@ interface Props {
 }
 
 export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [seriesList, setSeriesList] = useState<TournamentSeries[]>(() => loadAllSeries());
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -78,13 +78,13 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
     const history = playerProfiles().results(loadTournamentHistory());
     const standings = computeSeriesStandings(series, history);
     try {
-      await navigator.clipboard.writeText(formatSeriesStandingsAsText(series, standings));
+      await navigator.clipboard.writeText(formatSeriesStandingsAsText(series, standings, language));
       setCopiedId(series.id);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
       showToast(t('clipboard.copyFailed'));
     }
-  }, [t]);
+  }, [t, language]);
 
   const handleDownloadCSV = useCallback((series: TournamentSeries) => {
     const history = playerProfiles().results(loadTournamentHistory());
@@ -597,11 +597,11 @@ function SeriesLeaderboard({ standings }: { standings: SeriesStanding[] }) {
                 {s.name}
                 {!s.qualified && <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(*)</span>}
               </td>
-              <td className="py-1.5 pr-2 text-center tabular-nums font-bold">{s.points}</td>
+              <td className="py-1.5 pr-2 text-center tabular-nums font-bold">{s.points.toLocaleString(language)}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.tournaments}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.wins}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.cashes}</td>
-              <td className="py-1.5 pr-2 text-center tabular-nums">{s.avgPlace}</td>
+              <td className="py-1.5 pr-2 text-center tabular-nums">{s.avgPlace.toLocaleString(language)}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.bestPlace || '-'}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.netBalance >= 0 ? '+' : ''}{s.netBalance.toLocaleString(language, moneyDigits)}</td>
               <td className="py-1.5 pr-2 text-center tabular-nums">{s.knockouts}</td>

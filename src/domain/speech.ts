@@ -449,6 +449,7 @@ export function announceFiveMinutes(t: TranslateFn): void {
 /** Three players remaining */
 export function announceThreeRemaining(t: TranslateFn): void {
   if (!isCategoryEnabled('voice')) return;
+  if (enqueueCustomAudioIfAvailable('players-remaining')) return;
   enqueue(audioOrSpeech(['fixed/three-remaining.mp3'], t('voice.threeRemaining')));
 }
 
@@ -599,6 +600,7 @@ export function announceLateRegistrationClosed(t: TranslateFn): void {
 /** Tournament winner — personalized with player name */
 export function announceTournamentWinner(playerName: string, t: TranslateFn): void {
   if (!isCategoryEnabled('voice')) return;
+  if (enqueueCustomAudioIfAvailable('winner')) return;
   enqueue(audioOrSpeech(['fixed/tournament-winner.mp3'], t('voice.tournamentWinner', { name: playerName })));
 }
 

@@ -204,6 +204,10 @@ test('aborting replacement keeps the exact paused timer and the saved players', 
   await page.reload();
   const resume = page.getByTestId('header-resume');
   await expect(resume).toBeVisible();
+  await page.getByTestId('header-more').click();
+  await expect(page.getByTestId('header-menu-tour')).toBeVisible();
+  await expect(page.getByTestId('header-menu-wizard')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('saved-timer')).toHaveText('Abschnitt 2 · ' + before + ' übrig · 7 im Spiel');
   await page.getByTestId('quick-start-toggle-standard').click();
   await page.getByTestId('quick-start-go-standard').click();

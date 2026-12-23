@@ -6,7 +6,7 @@ import { useTournamentEventLog } from '../src/hooks/useTournamentEventLog';
 import { useCheckpointManager } from '../src/hooks/useCheckpointManager';
 import { useRemoteControl } from '../src/hooks/useRemoteControl';
 import { useDisplayBridge } from '../src/hooks/useDisplayBridge';
-import { defaultConfig, defaultPlayers, defaultSettings, loadCheckpoint, clearCheckpoint } from '../src/domain/logic';
+import { defaultConfig, defaultPlayers, defaultSettings, formatEventAsText, loadCheckpoint, clearCheckpoint } from '../src/domain/logic';
 import type { RemoteHost } from '../src/domain/remote';
 
 // Mock isWizardCompleted — default: wizard completed (showWizard = false)
@@ -280,6 +280,28 @@ describe('useGameComputedState', () => {
 });
 
 describe('useTournamentEventLog', () => {
+  it('distinguishes breaks from playing levels in both languages and keeps custom labels', () => {
+    const levels = [
+      { id: 'a', type: 'level' as const, durationSeconds: 600 },
+      { id: 'b', type: 'break' as const, durationSeconds: 60, label: 'Pause' },
+      { id: 'c', type: 'level' as const, durationSeconds: 600 },
+      { id: 'd', type: 'break' as const, durationSeconds: 60, label: 'Dinner' },
+    ];
+    const { result, rerender } = renderHook((index: number) => useTournamentEventLog({
+      mode: 'game', levels, currentLevelIndex: index, timerStatus: 'running',
+      tournamentFinished: false, pendingCheckpoint: false,
+    }), { initialProps: 0 });
+    rerender(1);
+    rerender(2);
+    rerender(3);
+    const [pause, next, dinner] = result.current.tournamentEvents;
+    expect(formatEventAsText(pause!, {})).toContain('Pause gestartet');
+    expect(formatEventAsText(pause!, {}, undefined, 'en')).toContain('Break started');
+    expect(next!.levelIndex).toBe(2);
+    expect(formatEventAsText(next!, {}, undefined, 'en')).toContain('Level 2 started');
+    expect(formatEventAsText(dinner!, {})).toContain('Dinner gestartet');
+  });
+
   it('starts with empty events and provides handleAppendEvent', () => {
     const { result } = renderHook(() =>
       useTournamentEventLog({

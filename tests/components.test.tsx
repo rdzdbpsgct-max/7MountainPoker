@@ -411,6 +411,29 @@ describe('CallTheClock', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('ignores held, modified and composing C keys', () => {
+    const onClose = vi.fn();
+    renderWithProviders(
+      <CallTheClock durationSeconds={60} soundEnabled={false} voiceEnabled={false} onClose={onClose} />,
+    );
+    for (const flag of ['ctrlKey', 'metaKey', 'repeat', 'shiftKey', 'altKey', 'isComposing']) {
+      fireEvent.keyDown(window, { code: 'KeyC', [flag]: true });
+    }
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('hides and ignores C when shortcuts are disabled, while Escape still works', () => {
+    const onClose = vi.fn();
+    renderWithProviders(
+      <CallTheClock durationSeconds={60} soundEnabled={false} voiceEnabled={false} onClose={onClose} keyboardShortcutsEnabled={false} />,
+    );
+    expect(screen.queryByText('C')).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { code: 'KeyC' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('closes on C key', () => {
     const onClose = vi.fn();
     renderWithProviders(
@@ -952,12 +975,12 @@ describe('SettingsPanel', () => {
       <SettingsPanel settings={baseSettings} onChange={vi.fn()} onToggleFullscreen={vi.fn()} />
     );
     // Appearance section is open by default — accent colors visible immediately
-    expect(screen.getByTitle('Emerald')).toBeInTheDocument();
-    expect(screen.getByTitle('Blue')).toBeInTheDocument();
-    expect(screen.getByTitle('Purple')).toBeInTheDocument();
-    expect(screen.getByTitle('Red')).toBeInTheDocument();
-    expect(screen.getByTitle('Amber')).toBeInTheDocument();
-    expect(screen.getByTitle('Cyan')).toBeInTheDocument();
+    expect(screen.getByTitle('Smaragdgrün')).toBeInTheDocument();
+    expect(screen.getByTitle('Blau')).toBeInTheDocument();
+    expect(screen.getByTitle('Violett')).toBeInTheDocument();
+    expect(screen.getByTitle('Rot')).toBeInTheDocument();
+    expect(screen.getByTitle('Bernsteingelb')).toBeInTheDocument();
+    expect(screen.getByTitle('Türkisblau')).toBeInTheDocument();
   });
 
   it('renders 9 background option buttons', () => {

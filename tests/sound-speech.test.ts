@@ -11,6 +11,7 @@
  * and functions degrade gracefully when APIs are missing.
  */
 
+import { saveCustomAudioFile, setAudioMapping } from '../src/domain/customAudio';
 import { playAudioSequence } from '../src/domain/audioPlayer';
 import {
   setMasterVolume,
@@ -409,6 +410,25 @@ describe('Speech system (speech.ts)', () => {
 
     it('announceTournamentWinner with player name', () => {
       expect(() => announceTournamentWinner('Lisa', mockT as never)).not.toThrow();
+    });
+
+    it('uses custom winner and player count recordings for a named winner and the last three players', () => {
+      const original = URL.createObjectURL;
+      URL.createObjectURL = () => 'blob:custom';
+      try {
+        saveCustomAudioFile({ id: 'recording', name: 'clip.mp3', mimeType: 'audio/mpeg',
+          data: new ArrayBuffer(3), sizeBytes: 3, createdAt: new Date().toISOString() });
+        setAudioMapping('winner', 'recording');
+        setAudioMapping('players-remaining', 'recording');
+        announceTournamentWinner('Lisa', mockT as never);
+        expect(playAudioSequence).toHaveBeenLastCalledWith(['blob:custom']);
+        cancelSpeech();
+        announceThreeRemaining(mockT as never);
+        expect(playAudioSequence).toHaveBeenCalledTimes(2);
+        expect(playAudioSequence).toHaveBeenLastCalledWith(['blob:custom']);
+      } finally {
+        URL.createObjectURL = original;
+      }
     });
 
     it('announceRebuyTaken enqueues MP3 audio item', () => {

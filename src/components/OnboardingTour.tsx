@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
-import { useTranslation } from '../i18n';
+import { useTranslation, type TranslationKey } from '../i18n';
 import { markTourCompleted } from '../domain/configPersistence';
 
 interface TourStep {
   target: string; // data-tour attribute value
-  titleKey: string;
-  descriptionKey: string;
+  titleKey: TranslationKey;
+  descriptionKey: TranslationKey;
 }
 
 // Every target must be visible on the setup start screen (tab "Basis" + header).
@@ -23,6 +23,15 @@ interface Props {
   onComplete: () => void;
 }
 
+// Compact headers move the last three actions into the More menu.
+function tourTarget(target: string) {
+  const element = document.querySelector(`[data-tour="${target}"]`) ??
+    (['templates', 'leagues', 'backup'].includes(target) ? document.querySelector('[data-header-menu]') : null);
+  if (!element) return null;
+  const rect = element.getBoundingClientRect();
+  return rect.width && rect.height && getComputedStyle(element).visibility === 'visible' ? element : null;
+}
+
 interface LayoutResult {
   rect: { top: number; left: number; width: number; height: number };
   tooltip: { top: number; left: number; arrowSide: 'top' | 'bottom' };
@@ -31,25 +40,23 @@ interface LayoutResult {
 
 /** Measure a target element and compute spotlight + tooltip positions. Pure function, no side effects. */
 function computeLayout(target: string, tooltipH: number): LayoutResult | null {
-  const el = document.querySelector(`[data-tour="${target}"]`);
+  const el = tourTarget(target);
   if (!el) return null;
 
   const r = el.getBoundingClientRect();
-  // Skip if element is off-screen or has zero dimensions
-  if (r.width === 0 && r.height === 0) return null;
-
   const padding = 16;
   const spaceBelow = window.innerHeight - r.bottom;
 
   const below = spaceBelow > tooltipH + padding || spaceBelow > r.top;
   const preferred = below ? r.bottom + padding : r.top - tooltipH - padding;
   const tooltipTop = Math.max(padding, Math.min(preferred, window.innerHeight - tooltipH - padding));
-  const tooltipLeft = Math.max(16, Math.min(r.left + r.width / 2 - 160, window.innerWidth - 336));
+  const tooltipWidth = Math.min(320, window.innerWidth - padding * 2);
+  const tooltipLeft = Math.max(padding, Math.min(r.left + (r.width - tooltipWidth) / 2, window.innerWidth - tooltipWidth - padding));
 
   return {
     rect: { top: r.top, left: r.left, width: r.width, height: r.height },
     tooltip: { top: tooltipTop, left: tooltipLeft, arrowSide: below ? 'top' as const : 'bottom' as const },
-    arrowLeft: Math.min(Math.max(r.left + r.width / 2 - tooltipLeft, 24), 296),
+    arrowLeft: Math.min(Math.max(r.left + r.width / 2 - tooltipLeft, 24), tooltipWidth - 24),
   };
 }
 
@@ -60,7 +67,7 @@ export function OnboardingTour({ onComplete }: Props) {
   const rafRef = useRef(0);
 
   const [steps] = useState(() =>
-    TOUR_STEPS.filter((s) => typeof document === 'undefined' || document.querySelector(`[data-tour="${s.target}"]`) !== null),
+    TOUR_STEPS.filter((s) => typeof document === 'undefined' || tourTarget(s.target) !== null),
   );
   const currentStep = steps[step];
 
@@ -81,7 +88,7 @@ export function OnboardingTour({ onComplete }: Props) {
   useEffect(() => {
     if (!currentStep) return;
 
-    const el = document.querySelector(`[data-tour="${currentStep.target}"]`);
+    const el = tourTarget(currentStep.target);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -182,10 +189,10 @@ export function OnboardingTour({ onComplete }: Props) {
       <div
         ref={dialogRef}
         className="fixed z-[9999] w-80 max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700/60 p-5 animate-fade-in"
-        style={{ top: layout?.tooltip.top ?? (window.innerHeight / 2 - 80), left: layout?.tooltip.left ?? (window.innerWidth / 2 - 160) }}
+        style={{ top: layout?.tooltip.top ?? (window.innerHeight / 2 - 80), left: layout?.tooltip.left ?? Math.max(16, window.innerWidth / 2 - 160) }}
         role="dialog"
         aria-modal="true"
-        aria-label={t(currentStep.titleKey as never)}
+        aria-label={t(currentStep.titleKey)}
       >
         {/* Arrow — only show when layout is computed */}
         {layout && (
@@ -219,35 +226,35 @@ export function OnboardingTour({ onComplete }: Props) {
 
         {/* Content */}
         <h3 data-dialog-focus tabIndex={-1} className="text-sm font-bold text-gray-900 dark:text-white mb-1.5">
-          {t(currentStep.titleKey as never)}
+          {t(currentStep.titleKey)}
         </h3>
         <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
-          {t(currentStep.descriptionKey as never)}
+          {t(currentStep.descriptionKey)}
         </p>
 
         {/* Actions */}
         <div className="flex flex-wrap gap-1 items-center justify-between">
           <button
             onClick={handleSkip}
-            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            className="min-h-11 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
           >
-            {t('tour.skip' as never)}
+            {t('tour.skip')}
           </button>
           <div className="flex gap-2">
             {step > 0 && (
               <button
                 onClick={() => setStep(s => s - 1)}
-                className="px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-lg transition-colors"
+                className="min-h-11 px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-lg transition-colors"
               >
-                {t('tour.prev' as never)}
+                {t('tour.prev')}
               </button>
             )}
             <button
               onClick={handleNext}
-              className="px-4 py-1.5 text-xs text-white rounded-lg font-medium transition-colors"
+              className="min-h-11 px-4 py-1.5 text-xs text-white rounded-lg font-medium transition-colors"
               style={{ backgroundColor: 'var(--accent-700)' }}
             >
-              {step < steps.length - 1 ? t('tour.next' as never) : t('tour.finish' as never)}
+              {step < steps.length - 1 ? t('tour.next') : t('tour.finish')}
             </button>
           </div>
         </div>

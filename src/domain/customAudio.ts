@@ -173,8 +173,9 @@ export function getCustomAudioForAnnouncement(
 /**
  * Format file size for display (KB/MB).
  */
-export function formatFileSize(bytes: number): string {
+export function formatFileSize(bytes: number, locale = 'en'): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  const kb = bytes < 1024 * 1024;
+  const size = bytes / (kb ? 1024 : 1024 * 1024);
+  return `${size.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${kb ? 'KB' : 'MB'}`;
 }

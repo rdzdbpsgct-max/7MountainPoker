@@ -120,7 +120,8 @@ export default defineConfig({
     },
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg'],
+      // Workbox globPatterns already cover the favicon and both manifest icons.
+      includeManifestIcons: false,
       manifest: {
         name: '7Mountain Poker - Tournament Timer',
         short_name: '7Mountain Poker',

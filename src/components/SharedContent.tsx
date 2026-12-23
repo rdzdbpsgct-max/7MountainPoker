@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from '../i18n';
 import type { useSharedPayloads } from '../hooks/useSharedPayloads';
-import { saveAtomically, saveTemplate } from '../domain/logic';
+import { computeBlindStructureSummary, saveAtomically, saveTemplate } from '../domain/logic';
 import type { TournamentConfig } from '../domain/types';
 import { showToast } from '../domain/toast';
 import { SectionErrorBoundary } from './ErrorBoundary';
@@ -23,6 +23,7 @@ export function SharedContent({ shared, setup, onApply }: Props) {
     sharedResult, setSharedResult, sharedLeague, setSharedLeague,
   } = shared;
   const [copyingTemplate, setCopyingTemplate] = useState(false);
+  const structure = importedTemplate && computeBlindStructureSummary(importedTemplate.levels);
 
   async function copySharedTemplate() {
     if (!importedTemplate || copyingTemplate) return;
@@ -44,9 +45,12 @@ export function SharedContent({ shared, setup, onApply }: Props) {
         {t('shared.invalid')}
         <button className="min-h-11 px-2 underline" onClick={() => setInvalidShare(false)}>{t('common.close')}</button>
       </aside>}
-      {importedTemplate && setup && (
+      {importedTemplate && structure && setup && (
         <aside data-testid="shared-preview" className="mx-auto p-4 bg-sky-50 text-sky-950 dark:bg-sky-950 dark:text-sky-100">
-          <p>{t('shared.preview', { name: importedTemplate.name, levels: importedTemplate.levels.length, players: importedTemplate.players.length })}</p>
+          <p>{t('shared.preview', {
+            name: importedTemplate.name, players: importedTemplate.players.length,
+            levels: structure.levelCount, breaks: structure.breakCount,
+          })}</p>
           <fieldset disabled={copyingTemplate} aria-busy={copyingTemplate} className="flex flex-wrap gap-2 disabled:opacity-60">
             <button className="min-h-11 px-3 underline" onClick={() => setImportedTemplate(null)}>{t('common.cancel')}</button>
             <button className="min-h-11 px-3 underline" onClick={copySharedTemplate}>{t('shared.copy')}</button>

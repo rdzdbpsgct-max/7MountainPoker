@@ -3,6 +3,13 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.24.1
+
+- `settings.ts` bündelt Vorgaben, Wertegrenzen und TV-Auswahl. `configPersistence.ts` rettet gültige lokale Felder. `importValidation.ts` prüft Einstellungen und Spielstand vor dem Import. `useCheckpointManager.ts` schreibt den aktuellen Stand beim Schließen der Spieleinstellungen. `SettingsSwitch.tsx` verwendet eine einzige Schaltfläche pro Zeile. `NumberStepper.tsx` berücksichtigt beim Gedrückthalten den jeweils letzten Wert.
+- `DisplayMode.tsx` nutzt den Blindplan, falls eine explizite Auswahl keine Daten liefert. Die Entscheidungsuhr in `displayChannel.ts` sendet die bisherigen Tonfelder deaktiviert. Das Hauptgerät spielt den Ton gemäß den lokalen Einstellungen. Das Format der TV-Nachrichten bleibt unverändert.
+- `translations.ts` und `LanguageContext.tsx` verwenden dieselbe einmalige Ersetzung der Platzhalter. `main.tsx` setzt bereits vor der Speicherprüfung die Sprache. `scripts/check-translations.mjs` prüft auch statische Verzweigungen und Parameter. `shortcutKeyLabel.ts` versorgt Hilfe, Einstellungen und generierte Handbücher. `ShareHub.tsx` und `PWAInstallGuide.tsx` wählen Schritte anhand der Plattform.
+- `tests/language-provider.test.tsx`, `tests/settings-audit.test.tsx`, `e2e/guide-audit.spec.ts`, `e2e/onboarding.spec.ts` und `e2e/settings-audit.spec.ts` ergänzen die bestehenden Sprach-, Ton-, TV- und Speicherprüfungen. Der gezielte Workbox-Override für `glob` und die Offline-Prüfungen sind im [Auditprotokoll](AUDIT_IMPLEMENTATION.md) beschrieben.
+
 ## Stand 7.24.0
 
 - `useTournamentDevices.ts` verbindet Fernbedienung, lokales TV und die gemeinsame Entscheidungsfrist. Die geschützten Timeraktionen gelten auch am Zweitgerät. `DeviceDialogs.tsx` hält die beiden Kopplungsdialoge zusammen. `SharedContent.tsx` zeigt eingehende Vorlagen, Ergebnisse und Ligatabellen. Erst im Spiel erzeugt `useGameComputedState.ts` ein Ergebnis.
@@ -566,7 +573,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1817 tests** across 75 test files + 1 setup file (+ 159 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1836 tests** across 77 test files + 1 setup file (+ 171 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

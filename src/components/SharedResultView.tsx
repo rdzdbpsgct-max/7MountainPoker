@@ -2,7 +2,7 @@ import type { TournamentResult, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
-import { moneyDigits, formatResultPlayers, formatElapsedTime } from '../domain/logic';
+import { calendarDate, moneyDigits, formatResultPlayers, formatElapsedTime } from '../domain/logic';
 
 interface Props {
   result: TournamentResult;
@@ -33,7 +33,7 @@ export function SharedResultView({ result, onClose }: Props) {
             {t('shared.title')}
           </h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {result.name} &mdash; {new Date(result.date).toLocaleDateString(language)}
+            {result.name} &mdash; {calendarDate(result.date).toLocaleDateString(language)}
           </p>
         </div>
 

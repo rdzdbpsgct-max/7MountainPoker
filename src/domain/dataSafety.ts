@@ -157,9 +157,10 @@ export async function requestPersistentStorage(): Promise<PersistState> {
 }
 
 /** Human-readable size, e.g. "3.4 MB". */
-export function formatBytes(bytes: number): string {
+export function formatBytes(bytes: number, locale = 'en'): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024).toLocaleString(locale)} KB`;
+  const mb = bytes < 1024 * 1024 * 1024;
+  const size = bytes / (mb ? 1024 * 1024 : 1024 * 1024 * 1024);
+  return `${size.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${mb ? 'MB' : 'GB'}`;
 }

@@ -3,7 +3,7 @@ import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, mem
 import type { TimerState, Level, ChipConfig, ChipDenomination, Player, PayoutConfig, RebuyConfig, AddOnConfig, BountyConfig, Table, DisplayScreenConfig, DisplayLayout, Currency, DisplayBranding } from '../../domain/types';
 import { CURRENCY_SYMBOLS } from '../../domain/types';
 import { getLayoutConfig } from '../../domain/displayLayouts';
-import { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL } from '../../domain/configPersistence';
+import { resolveDisplayScreens, DEFAULT_ROTATION_INTERVAL } from '../../domain/settings';
 import { breakLabel, formatTime, getLevelLabel, getBlindsText, computePrizePool, computeAverageStackInBB, computeRebuyPot, isRebuyActive, hasSponsorSlide, computeBurnInOffset } from '../../domain/logic';
 import { useTranslation } from '../../i18n';
 import { PlayersScreen } from './PlayersScreen';
@@ -212,10 +212,7 @@ export function DisplayMode({
 
   // Resolve which screens the user has enabled (highlights require opt-in)
   const enabledScreenIds = useMemo(() => {
-    const cfg = displayScreens ?? DEFAULT_DISPLAY_SCREENS;
-    const enabled = cfg.filter((s) => s.enabled).map((s) => s.id);
-    // Fallback: if none enabled, use the standard rotation
-    return enabled.length > 0 ? new Set(enabled) : new Set(DEFAULT_DISPLAY_SCREENS.filter(s => s.enabled).map((s) => s.id));
+    return new Set(resolveDisplayScreens(displayScreens).filter(s => s.enabled).map(s => s.id));
   }, [displayScreens]);
 
   // Build available secondary screens in order (memoized to avoid stale closures)
@@ -227,14 +224,14 @@ export function DisplayMode({
     if (enabledScreenIds.has('schedule')) screens.push('schedule');
     if (enabledScreenIds.has('chips') && chipConfig?.enabled) screens.push('chips');
     if (enabledScreenIds.has('seating') && players.length > 0) screens.push('seating');
-    if (enabledScreenIds.has('league') && leagueStandings && leagueStandings.length > 0) screens.push('league');
+    if (enabledScreenIds.has('league') && leagueName && leagueStandings && leagueStandings.length > 0) screens.push('league');
     if (enabledScreenIds.has('highlights') && highlights?.length) screens.push('highlights');
     if (hasSponsorSlide(branding)) screens.push('sponsor');
     if (sidePotData && sidePotData.pots.length > 0) screens.push('sidepot');
-    // Fallback: ensure at least one screen
-    if (screens.length === 0) screens.push('players');
+    // The chosen screens may have no data yet. Keep unselected player names hidden.
+    if (screens.length === 0) screens.push('schedule');
     return screens;
-  }, [enabledScreenIds, chipConfig?.enabled, players.length, highlights, leagueStandings, sidePotData, branding]);
+  }, [enabledScreenIds, chipConfig?.enabled, players.length, highlights, leagueName, leagueStandings, sidePotData, branding]);
 
   // Burn-in protection: shift the whole display by a few pixels every couple of minutes
   const burnInEnabled = branding?.burnInShift !== false;

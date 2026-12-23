@@ -116,7 +116,7 @@ export function BrandingEditor({ branding, onChange }: Props) {
 
       <div className="space-y-1">
         <span className="block text-xs text-gray-600 dark:text-gray-400">{t('branding.logo')}</span>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {current.logoDataUrl ? (
             <img src={current.logoDataUrl} alt={t('branding.logoPreview')} className="h-12 w-12 object-contain rounded-md bg-gray-900/80 p-1" />
           ) : (
@@ -157,7 +157,7 @@ export function BrandingEditor({ branding, onChange }: Props) {
         </span>
         <input
           type="checkbox"
-          className="mt-1 h-5 w-5 accent-[var(--accent-600)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent-600)]"
           checked={current.burnInShift !== false}
           onChange={(e) => update({ burnInShift: e.target.checked ? undefined : false })}
           data-testid="branding-burnin"

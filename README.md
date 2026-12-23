@@ -6,10 +6,10 @@
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.24.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-7.24.1-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1817%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1836%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -34,20 +34,18 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 
 ### Verwendung
 
-1. **Blindstruktur generieren** (schnell/normal/langsam) oder eigene erstellen
-2. **Spieler hinzufügen** (2–48, optional bis 96), Buy-In und Startchips festlegen
-3. **Optional**: Chips, Rebuys, Add-Ons, Bounties, Auszahlung konfigurieren
-4. **Turnier starten** und mit „Los“ die Uhr starten. Die Einstellungen bestimmen den automatischen Levelwechsel.
-5. **Spieler eliminieren** — Platzierung, Killer und Bounties werden erfasst
-6. **Ergebnis** — Auszahlungen, Bounties und Platzierungen als Screenshot teilen
+1. Wähle beim ersten Besuch **Mit 8 Platzhaltern starten** oder **Weiter zum Einrichten**. Im Setup kannst du bei einer Vorlage **Direkt starten**, die Spielerzahl wählen und **Los!** drücken.
+2. Unter **Individuell einrichten** prüfst du Namen, Startgeld, Chips, Blinds und Auszahlungen. **Nächster Schritt** führt zu offenen Eingaben. Standardmäßig gibt es 48 Startplätze, optional bis zu 96.
+3. Starte das Turnier. Drücke **Los** für die Uhr. Über das Zahnrad erreichst du Ton, Timer, Darstellung und TV. Nutze **Raus**, wenn jemand ausscheidet, und bestätige das letzte Ausscheiden.
+4. Prüfe das Ergebnis und teile es bei Bedarf. Unter **Datensicherung** kannst du den Spielstand sichern und vor dem nächsten Spiel die Offline-Bereitschaft prüfen.
 
 ### Tastenkürzel
 
-[Alle 14 Tastenkürzel](docs/handbuch.de.md#keys) · Unter Windows ersetzt Strg die Befehlstaste.
+[Alle 14 Tastenkürzel](docs/handbuch.de.md#keys) · Unter Windows und Linux ersetzt Strg die Befehlstaste.
 
 | Taste | Aktion |
 |-------|--------|
-| `Space` | Start / Pause |
+| `Leertaste` | Start / Pause |
 | `N` | Nächstes Level |
 | `V` | Vorheriges Level |
 | `R` | Level zurücksetzen |
@@ -84,7 +82,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Stack Tracking | Optionales Chip-Tracking pro Spieler, Chip-Leader-Badge, Auto-Anpassung bei Rebuy/Add-On |
 | Clean View | Reduzierte Ansicht im Spielmodus — nur Timer, Blinds und Bubble (Taste: F) |
 | Screenshot/Teilen | Turnier-Ergebnisse als PNG — Web Share API auf Mobile, Download auf Desktop |
-| QR-Codes | App-URL + Turnierergebnis als QR-Code — scannen und Ergebnis in der App sehen |
+| QR-Codes | Der QR-Code im Ergebnis öffnet die App. Teile das Ergebnis über den 7MPX-Link. |
 | 7MPX-Links | Vorlagen, Ergebnisse & Liga-Tabellen als kompakten „7MPX"-Link teilen (`#7mpx=`, komprimiert, QR-tauglich) — öffnet direkt in der App auf jedem Gerät |
 | Sound | Countdown-Beeps, Level-Ende, Bubble-Spannung, ITM-Fanfare, Sieges-Melodie (Web Audio API) |
 | Sprachansagen | Professionelle ElevenLabs-MP3-Stimmen (Deutsch + Englisch) für Level-Wechsel, Pausen (1–30 Min), 5-Min-Warnung, Letzte Hand, Bubble, dynamische Spieleranzahl (basierend auf Auszahlungsplätzen), Heads-Up, ITM, Eliminierungen, Rebuys, Sieger, Turnierstart, Color-Up, Tischwechsel, Timer-Status. Dreistufiger Fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 Audio-Dateien (295 pro Sprache). Lade die aktive Sprache vor dem Spiel unter Datensicherung herunter. |
@@ -93,8 +91,8 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Rückblick | Vorschau mit Podium und K. o. im Ergebnis und in der Historie. Text kopieren oder über das System z. B. per WhatsApp teilen. Zahlungen und Notizen bleiben privat. |
 | TV-Modus | Vier Layouts mit Uhr, großen Blinds und bis zu zehn Zusatzansichten. Spieler und Tische seitenweise anzeigen, Saisonhighlights gezielt einschalten und das Fenster auch offline erneut öffnen. |
 | Cross-Device Display | Turnieranzeige auf separatem Gerät (TV, Tablet, Laptop) via PeerJS — TV-Code scannen und am Hauptgerät bestätigen |
-| Share Hub | Zentrales „Teilen/Anzeigen"-Modal — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
-| PWA | Installierbar auf Mobile/Desktop, nach Erstinstallation offline nutzbar. Vorab-Cache rund 3 MiB ohne Sprachpakete |
+| Share Hub | Zentrales „Teilen / Anzeigen“-Menü — Display-Link, Remote-Link, QR-Codes, Vollbild, plattformspezifische Wireless-Anleitungen (AirPlay, Chromecast, HDMI) |
+| PWA | Installierbar auf Mobile/Desktop, nach Erstinstallation offline nutzbar. Vorab-Cache rund 2,35 MiB ohne Sprachpakete |
 | Barrierefreiheit | Automatische WCAG-2.1-AA-Prüfung (axe) für Setup, Spiel, Einstellungen, Liga und Handy-Layout; alle Eingabefelder beschriftet |
 | Wake Lock | Fordert bei laufender Uhr auf unterstützten Geräten einen aktiven Bildschirm an |
 | Persistenz | Cache-First IndexedDB-Speicher (12 IndexedDB-Stores) mit automatischem localStorage-Fallback |
@@ -115,7 +113,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Kompatibilität | Safe Area Insets, dynamische Viewport-Höhe, optimierte Touch-Targets, numerische Tastatur, Tablet-Layout |
 | Usability | Aufklappbare Sektionen mit Summary-Badges, ausklappbare Blindstruktur, kompakte Kopfzeile auf dem Handy |
 | Dark/Light Mode | 3-Wege-Umschalter (System/Hell/Dunkel), folgt Systemeinstellung, merkt sich Auswahl |
-| Turnier-Presets | 3 vordefinierte Profile (Schnelles Cashgame, Standard, Deep Stack) für sofortigen Start |
+| Turnier-Presets | 3 vordefinierte Profile (Turbo, Standard, Deep Stack) für sofortigen Start |
 | Side-Pot-Rechner | Berechnung von Haupt- und Nebenpötten bei All-In-Situationen |
 | Auszahlungs-Simulator | Live-Vorschau der Auszahlungen per Slider — „Was bekommt Platz X bei Y verbleibenden Spielern?" |
 | Akzentfarbe | 6 wählbare Farbthemen (Emerald, Blue, Purple, Red, Amber, Cyan) |
@@ -127,12 +125,12 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Ligawährungen | Die Geldspalten und der Finanzbericht folgen der gewählten Währung. Die sportliche Wertung bleibt unverändert. |
 | Liga-Modus | Homegame-Liga mit Spieltagen, Punktesystem, Tiebreaker, Saisons, Finanzen, Gastspieler, Spieler-Detailansicht, QR-Teilen, TV-Display, Druckansicht |
 | Liga-Tabelle live | 🏆-Button im Spielmodus + TV-Liga-Screen: Jedes Ausscheiden wird sofort in die Gesamttabelle der aktiven Saison eingerechnet (Endplatz bzw. gesicherter Mindestplatz), mit Auf-/Abstiegspfeilen |
-| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 17 Kapiteln, 55 FAQ und 14 Tastenkürzeln. Die App bietet eine Suche über das Fragezeichen oder das Menü. |
+| Hilfe-Center | [Handbuch](docs/handbuch.de.md) mit 17 Kapiteln, 57 FAQ und 14 Tastenkürzeln. Suche in Anleitung und FAQ über das Fragezeichen oder unter „Weitere Funktionen“ (⋯). |
 | Sprache und Ausgabe | Standardfarben, Beträge, Kalenderdaten und PDF folgen der App-Sprache. Die gewählte Währung bleibt erhalten. Ergebnis-CSV mit Dezimalpunkt. |
 | Fernsteuerung | Einmalige Einladung für Steuerung, Kasse oder Zuschauer. Kurzcode am Hauptgerät bestätigen und Geräte einzeln trennen. |
-| Turnier-Serien | Serien-Management mit 3 Ranking-Modi (Punkte, Best-N, Durchschnitt), Standings, JSON Import/Export |
+| Turnier-Serien | Wertung nach Punkten, Bilanz oder durchschnittlicher Platzierung. Tabelle als Text oder CSV, Serien als JSON |
 | Erweitertes Liga-System | 3 Ranking-Algorithmen (Punkte, ELO, Gewichtete Punkte), Head-to-Head-Matrix, Minimum-Teilnahme |
-| Eigene Ansagen | Eigene Audio-Dateien (MP3/WAV/OGG, max 5 MB) hochladen und beliebigen der 36 Sprachansagen zuordnen — ersetzt die Standard-Stimme für einzelne Events |
+| Eigene Ansagen | Bis zu 20 lokale Dateien (MP3, WAV, OGG, M4A, je 5 MiB) für 31 Ereignisse. Eine Zuordnung für DE oder EN hat Vorrang vor „Alle“. |
 | Druck und PDF | Blindplan, Turnierergebnis oder Ligatabelle drucken. Nummerierte Ergebnis- und Liga-PDFs lokal speichern. Ligawertung, Sortierung und Währung bleiben erhalten. Ergebnisse unterscheiden Personen und Einstiege. |
 | Turnierdauer-Prognose | Geschätzte Turnierdauer basierend auf Spieleranzahl und Blindstruktur |
 | Undo/Redo | Spieleraktionen rückgängig machen (Cmd+Z / Cmd+Shift+Z) — Elimination, Rebuy, Add-On, Reinstate, Dealer, Late Reg, Re-Entry, Stack-Änderungen |
@@ -179,16 +177,14 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 
 ### Usage
 
-1. **Generate blind structure** (fast/normal/slow) or create your own
-2. **Add players** (2–48, optionally up to 96), set buy-in and starting chips
-3. **Optional**: Configure chips, rebuys, add-ons, bounties, payout
-4. **Start the tournament** and press the play button to run the clock. Settings control automatic level changes.
-5. **Eliminate players** — placement, killer and bounties are tracked
-6. **Results** — share payouts, bounties and placements as screenshot
+1. On your first visit, choose **Start with 8 placeholder players** or **Next, customize**. In setup, choose **Quick Start** next to a preset, set the player count and press **Go!**
+2. Under **Customize setup**, check names, buy-ins, chips, blinds and payouts. **Next step** takes you to any missing information. The default field limit is 48, with up to 96 starting seats available.
+3. Start the tournament, then press **Start** to run the clock. The gear opens audio, timer, appearance and TV settings. Choose **Out** when someone is eliminated and confirm the last elimination.
+4. Review the result and share it if needed. Use **Data backup** to save your game and check offline readiness before the next game.
 
 ### Keyboard shortcuts
 
-[All 14 shortcuts](docs/manual.en.md#keys) · Use Ctrl in place of Cmd on Windows.
+[All 14 shortcuts](docs/manual.en.md#keys) · Use Ctrl in place of Cmd on Windows and Linux.
 
 | Key | Action |
 |-----|--------|
@@ -230,7 +226,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Mobile input | Keep editing when you rotate the screen. Scroll through a short dialog to reach the last action. Swipe or use the arrow keys to move across wide tables. Use the column headings to sort series standings. |
 | Favorites and mobile controls | Star a template to find it alongside the next league game in Basics. Start from the preview or load the draft to make changes. Save blinds, fees and payouts next to the league selector. Without saved rules the app uses defaults. Select regulars in Players. Use the mobile bar for the clock and the outstanding balance to open payments. |
 | Screenshot/share | Tournament results as PNG — Web Share API on mobile, download on desktop |
-| QR Codes | App URL + tournament result as QR code — scan and view results in the app |
+| QR Codes | The QR code on the results screen opens the app. Use the 7MPX link to share the result. |
 | 7MPX links | Share templates, results & league standings as a compact "7MPX" link (`#7mpx=`, compressed, QR-ready) — opens directly in the app on any device |
 | Sound | Countdown beeps, level end, bubble tension, ITM fanfare, victory melody (Web Audio API) |
 | Voice announcements | Professional ElevenLabs MP3 voices (German + English) for level changes, breaks (1–30 min), 5-min warning, last hand, bubble, dynamic player count milestones (based on paid places), heads-up, ITM, eliminations, rebuys, winner, tournament start, color-up, table moves, timer status. Triple fallback: Web Audio API → HTMLAudioElement → Web Speech API. 590 audio files (295 per language). Download the active language under Data backup before playing offline. |
@@ -243,9 +239,9 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Game recap | Preview the podium and KO leaders in results and history. Copy the text or share via the system menu, including WhatsApp when available. Payments and notes stay private. |
 | TV Display Mode | Four layouts with a clock, large blinds and up to ten extra screens. Browse players and tables by page, enable season highlights and reopen the window offline. |
 | Cross-Device Display | Show tournament on a separate device (TV, tablet, laptop) via PeerJS — scan the TV code and approve it on the host |
-| Share Hub | Central "Share/Display" modal — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
+| Share Hub | Central “Share / Display” dialog — display link, remote link, QR codes, fullscreen, platform-specific wireless guides (AirPlay, Chromecast, HDMI) |
 | Fullscreen | Large timer mode for TV or projector display |
-| PWA | Installable on mobile/desktop, works offline after initial installation. About 3 MiB precached without voice packs |
+| PWA | Installable on mobile/desktop, works offline after initial installation. About 2.35 MiB precached without voice packs |
 | Accessibility | Automated WCAG 2.1 AA checks (axe) for setup, game, settings, league and phone layout; all inputs labelled |
 | Wake Lock | Requests a wake lock on supported devices while the timer runs |
 | Persistence | Cache-first IndexedDB storage (12 IndexedDB stores) with automatic localStorage fallback |
@@ -264,7 +260,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Compatibility | Safe area insets, dynamic viewport height, optimized touch targets, numeric keyboard, tablet layout |
 | Usability | Collapsible sections with summary badges, collapsible blind structure, compact mobile header |
 | Dark/Light mode | 3-way toggle (System/Light/Dark), follows system preference, remembers selection |
-| Tournament Presets | 3 built-in profiles (Quick Cash Game, Standard, Deep Stack) for instant start |
+| Tournament Presets | 3 built-in profiles (Turbo, Standard, Deep Stack) for instant start |
 | Side-Pot Calculator | Calculate main and side pots for all-in situations |
 | Payout Simulator | Live payout preview via slider — "What does place X get with Y players remaining?" |
 | Accent Color | 6 selectable color themes (Emerald, Blue, Purple, Red, Amber, Cyan) |
@@ -276,12 +272,12 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | League currencies | Financial columns and the finance report follow the selected currency. The sporting results stay the same. |
 | League Mode | Home game league with game days, point system, tiebreaker, seasons, finances, guest players, player detail modal, QR sharing, TV display, print view |
 | Live League Table | 🏆 button in game mode + TV league screen: every elimination is counted immediately in the active season's overall table (final place or guaranteed minimum place), with rank movement arrows |
-| Help Center | [User guide](docs/manual.en.md) with 17 chapters, 55 FAQ entries and 14 shortcuts. Open the question mark or the menu to search in the app. |
+| Help Center | [User guide](docs/manual.en.md) with 17 chapters, 57 FAQ entries and 14 shortcuts. Search the guide and FAQ using the question mark or the More menu (⋯). |
 | Language and exports | Stock colours, amounts, dates and PDF output follow the app language. The selected currency stays the same. Results CSV uses a decimal point. |
 | Remote Control | Single-use invitations for controller, cashier or viewer. Compare the short code on the host and revoke each device individually. |
-| Tournament Series | Series management with 3 ranking modes (points, best-N, average), standings, JSON import/export |
+| Tournament Series | Rank by points, net balance or average finish. Export standings as text or CSV and transfer series as JSON |
 | Extended League System | 3 ranking algorithms (points, ELO, weighted points), head-to-head matrix, minimum participation |
-| Custom Announcements | Upload custom audio files (MP3/WAV/OGG, max 5 MB) and assign them to any of the 36 voice announcements — replaces the default voice for individual events |
+| Custom Announcements | Use up to 20 local files (MP3, WAV, OGG, M4A, 5 MiB each) for 31 events. A DE or EN assignment overrides “All”. |
 | Print and PDF | Print the blind schedule, results or league standings. Save numbered results and league PDFs locally. Standings retain the ranking method, sort order and currency. Results distinguish players from entries. |
 | Duration Estimate | Estimated tournament duration based on player count and blind structure |
 | Undo/Redo | Undo player actions (Cmd+Z / Cmd+Shift+Z) — elimination, rebuy, add-on, reinstate, dealer, late reg, re-entry, stack changes |
@@ -321,13 +317,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1817_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1836_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1817 Tests / Unit tests
+- **Vitest 5** — 1836 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -346,7 +342,8 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ```bash
 git clone https://github.com/rdzdbpsgct-max/7MountainPoker.git
 cd 7MountainPoker
-npm install
+npm ci
+npx playwright install chromium webkit
 ```
 
 ### Entwicklung / Development
@@ -363,10 +360,12 @@ App: `http://localhost:5173/`
 npm run docs:generate  # Nach Hilfeänderungen / after editing help
 npm run docs:check     # Handbücher und Übersetzungen / manuals and translations
 npm run lint        # ESLint + docs:check
-npm run test        # 1817 Tests
+npm audit --omit=dev --audit-level=moderate
+npm audit --include=dev --audit-level=moderate
+npm run test        # 1836 Tests
 npm run build       # Production-Build → ./dist
 npm run test:peerjs  # WebRTC mit lokaler Vermittlung / local signalling
-npm run test:e2e:cross -- --workers=3 --retries=0   # 159 × Chromium + 159 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 171 × Chromium + 171 × WebKit
 npm run test:duration            # Beschleunigter Offline-Test / accelerated offline test
 npm run test:duration -- --real  # Drei echte Stunden / three hours of wall-clock time
 ```
@@ -462,6 +461,8 @@ tests/
   league-advanced.test.ts # Saisonwahl und Wertung / season selection and scoring
   league-live.test.ts   # Liga live / live league table
   acceptance.test.ts    # 8, 20, 48, 96 Plätze bis zur Auszahlung / full games through payout
+  language-provider.test.tsx # Sprachwechsel / language switching
+  settings-audit.test.tsx # Wiederherstellung / preferences and recovery
   localization.test.ts # DE/EN, PDF, CSV, Hilfe / guide
   voice-cache.test.ts   # Offline-Sprachdateien / voice offline cache
   directorLock.test.ts  # Fensterwechsel / window lifecycle
@@ -471,21 +472,24 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1817 Tests (75 Testdateien / test files)
+                        # gesamt / total: 1836 Tests (77 Testdateien / test files)
 e2e/
   output.spec.ts        # Druck, PDF und Tastatur / printing, PDF and keyboard
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
   transfer.spec.ts      # Profilwechsel und Wiederherstellung / switching profiles and restoring data
+  guide-audit.spec.ts   # Hilfe und TV-Anleitungen / guide and TV instructions
+  settings-audit.spec.ts # Einstellungen und Wiederaufnahme / settings and resume
+  onboarding.spec.ts    # Assistent, Tour und Installation / wizard, tour and install
   career.spec.ts        # Saisonvergleich, TV und Teilen / season comparison, TV and sharing
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
 
-## Änderungen in 7.24.0 / Changes in 7.24.0
+## Änderungen in 7.24.1 / Changes in 7.24.1
 
-Unter „Statistiken“ kannst du Namen zusammenführen, ohne frühere Ergebnisse umzuschreiben. Bei Progressive KO wird die Hälfte des Kopfgelds sofort gutgeschrieben, einschließlich eines ungeraden Cents. Den Rest übernimmt der Gewinner des K. o. als eigenes Kopfgeld. Am Hauptgerät kannst du einen gemeinsamen Zuschauerlink freigeben und widerrufen.
+Die [deutsche Anleitung](docs/handbuch.de.md) und die App-Hilfe beschreiben dieselben 116 Schritte und Themen. Die Spieleinstellungen werden beim Schließen gespeichert. Fehlen Daten für die ausgewählten TV-Ansichten, erscheint der Blindplan. Die Offline-Werkzeuge wurden aktualisiert.
 
-Merge names in Statistics while keeping the original results. In Progressive KO, the player who makes a knockout earns half the bounty immediately, including any odd cent. The rest increases their own bounty. The host can enable or revoke a shared spectator link.
+The [user guide](docs/manual.en.md) and in-app help cover the same 116 steps and topics. Game settings are saved when you close the dialog. If the selected TV screens have no data, the display falls back to the blind schedule. The offline build tools have been updated.
 
 [Audit und Tests / Audit results](docs/AUDIT_IMPLEMENTATION.md) · [Changelog](CHANGELOG.md) · [Archiv / Previous releases](docs/archive/release-notes-7.9-7.22.md)
 

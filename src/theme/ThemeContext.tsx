@@ -150,7 +150,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [accentColor, setAccentColorState] = useState<AccentColor>(() => {
     try {
       const stored = localStorage.getItem(ACCENT_KEY) as AccentColor | null;
-      if (stored && stored in ACCENT_COLORS) return stored;
+      if (stored && Object.prototype.hasOwnProperty.call(ACCENT_COLORS, stored)) return stored;
     } catch { /* ignore */ }
     return 'emerald';
   });
@@ -158,7 +158,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [backgroundImage, setBackgroundImageState] = useState<BackgroundImage>(() => {
     try {
       const stored = localStorage.getItem(BG_KEY) as BackgroundImage | null;
-      if (stored && stored in BG_PATTERNS) return stored;
+      if (stored && Object.prototype.hasOwnProperty.call(BG_PATTERNS, stored)) return stored;
     } catch { /* ignore */ }
     return 'none';
   });

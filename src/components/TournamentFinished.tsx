@@ -2,7 +2,7 @@ import { EveningRecap } from './EveningRecap';
 import { useState, useRef, useCallback, useMemo } from 'react';
 import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, TournamentResult, TournamentEvent, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
-import { moneyDigits, computeTotalRebuys, computeTotalAddOns, computePrizePool, computePlayerResults, computeRebuyPot, formatResultAsText, formatResultAsCSV, formatResultAsHendonMobCSV, formatEventAsText, formatTime, encodeResult7mpx, to7mpxHash } from '../domain/logic';
+import { dealMethodLabel, moneyDigits, computeTotalRebuys, computeTotalAddOns, computePrizePool, computePlayerResults, computeRebuyPot, formatResultAsText, formatResultAsCSV, formatResultAsHendonMobCSV, formatEventAsText, formatTime, encodeResult7mpx, to7mpxHash } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { useTheme } from '../theme';
@@ -55,7 +55,7 @@ export function TournamentFinished({
 
   // Deal detection
   const isDeal = tournamentResult?.dealApplied === true;
-  const dealMethod = isDeal ? events?.find((e) => e.type === 'deal_accepted')?.data?.method as string | undefined : undefined;
+  const dealMethod = isDeal ? dealMethodLabel(events?.find((e) => e.type === 'deal_accepted')?.data?.method, t) : '';
 
   const handleCopyText = useCallback(async () => {
     if (!tournamentResult) return;
@@ -207,7 +207,7 @@ export function TournamentFinished({
             </h2>
             {dealMethod && (
               <p className="text-blue-800 dark:text-blue-300 text-sm uppercase tracking-widest">
-                {t('finished.dealMethod', { method: dealMethod === 'icm' ? 'ICM Chop' : dealMethod === 'chip' ? 'Chip Chop' : dealMethod === 'even' ? 'Even Chop' : dealMethod })}
+                {t('finished.dealMethod', { method: dealMethod })}
               </p>
             )}
             {/* Deal participants summary */}
@@ -306,7 +306,7 @@ export function TournamentFinished({
                         </div>
                         <div className="flex-1 min-w-0 pb-1">
                           <p className="text-sm text-gray-900 dark:text-gray-100">
-                            {formatEventAsText(event, playerNameMap, t as never, language)}
+                            {formatEventAsText(event, playerNameMap, t, language)}
                           </p>
                           <p className="text-xs text-gray-600 dark:text-gray-400">
                             {formatTime(elapsed)}

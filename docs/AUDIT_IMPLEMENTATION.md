@@ -1,8 +1,31 @@
-# Umsetzung des Audits für 7Mountain Poker 7.24.0
+# Umsetzung des Audits für 7Mountain Poker 7.24.1
 
-23. Dezember 2026 · Auditstand 7.22.0 (`2e9b656`) · erste Korrekturen 7.23.0 (`3db3894`) · Abschluss 7.24.0
+23. Dezember 2026 · Auditstand 7.22.0 (`2e9b656`) · erste Korrekturen 7.23.0 (`3db3894`) · Abschluss 7.24.0 (`205d3b7`) · Nachprüfung 7.24.1
 
 Alle 20 Befunde aus `docs/AUDIT_REPORT.md` sind technisch bearbeitet und umgesetzt, darunter drei mit hoher Priorität. Der Bericht nannte keinen kritischen Befund. Seit 7.23 wurden F9, F11, F19, die drei zurückgestellten Erweiterungen und die Aufteilung der Tests abgeschlossen. Die Tests verwenden isolierte Browserprofile und synthetische Spielstände. Produktive Turnierdaten blieben unberührt.
+
+## Nachprüfung 7.24.1
+
+| Befund | Bewertung und Umsetzung | Betroffene Dateien | Status |
+|---|---|---|---|
+| Vier mittlere npm-Meldungen | Bestätigt in der Build-Kette. Die alte Bindung an `minimatch@10` verhinderte das Update. Nur für Workbox kommt jetzt `glob@14.0.9` mit `minimatch@11.0.22` zum Einsatz. Das PWA-Plug-in bleibt auf 2.0.0. Beide CI-Prüfungen stoppen bereits bei mittleren Befunden. | `package.json`, `package-lock.json`, `.github/workflows/deploy.yml`, `CLAUDE.md` | umgesetzt |
+| Offline-Symbole doppelt vorgemerkt | Bestätigt. Workbox erfasst die Icons über sein Dateimuster. Die zusätzliche Aufnahme derselben drei Dateien entfällt. | `vite.config.ts`, `e2e/audit.spec.ts` | umgesetzt |
+| Fehlende oder beschädigte Einstellungen | Bestätigt. Teilweise alte lokale Einträge werden feldweise gelesen. Ungültige Sicherungen werden vor dem Ersetzen abgewiesen. Der Dialog wartet beim Schließen auf den Spielstand. Beim Ligaexport bleiben Datum und Bezeichnung in eigenen CSV-Feldern. | `settings.ts`, `configPersistence.ts`, `importValidation.ts`, `useCheckpointManager.ts`, `GameSettingsModal.tsx`, `league.ts` | umgesetzt |
+| Audio, TV und Tastatur | Bestätigt. Zuordnungen je Sprache, Countdown, Pausenhinweise und wiederholte Eingaben korrigiert. Leere TV-Auswahl oder fehlende Daten zeigen den Blindplan. Die Entscheidungsuhr erzeugt Ton nur am Hauptgerät. Schalter haben ein eindeutiges Klickziel. | `CustomAudioEditor.tsx`, `SettingsPanel.tsx`, `SettingsSwitch.tsx`, `CallTheClock.tsx`, `DisplayMode.tsx`, `displayChannel.ts`, `useVoiceAnnouncements.ts`, `speech.ts`, `NumberStepper.tsx`, `useKeyboardShortcuts.ts` | umgesetzt |
+| Unvollständige DE/EN-Texte und unzutreffende Anleitungen | Bestätigt. Eine gemeinsame Textersetzung erhält Eingaben unverändert. Frühe Warnungen folgen der gespeicherten Sprache. Neue Protokolle zählen Pausen getrennt. Überarbeitet wurden Assistent, Tour, Einrichtung, Spielbetrieb, Gerätefreigaben, Installation und Ausgaben. | `main.tsx`, `translations.ts`, `LanguageContext.tsx`, `useTournamentEventLog.ts`, `HelpCenter.tsx`, `helpContent.ts`, `shortcutKeyLabel.ts`, `OnboardingTour.tsx`, `PWAInstallGuide.tsx`, `ShareHub.tsx`, `scripts/manuals.mjs`, `scripts/check-translations.mjs` | umgesetzt |
+
+Die vier Paketmeldungen beruhten auf drei Hinweisen zu [glob](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) und minimatch ([erster Hinweis](https://github.com/advisories/GHSA-g3hv-75wg-m249), [zweiter Hinweis](https://github.com/advisories/GHSA-c859-jr93-m5j4)). Ein erzwungener Wechsel der PWA-Plug-in-Version war entbehrlich. Bei identischem Quellstand 7.24.0 waren Service Worker und Offline-Index vor und nach dem Paketwechsel bytegleich. Die drei doppelten Einträge wurden erst danach entfernt.
+
+### Nachweise und Grenzen
+
+- Saubere Installation mit Node 22.24.0. Beide npm-Audits inklusive niedriger Stufe meldeten 0 Treffer. GitHub meldete deaktivierte Dependabot-Warnungen und deaktiviertes Secret Scanning. Für Code Scanning lag keine Analyse vor. Die CI prüft die npm-Abhängigkeiten bei Änderungen und täglich. Der gezielte Override ist beim nächsten Workbox-Update erneut zu prüfen.
+- Lint, Typecheck, Handbuchabgleich und 1.836 Tests in 77 Dateien bestanden. Die statische Prüfung erfasste 256 Quelldateien und 2.069 Schlüssel je Sprache. jsdom weist auf fehlendes Canvas hin. Die Browserläufe prüfen Druck und PDF mit echten Browser-Engines.
+- [Handbuch](handbuch.de.md) und [User guide](manual.en.md) enthalten je 17 Kapitel mit 116 Einträgen, 57 Fragen und 14 Kürzeln. Die [Browserprüfung](../e2e/guide-audit.spec.ts) öffnet jeden Eintrag, vergleicht den angezeigten Text mit der gemeinsamen Quelle und prüft die plattformspezifischen TV-Hinweise. Die [Einführung](../e2e/onboarding.spec.ts) und [Einstellungsprüfung](../e2e/settings-audit.spec.ts) führen die Bedienwege mit eigenen Testdaten aus.
+- Je 171 von 171 Szenarien in Chromium und WebKit ohne Wiederholungen. Im vorigen Build zeigten die Audiolisten noch fünf interne Schlüssel. Nach Korrektur und Neubau prüft die Suite alle 31 Zuordnungen. Sichtprüfung der Hilfe, Einstellungen und TV-Hinweise in WebKit bei 320 × 568 und Chromium bei 1.280 × 790 Pixeln.
+- Die Produktionsbuilds für `/` und `/7MountainPoker/` enthalten je 98 Einträge mit 2.408,00 bzw. 2.408,63 KiB. Beim simulierten Update 7.24.0 → 7.24.1 unter dem Pages-Pfad lief die Runde ohne automatisches Neuladen weiter. Die Offline-Wiederaufnahme behielt 05:59 Restzeit, sieben aktive Spieler sowie die gebuchte Zahlung. Alle 90 JS- und CSS-Dateien waren im richtigen Cache vorhanden.
+- Drei lokale Lighthouse-Desktopläufe erreichten 99, 100 und 100 Punkte für Leistung. Barrierefreiheit, Best Practices und SEO lagen jeweils bei 100. Alle Projektbudgets bestanden. Die zusätzliche Kategorie „Agentic Browsing“ lag bei 50. Die App stellt keine speziellen Beschreibungsdateien für KI-Agenten bereit.
+- Zwei Chromium-Prozesse kommunizierten über zwei WebRTC-Datenkanäle mit lokaler Vermittlung. Je 20 Öffnungen von Statistik und TV hinterließen keine offenen Zusatzfenster oder Kanäle. Der beschleunigte Dreistundentest blieb an 37 Messpunkten innerhalb einer Sekunde Abweichung. Keine dreistündige Echtzeitmessung.
+- Die Installations- und Übertragungsschritte wurden mit den Anleitungen für [iPhone](https://support.apple.com/de-de/guide/iphone/iphea86e5236/ios), [Chrome auf Android](https://support.google.com/chrome/answer/9658361?hl=de&co=GENIE.Platform%3DAndroid), [Chrome am Computer](https://support.google.com/chrome/answer/9658361?hl=de&co=GENIE.Platform%3DDesktop), [AirPlay](https://support.apple.com/de-de/102661), [Mac](https://support.apple.com/de-de/guide/mac-help/mchld7e543a0/mac), [Google Home](https://support.google.com/chromecast/answer/6059461?hl=de) und [Google Cast](https://support.google.com/chromecast/answer/3228332?hl=de) abgeglichen. Der native Installationsdialog und die Geräteerkennung wurden simuliert. Physische Geräte, tatsächliche Audioausgabe und Funkübertragung bleiben ungetestet. Alte Turnierprotokolle bleiben unverändert.
 
 ## Priorisierung und Abhängigkeiten
 
@@ -49,7 +72,7 @@ Dateien sind jeweils in Auswahl genannt. Komponenten liegen in `src/components/`
 - **Zuschauerlink – umgesetzt.** Freiwillige, widerrufbare Freigabe für bis zu acht Geräte. Wer den Link hat, kann ohne Einzelbestätigung beitreten. Nur Uhr, Blinds, Ante, Pausen und Spielerzahlen werden übertragen. Keine Befehle, Namen, individuellen Daten oder Beträge. Die Einzelkopplung für andere Rollen bleibt getrennt. `remote.ts`, `remoteProtocol.ts`, `main.tsx`, `SpectatorAccess.tsx`, `SpectatorView.tsx`.
 - **Backend, Konten und Online-Zahlung – verworfen.** Das Audit rät davon ab. Lokale Sicherungen, Austauschdateien und Gerätefreigaben decken die vorgesehenen Abläufe ab.
 
-## Prüfprotokoll
+## Prüfprotokoll für 7.24.0
 
 Die Befehle stehen im [Testplan](../TESTPLAN.md). Geprüft wurde lokal mit Node 22.24.0 und getrennten Browserprofilen.
 
@@ -64,11 +87,11 @@ Die Befehle stehen im [Testplan](../TESTPLAN.md). Geprüft wurde lokal mit Node 
 | Update | In Chromium unter `/7MountainPoker/` von 7.23 auf 7.24 aktualisiert. Kein Neuladen im Spiel. Nach dem Schließen offline wiederaufgenommen mit 05:59, sieben aktiven Spielern und gebuchter Zahlung. Cache und Liste identisch für 90 JS- und CSS-Dateien. |
 | Zeit und Speicher | Drei Stunden beschleunigt, 37 Stichproben, höchstens eine Sekunde Anzeigeabweichung. Nach je 20 Öffnungen von Statistik und TV keine zusätzlichen offenen Fenster, Intervalle oder Kanäle. JS-Speicher nach Bereinigung von 4.313 auf 5.599 KiB bzw. von 6.267 auf 6.499 KiB. |
 | Lighthouse | Desktop dreimal gemessen. Leistung 100, 99 und 100 Punkte. Barrierefreiheit, Best Practices und SEO je 100. Median LCP 819 ms und TBT 0 ms. Alle Projektbudgets eingehalten. Zusatzkategorie Agentic Browsing 50 Punkte ohne `llms.txt` und ARD-Schema. Diese sind kein Auditkriterium. |
-| Abhängigkeiten | `npm audit --omit=dev --audit-level=high` ohne Meldung. Mit Entwicklungswerkzeugen vier mittlere Meldungen über `workbox-build`, `glob` und `minimatch`. Der angebotene erzwungene Rücksprung auf eine ältere Hauptversion des PWA-Plug-ins birgt ein Offline-Risiko. Keine neuen Abhängigkeiten. |
+| Abhängigkeiten | `npm audit --omit=dev --audit-level=high` ohne Meldung. In 7.24.1 behoben. Zum Stand 7.24.0 mit Entwicklungswerkzeugen vier mittlere Meldungen über `workbox-build`, `glob` und `minimatch`. Der angebotene erzwungene Rücksprung auf eine ältere Hauptversion des PWA-Plug-ins birgt ein Offline-Risiko. Keine neuen Abhängigkeiten. |
 
 ### Testabdeckung und Grenzen
 
-Die CI verlangt mindestens 1.817 Tests, führt die neuen Browserfälle und den lokalen WebRTC-Test aus. Alle 652 verbliebenen Testnamen aus `tests/logic.test.ts` sind nach der Aufteilung in 21 Themensuiten identisch. Die größte hat 669 Zeilen. Details zu Modulen und Testdateien stehen in der [Architektur](architecture.md).
+Die CI verlangte für 7.24.0 mindestens 1.817 Tests. Für 7.24.1 sind es 1.836. Sie führt außerdem die neuen Browserfälle und den lokalen WebRTC-Test aus. Alle 652 verbliebenen Testnamen aus `tests/logic.test.ts` sind nach der Aufteilung in 21 Themensuiten identisch. Die größte hat 669 Zeilen. Details zu Modulen und Testdateien stehen in der [Architektur](architecture.md).
 
 - Eine Namensgleichheit beweist keine Identität. Die Vorschau erfordert eine bewusste Auswahl. Später erfasste Spiele behalten ihren eingegebenen Namen, wenn eine Zuordnung gelöst wird.
 - PKO-Vorlagen nur ab 7.24 verwenden. Ältere Clients können die neue Variante ablehnen oder als festes Kopfgeld lesen. Bei manuellen Spieltagen ohne verknüpftes Ergebnis kostet ein zusätzlicher Rebuy weiterhin den Einsatz.
@@ -76,15 +99,15 @@ Die CI verlangt mindestens 1.817 Tests, führt die neuen Browserfälle und den l
 
 ## Qualitätsbewertung
 
-Die Vorher-Werte stammen aus dem Audit. Die Nachher-Werte sind meine fachliche Einschätzung anhand derselben Kategorien. Jede Kategorie zählt gleich. Der Gesamtwert ist der gerundete Mittelwert.
+Die Vorher-Werte stammen aus dem Audit. Die Nachher-Werte sind meine fachliche Einschätzung nach der Nachprüfung 7.24.1 anhand derselben Kategorien. Jede Kategorie zählt gleich. Der Gesamtwert ist der gerundete Mittelwert.
 
 | Kategorie | Vorher | Nachher | Ausschlaggebend |
 |---|---:|---:|---|
 | Architektur und Codequalität | 68 | 81 | Geräte und Dialoge entkoppelt, Tests geteilt, große Hauptkomponente verbleibt |
-| Sicherheit und Datenschutz | 84 | 92 | Importgrenzen, isolierte Gerätefreigaben, technisch abgeglichene Datenschutzerklärung |
+| Sicherheit und Datenschutz | 84 | 94 | Geprüfte Importe, isolierte Gerätefreigaben, abgeglichene Datenschutzerklärung, Paketprüfung ohne Treffer |
 | Funktionalität | 74 | 94 | Bestätigter Abschluss, richtige Laufzeit und Preisverteilung, PKO mit Korrekturen |
-| UX/UI | 79 | 89 | Kompakte Listen, Kontrast, Vorschau, Konfliktschutz und Rücknahme |
+| UX/UI | 79 | 91 | Kontraste, bedienbare Schalter, zweisprachige Anleitungen und Tastaturbedienung |
 | Performance | 86 | 90 | Kleineres Offline-Paket trotz neuer Funktionen |
 | Produktqualität | 82 | 92 | Alle vier empfohlenen Funktionen und verlässlicherer Ligaabschluss |
-| Qualitätssicherung | 78 | 93 | Negative Fälle, echte Datenkanäle, zwei Browser und geprüftes Versionsupdate |
-| **Gesamt** | **79** | **90** | **+11 Punkte** |
+| Qualitätssicherung | 78 | 94 | Geprüfte Einstellungen, negative Fälle, echte Datenkanäle, zwei Browser und Versionsupdate |
+| **Gesamt** | **79** | **91** | **+12 Punkte** |

@@ -1,8 +1,9 @@
+import { SettingsSwitch } from './SettingsSwitch';
 import { memo } from 'react';
 import { toggleAudio } from '../domain/audioService';
 import type { Settings, AccentColor, BackgroundImage } from '../domain/types';
-import { DEFAULT_DISPLAY_SCREENS, DEFAULT_ROTATION_INTERVAL } from '../domain/configPersistence';
-import { DISPLAY_LAYOUTS } from '../domain/logic';
+import { resolveDisplayScreens, DEFAULT_ROTATION_INTERVAL } from '../domain/settings';
+import { DISPLAY_LAYOUTS, shortcutKeyLabel } from '../domain/logic';
 import { GAME_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useTranslation } from '../i18n';
 import { NumberStepper } from './NumberStepper';
@@ -22,36 +23,13 @@ interface Props {
   onOpenFeatureGate?: ((feature: string) => void) | undefined;
 }
 
-function CheckBox({ checked, onChange }: { checked: boolean; onChange: () => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={onChange}
-      className={`w-11 h-11 rounded-md flex items-center justify-center shrink-0 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] focus-visible:outline-none ${
-        checked
-          ? 'shadow-sm'
-          : 'bg-gray-200 dark:bg-gray-700/80 border border-gray-300 dark:border-gray-600/60'
-      }`}
-      style={checked ? { background: 'linear-gradient(to bottom, var(--accent-400), var(--accent-600))', boxShadow: `0 1px 2px var(--accent-glow)` } : undefined}
-    >
-      {checked && (
-        <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-      )}
-    </button>
-  );
-}
-
-const ACCENT_OPTIONS: { value: AccentColor; color: string; label: string }[] = [
-  { value: 'emerald', color: '#10b981', label: 'Emerald' },
-  { value: 'blue',    color: '#3b82f6', label: 'Blue' },
-  { value: 'purple',  color: '#8b5cf6', label: 'Purple' },
-  { value: 'red',     color: '#ef4444', label: 'Red' },
-  { value: 'amber',   color: '#f59e0b', label: 'Amber' },
-  { value: 'cyan',    color: '#06b6d4', label: 'Cyan' },
+const ACCENT_OPTIONS: { value: AccentColor; color: string }[] = [
+  { value: 'emerald', color: '#10b981' },
+  { value: 'blue',    color: '#3b82f6' },
+  { value: 'purple',  color: '#8b5cf6' },
+  { value: 'red',     color: '#ef4444' },
+  { value: 'amber',   color: '#f59e0b' },
+  { value: 'cyan',    color: '#06b6d4' },
 ];
 
 const BG_OPTIONS: { value: BackgroundImage; gradient: string; labelKey: string }[] = [
@@ -67,7 +45,9 @@ const BG_OPTIONS: { value: BackgroundImage; gradient: string; labelKey: string }
 ];
 
 export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, onToggleFullscreen, onShowInstallGuide, canUseCustomAccent = true, canUseCustomBackground = true, canUseCustomLayout = true, onOpenFeatureGate }: Props) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const screens = resolveDisplayScreens(settings.displayScreens);
+  const lastScreen = screens.filter(screen => screen.enabled).length === 1;
   const { accentColor, setAccentColor, backgroundImage, setBackgroundImage } = useTheme();
 
   const toggle = (key: keyof Settings) => {
@@ -81,10 +61,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
       {/* Section 1: Audio Quick-Access (Sound + Volume) */}
       <CollapsibleSubSection title={t('settings.sectionAudio' as Parameters<typeof t>[0])} defaultOpen={true}>
         <div className="space-y-2">
-          <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700 dark:text-gray-300">{t('settings.sound')}</span>
-            <CheckBox checked={settings.soundEnabled || settings.voiceEnabled} onChange={() => onChange(toggleAudio(settings))} />
-          </label>
+          <SettingsSwitch label={t('settings.sound')} checked={settings.soundEnabled || settings.voiceEnabled} onChange={() => onChange(toggleAudio(settings))} />
           {(settings.soundEnabled || settings.voiceEnabled) && (
             <>
               <div className="flex items-center gap-3 pl-1">
@@ -96,28 +73,31 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                   step={5}
                   value={settings.volume}
                   onChange={(e) => onChange({ ...settings, volume: Number(e.target.value) })}
-                  className="flex-1 h-1.5 cursor-pointer"
+                  className="min-w-0 flex-1 h-11 cursor-pointer"
                   style={{ accentColor: 'var(--accent-500)' }}
                   aria-label={t('settings.volume')}
                 />
                 <span className="text-xs text-gray-600 dark:text-gray-400 tabular-nums w-10 shrink-0 text-right">{settings.volume}%</span>
               </div>
-              <SoundTestButton soundEnabled={settings.soundEnabled} voiceEnabled={settings.voiceEnabled} className="pt-1" />
+              <SoundTestButton volume={settings.volume} soundEnabled={settings.soundEnabled} voiceEnabled={settings.voiceEnabled} className="pt-1" />
               <div className="space-y-2 pt-2">
-                {(['voice', 'effects', 'countdown', 'alerts'] as const).map((cat) => (
-                  <label key={cat} className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm text-gray-700 dark:text-gray-300">
-                      {t(`settings.audio${cat.charAt(0).toUpperCase() + cat.slice(1)}` as Parameters<typeof t>[0])}
-                    </span>
-                    <CheckBox
-                      checked={settings.audioCategories?.[cat] ?? true}
-                      onChange={() => {
-                        const current = settings.audioCategories ?? { voice: true, effects: true, countdown: true, alerts: true };
-                        onChange({ ...settings, audioCategories: { ...current, [cat]: !current[cat] } });
-                      }}
-                    />
-                  </label>
+                {([
+                  ['voice', 'settings.audioVoice'], ['effects', 'settings.audioEffects'],
+                  ['countdown', 'settings.audioCountdown'], ['alerts', 'settings.audioAlerts'],
+                ] as const).map(([category, key]) => (
+                  <SettingsSwitch
+                    key={category}
+                    label={t(key)}
+                    checked={settings.audioCategories?.[category] ?? true}
+                    onChange={() => {
+                      const current = settings.audioCategories ?? { voice: true, effects: true, countdown: true, alerts: true };
+                      onChange({ ...settings, audioCategories: { ...current, [category]: !current[category] } });
+                    }}
+                  />
                 ))}
+                {!settings.countdownEnabled && (
+                  <p className="text-xs text-gray-600 dark:text-gray-400">{t('settings.audioCountdownHint')}</p>
+                )}
               </div>
             </>
           )}
@@ -127,21 +107,15 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
       {/* Section 2: Timer & Game Flow (default open) */}
       <CollapsibleSubSection title={t('settings.sectionTimer' as Parameters<typeof t>[0])} defaultOpen={true}>
         <div className="space-y-2">
-          <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700 dark:text-gray-300">{t('settings.autoAdvance')}</span>
-            <CheckBox checked={settings.autoAdvance} onChange={() => toggle('autoAdvance')} />
-          </label>
-          <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm text-gray-700 dark:text-gray-300">{t('settings.largeDisplay')}</span>
-            <CheckBox checked={settings.largeDisplay} onChange={() => toggle('largeDisplay')} />
-          </label>
+          <SettingsSwitch label={t('settings.autoAdvance')} checked={settings.autoAdvance} onChange={() => toggle('autoAdvance')} />
+          <SettingsSwitch label={t('settings.largeDisplay')} checked={settings.largeDisplay} onChange={() => toggle('largeDisplay')} />
           {/* Call the Clock duration — label on own line, stepper below */}
           <div className="space-y-1">
             <span className="text-sm text-gray-700 dark:text-gray-300">{t('settings.callTheClock')}</span>
             <div className="flex items-center gap-1">
               <NumberStepper
                 value={settings.callTheClockSeconds}
-                onChange={(v) => onChange({ ...settings, callTheClockSeconds: Math.max(10, Math.min(300, v)) })}
+                onChange={(v) => onChange({ ...settings, callTheClockSeconds: Math.max(10, Math.min(300, Math.round(v))) })}
                 min={10}
                 max={300}
                 step={5}
@@ -153,14 +127,14 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
           </div>
           <button
             onClick={onToggleFullscreen}
-            className="w-full px-3 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors text-left"
+            className="w-full min-h-11 px-3 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors text-left"
           >
             {t('settings.fullscreen')}
           </button>
           {onShowInstallGuide && (
             <button
               onClick={onShowInstallGuide}
-              className="w-full px-3 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors text-left flex items-center gap-2"
+              className="w-full min-h-11 px-3 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors text-left flex items-center gap-2"
             >
               <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0 0l-4-4m4 4l4-4" />
@@ -184,7 +158,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                   <button
                     key={opt.value}
                     onClick={() => locked && onOpenFeatureGate ? onOpenFeatureGate('customAccent') : setAccentColor(opt.value)}
-                    className={`w-9 h-9 rounded-full transition-all duration-200 relative ${
+                    className={`w-11 h-11 rounded-full transition-all duration-200 relative ${
                       accentColor === opt.value
                         ? 'ring-2 scale-110'
                         : locked ? 'opacity-30 cursor-not-allowed' : 'opacity-60 hover:opacity-100 hover:scale-105'
@@ -192,11 +166,12 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                     style={{
                       backgroundColor: opt.color,
                       ...(accentColor === opt.value
-                        ? { ringColor: opt.color, boxShadow: `0 0 0 2px var(--accent-ring), 0 0 8px ${opt.color}40` }
+                        ? { boxShadow: `0 0 0 2px var(--accent-ring), 0 0 8px ${opt.color}40` }
                         : {}),
                     }}
-                    title={locked ? 'Premium' : opt.label}
-                    aria-label={opt.label}
+                    title={locked ? 'Premium' : t(`settings.accent.${opt.value}`)}
+                    aria-label={t(`settings.accent.${opt.value}`)}
+                    aria-pressed={accentColor === opt.value}
                   >
                     {locked && <span className="absolute inset-0 flex items-center justify-center text-xs">&#x1F512;</span>}
                   </button>
@@ -219,7 +194,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                   className={`relative w-full aspect-[3/2] rounded-lg overflow-hidden transition-all duration-200 border-2 ${
                     backgroundImage === opt.value
                       ? 'scale-[1.02]'
-                      : bgLocked ? 'border-gray-300 dark:border-gray-700/60 opacity-30 cursor-not-allowed' : 'border-gray-300 dark:border-gray-700/60 hover:border-gray-400 dark:hover:border-gray-600 opacity-70 hover:opacity-100'
+                      : bgLocked ? 'border-gray-300 dark:border-gray-700/60 opacity-30 cursor-not-allowed' : 'border-gray-300 dark:border-gray-700/60 hover:border-gray-400 dark:hover:border-gray-600 hover:opacity-100'
                   }`}
                   style={{
                     background: opt.gradient,
@@ -229,8 +204,9 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                   }}
                   title={bgLocked ? 'Premium' : t(opt.labelKey as Parameters<typeof t>[0])}
                   aria-label={t(opt.labelKey as Parameters<typeof t>[0])}
+                  aria-pressed={backgroundImage === opt.value}
                 >
-                  <span className="absolute bottom-0 inset-x-0 text-[9px] text-center py-0.5 bg-black/30 text-white truncate">
+                  <span className="absolute bottom-0 inset-x-0 text-xs text-center py-0.5 bg-black/70 text-white wrap-anywhere">
                     {bgLocked ? '\u{1F512} ' : ''}{t(opt.labelKey as Parameters<typeof t>[0])}
                   </span>
                 </button>
@@ -239,7 +215,6 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
             </div>
           </div>
 
-          {/* Dealer badges toggle */}
         </div>
       </CollapsibleSubSection>
 
@@ -257,6 +232,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
                 return (
                 <button
                   key={l.id}
+                  aria-pressed={(settings.displayLayout ?? 'standard') === l.id}
                   onClick={() => layoutLocked && onOpenFeatureGate ? onOpenFeatureGate('customLayout') : onChange({ ...settings, displayLayout: l.id })}
                   className={`p-2 rounded-lg border text-left text-xs transition-all ${
                     (settings.displayLayout ?? 'standard') === l.id
@@ -275,30 +251,19 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
           {/* Screen toggles */}
           <div className="space-y-2">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('display.screenConfig' as Parameters<typeof t>[0])}</span>
-            {(DEFAULT_DISPLAY_SCREENS).map((screen) => {
-              const userScreens = settings.displayScreens ?? DEFAULT_DISPLAY_SCREENS;
-              const screenCfg = userScreens.find((s) => s.id === screen.id);
-              const isEnabled = screenCfg?.enabled ?? screen.enabled;
-              return (
-                <label key={screen.id} className="min-h-11 flex items-center justify-between cursor-pointer">
-                  <span className="text-sm text-gray-700 dark:text-gray-300">
-                    {t(`display.screen.${screen.id}` as Parameters<typeof t>[0])}
-                  </span>
-                  <CheckBox
-                    checked={isEnabled}
-                    onChange={() => {
-                      const current = DEFAULT_DISPLAY_SCREENS.map(s => userScreens.find(u => u.id === s.id) ?? s);
-                      const updated = current.map((s) =>
-                        s.id === screen.id ? { ...s, enabled: !s.enabled } : s,
-                      );
-                      const anyEnabled = updated.some((s) => s.enabled);
-                      if (!anyEnabled) return;
-                      onChange({ ...settings, displayScreens: updated });
-                    }}
-                  />
-                </label>
-              );
-            })}
+            {screens.map(screen => (
+              <SettingsSwitch
+                key={screen.id}
+                label={t(`display.screen.${screen.id}`)}
+                checked={screen.enabled}
+                disabled={screen.enabled && lastScreen}
+                onChange={() => onChange({
+                  ...settings,
+                  displayScreens: screens.map(s => s.id === screen.id ? { ...s, enabled: !s.enabled } : s),
+                })}
+              />
+            ))}
+            {lastScreen && <p role="status" className="text-xs text-gray-600 dark:text-gray-400">{t('settings.lastScreen')}</p>}
           </div>
 
           {/* Rotation interval */}
@@ -309,7 +274,7 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
             <div className="flex items-center gap-1">
               <NumberStepper
                 value={settings.displayRotationInterval ?? DEFAULT_ROTATION_INTERVAL}
-                onChange={(v) => onChange({ ...settings, displayRotationInterval: Math.max(5, Math.min(60, v)) })}
+                onChange={(v) => onChange({ ...settings, displayRotationInterval: Math.max(5, Math.min(60, Math.round(v))) })}
                 min={5}
                 max={60}
                 step={5}
@@ -333,20 +298,22 @@ export const SettingsPanel = memo(function SettingsPanel({ settings, onChange, o
       {/* Keyboard shortcuts reference */}
       <div className="pt-2 border-t border-gray-200/60 dark:border-gray-700/30">
         <h4 className="text-2xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest mb-1.5">{t('settings.shortcuts')}</h4>
-        <label className="flex items-center justify-between cursor-pointer mb-2">
-          <span className="text-sm text-gray-700 dark:text-gray-300">{t('settings.keyboardShortcutsEnabled')}</span>
-          <CheckBox
-            checked={settings.keyboardShortcutsEnabled !== false}
-            onChange={() => onChange({ ...settings, keyboardShortcutsEnabled: settings.keyboardShortcutsEnabled === false })}
-          />
-        </label>
-        <div className={`grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-400 ${settings.keyboardShortcutsEnabled === false ? 'opacity-50' : ''}`}>
+        <SettingsSwitch
+          label={t('settings.keyboardShortcutsEnabled')}
+          checked={settings.keyboardShortcutsEnabled !== false}
+          onChange={() => onChange({ ...settings, keyboardShortcutsEnabled: settings.keyboardShortcutsEnabled === false })}
+        />
+        <div className={`mt-2 grid grid-cols-1 min-[440px]:grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-400 ${settings.keyboardShortcutsEnabled === false ? 'opacity-50' : ''}`}>
           {([
-            [GAME_SHORTCUTS.startPause, t('settings.shortcutStartPause')],
+            [shortcutKeyLabel(GAME_SHORTCUTS.startPause, language), t('settings.shortcutStartPause')],
             [GAME_SHORTCUTS.next, t('settings.shortcutNext')],
             [GAME_SHORTCUTS.previous, t('settings.shortcutPrevious')],
             [GAME_SHORTCUTS.reset, t('settings.shortcutReset')],
             [GAME_SHORTCUTS.clock, t('settings.shortcutClock')],
+            [GAME_SHORTCUTS.cleanView, t('settings.shortcutCleanView')],
+            [GAME_SHORTCUTS.lastHand, t('controls.lastHand')],
+            [GAME_SHORTCUTS.tv, t('header.tv')],
+            [GAME_SHORTCUTS.handForHand, t('controls.handForHand')],
           ] as const).map(([key, label]) => (
             <span key={key} className="flex items-center gap-1.5">
               <kbd className="inline-flex items-center justify-center min-w-[1.75rem] px-1.5 py-0.5 bg-white dark:bg-gray-800/60 rounded border border-gray-200/80 dark:border-gray-700/40 text-gray-600 dark:text-gray-400 text-2xs font-mono">{key}</kbd>

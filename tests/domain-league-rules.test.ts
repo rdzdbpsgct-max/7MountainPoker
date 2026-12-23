@@ -391,6 +391,14 @@ describe('League Module', () => {
       expect(csv).toContain('"Alice"');
     });
 
+    it('keeps dates with commas and quoted labels in their own CSV columns', () => {
+      const day = makeGameDay({ date: 'March 17, 2025', label: 'Final, "A"' });
+      expect(formatLeagueFinancesAsCSV([day])).toContain('"March 17, 2025","Final, ""A""",');
+      const file = { version: 2, league: makeLeague(), results: [], gameDays: [day] };
+      expect(parseLeagueFile(JSON.stringify(file))).not.toBeNull();
+      expect(parseLeagueFile(JSON.stringify({ ...file, gameDays: [{ ...day, label: {} }] }))).toBeNull();
+    });
+
     it('formatLeagueFinancesAsCSV includes per-gameday data', () => {
       saveGameDay(makeGameDay({ id: 'gd1', date: '2025-01-01', cashBalance: 5, totalBuyIns: 30, totalPrizePool: 25, leagueId: 'league1' }));
       saveGameDay(makeGameDay({ id: 'gd2', date: '2025-01-08', cashBalance: -3, totalBuyIns: 40, totalPrizePool: 43, leagueId: 'league1' }));

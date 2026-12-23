@@ -39,13 +39,13 @@ jobs:
         run: npm ci
 
       - name: Security audit
-        run: npm audit --audit-level=high --omit=dev
+        run: npm audit --audit-level=moderate --omit=dev
 
       - name: Audit development dependencies
         shell: bash
         run: |
           set -o pipefail
-          npm audit --include=dev --audit-level=high | tee -a "$GITHUB_STEP_SUMMARY"
+          npm audit --include=dev --audit-level=moderate | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Lint
         run: npm run lint
@@ -57,8 +57,8 @@ jobs:
           npm run test 2>&1 | tee test-output.txt
           TEST_COUNT=$(grep 'Tests' test-output.txt | grep -oP '\d+(?= passed)' | head -1)
           echo "Test count: $TEST_COUNT"
-          if [ -z "$TEST_COUNT" ] || [ "$TEST_COUNT" -lt 1817 ]; then
-            echo "::error::Test count $TEST_COUNT is below minimum threshold of 1817"
+          if [ -z "$TEST_COUNT" ] || [ "$TEST_COUNT" -lt 1836 ]; then
+            echo "::error::Test count $TEST_COUNT is below minimum threshold of 1836"
             exit 1
           fi
 
@@ -136,6 +136,9 @@ jobs:
           e2e/spectators.spec.ts
           e2e/display-modes.spec.ts
           e2e/english.spec.ts
+          e2e/guide-audit.spec.ts
+          e2e/settings-audit.spec.ts
+          e2e/onboarding.spec.ts
           e2e/career.spec.ts
           e2e/transfer.spec.ts
           e2e/quality.spec.ts

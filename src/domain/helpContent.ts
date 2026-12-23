@@ -87,10 +87,10 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Setup-Übersicht', en: 'Setup Overview' },
+        title: { de: 'Turnier einrichten', en: 'Customize the tournament' },
         body: {
-          de: 'Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze, die Beträge für die Kasse, die Auszahlung und aktive Sonderregeln. Tippe auf die Meldung zu einem doppelten Namen oder einer ungültigen Auszahlung. Die App öffnet das passende Eingabefeld. Druck, Blindstruktur als CSV und QR-Code findest du unten in der Übersicht.',
-          en: 'Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats, the opening cash box, payouts and active rules. Select a duplicate name or payout warning to jump to the input. Expand the tools at the bottom of the overview to print, export blinds as CSV or show a QR code.',
+          de: 'Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Startgeld, Blinds und Auszahlungen fest. Prüfe in der Übersicht freie Plätze, Kassenbetrag, Auszahlung und aktive Sonderregeln. Tippe auf die Meldung zu einem doppelten Namen oder einer ungültigen Auszahlung. Die App öffnet das passende Eingabefeld. Druck, Blindstruktur als CSV und QR-Code für die Installation findest du unten in der Übersicht.',
+          en: 'Under “Customize setup”, choose “Next step” to jump to the first issue. Enter names and set the buy-in, blinds and payouts. Review available seats, the opening cash box, payouts and active rules. Select a duplicate name or payout warning to jump to the input. Expand the tools at the bottom of the overview to print, export blinds as CSV or show the installation QR code.',
         },
       },
       {
@@ -122,10 +122,17 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: '7MPX-Link teilen', en: 'Share via 7MPX Link' },
+        title: { de: '7MPX-Link teilen', en: 'Share a 7MPX link' },
         body: {
-          de: 'Mit dem "7MPX-Link"-Button (im Vorlagen-Dialog, auf dem Ergebnis-Screen und in der Liga-Tabelle) kopierst du einen Link, der die Vorlage, das Ergebnis oder die Liga-Tabelle auf jedem anderen Gerät in der App öffnet. Ideal, um eine Turnierstruktur vom Handy auf den TV-Laptop zu bringen oder Ergebnisse mit den Mitspielern zu teilen.',
-          en: 'The "7MPX link" button (in the templates dialog, on the results screen, and in the league table) copies a link that opens the template, result, or league standings in the app on any other device. Perfect for moving a tournament structure from your phone to the TV laptop or sharing results with your players.',
+          de: 'Wähle bei einer Vorlage, im Ergebnis oder in der Ligatabelle „7MPX-Link“. Füge den kopierten Link in eine Nachricht an die gewünschten Empfänger ein. Der Link enthält die geteilten Daten. Auch wer einen weitergeleiteten Link öffnet, kann sie lesen. Für die Übertragung eines laufenden Turniers brauchst du die Datensicherung.',
+          en: 'Choose “7MPX link” on a template, in the results or in the league standings. Paste the copied link into a message to the intended recipients. The link contains the shared data. Anyone who receives a forwarded copy can also read it. To transfer a game in progress, use a backup.',
+        },
+      },
+      {
+        title: { de: 'Einführung wiederholen', en: 'Revisit the introduction' },
+        body: {
+          de: 'Öffne in der Einrichtung „Weitere Funktionen“ und wähle „Einführungstour starten“. Auf dem Handy führt die Tour auch zum Menü für weitere Funktionen. Ohne laufenden Spielstand kannst du über „Setup-Wizard starten“ den Assistenten erneut aufrufen. Sichere einen Entwurf vorab als Vorlage, wenn du ihn behalten möchtest.',
+          en: 'In setup, open “More” and choose “Start guided tour”. On a phone, the tour also points to the menu for more options. When there is no saved game to resume, choose “Start setup wizard” to run the wizard again. Save any draft you want to keep as a template first.',
         },
       },
     ],
@@ -139,8 +146,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Die Runde vorbereiten", en: "1. Prepare the game" },
         body: {
-          de: "Wähle unter Basis den Namen der Standardvorlage und lass die Liga leer. Stelle 10 € Buy-in ein. Wähle unter Spieler acht Stammgäste oder füge acht verschiedene Namen ein. Prüfe vor dem Ersetzen der Liste, ob Gäste fehlen. Der Schnellstart mit Platzhaltern eignet sich für einen Probelauf.",
-          en: "Under Basics, tap the Standard preset name and leave the league empty. Set the buy-in to €10. Under Players, select eight regulars or paste eight distinct names. Check for missing guests before replacing the list. Use Quick Start with placeholder names for a practice run.",
+          de: 'Wähle unter „Basis“ den Namen der Standardvorlage und lass die Liga leer. Stelle 10 € Startgeld ein. Wähle unter „Spieler“ acht Stammgäste oder füge acht verschiedene Namen ein. Prüfe vor dem Ersetzen der Liste, ob Gäste fehlen. Für einen Probelauf kannst du den Schnellstart mit Platzhaltern verwenden.',
+          en: 'Under “Basics”, tap the Standard preset name and leave the league empty. Set the buy-in to €10. Under “Players”, select eight regulars or paste eight distinct names. Check for missing guests before replacing the list. Use Quick Start with placeholder names for a practice run.',
         },
       },
       {
@@ -151,17 +158,17 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: "3. Die Vorlage merken", en: "3. Save a favourite" },
+        title: { de: '3. Die Vorlage merken', en: '3. Save a favorite' },
         body: {
-          de: "Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Leere Namensfelder bleiben erhalten. Lade den Entwurf und ergänze die fehlenden Namen vor dem Start. Die Auszahlung erscheint in Platzreihenfolge. Öffnen und Schließen der Auszahlung ändert die Einstellung für die automatische Aufteilung nicht.",
-          en: "Open Templates from the menu before starting. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in Basics. Check names, fees and rules. Choose “Start Tournament” to go to the clock or “Load draft” to make changes. Empty seats stay in the list. Load the draft and fill in the missing names before starting. Payouts appear in place order. Viewing the split leaves automatic payouts enabled if they were active.",
+          de: 'Öffne vor dem Start „Vorlagen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. „Turnier starten“ öffnet die Uhr. Um leere Namen zu ergänzen oder die Aufteilung zu ändern, wähle „Entwurf laden“. Die Vorschau zeigt die Auszahlungen nach Platz.',
+          en: 'Before starting, open “Templates”, under “More” on small screens. Save the settings as “Friday game” and tap the star. Next time, open the favorite under “Play again” in “Basics”. Check names, fees and rules. “Start Tournament” opens the clock. Choose “Load draft” to fill in missing names or change the split. The preview shows payouts in place order.',
         },
       },
       {
         title: { de: "4. Am Handy spielen", en: "4. Run the game on a phone" },
         body: {
-          de: "Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Beim letzten „Raus“ prüfst du am Hauptgerät die beiden Plätze. „Ausscheiden zurücknehmen“ lässt beide im Spiel. Erst „Turnier abschließen“ speichert das Ergebnis und gegebenenfalls den Ligaspieltag endgültig.",
-          en: "Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. After the last “Out”, check both places on the host. Choose “Undo elimination” to keep both players in the game. “Finish tournament” permanently records the result and any league game day.",
+          de: 'Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Beim letzten „Raus“ prüfst du am Hauptgerät die beiden Plätze. „Ausscheiden zurücknehmen“ lässt beide im Spiel. Erst „Turnier abschließen“ speichert das Ergebnis und gegebenenfalls den Ligaspieltag. Prüfe bei einer Fehlermeldung die Speicherung, bevor du den Dialog schließt.',
+          en: 'Start or pause the timer from the mobile bar. Tap the outstanding amount and mark entries paid in full in cash. Use the ledger for partial payments. After the last “Out”, check both places on the host. Choose “Undo elimination” to keep both players in the game. “Finish tournament” records the result and any league game day. If an error appears, verify that the result was saved before closing the dialog.',
         },
       },
       {
@@ -182,8 +189,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Plätze und Warteliste", en: "1. Seats and waiting list" },
         body: {
-          de: "Wähle vor dem Start 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Aktiviere die Nachmeldung. Übernimm unter Anmeldung Namen aus der ersten CSV-Spalte oder aus einer Liste. Wer wartet, hat noch keinen Sitz und keinen fälligen Einsatz. Wähle „Platz prüfen“. Kontrolliere Namen, Tisch, Platz, Stack und Betrag. Setze das Häkchen für Barzahlung nur bei Geldeingang. Bestätige dann die Aufnahme.",
-          en: "Choose 20, 48 or 96 seats before starting. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration. Under Registration, import names from the first CSV column or paste a list. Players on the waiting list have no seat or fee due. Preview the seat and check the name, table, seat, stack and amount. Tick the cash box only if you received the money. Confirm admission.",
+          de: 'Wähle vor dem Start unter „Spieler“ 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Aktiviere unter „Struktur“ die Nachmeldung. Öffne im Spiel die Turnierleitung und übernimm unter „Anmeldung“ Namen aus der ersten CSV-Spalte oder aus einer Liste. Wer wartet, hat noch keinen Sitz und keinen fälligen Einsatz. Wähle „Platz prüfen“. Kontrolliere Namen, Tisch, Platz, Stack und Betrag. Setze das Häkchen für Barzahlung nur bei Geldeingang. Bestätige dann die Aufnahme.',
+          en: 'Before starting, choose 20, 48 or 96 seats under “Players”. The default is 48. With 24 players and no seating plan, the app creates three tables of eight. Enable late registration under “Structure”. During play, open the tournament director and select “Registration”. Import names from the first CSV column or paste a list. Players on the waiting list have no seat or fee due. Preview the seat and check the name, table, seat, stack and amount. Tick the cash box only if you received the money. Confirm admission.',
         },
       },
       {
@@ -225,8 +232,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "1. Die Saison festlegen", en: "1. Set up the season" },
         body: {
-          de: "Lege eine Liga und eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.",
-          en: "Create a league and a season. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots in league settings. To count the best ten results, enter 10. Review the order of the tie-breakers.",
+          de: 'Lege eine Liga und unter „Liga-Einstellungen“ eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe die Reihenfolge der Kriterien bei Gleichstand und wähle „Einstellungen speichern“.',
+          en: 'Create a league and add a season under “League Settings”. Tap the season name to select it. Press Esc in the new season field to discard just that draft. Set points per place, minimum participation and two qualifying spots. To count the best ten results, enter 10. Review the order of the tie-breakers, then choose “Save Settings”.',
         },
       },
       {
@@ -253,8 +260,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "5. Das Finale vorbereiten", en: "5. Prepare the final" },
         body: {
-          de: "Bei zwei Qualifizierten und 500 Chips Bonus je Rang startet Platz eins mit 20.500 und Platz zwei mit 20.000 Chips, wenn der Grundstack 20.000 beträgt. Übernimm den separaten Entwurf und prüfe unter Spieler die Stacks sowie Buy-in und Auszahlung vor dem Start. Das Finale vergibt keine Ligapunkte.",
-          en: "With two qualifiers, a 500-chip bonus per rank and a starting stack of 20,000, first place gets 20,500 chips and second place gets 20,000. Create the separate draft. Check stacks under Players, then check the buy-in and payouts. The final awards no league points.",
+          de: 'Bei zwei Qualifizierten und 500 Chips Bonus je Rang startet Platz eins mit 20.500 und Platz zwei mit 20.000 Chips, wenn der Grundstack 20.000 beträgt. Übernimm den separaten Entwurf und prüfe unter „Spieler“ die Stacks. Prüfe dann Startgeld und Auszahlung vor dem Start. Das Finale vergibt keine Ligapunkte.',
+          en: 'With two qualifiers, a 500-chip bonus per rank and a starting stack of 20,000, first place gets 20,500 chips and second place gets 20,000. Create the separate draft. Check stacks under “Players”, then check the buy-in and payouts. The final awards no league points.',
         },
       },
       {
@@ -280,10 +287,10 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: "Namen korrigieren", en: "Correct names" },
+        title: { de: 'Namen korrigieren', en: 'Correct names' },
         body: {
-          de: "Öffne unter Statistiken „Spieler umbenennen oder zusammenführen“. Wähle den bisherigen Namen und gib die gewünschte Schreibweise oder ein vorhandenes Profil an. Prüfe in der Vorschau die betroffenen Turniere und Ligaspieltage. Wer am selben Abend getrennt gewertet wurde, lässt sich nicht zusammenführen. Bestätige erst nach der Prüfung. Die Zuordnung gilt lokal und lässt sich einzeln lösen. Originalergebnisse und Abrechnungen bleiben erhalten.",
-          en: "In Statistics, open Rename or merge players. Select the old name and enter the corrected spelling or an existing profile. Review the affected tournaments and league game days. Players recorded separately in the same event cannot be merged. Confirm after checking the preview. Each local link can be undone. Original results and settlements are preserved.",
+          de: 'Öffne unter „Statistiken“ den Bereich „Spieler umbenennen oder zusammenführen“. Wähle den bisherigen Namen, gib die neue Schreibweise oder ein vorhandenes Profil an und tippe auf „Änderung prüfen“. Prüfe Turniere, Ligaspieltage und Punktekorrekturen. Führe nur Namen derselben Person zusammen. Kommen beide Namen im selben Turnier, Spielstand oder Spieltag vor, ist die Zuordnung gesperrt. Mit „Zuordnung lösen“ machst du sie rückgängig. Originalergebnisse, Abrechnungen und Spielstände bleiben erhalten.',
+          en: 'In “Statistics”, open “Rename or merge players”. Select the current name, enter the new spelling or an existing profile and choose “Review change”. Check the tournaments, league game days and points adjustments. Only merge names belonging to the same person. A link is blocked if both names occur together in a tournament, saved game or game day. Choose “Unlink” to undo a link. Original results, settlements and saved games stay unchanged.',
         },
       },
       {
@@ -346,8 +353,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "3. Datei am Ziel prüfen", en: "3. Check the file on the destination" },
         body: {
-          de: "Übertrage die JSON-Datei privat. Sie enthält Namen und Zahlungen im Klartext. Eigene Tonaufnahmen bleiben auf dem alten Gerät. Öffne im gewünschten Browserprofil unter Datensicherung den Import im Setup. Die App prüft die Datei zuerst in einer getrennten Datenbank. Vergleiche Datum, Version und die Spalten Hier und Datei. Gib bei Bedarf den zwölfstelligen Code vom alten Gerät ein. Wenn er abweicht, prüfe die Datei vor dem Ersetzen.",
-          en: "Transfer the JSON file privately. It contains names and payments in plain text. Custom recordings stay on the old device. Open Data backup in setup in the intended browser profile and import the file. The app tests it in a separate database first. Check the date, version and the Here and File columns. Optionally enter the twelve-character code from the old device. If it differs, check the file before replacing data.",
+          de: 'Übertrage die JSON-Datei privat. Sie enthält Namen und Zahlungen im Klartext. Eigene Tonaufnahmen bleiben auf dem alten Gerät. Öffne am Ziel im gewünschten Browserprofil in der Einrichtung „Datensicherung“ und dann „Backup importieren“. Die App testet die Datei zuerst in einer getrennten Datenbank. Vergleiche Datum, Version und die Spalten „Hier“ und „Datei“. Gib bei Bedarf den zwölfstelligen Dateicode vom alten Gerät ein. Bei einer Abweichung brich ab und prüfe, ob du die richtige Datei hast.',
+          en: 'Transfer the JSON file privately. It contains names and payments in plain text. Custom recordings stay on the old device. In the intended browser profile on the destination device, open “Data backup” in setup and choose “Import backup”. The app tests the file in a separate database first. Check the date, version and the “Here” and “File” columns. Optionally enter the twelve-character file code from the old device. If it differs, cancel and check that you have the right file.',
         },
       },
       {
@@ -382,8 +389,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "3. Nach einer Unterbrechung", en: "3. After an interruption" },
         body: {
-          de: "Öffne dieselbe Adresse im selben Browserprofil und setze den gespeicherten Stand fort. Entscheide bei zuvor laufender Uhr, ob die verstrichene Zeit mitzählt. Bei einem Speicherfehler versuche das Speichern erneut oder exportiere den Spielstand. Lass einen fehlgeschlagenen Abschluss zur Wiederholung geöffnet.",
-          en: "Return to the same address and browser profile and resume the saved game. If the clock was running, decide whether to count elapsed time. If saving fails, retry or export the game. Keep the results dialog open to retry a failed finish.",
+          de: 'Öffne dieselbe Adresse im selben Browserprofil und setze den gespeicherten Stand fort. Entscheide bei zuvor laufender Uhr, ob die verstrichene Zeit mitzählt. Bei einem Speicherfehler versuche das Speichern erneut oder exportiere den Spielstand. Scheitert der Turnierabschluss, lass den Ergebnisdialog geöffnet und versuche es dort erneut.',
+          en: 'Return to the same address and browser profile and resume the saved game. If the clock was running, decide whether to count elapsed time. If saving fails, retry or export the game. If the tournament fails to finish, keep the results dialog open and retry there.',
         },
       },
       {
@@ -402,10 +409,10 @@ export const helpSections: HelpSection[] = [
     description: { de: 'Blinds generieren und anpassen', en: 'Generate and customize blinds' },
     items: [
       {
-        title: { de: 'Blind-Generator', en: 'Blind Generator' },
+        title: { de: 'Blinds generieren', en: 'Generate blinds' },
         body: {
-          de: 'Wähle aus 3 Geschwindigkeiten (Schnell/Normal/Langsam). Der Generator erstellt eine passende Struktur basierend auf deinen Startchips. Bei aktivierten Chips wird automatisch auf Chip-Werte gerundet. Die geschätzte Turnierdauer wird angezeigt.',
-          en: 'Choose from 3 speeds (Fast/Normal/Slow). The generator creates a matching structure based on your starting chips. With chips enabled, values are auto-rounded to chip denominations. Estimated tournament duration is displayed.',
+          de: 'Öffne unter „Struktur“ den Blind-Generator. Wähle unter „Nach Geschwindigkeit“ zwischen „Schnell“, „Normal“ und „Langsam“. Die Vorschau berücksichtigt die Startchips und bei aktivierter Chipverwaltung die Stückelung. Prüfe Dauer, Level und Pausen. Tippe auf „Blindstruktur übernehmen“.',
+          en: 'Under “Structure”, open the blind generator. Choose “By Speed” and select “Fast”, “Normal” or “Slow”. The preview uses the starting stack and, if chip management is enabled, the chip denominations. Check the duration, levels and breaks. Tap “Apply Blind Structure”.',
         },
       },
       {
@@ -416,24 +423,24 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Endzeit-Modus', en: 'End Time Mode' },
+        title: { de: 'Nach Dauer planen', en: 'Plan by duration' },
         body: {
-          de: "Gib unter „Nach Endzeit“ die gewünschte Dauer ein. Der Generator schlägt passende Blinds vor. Das tatsächliche Ende hängt vom Spielverlauf ab.",
-          en: "Enter your target duration under “By End Time”. The generator suggests blinds for that duration. Actual finishing time depends on play.",
+          de: 'Wähle „Nach Endzeit“ und stelle die „Ziel-Dauer“ auf 60 bis 480 Minuten. Für drei Stunden gibst du 180 Minuten ein. Vergleiche die geschätzte Dauer mit deinem Plan und wähle „Blindstruktur übernehmen“. Das tatsächliche Ende hängt vom Spielverlauf ab.',
+          en: 'Select “By End Time” and set “Target Duration” to between 60 and 480 minutes. For three hours, enter 180 minutes. Check the estimate against your plan, then choose “Apply Blind Structure”. The actual finish time depends on play.',
         },
       },
       {
-        title: { de: 'Ante-Optionen', en: 'Ante Options' },
+        title: { de: 'Ante wählen', en: 'Choose an ante' },
         body: {
-          de: 'Aktiviere Ante im Setup. Wähle zwischen Standard-Ante (~12,5% des Big Blind) oder Big-Blind-Ante (BBA, Ante = Big Blind, wie bei WSOP/EPT).',
-          en: 'Enable ante in setup. Choose between standard ante (~12.5% of big blind) or Big Blind Ante (BBA, ante = big blind, as in WSOP/EPT).',
+          de: 'Aktiviere das Ante unter „Struktur“. Beim Standard-Ante schlägt die App etwa ein Achtel des Big Blinds vor und rundet den Wert. Beim Big-Blind-Ante (BBA) entspricht das Ante dem Big Blind. Prüfe die Werte in der Leveltabelle.',
+          en: 'Enable the ante under “Structure”. The standard ante defaults to about one eighth of the big blind, rounded. The big blind ante (BBA) equals the big blind. Check the amounts in the level table.',
         },
       },
       {
-        title: { de: 'Druckbare Blindstruktur', en: 'Printable Blind Structure' },
+        title: { de: 'Blindstruktur drucken oder exportieren', en: 'Print or export blinds' },
         body: {
-          de: 'Öffne im letzten Einrichtungsschritt „Drucken, Blindstruktur und QR-Code“ und wähle „Blindstruktur drucken“. Das Blatt zeigt die Level, die Pausen und die geplante Auszahlung. Sind Chips aktiviert, siehst du auch die Chipwerte.',
-          en: 'In the last setup step, open “Print, blind schedule and QR code” and choose “Print Blind Structure”. The sheet includes levels, breaks and planned payouts. It also shows chip values when chips are enabled.',
+          de: 'Öffne im letzten Einrichtungsschritt „Drucken, Blindstruktur und QR-Code“. Wähle „Blindstruktur drucken“ für Level, Pausen, geplante Auszahlung und gegebenenfalls Chipwerte. „Blindstruktur exportieren“ lädt die Level als CSV-Datei herunter. Der QR-Code führt zur App.',
+          en: 'In the last setup step, open “Print, blind schedule and QR code”. Choose “Print Blind Structure” for levels, breaks, planned payouts and chip values if enabled. “Export blind structure” downloads the levels as a CSV file. The QR code opens the app.',
         },
       },
     ],
@@ -445,31 +452,31 @@ export const helpSections: HelpSection[] = [
     description: { de: 'Spieler, Sitzplätze, Stacks und Dealer', en: 'Players, seats, stacks, and dealer' },
     items: [
       {
-        title: { de: 'Spieler hinzufügen', en: 'Add Players' },
+        title: { de: 'Spielerliste anlegen', en: 'Create a player list' },
         body: {
-          de: 'Tippe auf "+ Spieler" im Setup. Spielernamen werden automatisch gespeichert und bei zukünftigen Turnieren per Autocomplete vorgeschlagen. Du kannst auch Spieler aus der Historie importieren.',
-          en: 'Tap "+ Player" in setup. Player names are saved automatically and suggested via autocomplete in future tournaments. You can also import players from history.',
+          de: 'Öffne in der Einrichtung „Spieler“, stelle unter „Anzahl Spieler“ die Größe der Runde ein und trage eindeutige Namen ein. Mit „Stammgäste auswählen“ kannst du bekannte Namen ergänzen oder die Liste ersetzen. Alternativ wähle „Liste einfügen“, prüfe Namen und doppelte Einträge und bestätige erst dann die Übernahme.',
+          en: 'Open “Players” in setup, set “Number of Players” and enter distinct names. Use “Choose regulars” to add familiar names or replace the roster. Alternatively, choose “Paste list”, check the names and duplicates, then confirm the new list.',
         },
       },
       {
-        title: { de: 'Sitzplätze & Shuffle', en: 'Seats & Shuffle' },
+        title: { de: 'Sitzplätze und Dealer bestimmen', en: 'Choose seats and dealer' },
         body: {
-          de: 'Weise Sitzplätze per Drag & Drop zu oder nutze den Shuffle-Button für zufällige Platzierung. Der Dealer-Button wird automatisch zugewiesen.',
-          en: 'Assign seats via drag & drop or use the shuffle button for random placement. The dealer button is assigned automatically.',
+          de: 'Verschiebe die Namen mit den Pfeilen oder ziehe sie am Griff. Tippe neben dem gewünschten Namen auf D, um den ersten Dealer festzulegen. Für eine zufällige Reihenfolge wähle „Plätze & Dealer mischen“ und bestätige mit „Jetzt mischen“. Dabei geht die bisherige Reihenfolge verloren.',
+          en: 'Move names with the arrows or drag them by the handle. Tap D next to a name to select the first dealer. For random seating, choose “Shuffle Seats & Dealer”, then “Shuffle now”. This replaces the previous order.',
         },
       },
       {
-        title: { de: 'Dealer-Rotation', en: 'Dealer Rotation' },
+        title: { de: 'Dealer weitergeben', en: 'Move the dealer button' },
         body: {
-          de: "Gib den Dealer-Button nach jeder Hand weiter. Die App überspringt ausgeschiedene Spieler. Prüfe nach einem Tischwechsel die Positionen.",
-          en: "Advance the dealer button after each hand. The app skips eliminated players. Check positions after a table move.",
+          de: 'Blende in der Spielerliste mit D die Dealer-Markierung ein. Gib den Button nach jeder Hand mit D → weiter. Die App überspringt ausgeschiedene Spieler. Prüfe nach einem Tischwechsel die Positionen.',
+          en: 'In the player list, press D on screen to show the dealer marker. Choose D → after each hand to move the button. The app skips eliminated players. Check positions after a table move.',
         },
       },
       {
-        title: { de: 'Stack Tracking', en: 'Stack Tracking' },
+        title: { de: 'Chipstände erfassen', en: 'Track chip stacks' },
         body: {
-          de: 'Optional: Tracke individuelle Chipstacks pro Spieler. "Stacks initialisieren" berechnet Startchips + Rebuys + Add-Ons. Der Chip-Leader erhält ein "CL"-Badge. Stacks passen sich bei Rebuy/Add-On/Elimination automatisch an.',
-          en: 'Optional: track individual chip stacks per player. "Initialize stacks" calculates starting chips + rebuys + add-ons. The chip leader gets a "CL" badge. Stacks adjust automatically on rebuy/add-on/elimination.',
+          de: 'Wähle in der Spielerliste „Stacks initialisieren“. Für aktive Spieler addiert die App Startchips, Rangbonus, Rebuys und Add-ons. Trage anschließend die tatsächlichen Chipstände ein und aktualisiere sie nach gespielten Händen. Prüfe vor einem Deal oder einer ICM-Berechnung alle aktiven Stacks.',
+          en: 'Choose “Initialize stacks” in the player list. For active players, the app adds starting chips, rank bonuses, rebuys and add-ons. Enter the actual chip counts and keep them up to date after hands. Check all active stacks before a deal or ICM calculation.',
         },
       },
       {
@@ -509,24 +516,24 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Pausen', en: 'Breaks' },
+        title: { de: 'Pausen und Chipwechsel', en: 'Breaks and colour-ups' },
         body: {
-          de: 'Pausen werden automatisch nach dem konfigurierten Level eingelegt. 30 Sekunden vor Pausenende wird eine Warnung angesagt. Color-Up-Events können an Pausen gekoppelt sein.',
-          en: 'Breaks are inserted automatically after the configured level. A warning is announced 30 seconds before break ends. Color-up events can be tied to breaks.',
+          de: 'Plane die Pausen in der Blindstruktur. Ist die automatische Weiterschaltung aktiv, beginnt eine Pause am Ende des vorigen Levels. Bei aktiven Ansagen hörst du 30 Sekunden vor Pausenende einen Hinweis. Prüfe bei einem geplanten Chipwechsel, welche Werte du aus dem Spiel nehmen musst.',
+          en: 'Schedule breaks in the blind structure. With auto-advance enabled, a break starts when the previous level ends. If announcements are on, you hear a reminder 30 seconds before the end of the break. For a scheduled colour-up, check which denominations to remove.',
         },
       },
       {
-        title: { de: 'Clean View', en: 'Clean View' },
+        title: { de: 'Details ausblenden', en: 'Hide details' },
         body: {
-          de: 'Taste F blendet Sidebars (Spieler, Levelvorschau, Chips, Multi-Table) und den Rebuy-Status aus. Info-Leiste und alle Steuerungsbuttons bleiben sichtbar — ideal für fokussiertes Spiel.',
-          en: 'Press F to hide sidebars (players, level preview, chips, multi-table) and the rebuy status. Info bar and all control buttons remain visible — ideal for focused play.',
+          de: 'Drücke F oder wähle „Details ausblenden“, um der Uhr mehr Platz zu geben. Mit F oder „Details einblenden“ kommst du zur Spielerliste und den weiteren Informationen zurück.',
+          en: 'Press F or choose “Hide details” to give the clock more room. Press F again or choose “Show details” to restore the player list and other information.',
         },
       },
       {
-        title: { de: 'Bubble & In The Money', en: 'Bubble & In The Money' },
+        title: { de: 'Bubble und Geldränge', en: 'Bubble and paid places' },
         body: {
-          de: 'Wenn noch ein Spieler mehr als die Auszahlungsplätze übrig ist, erscheint der "BUBBLE!"-Banner. Beim Burst gibt es einen "In The Money"-Flash. Sound-Effekte und Sprachansagen begleiten beide Events.',
-          en: 'When one more player than payout places remains, the "BUBBLE!" banner appears. On burst, an "In The Money" flash shows. Sound effects and voice announcements accompany both events.',
+          de: 'Sobald noch eine Person mehr im Turnier ist, als es bezahlte Plätze gibt, erscheint die Bubble-Anzeige. Erreichen alle Verbliebenen die Geldränge, erscheint „In The Money“. Töne und Ansagen hängen von den Audioeinstellungen ab.',
+          en: 'The bubble indicator appears when one more player remains than there are paid places. Once all remaining players have made the money, “In The Money” appears. Sounds and announcements depend on your audio settings.',
         },
       },
       {
@@ -539,22 +546,22 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Call the Clock', en: 'Call the Clock' },
         body: {
-          de: 'Drücke C oder wähle „Uhr ansagen“. Die Entscheidungsfrist beträgt standardmäßig 30 Sekunden. In den Einstellungen kannst du 10 bis 300 Sekunden wählen. In den letzten zehn Sekunden hörst du je nach Einstellung Ansagen oder Signaltöne. Nach dem Wiederverbinden zeigt der TV die verbleibende Zeit.',
-          en: 'Press C or select “Call the Clock”. The decision timer defaults to 30 seconds. Choose a duration from 10 to 300 seconds in settings. During the final ten seconds you hear a countdown or beeps depending on your settings. A reconnected display shows the time left.',
+          de: 'Drücke C oder wähle „Uhr ansagen“. Die Entscheidungsfrist beträgt standardmäßig 30 Sekunden. In den Einstellungen kannst du 10 bis 300 Sekunden wählen. In den letzten zehn Sekunden hörst du je nach Einstellung Ansagen oder Signaltöne. Nach dem Wiederverbinden zeigt der TV die verbleibende Zeit. Nur das Hauptgerät spielt den Ton ab.',
+          en: 'Press C or select “Call the Clock”. The decision timer defaults to 30 seconds. Choose a duration from 10 to 300 seconds in settings. During the final ten seconds you hear a countdown or beeps depending on your settings. A reconnected display shows the time left. Only the host plays audio.',
         },
       },
       {
-        title: { de: 'Pausen-Steuerung', en: 'Break Controls' },
+        title: { de: 'Pause steuern', en: 'Control a break' },
         body: {
-          de: 'Während einer Pause stehen drei Buttons bereit: Pause überspringen (springt sofort zum nächsten Level), +2 Min und +5 Min (verlängert die aktuelle Pause). Jede Aktion wird im Turnier-Protokoll erfasst und per Sprachansage bestätigt.',
-          en: 'During a break, three buttons are available: skip break (jumps immediately to the next level), +2 min and +5 min (extends the current break). Each action is recorded in the event log and confirmed by voice announcement.',
+          de: 'Wähle während der Pause „+2 Min“ oder „+5 Min“, um sie zu verlängern. „Pause überspringen“ wechselt direkt zum nächsten Level. Im Turnier-Log kannst du die Änderungen nachlesen.',
+          en: 'During a break, choose “+2 min” or “+5 min” to extend it. “Skip Break” advances directly to the next level. Check the tournament log to review these changes.',
         },
       },
       {
-        title: { de: 'Turnier-Protokoll', en: 'Tournament Event Log' },
+        title: { de: 'Turnier-Log', en: 'Tournament log' },
         body: {
-          de: 'Das 📋-Symbol im Spielmodus öffnet das Turnier-Protokoll — eine chronologische Liste aller Events (Eliminierungen, Rebuys, Level-Wechsel, Deals etc.). Mit Filterfunktion (Alle/Eliminierungen/Rebuys/Levels) und Text-Export. Auf dem Ergebnis-Screen als "Verlauf"-Tab verfügbar.',
-          en: 'The 📋 icon in game mode opens the event log — a chronological list of all events (eliminations, rebuys, level changes, deals, etc.). With filter function (All/Eliminations/Rebuys/Levels) and text export. Available as "History" tab on the results screen.',
+          de: 'Öffne im Spiel „Turnier-Log“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Filtere die Ereignisse nach Eliminierungen, Rebuys oder Leveln. Mit „Log kopieren“ übernimmst du den Text in die Zwischenablage. Nach Spielende findest du das Protokoll im Reiter „Verlauf“.',
+          en: 'Open “Tournament Log” during play. On small screens, look under “More”. Filter by eliminations, rebuys or levels. Choose “Copy Log” to copy the text to the clipboard. After the tournament, open the “Log” tab in the results.',
         },
       },
       {
@@ -565,10 +572,10 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'ICM-Rechner', en: 'ICM Calculator' },
+        title: { de: 'ICM-Rechner', en: 'ICM calculator' },
         body: {
-          de: 'Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Exakte Berechnung bis 10 Spieler, Monte-Carlo-Simulation bei mehr. Öffne den Rechner in den Spieleinstellungen.',
-          en: 'The Independent Chip Model calculator computes each player\'s equity based on chip stacks and payout structure. Exact calculation up to 10 players, Monte Carlo simulation for more. Access from game mode sidebar.',
+          de: 'Öffne im Spiel über das Zahnrad den „ICM-Rechner“. Das Independent Chip Model schätzt aus den Chipständen und den Auszahlungen den Geldwert jedes Stacks. Die App rechnet bei bis zu zehn Personen exakt und verwendet bei größeren Gruppen eine Monte-Carlo-Simulation.',
+          en: 'During play, open the gear menu and select “ICM Calculator”. The Independent Chip Model estimates the monetary value of each stack using chip counts and payouts. The app calculates exact values for up to ten players and runs a Monte Carlo simulation for larger groups.',
         },
       },
       {
@@ -579,17 +586,17 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Side-Pot-Rechner', en: 'Side Pot Calculator' },
+        title: { de: 'Side-Pot-Rechner', en: 'Side pot calculator' },
         body: {
-          de: "Gib im Side-Pot-Rechner die Einsätze und den Status aller Beteiligten ein. Die App fasst Beträge mit denselben Gewinnberechtigten zusammen und gibt den nicht mitgegangenen Einsatz automatisch zurück.",
-          en: "Enter each contribution and player status in the side pot calculator. The app groups layers with the same eligible players and automatically returns uncalled chips.",
+          de: 'Öffne in der Spielerliste „Weitere Aktionen“ und „Side-Pot-Rechner“. Im Schnellmodus wählst du die Beteiligten und markierst die All-ins. Prüfe jeden Einsatz. Ein gespeicherter positiver Chipstand zählt hier als voller Einsatz. Wähle bei abweichenden Beträgen oder gefoldeten Spielern „Erweitert“ und trage die tatsächlichen Einsätze und den Status ein. Der Rechner weist nicht mitgegangene Beträge als Rückgabe aus.',
+          en: 'In the player list, open “More Actions” and choose “Side Pot Calculator”. In quick mode, select the players in the hand and mark all-ins. Check each amount. A positive recorded stack counts as the full amount invested. For different amounts or folded players, choose “Advanced” and enter the actual contributions and statuses. The calculator shows uncalled amounts as returns.',
         },
       },
       {
-        title: { de: 'Turnier-Statistiken', en: 'Tournament Statistics' },
+        title: { de: 'Turnierstatistik', en: 'Tournament statistics' },
         body: {
-          de: 'Live-Anzeige im Spielmodus: Aktive Spieler, Prizepool, durchschnittlicher Stack in Big Blinds, bisherige und geschätzte Restspielzeit.',
-          en: 'Live display in game mode: active players, prize pool, average stack in big blinds, elapsed and estimated remaining time.',
+          de: 'Prüfe in der Spielansicht die Zahl der Aktiven, das Preisgeld, den durchschnittlichen Stack in Big Blinds und die bisherige Spielzeit. Die Restdauer ist eine Schätzung.',
+          en: 'In the game view, check how many players remain, the prize pool, the average stack in big blinds and the elapsed playing time. The remaining duration is an estimate.',
         },
       },
     ],
@@ -603,29 +610,29 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Rebuy', en: 'Rebuy' },
         body: {
-          de: "Lege im Setup eine Levelgrenze oder ein Zeitlimit für Rebuys fest. Du kannst zusätzlich die Anzahl pro Person begrenzen. Die App berechnet das Preisgeld nach jedem Nachkauf neu.",
-          en: "In setup, select a level or time limit for rebuys. You can also limit rebuys per player. Each rebuy updates the prize pool.",
+          de: 'Lege unter „Struktur“ Preis, Chips und die Level- oder Zeitgrenze für Rebuys fest. Du kannst die Zahl der Rebuys pro Person begrenzen. Erfasse jeden Nachkauf in der Spielerliste. Bei „Separater Topf“ zählt das Rebuy-Geld getrennt vom Preisgeld.',
+          en: 'Under “Structure”, set the price, chips and level or time limit for rebuys. You can cap the number of rebuys per player. Record each rebuy in the player list. “Separate Pot” keeps rebuy money separate from the prize pool.',
         },
       },
       {
-        title: { de: 'Add-On', en: 'Add-On' },
+        title: { de: 'Add-on', en: 'Add-on' },
         body: {
-          de: "Enden die Rebuys nach einem festgelegten Level, kannst du in der anschließenden Pause Add-ons erfassen. Folgt direkt ein Spiellevel, hält die Uhr zu Beginn dieses Levels an. Das gilt auch beim Fortsetzen mit nachgeholter Zeit.",
-          en: "When rebuys close after a set level, record add-ons during the following break. If play continues immediately, the timer pauses at the start of that level, including when you resume and count time away.",
+          de: 'Aktiviere Rebuys und Add-on und lege den Preis und die Zusatzchips fest. Pro aktivem Einstieg ist ein Add-on möglich. Bei einer Levelgrenze nutzt du die anschließende Pause. Folgt direkt ein Spiellevel, hält die Uhr zu dessen Beginn an. Bei einer Zeitgrenze achte auf den Hinweis, sobald die Rebuy-Zeit endet. Erfasse die Add-ons, solange das Fenster geöffnet ist.',
+          en: 'Enable rebuys and add-ons, then set the price and extra chips. Each active entry can take one add-on. With a level limit, use the break that follows. If a playing level follows immediately, the clock pauses at its start. With a time limit, watch for the notice when rebuy time expires. Record add-ons while the window is open.',
         },
       },
       {
-        title: { de: 'Fixed Bounty', en: 'Fixed Bounty' },
+        title: { de: 'Festes Kopfgeld', en: 'Fixed bounty' },
         body: {
-          de: 'Jeder Spieler hat ein festes Kopfgeld. Bei Elimination geht das Kopfgeld an den Eliminator. Knockouts werden im Spielerpanel und in den Ergebnissen angezeigt.',
-          en: 'Each player has a fixed bounty. On elimination, the bounty goes to the eliminator. Knockouts are shown in the player panel and results.',
+          de: 'Lege das Kopfgeld pro Einstieg fest. Wer eine Person aus dem Turnier wirft, erhält deren Kopfgeld. Der Sieger behält sein eigenes Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal behalten alle verbliebenen Spieler ihr eigenes Kopfgeld.',
+          en: 'Set a fixed bounty per entry. A player who makes a knockout earns the eliminated player’s bounty. The winner also keeps their own bounty on top of the prize money. After a deal, each remaining player keeps their own bounty.',
         },
       },
       {
-        title: { de: 'Progressive KO', en: 'Progressive KO' },
+        title: { de: 'Progressive Knockouts (PKO)', en: 'Progressive knockouts (PKO)' },
         body: {
-          de: 'Jeder Einstieg startet mit dem eingestellten Kopfgeld, auch beim Re-Entry. Wähle bei jedem Ausscheiden den Gewinner des K. o. Die Hälfte des aktuellen Kopfgelds wird ihm gutgeschrieben, der Rest erhöht sein eigenes Kopfgeld. Von 5,01 erhält er sofort 2,51 und sein Kopfgeld steigt um 2,50. Der Sieger behält sein Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal gilt das für alle verbliebenen Spieler. Eine Korrektur berechnet auch spätere K. o. neu.',
-          en: 'Every entry, including a re-entry, starts with the selected bounty. Record who made each knockout. Half the current bounty is secured immediately, with any odd cent, and the rest increases the winner’s bounty. For 5.01, the player earns 2.51 and adds 2.50 to their own bounty. The champion keeps their own bounty on top of the prize. In a deal, every remaining player does so. Corrections also recalculate later knockouts.',
+          de: 'Jeder Einstieg startet mit dem eingestellten Kopfgeld, auch beim Wiedereinstieg. Erfasse bei jedem Ausscheiden, wer den Knockout erzielt hat. Diese Person bekommt die Hälfte des aktuellen Kopfgelds sofort gutgeschrieben. Der Rest erhöht ihr eigenes Kopfgeld. Bei 5,01 € sind das 2,51 € sofort und 2,50 € zusätzliches Kopfgeld. Der Sieger behält sein Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal gilt das für alle Verbliebenen. Eine Korrektur berechnet auch spätere Knockouts neu.',
+          en: 'Each entry, including a re-entry, starts with the selected bounty. Record who made each knockout. That player immediately earns half the current bounty, including any odd cent. The rest increases their own bounty. For €5.01, the player earns €2.51 and adds €2.50 to their own bounty. The champion keeps their own bounty on top of the prize. In a deal, every remaining player does so. Corrections also recalculate later knockouts.',
         },
       },
       {
@@ -644,24 +651,24 @@ export const helpSections: HelpSection[] = [
     description: { de: 'Smartphone als Fernsteuerung nutzen', en: 'Use your smartphone as remote' },
     items: [
       {
-        title: { de: 'Verbindung herstellen', en: 'Connect' },
+        title: { de: 'Geräte einzeln koppeln', en: 'Pair individual devices' },
         body: {
-          de: 'Öffne im Spiel 📡 „Teilen / Anzeigen“ und tippe auf „Geräte online verbinden“. Erst dann vermittelt PeerJS die Verbindung über das Internet. Scanne den QR-Code oder öffne den Einladungslink auf dem zweiten Gerät. Vergleiche Rolle und Kurzcode und bestätige den Zugriff am Hauptgerät.',
-          en: 'In the game, open 📡 “Share / Display” and choose “Connect devices online”. PeerJS then sets up the connection over the internet. Scan the QR code or open the invitation link on the second device. Check the role and short code, then approve access on the host.',
+          de: 'Öffne im Spiel „Teilen / Anzeigen“ und tippe auf „Geräte online verbinden“. PeerJS vermittelt die Verbindung über das Internet. Die Geräte können dabei IP-Adressen austauschen. Öffne auf dem gewünschten Gerät den passenden Einladungslink oder scanne den QR-Code. Vergleiche Rolle und Kurzcode auf beiden Geräten. Bestätige den Zugriff am Hauptgerät nur bei Übereinstimmung.',
+          en: 'During play, open “Share / Display” and choose “Connect devices online”. PeerJS sets up the connection over the internet. The devices may exchange IP addresses. Open the appropriate invitation link on the intended device or scan the QR code. Check the role and short code on both devices. Approve access on the host only if they match.',
         },
       },
       {
-        title: { de: 'Controller-Funktionen', en: 'Controller Functions' },
+        title: { de: 'Uhr vom Handy aus steuern', en: 'Control the clock from a phone' },
         body: {
-          de: 'Vom Smartphone aus: Play/Pause, nächstes/vorheriges Level, Dealer weiterdrücken, Sound ein/aus, Call the Clock, Level zurücksetzen. Große Touch-Targets für einfache Bedienung.',
-          en: 'From your smartphone: play/pause, next/previous level, advance dealer, sound on/off, call the clock, reset level. Large touch targets for easy use.',
+          de: 'Verwende die Einladung unter „Mit Smartphone steuern“. Mit der Rolle „Steuerung“ kannst du die Uhr starten, anhalten, das Level wechseln oder zurücksetzen, den Dealer weitergeben, den Ton umschalten und die Entscheidungsfrist starten.',
+          en: 'Use the invitation under “Control with smartphone”. With the “Controls” role, you can start and pause the clock, change or reset the level, move the dealer button, toggle sound and start the decision timer.',
         },
       },
       {
-        title: { de: 'Spieler-Management', en: 'Player Management' },
+        title: { de: 'Spielerliste auf dem Handy', en: 'Player list on the phone' },
         body: {
-          de: 'Die aufklappbare Spielerliste auf der Fernbedienung zeigt alle aktiven Spieler. Du kannst Spieler eliminieren (mit Bounty-Picker bei aktivem Kopfgeld), Rebuys vergeben und Add-Ons zuweisen — alles vom Smartphone aus.',
-          en: 'The collapsible player list on the remote shows all active players. You can eliminate players (with bounty picker when bounties are active), assign rebuys, and grant add-ons — all from your smartphone.',
+          de: 'Klappe mit der Rolle „Steuerung“ die Spielerliste auf. Du kannst im zulässigen Zeitraum Rebuys und Add-ons erfassen. Tippe bei einer ausgeschiedenen Person auf „Aus“. Bei aktivem Kopfgeld wählst du zusätzlich aus, wer den Knockout erzielt hat. Bestätige den Abschluss am Hauptgerät.',
+          en: 'With the “Controls” role, expand the player list. You can record rebuys and add-ons while eligible. Tap “Out” next to an eliminated player. If bounties are enabled, also select who made the knockout. Confirm the result on the host.',
         },
       },
       {
@@ -674,15 +681,15 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Geräte und Rollen', en: 'Devices and roles' },
         body: {
-          de: 'Bei der Einzelkopplung braucht jedes Gerät eine eigene Einladung. Mit der Rolle „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. Nur Geräte mit der Rolle „Kasse“ sehen und ändern offene Beträge pro Einstieg. Zuschauer und TV sehen keine Zahlungsliste. Du kannst jedes Gerät einzeln trennen.',
-          en: 'Individual pairing requires one invitation per device. The Controls role can run the timer and manage players. Only paired devices with the Cashier role can see and update amounts due per entry. Viewers and TVs get no payment list. You can disconnect individual devices.',
+          de: 'Bei der Einzelkopplung braucht jedes Gerät eine eigene Einladung. Mit „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. „Kasse“ zeigt offene Beträge pro Einstieg und kann sie vollständig als Barzahlung buchen. Teilzahlungen und Korrekturen erfasst du am Hauptgerät. „Zuschauer“ und TV erhalten keine Zahlungsliste. Du kannst einzelne Geräte trennen.',
+          en: 'Individual pairing requires one invitation per device. “Controls” runs the timer and manages players. “Cashier” shows amounts due per entry and can record them as paid in full in cash. Record partial payments and corrections on the host. Viewers and TVs receive no payment list. You can disconnect individual devices.',
         },
       },
       {
         title: { de: 'Gemeinsamer Zuschauerlink', en: 'Shared spectator link' },
         body: {
-          de: 'Starte im Spiel die Online-Kopplung und wähle „Zuschauerlink freigeben“. Teile den Link oder QR-Code mit höchstens acht Zuschauern gleichzeitig. Jeder mit dem Link kann ohne Einzelbestätigung beitreten und sieht Uhr, Blinds, Ante, Pausen und Spielerzahlen. Namen, Beträge und Steuerung bleiben privat. Die Freigabe endet beim Abschalten, beim Turnierende oder beim Verlassen des Hauptgeräts. Für erneuten Zugriff ist ein neuer Link nötig.',
-          en: 'Start online pairing during the game and choose Enable spectator link. Share the link or QR code with up to eight simultaneous spectators. Anyone with the link can join without individual approval to see the timer, blinds, ante, breaks and player counts. Names, amounts and controls stay private. Access ends when disabled, when the tournament ends or when the host leaves. A new link is required to rejoin.',
+          de: 'Wähle nach dem Start der Online-Kopplung „Zuschauerlink freigeben“. Teile den Link oder QR-Code. Gäste öffnen ihn und tippen auf „Live zusehen“. Bis zu acht Geräte sehen gleichzeitig Uhr, Blinds, Ante, Pausen und Spielerzahl. Namen, Beträge und Steuerung bleiben privat. Auch mit einem weitergeleiteten Link ist keine Einzelbestätigung nötig. Wähle zum Beenden „Zuschauerlink abschalten und alle Zuschauer trennen“. Bei erneuter Freigabe gilt ein neuer Link.',
+          en: 'After starting online pairing, choose “Enable spectator link”. Share the link or QR code. Guests open it and tap “Watch live”. Up to eight devices at a time can see the clock, blinds, ante, breaks and player count. Names, amounts and controls stay private. Even a forwarded link works without individual approval. To end access, choose “Disable link and disconnect all spectators”. Enabling access again creates a new link.',
         },
       },
       {
@@ -708,17 +715,17 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Layout-Varianten', en: 'Layout Variants' },
+        title: { de: 'TV-Layout wählen', en: 'Choose a TV layout' },
         body: {
-          de: '4 Layouts wählbar: Standard (55/45 Split), Kompakt (40/60, mehr Info), Timer-Only (nur Timer, keine Sekundärscreens), Ultra Large (70/30, übergroßer Timer). Einstellbar über das Zahnrad-Menü.',
-          en: '4 layouts available: Standard (55/45 split), Compact (40/60, more info), Timer-Only (timer only, no secondary screens), Ultra Large (70/30, oversized timer). Configurable via settings.',
+          de: 'Öffne im Spiel über das Zahnrad „TV / Display“. „Standard“ teilt den Platz zwischen Uhr und Zusatzinformationen. „Kompakt“ bietet mehr Platz für Informationen, „Ultra Large“ vergrößert die Uhr. „Nur Timer“ lässt die wechselnden Ansichten weg.',
+          en: 'During play, open “TV / Display” via the gear icon. “Standard” splits the space between the clock and extra information. “Compact” makes more room for information. “Ultra Large” enlarges the clock. “Timer Only” hides the rotating screens.',
         },
       },
       {
-        title: { de: 'Rotierende Screens', en: 'Rotating Screens' },
+        title: { de: 'Wechselnde Ansichten', en: 'Rotating screens' },
         body: {
-          de: "Je nach Layout und Daten wechseln bis zu zehn Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, optionale Saisonhighlights, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.",
-          en: "Depending on layout and available data, up to ten screens rotate through players, stats, payouts, blinds, chips, seating, league, optional season highlights, sponsors and side pots. Set the interval in TV settings. Timer-only mode hides the extra screens.",
+          de: 'Wähle unter „TV / Display“ die Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga und Saisonhighlights. Mindestens eine Auswahl bleibt aktiv. Für eine Anzeige ohne Zusatzansichten wähle das Layout „Nur Timer“. Fehlen für alle ausgewählten Ansichten die Daten, erscheint der Blindplan. Eine Sponsorenfolie und Side-Pots können automatisch hinzukommen.',
+          en: 'In “TV / Display”, select screens for players, statistics, payouts, blinds, chips, seating, league and season highlights. At least one screen stays selected. Choose the “Timer Only” layout to hide all extra screens. If none of the selected screens have data, the blind schedule appears. A sponsor slide and side pots can appear automatically.',
         },
       },
       {
@@ -743,10 +750,10 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Kabellose Verbindungen', en: 'Wireless Connections' },
+        title: { de: 'Bildschirm übertragen', en: 'Connect an external screen' },
         body: {
-          de: 'Der Share Hub zeigt plattformspezifische Anleitungen für AirPlay (Apple), Chromecast (Google) und HDMI-Kabel. Bei Chrome/Edge ist auch die Browser Presentation API verfügbar.',
-          en: 'The Share Hub shows platform-specific guides for AirPlay (Apple), Chromecast (Google), and HDMI cables. In Chrome/Edge, the browser Presentation API is also available.',
+          de: 'Unter „Teilen / Anzeigen“ findest du je nach Gerät Anleitungen für AirPlay, Chromecast und HDMI. Wenn dein Browser die Funktion unterstützt, kannst du nach dem Start der Online-Kopplung auch „Auf externem Display öffnen (Browser)“ wählen.',
+          en: 'Open “Share / Display” for instructions on AirPlay, Chromecast and HDMI, depending on your device. If your browser supports it, you can also choose “Open on External Display (Browser)” after starting online pairing.',
         },
       },
     ],
@@ -754,35 +761,42 @@ export const helpSections: HelpSection[] = [
   {
     id: 'voice-sounds',
     icon: '\uD83D\uDD0A',
-    title: { de: 'Sprachansagen & Sounds', en: 'Voice & Sounds' },
-    description: { de: 'Professionelle Ansagen und Sound-Effekte', en: 'Professional announcements and sound effects' },
+    title: { de: 'Sprachansagen und Töne', en: 'Voice announcements and sounds' },
+    description: { de: 'Ton prüfen, Countdown wählen und eigene Ansagen einrichten', en: 'Test audio, set the countdown and add custom announcements' },
     items: [
       {
-        title: { de: 'Sprachansagen', en: 'Voice Announcements' },
+        title: { de: 'Ansagen einschalten', en: 'Enable announcements' },
         body: {
-          de: 'Aktiviere Ansagen über das Mikrofon. Unter Datensicherung kannst du die aktuelle Sprache für den Offline-Betrieb herunterladen. Wiederhole den Download, um fehlende Dateien zu ergänzen. Bei fehlenden Aufnahmen kann eine passende installierte Stimme einspringen. Ist keine verfügbar, läuft das Spiel ohne diese Ansage weiter.',
-          en: 'Enable voice with the microphone button. Open Data backup to download the current language for offline use. Repeat the download to repair missing files. If a recording is missing, a matching voice installed on the device can take over. If none is available, play continues without that announcement.',
+          de: 'Wähle in der Kopfzeile das Mikrofon für Sprachansagen oder die Note für reine Tonsignale. Auf kleinen Bildschirmen findest du die Symbole unter „Weitere Funktionen“. Für das Offline-Spiel lädst du unter „Datensicherung“ die aktuelle Sprache herunter. Ein erneuter Download ergänzt fehlende Dateien. Fehlt eine Aufnahme, kann eine passende Gerätestimme einspringen.',
+          en: 'Select the microphone in the header for voice announcements or the musical note for tones only. On small screens look under “More”. For offline play, download the current language under “Data backup”. Download again to fill gaps. If a recording is missing, a compatible device voice may be able to read it aloud.',
         },
       },
       {
-        title: { de: 'Sound-Effekte', en: 'Sound Effects' },
+        title: { de: 'Lautstärke und Ton prüfen', en: 'Check volume and sound' },
         body: {
-          de: 'Beep-Sounds beim Countdown (letzte 10 Sekunden), Spannungs-Sound bei Bubble, Fanfare bei In The Money, Victory-Sound beim Turniersieger. Lautstärke regelbar in den Einstellungen oder im Setup unter Audio.',
-          en: 'Beep sounds during countdown (last 10 seconds), tension sound at bubble, fanfare at in the money, victory sound for tournament winner. Volume adjustable in settings or setup under Audio.',
+          de: 'Öffne im letzten Einrichtungsschritt oder im Spiel über das Zahnrad „Audio & Ansagen“. „Sound“ schaltet die aktuelle Tonausgabe stumm und stellt sie wieder her. Schalte den Ton ein, stelle die Lautstärke ein und teste ihn. Prüfe im Spiel auch die einzelnen Schalter für Sprachansagen, Sound-Effekte, Countdown und Hinweise.',
+          en: 'Open “Audio & Announcements” in the last setup step or via the settings icon during play. “Sound” mutes and restores the current output. Turn it on, adjust the volume and test playback. During play, also check the individual switches for voice announcements, sound effects, countdown and alerts.',
         },
       },
       {
-        title: { de: 'Verbaler Countdown', en: 'Verbal Countdown' },
+        title: { de: 'Countdown', en: 'Countdown' },
         body: {
-          de: 'In den letzten 10 Sekunden eines Spiellevels werden die Zahlen gesprochen (10, 9, 8...). Während Pausen ertönen stattdessen nur Beeps. Ein/Aus schaltbar im Setup unter Audio.',
-          en: 'In the last 10 seconds of a play level, numbers are spoken (10, 9, 8...). During breaks, only beeps sound instead. Toggleable in setup under Audio.',
+          de: '„Level-Countdown (letzte 10 s)“ im letzten Einrichtungsschritt steuert die Hervorhebung und den Ton am Ende von Spiellevels und Pausen. Bei aktiver Sprachausgabe hörst du in Spiellevels die Zahlen, in Pausen bei eingeschalteten Tönen Signale. „Countdown-Töne und -Ansagen“ in den Spieleinstellungen schaltet den Countdown-Ton auch für „Call the Clock“ um. Die Anzeige bleibt dabei unverändert.',
+          en: 'In the final setup step, “Level countdown (last 10 s)” controls highlighting and audio at the end of levels and breaks. With voice enabled, you hear the numbers during playing levels. During breaks you hear beeps if tones are on. “Countdown sounds and voice” in game settings toggles countdown audio, including “Call the Clock”, without changing the display.',
         },
       },
       {
-        title: { de: 'Eigene Audio-Dateien', en: 'Custom Audio Files' },
+        title: { de: 'Eigene Audio-Dateien', en: 'Custom audio files' },
         body: {
-          de: 'Lade eigene MP3/WAV/OGG-Dateien hoch und weise sie bestimmten Ansagen zu (z.B. eigene Level-Wechsel-Melodie, persönlicher Turnierbeginn-Sound). Drag-&-Drop-Editor im Setup unter Audio. Max 5 MB pro Datei.',
-          en: 'Upload your own MP3/WAV/OGG files and assign them to specific announcements (e.g., custom level change melody, personal tournament start sound). Drag-and-drop editor in setup under Audio. Max 5 MB per file.',
+          de: 'Wähle im letzten Einrichtungsschritt „Audio & Ansagen“ und „Eigene Audio-Dateien“. Öffne eine MP3-, WAV-, OGG- oder M4A-Datei oder ziehe sie in das Feld. Du kannst bis zu 20 Dateien mit je maximal 5 MB hinterlegen. Höre die Datei an. Wähle unter „Zuordnungen“ für eine Ansage zuerst die Sprache, dann die Datei. DE oder EN hat Vorrang vor „Alle“. „Keine“ entfernt die Zuordnung für diese Sprache. Dann kann wieder „Alle“ greifen.',
+          en: 'In the final setup step, open “Audio & Announcements”, then “Custom Audio Files”. Select an MP3, WAV, OGG or M4A file or drag it into the box. You can store up to 20 files of up to 5 MB each. Preview a file. Under “Mappings”, find the announcement and select the language first, then the file. DE or EN takes priority over “All”. “None” clears the mapping for that language so “All” can apply again.',
+        },
+      },
+      {
+        title: { de: 'Eigene Hinweise planen', en: 'Schedule custom announcements' },
+        body: {
+          de: 'Öffne im letzten Einrichtungsschritt „Audio & Ansagen“, dann „Benutzerdefinierte Ansagen“ und „Ansage hinzufügen“. Wähle als Auslöser einen Levelstart, die Restzeit, den Pausenbeginn oder eine Spielerzahl. Zähle für die Levelnummer nur Spiellevels. Gib den Text ein, wähle Sprachausgabe und Signalton und prüfe, ob die Ansage aktiviert ist.',
+          en: 'In the last setup step, open “Audio & Announcements”, then “Custom Announcements” and “Add Announcement”. Choose a trigger based on the start of a level, time remaining, start of a break or player count. Count only playing levels when entering a level number. Enter the text, choose voice and sound options, then check that the announcement is enabled.',
         },
       },
     ],
@@ -794,17 +808,17 @@ export const helpSections: HelpSection[] = [
     description: { de: 'Ergebnisse teilen, exportieren und archivieren', en: 'Share, export, and archive results' },
     items: [
       {
-        title: { de: 'Turnier-Ergebnisse teilen', en: 'Share Tournament Results' },
+        title: { de: 'Turnierergebnisse teilen', en: 'Share tournament results' },
         body: {
-          de: 'Nach Turnierende stehen mehrere Optionen bereit: Text kopieren (WhatsApp-freundlich mit Emoji-Platzierungen), Screenshot als PNG, QR-Code zum Teilen mit anderen App-Nutzern, oder PDF-Export für professionelle Dokumentation.',
-          en: 'After tournament end, several options are available: copy text (WhatsApp-friendly with emoji placements), screenshot as PNG, QR code for sharing with other app users, or PDF export for professional documentation.',
+          de: 'Wähle nach dem Turnier „Text kopieren“ oder „Ergebnis teilen / Screenshot“ für ein PNG-Bild. Mit „7MPX-Link“ kopierst du einen Link zum Ergebnis. Der QR-Code „App installieren“ öffnet die App. Prüfe vor dem Teilen, wer Namen und Geldbeträge sehen darf.',
+          en: 'After the tournament, choose “Copy Text” or use “Share Results / Screenshot” for a PNG image. “7MPX link” copies a link to the result. The “Install App” QR code opens the app. Before sharing, consider who should see player names and amounts.',
         },
       },
       {
-        title: { de: 'CSV-Export', en: 'CSV Export' },
+        title: { de: 'Ergebnisse als CSV', en: 'Results as CSV' },
         body: {
-          de: 'Vollständige Turnierdaten als CSV-Datei herunterladen (Platz, Name, Auszahlung, Rebuys, Add-On, Knockouts, Netto-Bilanz). Auch in der Turnier-Historie verfügbar.',
-          en: 'Download complete tournament data as CSV file (place, name, payout, rebuys, add-on, knockouts, net balance). Also available in tournament history.',
+          de: 'Wähle im Ergebnis oder in der Historie „CSV herunterladen“. Jede Zeile enthält Platz, Name, Auszahlung, Rebuys, Add-on, Knockouts und Bilanz. Die Datei verwendet Kommas als Spaltentrenner und einen Dezimalpunkt. Für die Übertragung aller Turnierdaten nutze die Datensicherung.',
+          en: 'Choose “Download CSV” in the results or history. Each row lists place, name, payout, rebuys, add-on, knockouts and net balance. The file uses commas between fields and a decimal point. Use a backup to transfer all tournament data.',
         },
       },
       {
@@ -822,10 +836,10 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Turnier wiederholen', en: 'Repeat Tournament' },
+        title: { de: 'Turnier wiederholen', en: 'Repeat a tournament' },
         body: {
-          de: 'In der Turnier-Historie kannst du ein vergangenes Turnier per Klick auf "Wiederholen" klonen. Die komplette Konfiguration (Blindstruktur, Buy-In, Spieler etc.) wird ins Setup übernommen — ideal für regelmäßige Home Games mit den gleichen Einstellungen.',
-          en: 'In the tournament history, you can clone a past tournament by clicking "Repeat". The complete configuration (blind structure, buy-in, players, etc.) is loaded into setup — ideal for regular home games with the same settings.',
+          de: 'Öffne in der Einrichtung „Weitere Funktionen“ und „Historie“. Klappe ein Ergebnis mit gespeicherten Einstellungen auf und wähle „Wiederholen“. Prüfe die übernommenen Namen, Blinds und Einsätze. Die neue Runde beginnt ohne Ergebnisse und Zahlungen. Wähle bei Bedarf Liga oder Serie erneut aus.',
+          en: 'In setup, open “More”, then “History”. Expand a result with saved settings and choose “Repeat”. Check the names, blinds and fees carried over. The new game starts without previous results or payments. Select a league or series again if needed.',
         },
       },
     ],
@@ -837,38 +851,38 @@ export const helpSections: HelpSection[] = [
     description: { de: 'Langfristige Ligen und Turnierserien verwalten', en: 'Manage long-term leagues and tournament series' },
     items: [
       {
-        title: { de: 'Liga erstellen & Punktesystem', en: 'Create League & Point System' },
+        title: { de: 'Liga und Punktesystem anlegen', en: 'Create a league and scoring system' },
         body: {
-          de: 'Klicke auf "+ Neue Liga", um das Erstellungs-Modal zu öffnen. Dort legst du den Liga-Namen und das Punktesystem fest: Plätze 1–10 (oder mehr) mit individuell konfigurierbaren Punkten. Vorlagen erleichtern den Einstieg: Standard (10-7-5-4-3-2-1), Einfach (5-3-1) oder Top 10 (1–10 je 1 Punkt). Du kannst Plätze beliebig hinzufügen oder entfernen und direkt den Ranking-Algorithmus wählen. Alle Einstellungen lassen sich jederzeit über ⚙️ anpassen.',
-          en: 'Click "+ New League" to open the creation modal. There you set the league name and point system: places 1–10 (or more) with individually configurable points. Presets make it easy: Standard (10-7-5-4-3-2-1), Simple (5-3-1), or Top 10 (1–10 each 1 point). You can freely add or remove places and select the ranking algorithm right away. All settings can be adjusted at any time via ⚙️.',
+          de: 'Öffne „Ligen“ und „Neue Liga“. Gib einen Namen ein und wähle eine Vorlage. „Standard“ vergibt 10, 7, 5, 4, 3, 2 und 1 Punkt, „Einfach“ vergibt 5, 3 und 1 Punkt. Bei „Top 10“ erhält der erste Platz zehn Punkte, der zweite neun und so weiter bis zu einem Punkt für Platz zehn. Passe bei Bedarf Plätze und Punkte an und wähle die Wertung.',
+          en: 'Open “Leagues” and choose “New League”. Enter a name and choose a preset. “Standard” awards 10, 7, 5, 4, 3, 2 and 1 point. “Simple” awards 5, 3 and 1 point. “Top 10” awards ten points for first place, nine for second and so on down to one point for tenth. Adjust places and points as needed and choose the ranking method.',
         },
       },
       {
-        title: { de: 'Liga-Modus', en: 'League Mode' },
+        title: { de: 'Spieltag erfassen', en: 'Record a game day' },
         body: {
-          de: 'Verknüpfe Turniere mit deiner Liga — Spieltage werden automatisch bei Turnierende erstellt oder manuell über den 📝-Button angelegt. Die Tabelle zeigt Punkte, Finanzen und Statistiken. Die Sortierung (nach Punkten, Bilanz etc.) wird gespeichert.',
-          en: 'Link tournaments to your league — game days are created automatically on tournament end or manually via the 📝 button. Standings show points, finances, and statistics. The sort order (by points, balance, etc.) is saved.',
+          de: 'Wähle in der Einrichtung die Liga oder öffne in der Liga „Neuen Spieltag starten“. Prüfe vor dem Start die Zuordnung und die aktive Saison. Wenn du das Ergebnis bestätigst, trägt die App den Spieltag ein. Eine bereits gespielte Runde kannst du unter „Spieltage“ mit „Manuell eintragen“ nachtragen.',
+          en: 'Select a league in setup or choose “Start New Game Day” in the league. Check the league and active season before starting. Confirming the result records the game day. To add a game you already played, open “Game Days” and select “Manual Entry”.',
         },
       },
       {
-        title: { de: 'Liga-Tabelle live', en: 'Live League Table' },
+        title: { de: 'Liga-Tabelle live', en: 'Live league standings' },
         body: {
-          de: 'Läuft ein Turnier, das mit einer Liga verknüpft ist, öffnet der 🏆-Button im Spielmodus die Liga-Tabelle live. Jedes Ausscheiden wird sofort eingerechnet: Ausgeschiedene Spieler zählen mit ihrem Endplatz, Spieler im Turnier mit dem Platz, der ihnen schon sicher ist (z. B. bei noch 7 Spielern Platz 7). Pfeile zeigen die Veränderung gegenüber dem Stand vor dem Turnier. Die Liga-Seite im TV-Modus aktualisiert sich ebenfalls live. Gezählt wird die aktive Saison.',
-          en: 'While a tournament linked to a league is running, the 🏆 button in game mode opens the live league table. Every elimination is counted immediately: eliminated players count with their final place, players still in with the place they are already guaranteed (e.g. 7th with 7 players left). Arrows show the change compared to before the tournament. The league screen in TV mode updates live as well. The active season is counted.',
+          de: 'Öffne bei einem Ligaturnier „Liga-Tabelle live anzeigen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Die Vorschau der aktiven Saison berücksichtigt die Endplätze ausgeschiedener Spieler. Für Aktive zählt vorläufig der bereits sichere Platz, etwa Platz sieben bei sieben Verbliebenen. Pfeile zeigen die Veränderung gegenüber dem bisherigen Stand. Auch die TV-Ansicht aktualisiert sich.',
+          en: 'During a league tournament, select “Show live league table”, under “More” on small screens. The active season preview includes the finishing positions of eliminated players. Active players provisionally receive the place they have secured, such as seventh with seven remaining. Arrows show changes from the previous standings. The TV screen updates too.',
         },
       },
       {
-        title: { de: 'Jahresliga mit Saisons', en: 'Yearly League with Seasons' },
+        title: { de: 'Saisons verwalten', en: 'Manage seasons' },
         body: {
-          de: 'Für eine Jahresliga mit monatlichen Turnieren: Liga anlegen, unter ⚙️ eine Saison (z. B. „2027“) erstellen und aktivieren. Jedes verknüpfte Turnier wird bei Turnierende automatisch als Spieltag dieser Saison gespeichert. Die Liga-Ansicht zeigt standardmäßig die aktive Saison, alle Saisons sind über den Filter erreichbar. Zum Jahreswechsel einfach die Saison beenden und eine neue aktivieren.',
-          en: 'For a yearly league with monthly tournaments: create a league, then create and activate a season (e.g. "2027") under ⚙️. Every linked tournament is saved automatically as a game day of that season when it ends. The league view shows the active season by default; all seasons are available via the filter. At year end, simply end the season and activate a new one.',
+          de: 'Lege in den Liga-Einstellungen unter „Saisons“ eine Saison an, tippe auf ihren Namen und speichere die Einstellungen. Prüfe vor dem ersten Spieltag die aktive Saison. Wähle in der Tabelle „Alle Saisons“, um auch ältere Spieltage zu sehen. Zum Jahreswechsel kannst du die Saison beenden und eine neue aktivieren.',
+          en: 'Under “Seasons” in league settings, create a season, tap its name and save the settings. Check the active season before the first game day. Select “All Seasons” in the standings to include older games. At the end of the year you can close the season and activate a new one.',
         },
       },
       {
-        title: { de: 'Ranking-Algorithmen', en: 'Ranking Algorithms' },
+        title: { de: 'Wertung auswählen', en: 'Choose a ranking method' },
         body: {
-          de: 'Drei Ranking-Modi: Standard-Punkte, ELO-Rating (mit konfigurierbarem K-Faktor) und gewichtete Punkte mit Decay (neuere Turniere zählen mehr). Head-to-Head-Matrix als NxN-Heatmap verfügbar.',
-          en: 'Three ranking modes: standard points, ELO rating (with configurable K-factor), and weighted points with decay (recent tournaments count more). Head-to-head matrix available as NxN heatmap.',
+          de: 'Bei „Punkte“ zählt die Punkteskala der Liga. Beim „ELO-Rating“ legt der K-Faktor fest, wie stark sich Ergebnisse auswirken. Bei „Gewichtete Punkte“ gibst du mit einem Abklingfaktor unter 1 neueren Spieltagen mehr Gewicht. Im Reiter „H2H“ vergleichst du direkte Begegnungen.',
+          en: '“Points” uses the league’s scoring scale. For “ELO Rating”, the K-factor controls how much results affect ratings. With “Weighted Points”, a decay factor below 1 gives recent games more weight. Open the “H2H” tab to compare players head to head.',
         },
       },
       {
@@ -879,45 +893,45 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'Spieltag-Editor', en: 'Game Day Editor' },
+        title: { de: 'Spieltag und Punkte korrigieren', en: 'Edit a game day or adjust points' },
         body: {
-          de: 'Spieltage können auch manuell angelegt werden (ohne Turnier-Timer). Spieler-Autocomplete, individuelle Buy-Ins, Gastspieler-Flag, Punkt-Korrekturen mit Begründung.',
-          en: 'Game days can also be created manually (without tournament timer). Player autocomplete, individual buy-ins, guest player flag, point corrections with reason.',
+          de: 'Unter „Spieltage“ kannst du Teilnehmer, Startgelder und Gaststatus für einen manuellen Spieltag erfassen. Für einen Bonus oder Abzug öffne in der Tabelle „Korrektur“. Wähle die Person, trage positive oder negative Punkte und den Grund ein. Prüfe die Auswirkung auch in anderen Saisons, in denen die Person mitgespielt hat.',
+          en: 'Under “Game Days”, enter participants, buy-ins and guest status for a manual game day. To award a bonus or apply a penalty, select “Correction” in the standings. Choose the player, enter positive or negative points and give a reason. Check the effect in other seasons the player participated in as well.',
         },
       },
       {
-        title: { de: 'Turnier-Serien', en: 'Tournament Series' },
+        title: { de: 'Turnierserie anlegen', en: 'Create a tournament series' },
         body: {
-          de: 'Erstelle Turnierserien mit eigener Wertung. 3 Ranking-Modi: Punkte, Best-N (nur die N besten Ergebnisse zählen), Durchschnitt. Standings-Tabelle, JSON Import/Export, Text- und CSV-Export.',
-          en: 'Create tournament series with their own ranking. 3 ranking modes: points, best-N (only top N results count), average. Standings table, JSON import/export, text and CSV export.',
+          de: 'Öffne in der Einrichtung „Weitere Funktionen“, „Serien“ und „Serie erstellen“. Gib Name und Zeitraum ein. Wähle als Wertung Punkte, Bilanz oder durchschnittliche Platzierung und bei Bedarf eine Mindestzahl an Turnieren. Tippe vor dem Start der Runde auf „Turnier verknüpfen“. Später öffnest du die Serie und änderst die Wertung unter „Punktesystem“. Du kannst die Tabelle als Text oder CSV und die Serie als JSON-Datei exportieren.',
+          en: 'In setup, choose “More”, “Series” and “Create Series”. Enter a name and date range. Rank by points, net balance or average place and optionally require a minimum number of tournaments. Choose “Link Tournament” before starting the game. To change the ranking later, expand the series and choose “Point System”. Export the standings as text or CSV and the series as a JSON file.',
         },
       },
       {
-        title: { de: 'Liga teilen', en: 'Share League' },
+        title: { de: 'Liga teilen', en: 'Share a league' },
         body: {
-          de: 'Liga-Tabelle per QR-Code oder als JSON-Datei teilen. Empfänger sehen die Standings direkt in der App. Liga-Tabelle auch im TV-Modus als rotierender Screen verfügbar.',
-          en: 'Share league standings via QR code or as JSON file. Recipients see the standings directly in the app. League table also available in TV mode as rotating screen.',
+          de: 'Öffne die Ligatabelle und wähle „QR“ oder „7MPX-Link“, um einen Stand zur Ansicht zu teilen. Für den Austausch von Ligadaten nutze „JSON exportieren“ und auf dem Zielgerät „Liga importieren“. Prüfe vor der Weitergabe Namen und Beträge. Verwende für einen vollständigen Gerätewechsel die Datensicherung.',
+          en: 'In the league standings, choose “QR” or “7MPX link” to share a snapshot for viewing. To transfer league data, choose “Export JSON”, then “Import League” on the destination device. Check names and amounts before sharing. Use a backup for a full device transfer.',
         },
       },
       {
-        title: { de: 'Spieler-Vorbelegung aus Liga', en: 'Player Pre-Fill from League' },
+        title: { de: 'Spielerliste aus der Liga', en: 'Roster from league games' },
         body: {
-          de: 'Wenn du ein Turnier aus dem Liga-Modus startest, werden die Liga-Spieler automatisch ins Setup übernommen. So sparst du dir das erneute Eingeben aller Namen.',
-          en: 'When you start a tournament from league mode, the league players are automatically pre-filled in setup. This saves you from re-entering all names.',
+          de: 'Startest du einen neuen Spieltag aus der Liga, übernimmt die App bekannte Namen aus den letzten fünf Spieltagen dieser Liga. „Nächster Spieltag“ unter „Basis“ beginnt dagegen mit der letzten Besetzung. Prüfe die Liste vor dem Start. Entferne abwesende Personen und ergänze neue Gäste.',
+          en: 'Starting a new game day from the league uses names from that league’s last five game days. “Next game day” under “Basics” starts with the most recent roster. Check the list before starting. Remove anyone who is absent and add new guests.',
         },
       },
       {
-        title: { de: 'Sortierung merken', en: 'Sort Persistence' },
+        title: { de: 'Tabelle sortieren', en: 'Sort the standings' },
         body: {
-          de: 'Die Sortierung der Liga-Tabelle (z.B. nach Punkten, Bilanz oder Name) wird gespeichert und beim nächsten Öffnen automatisch wiederhergestellt.',
-          en: 'The sort order of the league standings table (e.g., by points, balance, or name) is saved and automatically restored the next time you open it.',
+          de: 'Tippe auf eine Spaltenüberschrift, etwa Punkte, Bilanz oder Name. Ein zweiter Tipp kehrt die Reihenfolge um. Die App merkt sich die Sortierung für das nächste Öffnen.',
+          en: 'Select a column heading such as points, balance or name. Select it again to reverse the order. The app remembers the sort order next time you open the table.',
         },
       },
       {
-        title: { de: 'Liga-Charts', en: 'League Charts' },
+        title: { de: 'Ligadiagramme lesen', en: 'Read league charts' },
         body: {
-          de: 'Im Charts-Tab der Liga siehst du drei Diagrammtypen: Kumulative Punkte-Entwicklung, Platzierungsverlauf und Finanzbilanz über alle Spieltage. Wähle einzelne Spieler per Toggle an/aus. Benötigt mindestens 2 Spieltage.',
-          en: 'In the Charts tab of the league, you can see three chart types: cumulative points progression, placement history, and financial balance across all game days. Toggle individual players on/off. Requires at least 2 game days.',
+          de: 'Öffne nach mindestens zwei Spieltagen den Reiter „Charts“. Wähle Punkte-Verlauf, Platzierungen oder Bilanz. Blende einzelne Personen ein oder aus. Bei mehreren Währungen prüfe die für die Bilanz ausgewählte Währung.',
+          en: 'After at least two game days, open “Charts”. Choose “Points Trend”, “Placements” or “Balance”. Show or hide individual players. With multiple currencies, check which currency is selected for balances.',
         },
       },
     ],
@@ -929,31 +943,31 @@ export const helpSections: HelpSection[] = [
     description: { de: 'App personalisieren und konfigurieren', en: 'Personalize and configure the app' },
     items: [
       {
-        title: { de: 'Dark / Light Mode', en: 'Dark / Light Mode' },
+        title: { de: 'Hell, dunkel oder automatisch', en: 'Light, dark or automatic' },
         body: {
-          de: 'Wähle im Setup zwischen System, Hell und Dunkel. „System“ übernimmt die Darstellung deines Geräts. Die App merkt sich deine Wahl.',
-          en: 'In setup, choose System, Light or Dark. System follows your device appearance. The app remembers your choice.',
+          de: 'Wähle in der Kopfzeile der Einrichtung „System“, „Hell“ oder „Dunkel“. Auf kleinen Bildschirmen öffnest du dafür „Weitere Funktionen“. „System“ folgt der Darstellung deines Geräts. Die App merkt sich deine Wahl.',
+          en: 'In the setup header, choose “System”, “Light” or “Dark”. On small screens, open “More” first. “System” follows your device’s appearance. The app remembers your choice.',
         },
       },
       {
-        title: { de: 'Akzentfarbe', en: 'Accent Color' },
+        title: { de: 'Akzentfarbe', en: 'Accent colour' },
         body: {
-          de: '6 wählbare Akzentfarben (Emerald, Blau, Lila, Rot, Amber, Cyan). Beeinflusst Buttons, Timer-Glow, Progress-Bars und alle interaktiven Elemente. Einstellbar über das Zahnrad-Menü.',
-          en: '6 selectable accent colors (Emerald, Blue, Purple, Red, Amber, Cyan). Affects buttons, timer glow, progress bars, and all interactive elements. Configurable via settings.',
+          de: 'Öffne im Spiel über das Zahnrad „Einstellungen“ und dann „Darstellung“. Wähle unter „Akzentfarbe“ eine der sechs Farben für Schaltflächen und Hervorhebungen.',
+          en: 'During play, use the gear icon to open “Settings”, then “Appearance”. Under “Accent Color”, choose one of six colours for buttons and highlights.',
         },
       },
       {
-        title: { de: 'Hintergrundmuster', en: 'Background Patterns' },
+        title: { de: 'Hintergrundbild', en: 'Background' },
         body: {
-          de: '9 CSS-Gradient-Hintergründe: Kein Muster, Filz-Grün/-Blau/-Rot, Casino, Dunkles Holz, Abstrakt, Midnight, Sunset. Vorschau-Grid in den Einstellungen.',
-          en: '9 CSS gradient backgrounds: None, Felt Green/Blue/Red, Casino, Dark Wood, Abstract, Midnight, Sunset. Preview grid in settings.',
+          de: 'Wähle im Spiel unter „Darstellung“ eine der acht Vorschauen für den Hintergrund. „Keins“ entfernt das Muster.',
+          en: 'During play, choose one of eight background previews under “Appearance”. Choose “None” to remove the pattern.',
         },
       },
       {
-        title: { de: 'Sprache', en: 'Language' },
+        title: { de: 'Sprache wechseln', en: 'Switch language' },
         body: {
-          de: 'Wähle im Setup über DE/EN die Sprache für die Oberfläche und die Ansagen. Lade das passende Sprachpaket unter „Datensicherung“, wenn du offline spielen möchtest.',
-          en: 'Use DE/EN in setup to choose the language for the interface and announcements. Download the matching voice pack under “Data backup” for offline play.',
+          de: 'Wähle in der Einrichtung oder Liga DE oder EN, auf kleinen Bildschirmen unter „Weitere Funktionen“. Das ändert die Sprache von Oberfläche und Ansagen. Eigene Texte bleiben erhalten. Lade für den Offline-Betrieb das passende Sprachpaket unter „Datensicherung“.',
+          en: 'Choose DE or EN in setup or league mode, under “More” on small screens. This changes the interface and announcement language. Your own text stays as entered. For offline use, download the corresponding language pack under “Data backup”.',
         },
       },
       {
@@ -964,10 +978,38 @@ export const helpSections: HelpSection[] = [
         },
       },
       {
-        title: { de: 'PWA & Offline', en: 'PWA & Offline' },
+        title: { de: 'App installieren und offline testen', en: 'Install and test the app offline' },
         body: {
-          de: 'Öffne die App vor dem Spiel einmal online und warte, bis sie vollständig geladen ist. Teste danach den Start ohne Netz im selben Browser. Timer, Kasse und lokales TV laufen ohne Konto. Lade die Ansagen vorab unter „Datensicherung“.',
-          en: 'Open the app online before the game and let it finish loading. Test an offline launch in the same browser. The timer, cash box and local TV work without an account. Download voice announcements in advance under “Data backup”.',
+          de: 'Wähle in der Einrichtung „Weitere Funktionen“ und „App installieren“. Folge der Anleitung für dein Gerät. Öffne die App vor dem Spiel einmal online, lade bei Bedarf die Ansagen und prüfe unter „Datensicherung“ die Offline-Bereitschaft. Teste den Start ohne Netz genau dort, wo du spielen möchtest.',
+          en: 'In setup, select “More”, then “Install App”. Follow the instructions for your device. Before the game, open the app online, download any announcements you need and check offline readiness under “Data backup”. Test opening the app without a network connection in the browser or installed app you plan to use.',
+        },
+      },
+      {
+        title: { de: 'Automatischer Levelwechsel und Anzeige', en: 'Automatic level changes and display' },
+        body: {
+          de: 'Öffne im Spiel über das Zahnrad „Timer & Spielfluss“. „Automatisch weiter“ lässt die Uhr ins nächste Level oder in die Pause wechseln. Ist die Option aus, bleibt die Uhr bei null stehen. Wechsle dann manuell zum nächsten Level und starte die Uhr. „Große Anzeige“ vergrößert Uhr und Blinds. „Vollbild“ nutzt bei Unterstützung durch den Browser den ganzen Bildschirm.',
+          en: 'During play, open “Timer & Game Flow” via the gear icon. “Auto-advance” moves the clock into the next level or break. With it turned off, the clock stops at zero. Advance manually and start the clock again. “Large display” enlarges the clock and blinds. “Fullscreen” uses the entire screen if your browser supports it.',
+        },
+      },
+      {
+        title: { de: 'Entscheidungszeit einstellen', en: 'Set the decision time' },
+        body: {
+          de: 'Stelle unter „Timer & Spielfluss“ die Dauer für „Call the Clock“ auf 10 bis 300 Sekunden. Die Vorgabe beträgt 30 Sekunden. Starte die Entscheidungsfrist im Spiel mit C oder über die entsprechende Aktion.',
+          en: 'Under “Timer & Game Flow”, set “Call the Clock” to between 10 and 300 seconds. The default is 30 seconds. During play, press C or select the corresponding action to start the decision timer.',
+        },
+      },
+      {
+        title: { de: 'Einzeltasten und Rückgängig', en: 'Single keys and undo' },
+        body: {
+          de: 'Öffne im Spiel „Einstellungen“ und dann „Tastenkürzel“. Schalte die Einzeltasten aus, um versehentliche Aktionen zu vermeiden. Bei geöffneten Dialogen oder wenn ein Eingabefeld oder eine Schaltfläche den Fokus hat, greifen die Einzeltasten ohnehin nicht. Strg+Z und Strg+Umschalt+Z bleiben bei ausgeschalteten Einzeltasten verfügbar. Auf dem Mac verwendest du ⌘ statt Strg.',
+          en: 'During play, open “Settings” and find “Keyboard Shortcuts”. Turn off single keys to prevent accidental actions. They already pause while a dialog is open or a field or button has focus. Ctrl+Z and Ctrl+Shift+Z still work when single keys are turned off. On a Mac, use ⌘ instead of Ctrl.',
+        },
+      },
+      {
+        title: { de: 'TV-Anzeige vorbereiten', en: 'Set up the TV display' },
+        body: {
+          de: 'Öffne im Spiel unter „Einstellungen“ den Bereich „TV / Display“. Wähle Layout und Ansichten aus und stelle das Wechselintervall auf 5 bis 60 Sekunden. Die Vorgabe beträgt 15 Sekunden. Hinterlege bei Bedarf Clubname, Logo, Slogan und Sponsorentext. Der Einbrennschutz verschiebt das Bild alle zwei Minuten um wenige Pixel.',
+          en: 'During play, open “TV / Display” under “Settings”. Choose the layout and screens, then set the rotation interval to 5–60 seconds. The default is 15 seconds. Optionally add your club name, logo, tagline and sponsor text. Burn-in protection shifts the picture by a few pixels every two minutes.',
         },
       },
     ],
@@ -1052,8 +1094,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Was ist in der Datensicherung enthalten?', en: 'What does a backup contain?' },
     answer: {
-      de: 'Die JSON-Datei sichert Turniere, Spielstand, Zahlungen, Vorlagen, Liga, Serien und Einstellungen. Eigene Audioaufnahmen bleiben auf dem Gerät. Beim Wiederherstellen siehst du die Anzahl der Einträge und fehlende Aufnahmen. Speichere die Datei vertraulich.',
-      en: 'The JSON file saves tournaments, game progress, payments, templates, leagues, series and settings. Custom recordings stay on this device. The restore preview shows record counts and missing recordings. Keep the file private.',
+      de: 'Die JSON-Datei sichert Turniere, Spielstand, Zahlungen, Vorlagen, Ligen, Serien und Spieleinstellungen. Sprache, heller oder dunkler Modus, Akzentfarbe und Hintergrund bleiben im Browserprofil. Eigene Audioaufnahmen bleiben auf dem Gerät. Beim Wiederherstellen siehst du die Anzahl der Einträge und fehlende Aufnahmen. Bewahre die Datei vertraulich auf.',
+      en: 'The JSON file saves tournaments, game progress, payments, templates, leagues, series and game settings. Language, light or dark mode, accent color and background stay in your browser profile. Custom recordings stay on this device. The restore preview shows record counts and missing recordings. Keep the file private.',
     },
   },
   {
@@ -1101,22 +1143,22 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Können bei der Jahresliga schwache Ergebnisse gestrichen werden?', en: 'Can weak results be dropped in a season-long league?' },
     answer: {
-      de: 'Ja: Liga → ⚙️ Einstellungen → „Streichergebnisse: nur die besten N zählen“. Bei 12 Monatsturnieren und N = 10 zählen pro Spieler nur die zehn besten Spieltage; die gestrichenen Punkte stehen klein in Klammern. Unter „Qualifikationsplätze“ legst du fest, wie viele Spieler sich für ein Saisonfinale qualifizieren – sie bekommen ein „Q“, auch in der Live-Tabelle und im TV.',
-      en: 'Yes: league → ⚙️ settings → "Drop results: only the best N count". With 12 monthly tournaments and N = 10 only each player\'s ten best game days count; dropped points show in brackets. "Qualification spots" sets how many players qualify for a season final – they get a "Q", also in the live table and on the TV.',
+      de: 'Wähle in den Liga-Einstellungen bei Streichergebnissen die Zahl der besten Spieltage. Bei zwölf Turnieren und dem Wert 10 zählen die zehn besten Ergebnisse jeder Person für die Punktewertung. Unter „Qualifikationsplätze“ legst du fest, wie viele Personen das Finale erreichen können. Achte auf die Mindestteilnahme und die Markierung Q in der Tabelle.',
+      en: 'In league settings, set how many of the best results to count. With twelve tournaments and a value of 10, each player’s ten best results count towards the points total. Use “Qualification spots” to set how many players can reach the final. Check minimum participation and look for the Q marker in the standings.',
     },
   },
   {
     question: { de: 'Wie bekomme ich unser Club-Logo auf den Fernseher?', en: 'How do I get our club logo onto the TV?' },
     answer: {
-      de: 'Im Spiel ⚙️ → „TV / Anzeige“ → „Club-Branding für den TV“: Clubname, Slogan (läuft im Laufband), Logo und einen Text für die Club-/Sponsorenfolie eintragen. Das Logo wird automatisch verkleinert und auch an Zweitgeräte übertragen. Der Einbrennschutz verschiebt die Anzeige alle 2 Minuten um wenige Pixel.',
-      en: 'In game mode ⚙️ → "TV / display" → "Club branding for the TV": enter club name, tagline (shown in the ticker), logo and a text for the club/sponsor slide. The logo is scaled down automatically and sent to second screens too. Burn-in protection shifts the display by a few pixels every 2 minutes.',
+      de: 'Öffne im Spiel über das Zahnrad „TV / Display“ und „Club-Branding für den TV“. Lade das Logo hoch und ergänze bei Bedarf Clubname, Slogan und Sponsorentext. Das Logo erscheint auch auf gekoppelten TV-Anzeigen. Prüfe die Vorschau, bevor du den Bildschirm zeigst.',
+      en: 'During play, use the gear icon to open “TV / Display”, then “Club branding for the TV”. Upload your logo and optionally add your club name, tagline and sponsor text. The logo also appears on paired TV displays. Check the preview before showing the screen.',
     },
   },
   {
     question: { de: 'Kann ich die Spielerliste aus WhatsApp übernehmen?', en: 'Can I take the player list from WhatsApp?' },
     answer: {
-      de: 'Ja: Setup → Spieler → „📋 Liste einfügen“. Nachricht mit den Zusagen einfügen – Nummern, Aufzählungszeichen und Häkchen werden entfernt, doppelte Namen ignoriert.',
-      en: 'Yes: setup → players → "📋 Paste list". Paste the message with the sign-ups – numbers, bullets and check marks are removed, duplicates ignored.',
+      de: 'Ja. Öffne in der Einrichtung „Spieler“ und „Liste einfügen“. Füge einen Namen pro Zeile ein oder trenne die Namen mit Kommas. Die App entfernt Nummerierungen und Aufzählungszeichen. Prüfe in der Vorschau, welche Namen nur einmal übernommen werden, und bestätige die neue Liste.',
+      en: 'Yes. In setup, open “Players” and choose “Paste list”. Enter one name per line or separate names with commas. The app removes numbering and bullets. Check which names appear only once in the preview, then confirm the new roster.',
     },
   },
   {
@@ -1136,15 +1178,15 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Kann ich eine Hausgebühr, Added Money oder einen garantierten Preispool einstellen?', en: 'Can I set a house fee, added money or a guaranteed prize pool?' },
     answer: {
-      de: 'Ja: Setup → Struktur → Auszahlung → „Hausgebühr, Added Money & Garantie“. Die Gebühr (in % und/oder pro Einstieg) geht an die Kasse, Added Money und die Aufstockung auf die Garantie zahlt der Gastgeber. Preispool, Auszahlungen, TV-Anzeige und Abrechnung rechnen automatisch mit dem Netto-Pool.',
-      en: 'Yes: setup → structure → payout → "House fee, added money & guarantee". The fee (in % and/or per entry) goes to the cash box; added money and any top-up to the guarantee are paid by the host. Prize pool, payouts, TV display and settle-up all use the net pool automatically.',
+      de: 'Öffne in der Einrichtung „Struktur“, „Auszahlung“ und „Hausgebühr, Added Money & Garantie“. Die Gebühr als Prozentsatz oder Betrag pro Einstieg geht an die Kasse. Der Gastgeber zahlt den Zuschuss und eine mögliche Aufstockung auf den garantierten Betrag. Prüfe vor dem Start das angezeigte Preisgeld und die Auszahlungen.',
+      en: 'In setup, open “Structure”, then “Payout” and “House fee, added money & guarantee”. The fee, as a percentage or amount per entry, goes to the cash box. The host pays the added money and any top-up to the guaranteed amount. Review the prize pool and payouts before starting.',
     },
   },
   {
-    question: { de: 'Ich höre keinen Ton / keine Ansagen — was tun?', en: 'I hear no sound / no announcements — what can I do?' },
+    question: { de: 'Warum höre ich keinen Ton oder keine Ansagen?', en: 'Why can’t I hear sounds or announcements?' },
     answer: {
-      de: 'Wähle am Hauptgerät „Ton testen“ unter Audio & Ansagen und prüfe Lautstärke, Stummschalter und Mikrofon-Schaltfläche. Tippe auf die Seite, falls der Browser die Wiedergabe blockiert. Fehlen einzelne Ansagen, lade unter Datensicherung das Sprachpaket für die aktive Sprache erneut. Uhr und Levelwechsel funktionieren auch ohne Ton.',
-      en: 'On the host, choose “Test sound” under Audio & announcements and check the volume, mute switch and microphone button. Tap the page if your browser blocks playback. For missing announcements, download the active language pack again under Data backup. The clock and level changes work without sound.',
+      de: 'Öffne am Hauptgerät „Audio & Ansagen“. Schalte „Sound“ ein und prüfe Lautstärke und Tonausgabe mit „Ton testen“. Wähle für Ansagen das Mikrofon und prüfe in den Spieleinstellungen die Audio-Schalter. Tippe auf die Seite, falls der Browser die Wiedergabe blockiert. Fehlen einzelne Ansagen, lade unter „Datensicherung“ das aktive Sprachpaket erneut. Ton und Ansagen kommen vom Hauptgerät.',
+      en: 'Open “Audio & Announcements” on the host. Enable “Sound” and check volume and output with “Test sound”. For announcements, select the microphone and check the audio switches in game settings. Tap the page if your browser blocks playback. For missing announcements, download the active language pack again under “Data backup”. Sounds and announcements come from the host.',
     },
   },
   {
@@ -1164,8 +1206,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie teile ich eine Vorlage oder ein Ergebnis mit einem anderen Gerät?', en: 'How do I share a template or result with another device?' },
     answer: {
-      de: 'Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Die App prüft geteilte Vorlagen vor der Vorschau. Ungültige Blinds oder Chipwerte werden abgelehnt. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.',
-      en: 'Use the "7MPX link" button (templates dialog, results screen, league table). The app checks shared templates before preview and rejects invalid blinds or chip values. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.',
+      de: 'Wähle bei der Vorlage oder im Ergebnis „7MPX-Link“. Teile den kopierten Link nur mit den gewünschten Empfängern. Die App prüft geteilte Vorlagen vor der Vorschau und lehnt ungültige Blinds oder Chipwerte ab. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.',
+      en: 'Choose “7MPX link” on a template or in the results. Only send the copied link to the intended recipients. The app checks shared templates before preview and rejects invalid blinds or chip values. “Save a copy” keeps your draft. The preview closes once the copy is saved. If saving fails, you can retry.',
     },
   },
   {
@@ -1185,15 +1227,15 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Kann ich die Blindstruktur anpassen?', en: 'Can I customize the blind structure?' },
     answer: {
-      de: 'Ja! Nutze den Blind-Generator (3 Geschwindigkeiten) oder bearbeite jedes Level einzeln in der Tabelle. Du kannst auch eine Ziel-Endzeit eingeben und die Struktur automatisch generieren lassen.',
-      en: 'Yes! Use the blind generator (3 speeds) or edit each level individually in the table. You can also enter a target end time and have the structure generated automatically.',
+      de: 'Ja. Unter „Struktur“ kannst du einzelne Level bearbeiten oder die Blinds generieren. Wähle eine Geschwindigkeit oder gib unter „Nach Endzeit“ die gewünschte Dauer in Minuten ein. Übernimm die Struktur erst nach der Vorschau.',
+      en: 'Yes. In “Structure”, edit individual levels or generate blinds. Choose a speed or use “By End Time” to enter the duration in minutes. Check the preview before applying the structure.',
     },
   },
   {
     question: { de: 'Was passiert bei der Bubble?', en: 'What happens at the bubble?' },
     answer: {
-      de: 'Ein roter "BUBBLE!"-Banner erscheint, begleitet von einem Spannungs-Sound. Du kannst Hand-for-Hand (Taste H) aktivieren. Wenn die Bubble platzt, gibt es einen grünen "In The Money"-Flash mit Fanfare.',
-      en: 'A red "BUBBLE!" banner appears, accompanied by a tension sound. You can activate hand-for-hand (key H). When the bubble bursts, a green "In The Money" flash shows with fanfare.',
+      de: 'Die Bubble beginnt, wenn eine Person mehr übrig ist, als es bezahlte Plätze gibt. Mit H kannst du „Hand-für-Hand“ aktivieren. Sobald alle Verbliebenen einen Geldrang erreicht haben, zeigt die App „In The Money“. Töne und Ansagen hängen von deinen Einstellungen ab.',
+      en: 'The bubble starts when one more player remains than there are paid places. Press H to enable “Hand for Hand”. Once all remaining players have made the money, the app shows “In The Money”. Sounds and announcements depend on your settings.',
     },
   },
   {
@@ -1206,15 +1248,15 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Kann ich Turniervorlagen speichern?', en: 'Can I save tournament templates?' },
     answer: {
-      de: 'Ja, über den "Vorlagen"-Button im Setup. Speichere beliebig viele Konfigurationen, exportiere sie als JSON oder importiere Vorlagen von anderen Geräten.',
-      en: 'Yes, via the "Templates" button in setup. Save any number of configurations, export them as JSON, or import templates from other devices.',
+      de: 'Ja. Öffne in der Einrichtung „Vorlagen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Wähle „Aktuelle Konfiguration speichern“, vergib einen Namen und speichere die Vorlage. Mit „Als Datei speichern“ und „Aus Datei laden“ kannst du Vorlagen als JSON übertragen.',
+      en: 'Yes. In setup, open “Templates”, under “More” on small screens. Choose “Save current configuration”, enter a name and save the template. Use “Save as File” and “Load from File” to transfer templates as JSON.',
     },
   },
   {
     question: { de: 'Wie funktionieren Rebuys?', en: 'How do rebuys work?' },
     answer: {
-      de: 'Aktiviere Rebuys im Setup und konfiguriere Limit und Phase. Im Spielmodus können Spieler über den Rebuy-Button nachkaufen. Das Preisgeld aktualisiert sich automatisch. Re-Entry ermöglicht Wiedereinstieg nach Elimination.',
-      en: 'Enable rebuys in setup and configure limits and phase. In game mode, players can rebuy via the rebuy button. The prize pool updates automatically. Re-entry allows rejoining after elimination.',
+      de: 'Aktiviere unter „Struktur“ die Rebuys und wähle Preis, Chips, Zeit- oder Levelgrenze und gegebenenfalls ein Limit pro Person. Erfasse den Nachkauf in der Spielerliste. Das Geld erhöht das Preisgeld, sofern du „Separater Topf“ ausgeschaltet lässt.',
+      en: 'Under “Structure”, enable rebuys and choose the price, chip count, time or level limit and optional cap per player. Record the rebuy in the player list. Rebuy money increases the prize pool unless you enable “Separate Pot”.',
     },
   },
   {
@@ -1241,15 +1283,15 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie teile ich Turnierergebnisse?', en: 'How do I share tournament results?' },
     answer: {
-      de: 'Im Ergebnis kannst du den Rückblick teilen, den Text kopieren oder CSV, PDF und QR-Code nutzen. Öffentliche Dateien lassen Buchungen und private Notizen weg. Auch Spieltags- und Seriennotizen bleiben beim Teilen auf deinem Gerät. Verwende für den eigenen Gerätewechsel eine vollständige Datensicherung und behandle sie vertraulich.',
-      en: 'Share the recap, copy the text or use CSV, PDF or a QR code from the results. Public files omit payment records and private notes. Game day and series notes stay on your device when you share files. To move your own data to another device, use a full backup and keep it private.',
+      de: 'Wähle im Ergebnis den Rückblick, den Text, das Bild, CSV, PDF oder den „7MPX-Link“. Der QR-Code „App installieren“ öffnet nur die App. Öffentliche Dateien lassen Buchungen und private Notizen weg. Namen und Beträge können sichtbar sein. Verwende für den eigenen Gerätewechsel eine vollständige Datensicherung und behandle sie vertraulich.',
+      en: 'In the results, share the recap, text, image, CSV, PDF or “7MPX link”. The “Install App” QR code opens only the app. Public files omit payment records and private notes. Names and amounts may be visible. Use a full backup to move your own data to another device and keep that file private.',
     },
   },
   {
     question: { de: 'Wie funktioniert die Liga?', en: 'How does the league work?' },
     answer: {
-      de: 'Klicke im Liga-Modus auf "+ Neue Liga". Im Erstellungs-Modal konfigurierst du Name, Punktesystem (Plätze 1–N frei einstellbar, Vorlagen: Standard/Einfach/Top 10) und Ranking-Algorithmus. Verknüpfe dann Turniere mit der Liga — Spieltage werden automatisch oder manuell angelegt. Die Tabelle zeigt Punkte, Finanzen, Statistiken und Head-to-Head-Vergleiche. Einstellungen (Tiebreaker, Saisons, ELO-Konfiguration) sind jederzeit über ⚙️ erreichbar.',
-      en: 'Click "+ New League" in league mode. In the creation modal you configure name, point system (places 1–N fully configurable, presets: Standard/Simple/Top 10) and ranking algorithm. Then link tournaments to the league — game days are created automatically or manually. Standings show points, finances, statistics, and head-to-head comparisons. Settings (tiebreaker, seasons, ELO config) are accessible anytime via ⚙️.',
+      de: 'Wähle unter „Ligen“ die Option „Neue Liga“. Lege Name, Punkte je Platz und Wertungsart fest. Starte aus der Liga einen Spieltag oder wähle die Liga in der Turniereinrichtung. Die Bestätigung des Ergebnisses legt den Spieltag an. Vergangene Runden kannst du unter „Spieltage“ mit „Manuell eintragen“ ergänzen.',
+      en: 'Under “Leagues”, choose “New League”. Set a name, points per place and ranking method. Start a game day from the league or select the league in tournament setup. Confirming the result records the game day. To add earlier games, open “Game Days” and choose “Manual Entry”.',
     },
   },
   {
@@ -1262,22 +1304,22 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Sehe ich die Liga-Tabelle schon während des Turniers?', en: 'Can I see the league table during the tournament?' },
     answer: {
-      de: 'Ja. Ist das Turnier mit einer Liga verknüpft, öffnet der 🏆-Button im Spielmodus die Live-Tabelle der aktiven Saison. Scheidet jemand aus, steht sein Endplatz sofort mit Punkten in der Gesamttabelle; Spieler im Turnier stehen mit ihren sicheren Mindestpunkten drin. Auch der Liga-Screen im TV-Modus zeigt den Live-Stand.',
-      en: 'Yes. If the tournament is linked to a league, the 🏆 button in game mode opens the live table of the active season. When someone is eliminated, their final place and points show up in the overall table immediately; players still in are listed with their guaranteed minimum points. The league screen in TV mode shows the live standings too.',
+      de: 'Ja. Öffne in einem Ligaturnier „Liga-Tabelle live anzeigen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Ausgeschiedene zählen mit ihrem Endplatz, Aktive vorläufig mit dem bereits sicheren Platz. Die TV-Ansicht zeigt den Live-Stand ebenfalls.',
+      en: 'Yes. During a league game, select “Show live league table”, under “More” on small screens. Eliminated players count with their finishing place. Active players provisionally count with the place they have secured. The TV view shows the live standings too.',
     },
   },
   {
     question: { de: 'Kann ich den Bildschirm während des Turniers anlassen?', en: 'Can I keep the screen on during the tournament?' },
     answer: {
-      de: "Bei unterstützten Geräten fordert die App während der laufenden Uhr eine Bildschirmsperre gegen das Einschlafen an. Prüfe vor dem Spiel den Energiesparmodus und die automatische Sperre.",
-      en: "On supported devices the app requests a screen wake lock while the timer runs. Check power-saving and auto-lock settings before play.",
+      de: 'Im Spiel und in der TV-Ansicht fordert die App bei unterstützten Geräten an, den Bildschirm wach zu halten. Das gilt auch bei pausierter Uhr. Prüfe vor dem Spiel den Energiesparmodus und die automatische Sperre deines Geräts.',
+      en: 'During a game and in TV mode, the app requests that supported devices keep the screen awake, even when the clock is paused. Check your device’s power saving and automatic lock settings before the game.',
     },
   },
   {
     question: { de: 'Kann ich Spieler über die Fernbedienung eliminieren?', en: 'Can I eliminate players via the remote control?' },
     answer: {
-      de: 'Ja! Öffne die Spielerliste auf dem Controller und tippe auf das ❌-Symbol neben dem Spieler. Bei aktivem Bounty erscheint ein Eliminator-Picker, in dem du auswählst, wer den Knockout gemacht hat.',
-      en: 'Yes! Open the player list on the controller and tap the ❌ icon next to the player. With bounties active, an eliminator picker appears to select who made the knockout.',
+      de: 'Ja. Öffne mit der Rolle „Steuerung“ die Spielerliste und tippe auf „Aus“. Wähle bei aktivem Kopfgeld zusätzlich aus, wer den Knockout erzielt hat. Den Abschluss bestätigst du am Hauptgerät.',
+      en: 'Yes. With the “Controls” role, open the player list and tap “Out”. If bounties are enabled, select who made the knockout. Confirm the result on the host.',
     },
   },
   {
@@ -1290,8 +1332,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Was ist der ICM-Rechner?', en: 'What is the ICM calculator?' },
     answer: {
-      de: 'Der ICM (Independent Chip Model) Rechner berechnet die Equity (Turnier-Dollar-Wert) jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Nützlich für Deal-Verhandlungen am Final Table. Zugriff über die Seitenleiste im Spielmodus.',
-      en: 'The ICM (Independent Chip Model) calculator computes each player\'s equity (tournament dollar value) based on chip stacks and payout structure. Useful for deal negotiations at the final table. Access from the sidebar in game mode.',
+      de: 'Das Independent Chip Model schätzt aus den Chipständen und den Auszahlungen den Geldwert der verbleibenden Stacks. Öffne im Spiel über das Zahnrad den „ICM-Rechner“, um die Werte vor einem Deal zu vergleichen.',
+      en: 'The Independent Chip Model estimates the value of the remaining stacks using chip counts and payouts. During play, use the gear icon to open “ICM Calculator” and compare values before a deal.',
     },
   },
   {
@@ -1309,24 +1351,24 @@ export const faqEntries: FaqEntry[] = [
     },
   },
   {
-    question: { de: 'Was sind Turnier-Serien?', en: 'What are tournament series?' },
+    question: { de: 'Was sind Turnierserien?', en: 'What are tournament series?' },
     answer: {
-      de: 'Turnier-Serien fassen mehrere Turniere zu einer Gesamtwertung zusammen. 3 Ranking-Modi: Punkte, Best-N (nur die besten N Ergebnisse), Durchschnitt. Erstelle Serien über "Serien" im Header, verknüpfe Turniere im Setup.',
-      en: 'Tournament series combine multiple tournaments into an overall ranking. 3 ranking modes: points, best-N (only top N results), average. Create series via "Series" in header, link tournaments in setup.',
+      de: 'Eine Serie fasst mehrere Turniere zusammen. Du kannst nach Punkten, Bilanz oder durchschnittlicher Platzierung werten. Öffne in der Einrichtung „Weitere Funktionen“, dann „Serien“. Wähle oder erstelle eine Serie und tippe vor dem Spiel auf „Turnier verknüpfen“.',
+      en: 'A series combines several tournaments. Rank by points, net balance or average place. In setup, open “More”, then “Series”. Select or create a series and choose “Link Tournament” before starting the game.',
     },
   },
   {
     question: { de: 'Was ist Re-Entry?', en: 'What is re-entry?' },
     answer: {
-      de: 'Re-Entry ermöglicht es eliminierten Spielern, mit einem neuen Stack wieder einzusteigen (anders als Rebuy: neuer Turniereintrag, wie eine Neuanmeldung). Aktiviere es in den Rebuy-Einstellungen und setze ein maximales Limit.',
-      en: 'Re-entry allows eliminated players to rejoin with a fresh stack (unlike rebuy: new tournament entry, like a new registration). Enable it in rebuy settings and set a maximum limit.',
+      de: 'Beim Wiedereinstieg erhält eine ausgeschiedene Person einen neuen Stack und einen eigenen Zahlungseintrag. Aktiviere „Re-Entry“ bei den Rebuys und die Nachmeldung unter „Struktur“. Prüfe das Wiedereinstiegslimit. Solange die Nachmeldung offen und ein Platz frei ist, wählst du bei der ausgeschiedenen Person „Wiedereinstieg“ und bestätigst die Angaben.',
+      en: 'A re-entry gives an eliminated player a fresh stack and a separate payment record. Enable “Re-Entry” in the rebuy settings and late registration under “Structure”. Check the re-entry limit. While registration is open and a seat is available, choose “Re-Entry” next to the eliminated player and confirm the details.',
     },
   },
   {
     question: { de: 'Wie funktionieren Display-Layouts?', en: 'How do display layouts work?' },
     answer: {
-      de: '4 Layouts für den TV-Modus: Standard (klassischer Split), Kompakt (mehr Infobereich), Timer-Only (maximaler Timer ohne Sekundärscreens), Ultra Large (übergroßer Timer). Wähle das Layout in den Einstellungen (Zahnrad-Menü).',
-      en: '4 layouts for TV mode: Standard (classic split), Compact (more info area), Timer-Only (maximum timer without secondary screens), Ultra Large (oversized timer). Choose the layout in settings (gear menu).',
+      de: 'Öffne im Spiel über das Zahnrad „TV / Display“. „Kompakt“ zeigt mehr Informationen, „Ultra Large“ eine größere Uhr. Mit „Standard“ teilst du die Fläche annähernd gleich auf. „Nur Timer“ blendet die wechselnden Ansichten aus.',
+      en: 'During play, open “TV / Display” via the gear icon. “Compact” shows more information, while “Ultra Large” enlarges the clock. “Standard” splits the screen roughly evenly. “Timer Only” hides the rotating screens.',
     },
   },
   {
@@ -1339,8 +1381,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Kann ich ein vergangenes Turnier wiederholen?', en: 'Can I repeat a past tournament?' },
     answer: {
-      de: 'Ja! Öffne die Turnier-Historie über den "Historie"-Button im Setup-Header. Bei jedem Eintrag findest du einen "Wiederholen"-Button, der die komplette Konfiguration (Blindstruktur, Spieler, Buy-In etc.) ins Setup lädt. Perfekt für regelmäßige Home Games.',
-      en: 'Yes! Open the tournament history via the "History" button in the setup header. Each entry has a "Repeat" button that loads the full configuration (blind structure, players, buy-in, etc.) into setup. Perfect for regular home games.',
+      de: 'Ja, wenn die Einstellungen mit dem Ergebnis gespeichert wurden. Öffne in der Einrichtung „Weitere Funktionen“, dann „Historie“. Klappe das Turnier auf und wähle „Wiederholen“. Prüfe die Spielerliste und wähle bei Bedarf Liga oder Serie erneut aus.',
+      en: 'Yes, if the settings were saved with the result. In setup, open “More”, then “History”. Expand the tournament and choose “Repeat”. Check the roster and select a league or series again if needed.',
     },
   },
   {
@@ -1348,6 +1390,20 @@ export const faqEntries: FaqEntry[] = [
     answer: {
       de: 'Dein Gerät meldet, dass es offline ist. Das laufende Turnier bleibt lokal bedienbar. Neue Online-Kopplungen und fehlende Sprachdateien brauchen Internet. Sobald du wieder online bist, verschwindet der Hinweis.',
       en: 'Your device reports it is offline. You can continue running the tournament locally. Pairing new devices and downloading missing voice files need internet access. The notice disappears when you are back online.',
+    },
+  },
+  {
+    question: { de: 'Wer kann mit dem Zuschauerlink zusehen?', en: 'Who can use the spectator link?' },
+    answer: {
+      de: 'Alle mit dem Link können „Live zusehen“ wählen, auch nach einer Weiterleitung. Bis zu acht Geräte sehen gleichzeitig Uhr, Blinds, Ante, Pausen und Spielerzahl. Für die Kopplung wird eine Internetverbindung benötigt. Unter „Teilen / Anzeigen“ beendest du die Freigabe mit „Zuschauerlink abschalten und alle Zuschauer trennen“. Für eine persönliche Freigabe nutze die Einzelkopplung.',
+      en: 'Anyone with the link can choose “Watch live”, even if it was forwarded. Up to eight devices can see the clock, blinds, ante, breaks and player count at a time. Pairing requires internet access. Under “Share / Display”, select “Disable link and disconnect all spectators” to end access. Use individual pairing if you want to approve each device.',
+    },
+  },
+  {
+    question: { de: 'Warum kann ich zwei Namen nicht zusammenführen?', en: 'Why can’t I merge two names?' },
+    answer: {
+      de: 'Prüfe, ob beide Namen im selben Turnier, Spielstand oder Ligaspieltag vorkommen oder der Zielname bereits zugeordnet ist. Öffne unter „Statistiken“ den Bereich „Spieler umbenennen oder zusammenführen“. Prüfe die gespeicherten Zuordnungen. Eine falsche Zuordnung kannst du mit „Zuordnung lösen“ rückgängig machen.',
+      en: 'Check whether both names occur together in a tournament, saved game or league game day, or whether the target name is already linked. In “Statistics”, open “Rename or merge players” and review the saved links. Choose “Unlink” to undo an incorrect link.',
     },
   },
 ];
@@ -1359,12 +1415,12 @@ export const shortcutEntries: ShortcutEntry[] = [
   { key: 'R', label: { de: 'Level zurücksetzen', en: 'Reset Level' }, context: 'game' },
   { key: 'F', label: { de: 'Clean View ein/aus', en: 'Clean View toggle' }, context: 'game' },
   { key: 'L', label: { de: 'Letzte Hand', en: 'Last Hand' }, context: 'game' },
-  { key: 'T', label: { de: 'TV-Modus ein/aus', en: 'TV Mode toggle' }, context: 'game' },
+  { key: 'T', label: { de: 'TV-Fenster öffnen oder schließen', en: 'Open or close the TV window' }, context: 'game' },
   { key: 'H', label: { de: 'Hand-for-Hand', en: 'Hand-for-Hand' }, context: 'game' },
   { key: 'C', label: { de: 'Call the Clock', en: 'Call the Clock' }, context: 'game' },
-  { key: '\u2318Z', label: { de: 'Rückgängig (Undo)', en: 'Undo' }, context: 'game' },
-  { key: '\u2318\u21E7Z', label: { de: 'Wiederherstellen (Redo)', en: 'Redo' }, context: 'game' },
-  { key: 'Esc', label: { de: 'TV-Modus beenden', en: 'Exit TV Mode' }, context: 'game' },
-  { key: '\u2190 \u2192', label: { de: 'TV-Screens wechseln', en: 'Switch TV screens' }, context: 'game' },
-  { key: 'P', label: { de: 'TV-Wechsel anhalten / Screen anheften', en: 'Pause TV rotation / pin screen' }, context: 'game' },
+  { key: '\u2318Z', label: { de: 'Rückgängig', en: 'Undo' }, context: 'game' },
+  { key: '\u2318\u21E7Z', label: { de: 'Wiederholen', en: 'Redo' }, context: 'game' },
+  { key: 'Esc', label: { de: 'TV-Anzeige verlassen', en: 'Exit the TV display' }, context: 'game' },
+  { key: '\u2190 \u2192', label: { de: 'TV-Ansicht oder Seite wechseln', en: 'Switch TV screens or pages' }, context: 'game' },
+  { key: 'P', label: { de: 'TV-Wechsel anhalten oder fortsetzen', en: 'Pause or resume TV rotation' }, context: 'game' },
 ];

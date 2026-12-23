@@ -86,15 +86,29 @@ test('an embedded window cannot start a second director or pair a phone', async 
   await expect(app.locator('button')).toHaveCount(0);
 });
 
+test('the early embedded warning respects the saved language', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('poker-timer-language', 'en'));
+  await page.route('**/frame-test', route => route.fulfill({ contentType: 'text/html', body: '<iframe src="/"></iframe>' }));
+  await page.goto('/frame-test');
+  const app = page.frameLocator('iframe');
+  await expect(app.getByRole('alert')).toHaveText('Open 7Mountain Poker in its own tab.');
+  await expect(app.locator('html')).toHaveAttribute('lang', 'en');
+});
+
 test('offline index matches precached bundles and includes PDF export', async ({ page }) => {
   await goToSetup(page);
-  const { files, cached } = await page.evaluate(async () => {
+  const { files, paths } = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     const cache = await caches.open((await caches.keys()).find(n => n.includes('precache'))!);
     const files: string[] = (await (await fetch('offline-index.json')).json()).files;
-    return { files, cached: (await cache.keys()).map(key => new URL(key.url).pathname.slice(1))
-      .filter(path => path.startsWith('assets/') && /\.(js|css)$/.test(path)) };
+    return { files, paths: (await cache.keys()).map(key => new URL(key.url).pathname.slice(location.pathname.length)) };
   });
+  expect(paths).toEqual(expect.arrayContaining([
+    'index.html', 'audio-index.json', 'offline-index.json', 'manifest.webmanifest',
+    'favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png',
+  ]));
+  expect(new Set(paths).size).toBe(paths.length);
+  const cached = paths.filter(path => path.startsWith('assets/') && /\.(js|css)$/.test(path));
   expect(cached.sort()).toEqual(files.sort());
   expect(cached.some(f => f.includes('jspdf.es'))).toBe(true);
   expect(cached.some(f => /html2canvas|purify[.]es/.test(f))).toBe(false);

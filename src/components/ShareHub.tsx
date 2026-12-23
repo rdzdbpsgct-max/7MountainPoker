@@ -24,9 +24,6 @@ interface Props {
   onClose: () => void;
 }
 
-type TFunc = ReturnType<typeof useTranslation>['t'];
-type TKey = Parameters<TFunc>[0];
-
 function ShareHubInner({
   sessionId,
   status,
@@ -89,17 +86,17 @@ function ShareHubInner({
         role="dialog"
         aria-modal="true"
         aria-labelledby="sharehub-title"
-        className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl p-5 max-w-md w-full max-h-[85vh] overflow-y-auto shadow-2xl animate-scale-in space-y-4"
+        className="bg-white/95 dark:bg-gray-900/95 border border-gray-300 dark:border-gray-700/50 rounded-2xl p-4 sm:p-5 max-w-md w-full min-w-0 wrap-anywhere max-h-[85dvh] overflow-y-auto shadow-2xl animate-scale-in space-y-4"
       >
         {/* Header */}
         <div className="flex items-center justify-between">
           <h3 id="sharehub-title" className="text-lg font-bold text-gray-900 dark:text-white">
-            {t('shareHub.title' as TKey)}
+            {t('shareHub.title')}
           </h3>
           <button
             onClick={onClose}
             className="min-w-11 min-h-11 text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xl"
-            aria-label={t('shareHub.close' as TKey)}
+            aria-label={t('shareHub.close')}
           >
             &times;
           </button>
@@ -108,8 +105,8 @@ function ShareHubInner({
         {/* Section: This device */}
         <SectionCard
           icon={String.fromCodePoint(0x1F5A5)}
-          title={t('shareHub.localTitle' as TKey)}
-          description={t('shareHub.localDesc' as TKey)}
+          title={t('shareHub.localTitle')}
+          description={t('shareHub.localDesc')}
         >
           <div className="space-y-2">
             <div className="flex flex-wrap gap-2">
@@ -123,11 +120,11 @@ function ShareHubInner({
                 onClick={onToggleFullscreen}
                 className="min-h-11 flex-1 text-sm px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors active:scale-[0.97]"
               >
-                {t('shareHub.fullscreen' as TKey)}
+                {t('shareHub.fullscreen')}
               </button>
             </div>
             {localTVActive && (
-              <StatusDot connected label={t('shareHub.localActive' as TKey)} />
+              <StatusDot connected label={t('shareHub.localActive')} />
             )}
           </div>
         </SectionCard>
@@ -155,7 +152,7 @@ function ShareHubInner({
             <RemoteAccessPanel peerId={sessionId} access={access} />
             <div className="text-center py-2">
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                {t('shareHub.sessionId' as TKey)}
+                {t('shareHub.sessionId')}
               </p>
               <p className="text-xl font-mono font-bold tracking-widest break-all text-gray-900 dark:text-white select-all">
                 {sessionId}
@@ -165,8 +162,8 @@ function ShareHubInner({
             {/* Section: Display on another device */}
             <SectionCard
               icon={String.fromCodePoint(0x1F4FA)}
-              title={t('shareHub.displayTitle' as TKey)}
-              description={t('shareHub.displayDesc' as TKey)}
+              title={t('shareHub.displayTitle')}
+              description={t('shareHub.displayDesc')}
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
@@ -175,14 +172,14 @@ function ShareHubInner({
                     className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
                   >
                     {showDisplayQR
-                      ? t('shareHub.hideQR' as TKey)
-                      : t('shareHub.showQR' as TKey)}
+                      ? t('shareHub.hideQR')
+                      : t('shareHub.showQR')}
                   </button>
                   <button
                     onClick={() => copyToClipboard(displayUrl, 'display')}
                     className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
                   >
-                    {copiedDisplay ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
+                    {copiedDisplay ? String.fromCodePoint(0x2713) : t('shareHub.copyLink')}
                   </button>
                 </div>
 
@@ -208,7 +205,7 @@ function ShareHubInner({
                     className="min-h-11 w-full text-sm px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors active:scale-[0.97] flex items-center justify-center gap-2"
                   >
                     <span>{String.fromCodePoint(0x1F5A5)}</span>
-                    <span>{t('shareHub.presentationApi' as TKey)}</span>
+                    <span>{t('shareHub.presentationApi')}</span>
                   </button>
                 )}
 
@@ -216,8 +213,8 @@ function ShareHubInner({
                   connected={displayCount > 0}
                   label={
                     displayCount > 0
-                      ? t('shareHub.displaysConnected' as TKey, { n: displayCount })
-                      : t('shareHub.displayNotConnected' as TKey)
+                      ? t('shareHub.displaysConnected', { n: displayCount })
+                      : t('shareHub.displayNotConnected')
                   }
                 />
               </div>
@@ -226,8 +223,8 @@ function ShareHubInner({
             {/* Section: Remote control */}
             <SectionCard
               icon={String.fromCodePoint(0x1F4F1)}
-              title={t('shareHub.remoteTitle' as TKey)}
-              description={t('shareHub.remoteDesc' as TKey)}
+              title={t('shareHub.remoteTitle')}
+              description={t('shareHub.remoteDesc')}
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-2">
@@ -236,14 +233,14 @@ function ShareHubInner({
                     className="min-h-11 flex-1 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
                   >
                     {showRemoteQR
-                      ? t('shareHub.hideQR' as TKey)
-                      : t('shareHub.showQR' as TKey)}
+                      ? t('shareHub.hideQR')
+                      : t('shareHub.showQR')}
                   </button>
                   <button
                     onClick={() => copyToClipboard(remoteUrl, 'remote')}
                     className="min-h-11 text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors min-w-[80px]"
                   >
-                    {copiedRemote ? String.fromCodePoint(0x2713) : t('shareHub.copyLink' as TKey)}
+                    {copiedRemote ? String.fromCodePoint(0x2713) : t('shareHub.copyLink')}
                   </button>
                 </div>
 
@@ -269,8 +266,8 @@ function ShareHubInner({
                     controllerCount > 1
                       ? (t as (key: string, params?: Record<string, string | number>) => string)('remote.controllersConnected', { n: controllerCount })
                       : controllerCount === 1
-                        ? t('shareHub.remoteConnected' as TKey)
-                        : t('shareHub.remoteNotConnected' as TKey)
+                        ? t('shareHub.remoteConnected')
+                        : t('shareHub.remoteNotConnected')
                   }
                 />
 
@@ -286,12 +283,12 @@ function ShareHubInner({
 
                 {/* Viewer link */}
                 <div className="pt-2 border-t border-gray-200 dark:border-gray-700/40">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">{t('remote.viewerLink' as TKey)}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">{t('remote.viewerLink')}</p>
                   <button
                     onClick={() => { navigator.clipboard.writeText(viewerUrl).catch(() => { showToast(t('clipboard.copyFailed')); }); }}
                     className="min-h-11 text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700/60 bg-white dark:bg-gray-800/80 hover:bg-gray-50 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-300 transition-colors"
                   >
-                    {t('shareHub.copyLink' as TKey)} ({t('remote.roleViewer' as TKey)})
+                    {t('shareHub.copyLink')} ({t('remote.roleViewer')})
                   </button>
                 </div>
               </div>
@@ -302,8 +299,8 @@ function ShareHubInner({
         {/* Section: Cable & Wireless */}
         <SectionCard
           icon={String.fromCodePoint(0x1F4E1)}
-          title={t('shareHub.cableTitle' as TKey)}
-          description={t('shareHub.cableDesc' as TKey)}
+          title={t('shareHub.cableTitle')}
+          description={t('shareHub.cableDesc')}
         >
           <PlatformGuides />
         </SectionCard>
@@ -321,100 +318,44 @@ const PlatformGuides = memo(function PlatformGuides() {
   const platform = useMemo(() => detectPlatform(), []);
   const desktopOS = useMemo(() => detectDesktopOS(), []);
 
-  const guides = useMemo(() => {
-    const list: { id: string; title: string; steps: string[]; defaultOpen: boolean }[] = [];
-
-    if (platform === 'ios') {
-      list.push({
-        id: 'airplay',
-        title: 'AirPlay / Screen Mirroring',
-        steps: [
-          t('shareHub.guide.airplay.step1' as TKey),
-          t('shareHub.guide.airplay.step2' as TKey),
-          t('shareHub.guide.airplay.step3' as TKey),
-        ],
-        defaultOpen: true,
-      });
-      list.push({
-        id: 'chromecast',
-        title: 'Chromecast / Google Cast',
-        steps: [
-          t('shareHub.guide.chromecast.step1' as TKey),
-          t('shareHub.guide.chromecast.step2' as TKey),
-          t('shareHub.guide.chromecast.step3' as TKey),
-        ],
-        defaultOpen: false,
-      });
-    } else if (platform === 'android') {
-      list.push({
-        id: 'chromecast',
-        title: 'Chromecast / Google Cast',
-        steps: [
-          t('shareHub.guide.chromecast.step1' as TKey),
-          t('shareHub.guide.chromecast.step2' as TKey),
-          t('shareHub.guide.chromecast.step3' as TKey),
-        ],
-        defaultOpen: true,
-      });
-      list.push({
-        id: 'airplay',
-        title: 'AirPlay / Screen Mirroring',
-        steps: [
-          t('shareHub.guide.airplay.step1' as TKey),
-          t('shareHub.guide.airplay.step2' as TKey),
-          t('shareHub.guide.airplay.step3' as TKey),
-        ],
-        defaultOpen: false,
-      });
-    } else {
-      // Desktop
-      if (desktopOS === 'macos') {
-        list.push({
-          id: 'airplay',
-          title: 'AirPlay / Screen Mirroring',
-          steps: [
-            t('shareHub.guide.airplayMac.step1' as TKey),
-            t('shareHub.guide.airplayMac.step2' as TKey),
-            t('shareHub.guide.airplayMac.step3' as TKey),
-          ],
-          defaultOpen: true,
-        });
-      }
-      list.push({
-        id: 'chromecast',
-        title: 'Chromecast / Google Cast',
-        steps: [
-          t('shareHub.guide.chromecastDesktop.step1' as TKey),
-          t('shareHub.guide.chromecastDesktop.step2' as TKey),
-          t('shareHub.guide.chromecastDesktop.step3' as TKey),
-        ],
-        defaultOpen: desktopOS !== 'macos',
+  const guides = [];
+  if (platform === 'ios') {
+    guides.push({
+      id: 'airplay', title: t('shareHub.guide.airplay.title'),
+      steps: [t('shareHub.guide.airplay.step1'), t('shareHub.guide.airplay.step2'), t('shareHub.guide.airplay.step3')],
+    });
+  } else if (platform === 'android') {
+    guides.push({
+      id: 'chromecast', title: t('shareHub.guide.chromecast.title'),
+      steps: [t('shareHub.guide.chromecast.step1'), t('shareHub.guide.chromecast.step2'), t('shareHub.guide.chromecast.step3')],
+    });
+  } else {
+    if (desktopOS === 'macos') {
+      guides.push({
+        id: 'airplay', title: t('shareHub.guide.airplay.title'),
+        steps: [t('shareHub.guide.airplayMac.step1'), t('shareHub.guide.airplayMac.step2'), t('shareHub.guide.airplayMac.step3')],
       });
     }
-
-    // HDMI always last, never auto-open
-    list.push({
-      id: 'hdmi',
-      title: `HDMI / ${t('shareHub.cable' as TKey)}`,
-      steps: [
-        t('shareHub.guide.hdmi.step1' as TKey),
-        t('shareHub.guide.hdmi.step2' as TKey),
-        t('shareHub.guide.hdmi.step3' as TKey),
-      ],
-      defaultOpen: false,
+    guides.push({
+      id: 'chromecast', title: t('shareHub.guide.chromecastDesktop.title'),
+      steps: [t('shareHub.guide.chromecastDesktop.step1'), t('shareHub.guide.chromecastDesktop.step2'), t('shareHub.guide.chromecastDesktop.step3')],
     });
-
-    return list;
-  }, [platform, desktopOS, t]);
+  }
+  guides.push({
+    id: 'hdmi', title: 'HDMI / ' + t('shareHub.cable'),
+    steps: platform === 'desktop'
+      ? [t('shareHub.guide.hdmi.step1'), t('shareHub.guide.hdmi.step2'), t('shareHub.guide.hdmi.step3')]
+      : [t('shareHub.guide.hdmiMobile.step1'), t('shareHub.guide.hdmiMobile.step2'), t('shareHub.guide.hdmiMobile.step3')],
+  });
 
   return (
     <div className="space-y-1">
-      {guides.map((g) => (
-        <details key={g.id} className="group" open={g.defaultOpen || undefined}>
-          <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300 py-1.5 hover:text-gray-900 dark:hover:text-white transition-colors">
+      {guides.map((g, index) => (
+        <details key={g.id} className="group" open={index === 0}>
+          <summary className="min-h-11 cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300 py-3 hover:text-gray-900 dark:hover:text-white transition-colors">
             {g.title}
           </summary>
-          <ol className="text-xs text-gray-500 dark:text-gray-400 pl-4 pb-2 space-y-1 list-decimal list-inside">
+          <ol className="text-sm text-gray-600 dark:text-gray-300 pl-2 pb-2 space-y-2 list-decimal list-inside">
             {g.steps.map((step, i) => (
               <li key={i}>{step}</li>
             ))}
@@ -446,7 +387,7 @@ function SectionCard({
         <span className="text-lg leading-none">{icon}</span>
         <div className="min-w-0">
           <h4 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h4>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{description}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-400">{description}</p>
         </div>
       </div>
       <div>{children}</div>

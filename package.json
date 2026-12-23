@@ -1,7 +1,7 @@
 {
   "name": "7mountain-poker",
   "private": true,
-  "version": "7.24.0",
+  "version": "7.24.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -70,9 +70,7 @@
   },
   "overrides": {
     "workbox-build": {
-      "glob": {
-        "minimatch": "^10.2.6"
-      }
+      "glob": "14.0.9"
     },
     "serialize-javascript": ">=7.0.4",
     "eslint-plugin-react-hooks": {

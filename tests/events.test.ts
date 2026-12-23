@@ -247,6 +247,12 @@ describe('formatEventAsText', () => {
     expect(text).toContain('Level 4');
   });
 
+  it('uses the deal label from the result view in the translated event log', () => {
+    const event = createEvent('deal_accepted', 2, { method: 'icm' });
+    expect(formatEventAsText(event, names)).toContain('Deal vereinbart (ICM Chop)');
+    expect(formatEventAsText(event, names, undefined, 'en-US')).toContain('Deal accepted (ICM Chop)');
+  });
+
   it('formats timer_paused', () => {
     const event = createEvent('timer_paused', 0);
     const text = formatEventAsText(event, names);

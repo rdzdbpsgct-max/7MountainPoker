@@ -33,12 +33,13 @@ function playNote(
   volume = 0.3,
   type: OscillatorType = 'sine',
 ) {
+  if (masterVolume === 0) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
   osc.frequency.value = frequency;
   gain.gain.setValueAtTime(volume * masterVolume, startTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+  gain.gain.exponentialRampToValueAtTime(0.01 * masterVolume, startTime + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(startTime);

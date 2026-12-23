@@ -1,14 +1,11 @@
-import { translations, type TranslationKey } from '../i18n/translations';
+import { storedLanguage, translations, type TranslationKey } from '../i18n/translations';
 import { sentryDsn } from '../monitoring/policy';
 import { Component } from 'react';
 import type { ReactNode, ErrorInfo } from 'react';
 
 // The outer boundary also handles failures before the language provider mounts.
 function fallbackTranslator() {
-  let language: 'de' | 'en' = 'de';
-  try {
-    if (localStorage.getItem('poker-timer-language') === 'en') language = 'en';
-  } catch { /* Storage can be unavailable during recovery. */ }
+  const language = storedLanguage();
   return (key: TranslationKey) => translations[language][key];
 }
 

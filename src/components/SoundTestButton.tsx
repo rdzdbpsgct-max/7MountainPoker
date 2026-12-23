@@ -2,21 +2,23 @@ import { useState } from 'react';
 import { useTranslation } from '../i18n';
 import { initAudio, playChimeSound } from '../domain/sounds';
 import { initSpeech, announceTournamentStart } from '../domain/speech';
+import { isCategoryEnabled } from '../domain/audioCategories';
 import { getSharedAudioContext } from '../domain/audioContext';
 
 interface Props {
   voiceEnabled: boolean;
+  volume: number;
   soundEnabled: boolean;
   className?: string | undefined;
 }
 
-type TestState = 'idle' | 'playing' | 'ok' | 'blocked' | 'muted';
+type TestState = 'idle' | 'playing' | 'ok' | 'blocked' | 'muted' | 'unavailable';
 
 /**
  * Plays a chime (and a short voice sample) so the host can check volume,
  * Bluetooth speaker and silent switch before the tournament starts.
  */
-export function SoundTestButton({ voiceEnabled, soundEnabled, className }: Props) {
+export function SoundTestButton({ voiceEnabled, soundEnabled, volume, className }: Props) {
   const { t } = useTranslation();
   const [state, setState] = useState<TestState>('idle');
 
@@ -25,12 +27,18 @@ export function SoundTestButton({ voiceEnabled, soundEnabled, className }: Props
       setState('muted');
       return;
     }
+    const chime = soundEnabled && isCategoryEnabled('alerts');
+    const voice = voiceEnabled && isCategoryEnabled('voice');
+    if (volume === 0 || (!chime && !voice)) {
+      setState('unavailable');
+      return;
+    }
     initAudio();
     initSpeech();
     setState('playing');
-    void (soundEnabled ? playChimeSound() : Promise.resolve())
+    void (chime ? playChimeSound() : Promise.resolve())
       .then(() => {
-        if (voiceEnabled) announceTournamentStart(t);
+        if (voice) announceTournamentStart(t);
         const ctx = getSharedAudioContext();
         setState(ctx && ctx.state !== 'running' ? 'blocked' : 'ok');
       })
@@ -40,6 +48,7 @@ export function SoundTestButton({ voiceEnabled, soundEnabled, className }: Props
   const hint =
     state === 'ok' ? t('soundTest.ok')
     : state === 'blocked' ? t('soundTest.blocked')
+    : state === 'unavailable' ? t('settings.soundUnavailable')
     : state === 'muted' ? t('soundTest.muted')
     : null;
 

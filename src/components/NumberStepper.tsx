@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useRefSync } from '../hooks/useRefSync';
 import { useTranslation } from '../i18n';
 
 interface Props {
@@ -54,22 +55,27 @@ export function NumberStepper({
     onChange(clamp(result));
   }, [value, step, clamp, snap, onChange]);
 
-  const stopHold = useCallback(() => {
+  const stopHold = useCallback(function endRepeat() {
+    window.removeEventListener('pointerup', endRepeat);
+    window.removeEventListener('blur', endRepeat);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     if (intervalRef.current) clearInterval(intervalRef.current);
     timeoutRef.current = null;
     intervalRef.current = null;
   }, []);
 
-  const startHold = useCallback(
-    (action: () => void) => {
-      action();
-      timeoutRef.current = setTimeout(() => {
-        intervalRef.current = setInterval(action, 100);
-      }, 400);
-    },
-    [],
-  );
+  // Keep the latest controlled value and callback while the pointer is held.
+  const actions = useRefSync({ increment, decrement });
+  const startHold = (direction: 'increment' | 'decrement') => {
+    stopHold();
+    window.addEventListener('pointerup', stopHold);
+    window.addEventListener('blur', stopHold);
+    const repeat = () => actions.current[direction]();
+    repeat();
+    timeoutRef.current = setTimeout(() => {
+      intervalRef.current = setInterval(repeat, 100);
+    }, 400);
+  };
 
   useEffect(() => stopHold, [stopHold]);
 
@@ -96,7 +102,7 @@ export function NumberStepper({
         type="button"
         className={btnBase}
         disabled={value <= min}
-        onPointerDown={() => startHold(decrement)}
+        onPointerDown={() => startHold('decrement')}
         onClick={(event) => { if (event.detail === 0) decrement(); }}
         onPointerUp={stopHold}
         onPointerLeave={stopHold}
@@ -129,7 +135,7 @@ export function NumberStepper({
         type="button"
         className={btnBase}
         disabled={value >= max}
-        onPointerDown={() => startHold(increment)}
+        onPointerDown={() => startHold('increment')}
         onClick={(event) => { if (event.detail === 0) increment(); }}
         onPointerUp={stopHold}
         onPointerLeave={stopHold}

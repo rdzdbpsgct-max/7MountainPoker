@@ -1,8 +1,8 @@
-# 7Mountain Poker 7.24.0 · Handbuch
+# 7Mountain Poker 7.24.1 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
-Öffne in der App die Hilfe über das Fragezeichen oder das Menü. Unter Anleitung und FAQ kannst du suchen.
+Öffne „Hilfe & Anleitung“ über das Fragezeichen in der Kopfzeile oder über „Weitere Funktionen“ (⋯). Anleitung und FAQ haben jeweils eine eigene Suche.
 
 - [Erste Schritte](#getting-started)
 - [Heimrunde mit acht Personen](#home-night)
@@ -17,7 +17,7 @@
 - [Rebuy / Add-On / Bounty](#rebuy-addon-bounty)
 - [Fernbedienung](#remote-control)
 - [TV-Modus & Anzeige](#tv-display)
-- [Sprachansagen & Sounds](#voice-sounds)
+- [Sprachansagen und Töne](#voice-sounds)
 - [Export & Teilen](#export-sharing)
 - [Liga & Serien](#league-series)
 - [Einstellungen & Anpassung](#settings-customization)
@@ -38,9 +38,9 @@ Wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 1
 
 Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga. Beim Wechsel der Setup-Reiter bleibt die gewählte Spielerzahl erhalten.
 
-### Setup-Übersicht
+### Turnier einrichten
 
-Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Buy-in, Blinds und Auszahlungen fest. Die Startübersicht zeigt dir die verfügbaren Plätze, die Beträge für die Kasse, die Auszahlung und aktive Sonderregeln. Tippe auf die Meldung zu einem doppelten Namen oder einer ungültigen Auszahlung. Die App öffnet das passende Eingabefeld. Druck, Blindstruktur als CSV und QR-Code findest du unten in der Übersicht.
+Unter „Individuell einrichten“ führt dich „Nächster Schritt“ zum ersten Punkt, der noch fehlt. Trage Namen ein und lege Startgeld, Blinds und Auszahlungen fest. Prüfe in der Übersicht freie Plätze, Kassenbetrag, Auszahlung und aktive Sonderregeln. Tippe auf die Meldung zu einem doppelten Namen oder einer ungültigen Auszahlung. Die App öffnet das passende Eingabefeld. Druck, Blindstruktur als CSV und QR-Code für die Installation findest du unten in der Übersicht.
 
 ### Eingaben auf dem Handy und am Laptop
 
@@ -60,7 +60,11 @@ Wähle unter „Schnellstart“ Turbo, Standard oder Deep Stack. Tippe links auf
 
 ### 7MPX-Link teilen
 
-Mit dem "7MPX-Link"-Button (im Vorlagen-Dialog, auf dem Ergebnis-Screen und in der Liga-Tabelle) kopierst du einen Link, der die Vorlage, das Ergebnis oder die Liga-Tabelle auf jedem anderen Gerät in der App öffnet. Ideal, um eine Turnierstruktur vom Handy auf den TV-Laptop zu bringen oder Ergebnisse mit den Mitspielern zu teilen.
+Wähle bei einer Vorlage, im Ergebnis oder in der Ligatabelle „7MPX-Link“. Füge den kopierten Link in eine Nachricht an die gewünschten Empfänger ein. Der Link enthält die geteilten Daten. Auch wer einen weitergeleiteten Link öffnet, kann sie lesen. Für die Übertragung eines laufenden Turniers brauchst du die Datensicherung.
+
+### Einführung wiederholen
+
+Öffne in der Einrichtung „Weitere Funktionen“ und wähle „Einführungstour starten“. Auf dem Handy führt die Tour auch zum Menü für weitere Funktionen. Ohne laufenden Spielstand kannst du über „Setup-Wizard starten“ den Assistenten erneut aufrufen. Sichere einen Entwurf vorab als Vorlage, wenn du ihn behalten möchtest.
 
 <a id="home-night"></a>
 
@@ -70,7 +74,7 @@ Vom ersten Entwurf bis zur Abrechnung am Handy.
 
 ### 1. Die Runde vorbereiten
 
-Wähle unter Basis den Namen der Standardvorlage und lass die Liga leer. Stelle 10 € Buy-in ein. Wähle unter Spieler acht Stammgäste oder füge acht verschiedene Namen ein. Prüfe vor dem Ersetzen der Liste, ob Gäste fehlen. Der Schnellstart mit Platzhaltern eignet sich für einen Probelauf.
+Wähle unter „Basis“ den Namen der Standardvorlage und lass die Liga leer. Stelle 10 € Startgeld ein. Wähle unter „Spieler“ acht Stammgäste oder füge acht verschiedene Namen ein. Prüfe vor dem Ersetzen der Liste, ob Gäste fehlen. Für einen Probelauf kannst du den Schnellstart mit Platzhaltern verwenden.
 
 ### 2. Die Beträge prüfen
 
@@ -78,11 +82,11 @@ Wähle unter Struktur drei Auszahlungen mit 50, 30 und 20 Prozent. Ohne Gebühre
 
 ### 3. Die Vorlage merken
 
-Öffne vor dem Start über das Menü die Vorlagen, speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. Mit „Turnier starten“ geht es zur Uhr. Zum Ändern wähle „Entwurf laden“. Leere Namensfelder bleiben erhalten. Lade den Entwurf und ergänze die fehlenden Namen vor dem Start. Die Auszahlung erscheint in Platzreihenfolge. Öffnen und Schließen der Auszahlung ändert die Einstellung für die automatische Aufteilung nicht.
+Öffne vor dem Start „Vorlagen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Speichere die Einstellungen als „Freitagsrunde“ und tippe auf den Stern. Wähle die Vorlage unter „Basis“ im Bereich „Wieder spielen“. Prüfe Namen, Einsätze und Regeln. „Turnier starten“ öffnet die Uhr. Um leere Namen zu ergänzen oder die Aufteilung zu ändern, wähle „Entwurf laden“. Die Vorschau zeigt die Auszahlungen nach Platz.
 
 ### 4. Am Handy spielen
 
-Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Beim letzten „Raus“ prüfst du am Hauptgerät die beiden Plätze. „Ausscheiden zurücknehmen“ lässt beide im Spiel. Erst „Turnier abschließen“ speichert das Ergebnis und gegebenenfalls den Ligaspieltag endgültig.
+Starte oder pausiere die Uhr in der mobilen Leiste. Tippe auf die offenen Beträge und markiere vollständig bar bezahlte Einstiege. Bei einer Teilzahlung öffne die Kasse. Beim letzten „Raus“ prüfst du am Hauptgerät die beiden Plätze. „Ausscheiden zurücknehmen“ lässt beide im Spiel. Erst „Turnier abschließen“ speichert das Ergebnis und gegebenenfalls den Ligaspieltag. Prüfe bei einer Fehlermeldung die Speicherung, bevor du den Dialog schließt.
 
 ### 5. Den Abend abschließen
 
@@ -96,7 +100,7 @@ Kasse, Anmeldung, Tischwechsel und Hand für Hand findest du unter Spieler → T
 
 ### 1. Plätze und Warteliste
 
-Wähle vor dem Start 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Aktiviere die Nachmeldung. Übernimm unter Anmeldung Namen aus der ersten CSV-Spalte oder aus einer Liste. Wer wartet, hat noch keinen Sitz und keinen fälligen Einsatz. Wähle „Platz prüfen“. Kontrolliere Namen, Tisch, Platz, Stack und Betrag. Setze das Häkchen für Barzahlung nur bei Geldeingang. Bestätige dann die Aufnahme.
+Wähle vor dem Start unter „Spieler“ 20, 48 oder 96 Plätze. 48 ist der Standard. Bei 24 Personen ohne Sitzplan entstehen drei Achtertische. Aktiviere unter „Struktur“ die Nachmeldung. Öffne im Spiel die Turnierleitung und übernimm unter „Anmeldung“ Namen aus der ersten CSV-Spalte oder aus einer Liste. Wer wartet, hat noch keinen Sitz und keinen fälligen Einsatz. Wähle „Platz prüfen“. Kontrolliere Namen, Tisch, Platz, Stack und Betrag. Setze das Häkchen für Barzahlung nur bei Geldeingang. Bestätige dann die Aufnahme.
 
 ### 2. Zahlungen buchen
 
@@ -122,7 +126,7 @@ Ein Beispiel mit zwölf Spieltagen, zwei Streichergebnissen und zwei Finalplätz
 
 ### 1. Die Saison festlegen
 
-Lege eine Liga und eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle in den Ligaeinstellungen die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe bei Gleichstand die Reihenfolge der Entscheidungskriterien.
+Lege eine Liga und unter „Liga-Einstellungen“ eine Saison an. Tippe auf den Saisonnamen, um die Saison auszuwählen. Mit Esc im Feld für eine neue Saison verwirfst du nur diesen Entwurf. Wähle die Punkte je Platz, die Mindestteilnahme und zwei Qualifikationsplätze. Sollen nur die zehn besten Ergebnisse zählen, trage 10 ein. Prüfe die Reihenfolge der Kriterien bei Gleichstand und wähle „Einstellungen speichern“.
 
 ### 2. Den nächsten Spieltag starten
 
@@ -138,7 +142,7 @@ Wähle in der Ligatabelle die Saison. Prüfe die mit Q markierten Personen. Das 
 
 ### 5. Das Finale vorbereiten
 
-Bei zwei Qualifizierten und 500 Chips Bonus je Rang startet Platz eins mit 20.500 und Platz zwei mit 20.000 Chips, wenn der Grundstack 20.000 beträgt. Übernimm den separaten Entwurf und prüfe unter Spieler die Stacks sowie Buy-in und Auszahlung vor dem Start. Das Finale vergibt keine Ligapunkte.
+Bei zwei Qualifizierten und 500 Chips Bonus je Rang startet Platz eins mit 20.500 und Platz zwei mit 20.000 Chips, wenn der Grundstack 20.000 beträgt. Übernimm den separaten Entwurf und prüfe unter „Spieler“ die Stacks. Prüfe dann Startgeld und Auszahlung vor dem Start. Das Finale vergibt keine Ligapunkte.
 
 ### 6. Den Rückblick öffnen
 
@@ -156,7 +160,7 @@ Vergleiche Spieler oder zwei Saisons, zeige Saisonhighlights auf dem TV und teil
 
 ### Namen korrigieren
 
-Öffne unter Statistiken „Spieler umbenennen oder zusammenführen“. Wähle den bisherigen Namen und gib die gewünschte Schreibweise oder ein vorhandenes Profil an. Prüfe in der Vorschau die betroffenen Turniere und Ligaspieltage. Wer am selben Abend getrennt gewertet wurde, lässt sich nicht zusammenführen. Bestätige erst nach der Prüfung. Die Zuordnung gilt lokal und lässt sich einzeln lösen. Originalergebnisse und Abrechnungen bleiben erhalten.
+Öffne unter „Statistiken“ den Bereich „Spieler umbenennen oder zusammenführen“. Wähle den bisherigen Namen, gib die neue Schreibweise oder ein vorhandenes Profil an und tippe auf „Änderung prüfen“. Prüfe Turniere, Ligaspieltage und Punktekorrekturen. Führe nur Namen derselben Person zusammen. Kommen beide Namen im selben Turnier, Spielstand oder Spieltag vor, ist die Zuordnung gesperrt. Mit „Zuordnung lösen“ machst du sie rückgängig. Originalergebnisse, Abrechnungen und Spielstände bleiben erhalten.
 
 ### 2. Verlauf und Duelle lesen
 
@@ -194,7 +198,7 @@ Backup bestätigt zeigt die Erstellungszeit der zuletzt als gespeichert bestäti
 
 ### 3. Datei am Ziel prüfen
 
-Übertrage die JSON-Datei privat. Sie enthält Namen und Zahlungen im Klartext. Eigene Tonaufnahmen bleiben auf dem alten Gerät. Öffne im gewünschten Browserprofil unter Datensicherung den Import im Setup. Die App prüft die Datei zuerst in einer getrennten Datenbank. Vergleiche Datum, Version und die Spalten Hier und Datei. Gib bei Bedarf den zwölfstelligen Code vom alten Gerät ein. Wenn er abweicht, prüfe die Datei vor dem Ersetzen.
+Übertrage die JSON-Datei privat. Sie enthält Namen und Zahlungen im Klartext. Eigene Tonaufnahmen bleiben auf dem alten Gerät. Öffne am Ziel im gewünschten Browserprofil in der Einrichtung „Datensicherung“ und dann „Backup importieren“. Die App testet die Datei zuerst in einer getrennten Datenbank. Vergleiche Datum, Version und die Spalten „Hier“ und „Datei“. Gib bei Bedarf den zwölfstelligen Dateicode vom alten Gerät ein. Bei einer Abweichung brich ab und prüfe, ob du die richtige Datei hast.
 
 ### 4. Sichern, ersetzen und kontrollieren
 
@@ -216,7 +220,7 @@ Lade eine JSON-Sicherung herunter. Suche die Datei im Downloadordner und bestät
 
 ### 3. Nach einer Unterbrechung
 
-Öffne dieselbe Adresse im selben Browserprofil und setze den gespeicherten Stand fort. Entscheide bei zuvor laufender Uhr, ob die verstrichene Zeit mitzählt. Bei einem Speicherfehler versuche das Speichern erneut oder exportiere den Spielstand. Lass einen fehlgeschlagenen Abschluss zur Wiederholung geöffnet.
+Öffne dieselbe Adresse im selben Browserprofil und setze den gespeicherten Stand fort. Entscheide bei zuvor laufender Uhr, ob die verstrichene Zeit mitzählt. Bei einem Speicherfehler versuche das Speichern erneut oder exportiere den Spielstand. Scheitert der Turnierabschluss, lass den Ergebnisdialog geöffnet und versuche es dort erneut.
 
 ### 4. Auf ein anderes Gerät wechseln
 
@@ -228,25 +232,25 @@ Vercel und GitHub Pages haben getrennte lokale Speicher. Übertrage die geprüft
 
 Blinds generieren und anpassen
 
-### Blind-Generator
+### Blinds generieren
 
-Wähle aus 3 Geschwindigkeiten (Schnell/Normal/Langsam). Der Generator erstellt eine passende Struktur basierend auf deinen Startchips. Bei aktivierten Chips wird automatisch auf Chip-Werte gerundet. Die geschätzte Turnierdauer wird angezeigt.
+Öffne unter „Struktur“ den Blind-Generator. Wähle unter „Nach Geschwindigkeit“ zwischen „Schnell“, „Normal“ und „Langsam“. Die Vorschau berücksichtigt die Startchips und bei aktivierter Chipverwaltung die Stückelung. Prüfe Dauer, Level und Pausen. Tippe auf „Blindstruktur übernehmen“.
 
 ### Manuell bearbeiten
 
 Im Setup kannst du Level und Pausen hinzufügen oder löschen und deren Dauer festlegen. Im Spiel öffnest du über das Zahnrad „Kommende Blinds ändern“. Wähle ein späteres Level, ändere die Blinds und gegebenenfalls das Ante und tippe auf „Blinds übernehmen“. Beim Big-Blind-Ante folgt das Ante dem Big Blind. Die App prüft die Blindfolge und geplante Chipwechsel. Uhr, Zahlungen und Rückgängig-Verlauf bleiben erhalten.
 
-### Endzeit-Modus
+### Nach Dauer planen
 
-Gib unter „Nach Endzeit“ die gewünschte Dauer ein. Der Generator schlägt passende Blinds vor. Das tatsächliche Ende hängt vom Spielverlauf ab.
+Wähle „Nach Endzeit“ und stelle die „Ziel-Dauer“ auf 60 bis 480 Minuten. Für drei Stunden gibst du 180 Minuten ein. Vergleiche die geschätzte Dauer mit deinem Plan und wähle „Blindstruktur übernehmen“. Das tatsächliche Ende hängt vom Spielverlauf ab.
 
-### Ante-Optionen
+### Ante wählen
 
-Aktiviere Ante im Setup. Wähle zwischen Standard-Ante (~12,5% des Big Blind) oder Big-Blind-Ante (BBA, Ante = Big Blind, wie bei WSOP/EPT).
+Aktiviere das Ante unter „Struktur“. Beim Standard-Ante schlägt die App etwa ein Achtel des Big Blinds vor und rundet den Wert. Beim Big-Blind-Ante (BBA) entspricht das Ante dem Big Blind. Prüfe die Werte in der Leveltabelle.
 
-### Druckbare Blindstruktur
+### Blindstruktur drucken oder exportieren
 
-Öffne im letzten Einrichtungsschritt „Drucken, Blindstruktur und QR-Code“ und wähle „Blindstruktur drucken“. Das Blatt zeigt die Level, die Pausen und die geplante Auszahlung. Sind Chips aktiviert, siehst du auch die Chipwerte.
+Öffne im letzten Einrichtungsschritt „Drucken, Blindstruktur und QR-Code“. Wähle „Blindstruktur drucken“ für Level, Pausen, geplante Auszahlung und gegebenenfalls Chipwerte. „Blindstruktur exportieren“ lädt die Level als CSV-Datei herunter. Der QR-Code führt zur App.
 
 <a id="player-management"></a>
 
@@ -254,21 +258,21 @@ Aktiviere Ante im Setup. Wähle zwischen Standard-Ante (~12,5% des Big Blind) od
 
 Spieler, Sitzplätze, Stacks und Dealer
 
-### Spieler hinzufügen
+### Spielerliste anlegen
 
-Tippe auf "+ Spieler" im Setup. Spielernamen werden automatisch gespeichert und bei zukünftigen Turnieren per Autocomplete vorgeschlagen. Du kannst auch Spieler aus der Historie importieren.
+Öffne in der Einrichtung „Spieler“, stelle unter „Anzahl Spieler“ die Größe der Runde ein und trage eindeutige Namen ein. Mit „Stammgäste auswählen“ kannst du bekannte Namen ergänzen oder die Liste ersetzen. Alternativ wähle „Liste einfügen“, prüfe Namen und doppelte Einträge und bestätige erst dann die Übernahme.
 
-### Sitzplätze & Shuffle
+### Sitzplätze und Dealer bestimmen
 
-Weise Sitzplätze per Drag & Drop zu oder nutze den Shuffle-Button für zufällige Platzierung. Der Dealer-Button wird automatisch zugewiesen.
+Verschiebe die Namen mit den Pfeilen oder ziehe sie am Griff. Tippe neben dem gewünschten Namen auf D, um den ersten Dealer festzulegen. Für eine zufällige Reihenfolge wähle „Plätze & Dealer mischen“ und bestätige mit „Jetzt mischen“. Dabei geht die bisherige Reihenfolge verloren.
 
-### Dealer-Rotation
+### Dealer weitergeben
 
-Gib den Dealer-Button nach jeder Hand weiter. Die App überspringt ausgeschiedene Spieler. Prüfe nach einem Tischwechsel die Positionen.
+Blende in der Spielerliste mit D die Dealer-Markierung ein. Gib den Button nach jeder Hand mit D → weiter. Die App überspringt ausgeschiedene Spieler. Prüfe nach einem Tischwechsel die Positionen.
 
-### Stack Tracking
+### Chipstände erfassen
 
-Optional: Tracke individuelle Chipstacks pro Spieler. "Stacks initialisieren" berechnet Startchips + Rebuys + Add-Ons. Der Chip-Leader erhält ein "CL"-Badge. Stacks passen sich bei Rebuy/Add-On/Elimination automatisch an.
+Wähle in der Spielerliste „Stacks initialisieren“. Für aktive Spieler addiert die App Startchips, Rangbonus, Rebuys und Add-ons. Trage anschließend die tatsächlichen Chipstände ein und aktualisiere sie nach gespielten Händen. Prüfe vor einem Deal oder einer ICM-Berechnung alle aktiven Stacks.
 
 ### Multi-Table
 
@@ -292,17 +296,17 @@ Timer, Tools und besondere Situationen
 
 Starte oder pausiere die Uhr per Leertaste oder Taste am Bildschirm. Bei pausierter Uhr kannst du mit „Weiter“ und „Zurück“ das Level wechseln, ohne die Uhr zu starten. Nur die laufende Uhr zählt für Spielzeit und zeitbasierte Rebuys. Überspringen, Verlängern und der Zeitregler ändern die bisherige Spielzeit nicht. Über das Zahnrad setzt du ein Level zurück oder startest das Turnier neu. Ein Neustart löscht auch das Zahlungsjournal.
 
-### Pausen
+### Pausen und Chipwechsel
 
-Pausen werden automatisch nach dem konfigurierten Level eingelegt. 30 Sekunden vor Pausenende wird eine Warnung angesagt. Color-Up-Events können an Pausen gekoppelt sein.
+Plane die Pausen in der Blindstruktur. Ist die automatische Weiterschaltung aktiv, beginnt eine Pause am Ende des vorigen Levels. Bei aktiven Ansagen hörst du 30 Sekunden vor Pausenende einen Hinweis. Prüfe bei einem geplanten Chipwechsel, welche Werte du aus dem Spiel nehmen musst.
 
-### Clean View
+### Details ausblenden
 
-Taste F blendet Sidebars (Spieler, Levelvorschau, Chips, Multi-Table) und den Rebuy-Status aus. Info-Leiste und alle Steuerungsbuttons bleiben sichtbar — ideal für fokussiertes Spiel.
+Drücke F oder wähle „Details ausblenden“, um der Uhr mehr Platz zu geben. Mit F oder „Details einblenden“ kommst du zur Spielerliste und den weiteren Informationen zurück.
 
-### Bubble & In The Money
+### Bubble und Geldränge
 
-Wenn noch ein Spieler mehr als die Auszahlungsplätze übrig ist, erscheint der "BUBBLE!"-Banner. Beim Burst gibt es einen "In The Money"-Flash. Sound-Effekte und Sprachansagen begleiten beide Events.
+Sobald noch eine Person mehr im Turnier ist, als es bezahlte Plätze gibt, erscheint die Bubble-Anzeige. Erreichen alle Verbliebenen die Geldränge, erscheint „In The Money“. Töne und Ansagen hängen von den Audioeinstellungen ab.
 
 ### Letzte Hand & Hand-for-Hand
 
@@ -310,15 +314,15 @@ L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe bei mehrere
 
 ### Call the Clock
 
-Drücke C oder wähle „Uhr ansagen“. Die Entscheidungsfrist beträgt standardmäßig 30 Sekunden. In den Einstellungen kannst du 10 bis 300 Sekunden wählen. In den letzten zehn Sekunden hörst du je nach Einstellung Ansagen oder Signaltöne. Nach dem Wiederverbinden zeigt der TV die verbleibende Zeit.
+Drücke C oder wähle „Uhr ansagen“. Die Entscheidungsfrist beträgt standardmäßig 30 Sekunden. In den Einstellungen kannst du 10 bis 300 Sekunden wählen. In den letzten zehn Sekunden hörst du je nach Einstellung Ansagen oder Signaltöne. Nach dem Wiederverbinden zeigt der TV die verbleibende Zeit. Nur das Hauptgerät spielt den Ton ab.
 
-### Pausen-Steuerung
+### Pause steuern
 
-Während einer Pause stehen drei Buttons bereit: Pause überspringen (springt sofort zum nächsten Level), +2 Min und +5 Min (verlängert die aktuelle Pause). Jede Aktion wird im Turnier-Protokoll erfasst und per Sprachansage bestätigt.
+Wähle während der Pause „+2 Min“ oder „+5 Min“, um sie zu verlängern. „Pause überspringen“ wechselt direkt zum nächsten Level. Im Turnier-Log kannst du die Änderungen nachlesen.
 
-### Turnier-Protokoll
+### Turnier-Log
 
-Das 📋-Symbol im Spielmodus öffnet das Turnier-Protokoll — eine chronologische Liste aller Events (Eliminierungen, Rebuys, Level-Wechsel, Deals etc.). Mit Filterfunktion (Alle/Eliminierungen/Rebuys/Levels) und Text-Export. Auf dem Ergebnis-Screen als "Verlauf"-Tab verfügbar.
+Öffne im Spiel „Turnier-Log“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Filtere die Ereignisse nach Eliminierungen, Rebuys oder Leveln. Mit „Log kopieren“ übernimmst du den Text in die Zwischenablage. Nach Spielende findest du das Protokoll im Reiter „Verlauf“.
 
 ### Undo / Redo
 
@@ -326,7 +330,7 @@ Mit Strg+Z oder ⌘Z nimmst du während des Spiels etwa ein Ausscheiden oder ein
 
 ### ICM-Rechner
 
-Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Exakte Berechnung bis 10 Spieler, Monte-Carlo-Simulation bei mehr. Öffne den Rechner in den Spieleinstellungen.
+Öffne im Spiel über das Zahnrad den „ICM-Rechner“. Das Independent Chip Model schätzt aus den Chipständen und den Auszahlungen den Geldwert jedes Stacks. Die App rechnet bei bis zu zehn Personen exakt und verwendet bei größeren Gruppen eine Monte-Carlo-Simulation.
 
 ### Deal-Making / Chop-Rechner
 
@@ -334,11 +338,11 @@ Der Independent Chip Model Rechner berechnet die Equity jedes Spielers basierend
 
 ### Side-Pot-Rechner
 
-Gib im Side-Pot-Rechner die Einsätze und den Status aller Beteiligten ein. Die App fasst Beträge mit denselben Gewinnberechtigten zusammen und gibt den nicht mitgegangenen Einsatz automatisch zurück.
+Öffne in der Spielerliste „Weitere Aktionen“ und „Side-Pot-Rechner“. Im Schnellmodus wählst du die Beteiligten und markierst die All-ins. Prüfe jeden Einsatz. Ein gespeicherter positiver Chipstand zählt hier als voller Einsatz. Wähle bei abweichenden Beträgen oder gefoldeten Spielern „Erweitert“ und trage die tatsächlichen Einsätze und den Status ein. Der Rechner weist nicht mitgegangene Beträge als Rückgabe aus.
 
-### Turnier-Statistiken
+### Turnierstatistik
 
-Live-Anzeige im Spielmodus: Aktive Spieler, Prizepool, durchschnittlicher Stack in Big Blinds, bisherige und geschätzte Restspielzeit.
+Prüfe in der Spielansicht die Zahl der Aktiven, das Preisgeld, den durchschnittlichen Stack in Big Blinds und die bisherige Spielzeit. Die Restdauer ist eine Schätzung.
 
 <a id="rebuy-addon-bounty"></a>
 
@@ -348,19 +352,19 @@ Nachkauf, Zusatzchips und Kopfgeld
 
 ### Rebuy
 
-Lege im Setup eine Levelgrenze oder ein Zeitlimit für Rebuys fest. Du kannst zusätzlich die Anzahl pro Person begrenzen. Die App berechnet das Preisgeld nach jedem Nachkauf neu.
+Lege unter „Struktur“ Preis, Chips und die Level- oder Zeitgrenze für Rebuys fest. Du kannst die Zahl der Rebuys pro Person begrenzen. Erfasse jeden Nachkauf in der Spielerliste. Bei „Separater Topf“ zählt das Rebuy-Geld getrennt vom Preisgeld.
 
-### Add-On
+### Add-on
 
-Enden die Rebuys nach einem festgelegten Level, kannst du in der anschließenden Pause Add-ons erfassen. Folgt direkt ein Spiellevel, hält die Uhr zu Beginn dieses Levels an. Das gilt auch beim Fortsetzen mit nachgeholter Zeit.
+Aktiviere Rebuys und Add-on und lege den Preis und die Zusatzchips fest. Pro aktivem Einstieg ist ein Add-on möglich. Bei einer Levelgrenze nutzt du die anschließende Pause. Folgt direkt ein Spiellevel, hält die Uhr zu dessen Beginn an. Bei einer Zeitgrenze achte auf den Hinweis, sobald die Rebuy-Zeit endet. Erfasse die Add-ons, solange das Fenster geöffnet ist.
 
-### Fixed Bounty
+### Festes Kopfgeld
 
-Jeder Spieler hat ein festes Kopfgeld. Bei Elimination geht das Kopfgeld an den Eliminator. Knockouts werden im Spielerpanel und in den Ergebnissen angezeigt.
+Lege das Kopfgeld pro Einstieg fest. Wer eine Person aus dem Turnier wirft, erhält deren Kopfgeld. Der Sieger behält sein eigenes Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal behalten alle verbliebenen Spieler ihr eigenes Kopfgeld.
 
-### Progressive KO
+### Progressive Knockouts (PKO)
 
-Jeder Einstieg startet mit dem eingestellten Kopfgeld, auch beim Re-Entry. Wähle bei jedem Ausscheiden den Gewinner des K. o. Die Hälfte des aktuellen Kopfgelds wird ihm gutgeschrieben, der Rest erhöht sein eigenes Kopfgeld. Von 5,01 erhält er sofort 2,51 und sein Kopfgeld steigt um 2,50. Der Sieger behält sein Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal gilt das für alle verbliebenen Spieler. Eine Korrektur berechnet auch spätere K. o. neu.
+Jeder Einstieg startet mit dem eingestellten Kopfgeld, auch beim Wiedereinstieg. Erfasse bei jedem Ausscheiden, wer den Knockout erzielt hat. Diese Person bekommt die Hälfte des aktuellen Kopfgelds sofort gutgeschrieben. Der Rest erhöht ihr eigenes Kopfgeld. Bei 5,01 € sind das 2,51 € sofort und 2,50 € zusätzliches Kopfgeld. Der Sieger behält sein Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal gilt das für alle Verbliebenen. Eine Korrektur berechnet auch spätere Knockouts neu.
 
 ### Mystery Bounty
 
@@ -372,17 +376,17 @@ Lege den Bounty-Einsatz je Einstieg fest und füge mindestens ein Los mit positi
 
 Smartphone als Fernsteuerung nutzen
 
-### Verbindung herstellen
+### Geräte einzeln koppeln
 
-Öffne im Spiel 📡 „Teilen / Anzeigen“ und tippe auf „Geräte online verbinden“. Erst dann vermittelt PeerJS die Verbindung über das Internet. Scanne den QR-Code oder öffne den Einladungslink auf dem zweiten Gerät. Vergleiche Rolle und Kurzcode und bestätige den Zugriff am Hauptgerät.
+Öffne im Spiel „Teilen / Anzeigen“ und tippe auf „Geräte online verbinden“. PeerJS vermittelt die Verbindung über das Internet. Die Geräte können dabei IP-Adressen austauschen. Öffne auf dem gewünschten Gerät den passenden Einladungslink oder scanne den QR-Code. Vergleiche Rolle und Kurzcode auf beiden Geräten. Bestätige den Zugriff am Hauptgerät nur bei Übereinstimmung.
 
-### Controller-Funktionen
+### Uhr vom Handy aus steuern
 
-Vom Smartphone aus: Play/Pause, nächstes/vorheriges Level, Dealer weiterdrücken, Sound ein/aus, Call the Clock, Level zurücksetzen. Große Touch-Targets für einfache Bedienung.
+Verwende die Einladung unter „Mit Smartphone steuern“. Mit der Rolle „Steuerung“ kannst du die Uhr starten, anhalten, das Level wechseln oder zurücksetzen, den Dealer weitergeben, den Ton umschalten und die Entscheidungsfrist starten.
 
-### Spieler-Management
+### Spielerliste auf dem Handy
 
-Die aufklappbare Spielerliste auf der Fernbedienung zeigt alle aktiven Spieler. Du kannst Spieler eliminieren (mit Bounty-Picker bei aktivem Kopfgeld), Rebuys vergeben und Add-Ons zuweisen — alles vom Smartphone aus.
+Klappe mit der Rolle „Steuerung“ die Spielerliste auf. Du kannst im zulässigen Zeitraum Rebuys und Add-ons erfassen. Tippe bei einer ausgeschiedenen Person auf „Aus“. Bei aktivem Kopfgeld wählst du zusätzlich aus, wer den Knockout erzielt hat. Bestätige den Abschluss am Hauptgerät.
 
 ### Turnier-Infos auf dem Controller
 
@@ -390,11 +394,11 @@ Die Fernbedienung zeigt Preisgeld, durchschnittlichen Stack in Big Blinds, Spiel
 
 ### Geräte und Rollen
 
-Bei der Einzelkopplung braucht jedes Gerät eine eigene Einladung. Mit der Rolle „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. Nur Geräte mit der Rolle „Kasse“ sehen und ändern offene Beträge pro Einstieg. Zuschauer und TV sehen keine Zahlungsliste. Du kannst jedes Gerät einzeln trennen.
+Bei der Einzelkopplung braucht jedes Gerät eine eigene Einladung. Mit „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. „Kasse“ zeigt offene Beträge pro Einstieg und kann sie vollständig als Barzahlung buchen. Teilzahlungen und Korrekturen erfasst du am Hauptgerät. „Zuschauer“ und TV erhalten keine Zahlungsliste. Du kannst einzelne Geräte trennen.
 
 ### Gemeinsamer Zuschauerlink
 
-Starte im Spiel die Online-Kopplung und wähle „Zuschauerlink freigeben“. Teile den Link oder QR-Code mit höchstens acht Zuschauern gleichzeitig. Jeder mit dem Link kann ohne Einzelbestätigung beitreten und sieht Uhr, Blinds, Ante, Pausen und Spielerzahlen. Namen, Beträge und Steuerung bleiben privat. Die Freigabe endet beim Abschalten, beim Turnierende oder beim Verlassen des Hauptgeräts. Für erneuten Zugriff ist ein neuer Link nötig.
+Wähle nach dem Start der Online-Kopplung „Zuschauerlink freigeben“. Teile den Link oder QR-Code. Gäste öffnen ihn und tippen auf „Live zusehen“. Bis zu acht Geräte sehen gleichzeitig Uhr, Blinds, Ante, Pausen und Spielerzahl. Namen, Beträge und Steuerung bleiben privat. Auch mit einem weitergeleiteten Link ist keine Einzelbestätigung nötig. Wähle zum Beenden „Zuschauerlink abschalten und alle Zuschauer trennen“. Bei erneuter Freigabe gilt ein neuer Link.
 
 ### Verbindungsstatus
 
@@ -410,13 +414,13 @@ Fullscreen-Anzeige für TV, Beamer oder andere Geräte
 
 Wähle im Spiel unter 📡 „Teilen / Anzeigen“ die Option „Zweites Fenster öffnen“ oder drücke T. Ziehe das Anzeigefenster auf den angeschlossenen Monitor oder Beamer. Das funktioniert auch offline. Falls sich kein Fenster öffnet, erlaube Pop-ups für die App. Nach dem Schließen öffnest du es am Hauptgerät erneut. Level, Blinds und Uhr werden abgeglichen. Die Anzeige fordert die Daten bei Bedarf nochmals an.
 
-### Layout-Varianten
+### TV-Layout wählen
 
-4 Layouts wählbar: Standard (55/45 Split), Kompakt (40/60, mehr Info), Timer-Only (nur Timer, keine Sekundärscreens), Ultra Large (70/30, übergroßer Timer). Einstellbar über das Zahnrad-Menü.
+Öffne im Spiel über das Zahnrad „TV / Display“. „Standard“ teilt den Platz zwischen Uhr und Zusatzinformationen. „Kompakt“ bietet mehr Platz für Informationen, „Ultra Large“ vergrößert die Uhr. „Nur Timer“ lässt die wechselnden Ansichten weg.
 
-### Rotierende Screens
+### Wechselnde Ansichten
 
-Je nach Layout und Daten wechseln bis zu zehn Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga, optionale Saisonhighlights, Sponsoren und Side-Pots. Lege das Intervall in den TV-Einstellungen fest. Im reinen Timer-Layout entfallen die Zusatzansichten.
+Wähle unter „TV / Display“ die Ansichten für Spieler, Statistik, Auszahlung, Blinds, Chips, Sitzplan, Liga und Saisonhighlights. Mindestens eine Auswahl bleibt aktiv. Für eine Anzeige ohne Zusatzansichten wähle das Layout „Nur Timer“. Fehlen für alle ausgewählten Ansichten die Daten, erscheint der Blindplan. Eine Sponsorenfolie und Side-Pots können automatisch hinzukommen.
 
 ### Was sehen die Gäste?
 
@@ -430,31 +434,35 @@ Für ein eigenständiges Tablet, einen Laptop oder einen Smart-TV brauchst du zu
 
 Die Pfeiltasten wechseln Ansicht und Seite. Im Querformat zeigt eine Seite bis zu 15 Personen oder zwei Tische, im Hochformat bis zu sechs Personen oder einen Tisch. Auf dem Touchscreen nutzt du die Pfeile oben. Mit P hältst du den Wechsel an oder setzt ihn fort. Ein Punkt heftet die gewählte Ansicht an. Escape oder T schließt das Fenster.
 
-### Kabellose Verbindungen
+### Bildschirm übertragen
 
-Der Share Hub zeigt plattformspezifische Anleitungen für AirPlay (Apple), Chromecast (Google) und HDMI-Kabel. Bei Chrome/Edge ist auch die Browser Presentation API verfügbar.
+Unter „Teilen / Anzeigen“ findest du je nach Gerät Anleitungen für AirPlay, Chromecast und HDMI. Wenn dein Browser die Funktion unterstützt, kannst du nach dem Start der Online-Kopplung auch „Auf externem Display öffnen (Browser)“ wählen.
 
 <a id="voice-sounds"></a>
 
-## 🔊 Sprachansagen & Sounds
+## 🔊 Sprachansagen und Töne
 
-Professionelle Ansagen und Sound-Effekte
+Ton prüfen, Countdown wählen und eigene Ansagen einrichten
 
-### Sprachansagen
+### Ansagen einschalten
 
-Aktiviere Ansagen über das Mikrofon. Unter Datensicherung kannst du die aktuelle Sprache für den Offline-Betrieb herunterladen. Wiederhole den Download, um fehlende Dateien zu ergänzen. Bei fehlenden Aufnahmen kann eine passende installierte Stimme einspringen. Ist keine verfügbar, läuft das Spiel ohne diese Ansage weiter.
+Wähle in der Kopfzeile das Mikrofon für Sprachansagen oder die Note für reine Tonsignale. Auf kleinen Bildschirmen findest du die Symbole unter „Weitere Funktionen“. Für das Offline-Spiel lädst du unter „Datensicherung“ die aktuelle Sprache herunter. Ein erneuter Download ergänzt fehlende Dateien. Fehlt eine Aufnahme, kann eine passende Gerätestimme einspringen.
 
-### Sound-Effekte
+### Lautstärke und Ton prüfen
 
-Beep-Sounds beim Countdown (letzte 10 Sekunden), Spannungs-Sound bei Bubble, Fanfare bei In The Money, Victory-Sound beim Turniersieger. Lautstärke regelbar in den Einstellungen oder im Setup unter Audio.
+Öffne im letzten Einrichtungsschritt oder im Spiel über das Zahnrad „Audio & Ansagen“. „Sound“ schaltet die aktuelle Tonausgabe stumm und stellt sie wieder her. Schalte den Ton ein, stelle die Lautstärke ein und teste ihn. Prüfe im Spiel auch die einzelnen Schalter für Sprachansagen, Sound-Effekte, Countdown und Hinweise.
 
-### Verbaler Countdown
+### Countdown
 
-In den letzten 10 Sekunden eines Spiellevels werden die Zahlen gesprochen (10, 9, 8...). Während Pausen ertönen stattdessen nur Beeps. Ein/Aus schaltbar im Setup unter Audio.
+„Level-Countdown (letzte 10 s)“ im letzten Einrichtungsschritt steuert die Hervorhebung und den Ton am Ende von Spiellevels und Pausen. Bei aktiver Sprachausgabe hörst du in Spiellevels die Zahlen, in Pausen bei eingeschalteten Tönen Signale. „Countdown-Töne und -Ansagen“ in den Spieleinstellungen schaltet den Countdown-Ton auch für „Call the Clock“ um. Die Anzeige bleibt dabei unverändert.
 
 ### Eigene Audio-Dateien
 
-Lade eigene MP3/WAV/OGG-Dateien hoch und weise sie bestimmten Ansagen zu (z.B. eigene Level-Wechsel-Melodie, persönlicher Turnierbeginn-Sound). Drag-&-Drop-Editor im Setup unter Audio. Max 5 MB pro Datei.
+Wähle im letzten Einrichtungsschritt „Audio & Ansagen“ und „Eigene Audio-Dateien“. Öffne eine MP3-, WAV-, OGG- oder M4A-Datei oder ziehe sie in das Feld. Du kannst bis zu 20 Dateien mit je maximal 5 MB hinterlegen. Höre die Datei an. Wähle unter „Zuordnungen“ für eine Ansage zuerst die Sprache, dann die Datei. DE oder EN hat Vorrang vor „Alle“. „Keine“ entfernt die Zuordnung für diese Sprache. Dann kann wieder „Alle“ greifen.
+
+### Eigene Hinweise planen
+
+Öffne im letzten Einrichtungsschritt „Audio & Ansagen“, dann „Benutzerdefinierte Ansagen“ und „Ansage hinzufügen“. Wähle als Auslöser einen Levelstart, die Restzeit, den Pausenbeginn oder eine Spielerzahl. Zähle für die Levelnummer nur Spiellevels. Gib den Text ein, wähle Sprachausgabe und Signalton und prüfe, ob die Ansage aktiviert ist.
 
 <a id="export-sharing"></a>
 
@@ -462,13 +470,13 @@ Lade eigene MP3/WAV/OGG-Dateien hoch und weise sie bestimmten Ansagen zu (z.B. e
 
 Ergebnisse teilen, exportieren und archivieren
 
-### Turnier-Ergebnisse teilen
+### Turnierergebnisse teilen
 
-Nach Turnierende stehen mehrere Optionen bereit: Text kopieren (WhatsApp-freundlich mit Emoji-Platzierungen), Screenshot als PNG, QR-Code zum Teilen mit anderen App-Nutzern, oder PDF-Export für professionelle Dokumentation.
+Wähle nach dem Turnier „Text kopieren“ oder „Ergebnis teilen / Screenshot“ für ein PNG-Bild. Mit „7MPX-Link“ kopierst du einen Link zum Ergebnis. Der QR-Code „App installieren“ öffnet die App. Prüfe vor dem Teilen, wer Namen und Geldbeträge sehen darf.
 
-### CSV-Export
+### Ergebnisse als CSV
 
-Vollständige Turnierdaten als CSV-Datei herunterladen (Platz, Name, Auszahlung, Rebuys, Add-On, Knockouts, Netto-Bilanz). Auch in der Turnier-Historie verfügbar.
+Wähle im Ergebnis oder in der Historie „CSV herunterladen“. Jede Zeile enthält Platz, Name, Auszahlung, Rebuys, Add-on, Knockouts und Bilanz. Die Datei verwendet Kommas als Spaltentrenner und einen Dezimalpunkt. Für die Übertragung aller Turnierdaten nutze die Datensicherung.
 
 ### PDF-Export
 
@@ -480,7 +488,7 @@ Unter „Historie“ findest du die gespeicherten Ergebnisse, Spielerstatistiken
 
 ### Turnier wiederholen
 
-In der Turnier-Historie kannst du ein vergangenes Turnier per Klick auf "Wiederholen" klonen. Die komplette Konfiguration (Blindstruktur, Buy-In, Spieler etc.) wird ins Setup übernommen — ideal für regelmäßige Home Games mit den gleichen Einstellungen.
+Öffne in der Einrichtung „Weitere Funktionen“ und „Historie“. Klappe ein Ergebnis mit gespeicherten Einstellungen auf und wähle „Wiederholen“. Prüfe die übernommenen Namen, Blinds und Einsätze. Die neue Runde beginnt ohne Ergebnisse und Zahlungen. Wähle bei Bedarf Liga oder Serie erneut aus.
 
 <a id="league-series"></a>
 
@@ -488,53 +496,53 @@ In der Turnier-Historie kannst du ein vergangenes Turnier per Klick auf "Wiederh
 
 Langfristige Ligen und Turnierserien verwalten
 
-### Liga erstellen & Punktesystem
+### Liga und Punktesystem anlegen
 
-Klicke auf "+ Neue Liga", um das Erstellungs-Modal zu öffnen. Dort legst du den Liga-Namen und das Punktesystem fest: Plätze 1–10 (oder mehr) mit individuell konfigurierbaren Punkten. Vorlagen erleichtern den Einstieg: Standard (10-7-5-4-3-2-1), Einfach (5-3-1) oder Top 10 (1–10 je 1 Punkt). Du kannst Plätze beliebig hinzufügen oder entfernen und direkt den Ranking-Algorithmus wählen. Alle Einstellungen lassen sich jederzeit über ⚙️ anpassen.
+Öffne „Ligen“ und „Neue Liga“. Gib einen Namen ein und wähle eine Vorlage. „Standard“ vergibt 10, 7, 5, 4, 3, 2 und 1 Punkt, „Einfach“ vergibt 5, 3 und 1 Punkt. Bei „Top 10“ erhält der erste Platz zehn Punkte, der zweite neun und so weiter bis zu einem Punkt für Platz zehn. Passe bei Bedarf Plätze und Punkte an und wähle die Wertung.
 
-### Liga-Modus
+### Spieltag erfassen
 
-Verknüpfe Turniere mit deiner Liga — Spieltage werden automatisch bei Turnierende erstellt oder manuell über den 📝-Button angelegt. Die Tabelle zeigt Punkte, Finanzen und Statistiken. Die Sortierung (nach Punkten, Bilanz etc.) wird gespeichert.
+Wähle in der Einrichtung die Liga oder öffne in der Liga „Neuen Spieltag starten“. Prüfe vor dem Start die Zuordnung und die aktive Saison. Wenn du das Ergebnis bestätigst, trägt die App den Spieltag ein. Eine bereits gespielte Runde kannst du unter „Spieltage“ mit „Manuell eintragen“ nachtragen.
 
 ### Liga-Tabelle live
 
-Läuft ein Turnier, das mit einer Liga verknüpft ist, öffnet der 🏆-Button im Spielmodus die Liga-Tabelle live. Jedes Ausscheiden wird sofort eingerechnet: Ausgeschiedene Spieler zählen mit ihrem Endplatz, Spieler im Turnier mit dem Platz, der ihnen schon sicher ist (z. B. bei noch 7 Spielern Platz 7). Pfeile zeigen die Veränderung gegenüber dem Stand vor dem Turnier. Die Liga-Seite im TV-Modus aktualisiert sich ebenfalls live. Gezählt wird die aktive Saison.
+Öffne bei einem Ligaturnier „Liga-Tabelle live anzeigen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Die Vorschau der aktiven Saison berücksichtigt die Endplätze ausgeschiedener Spieler. Für Aktive zählt vorläufig der bereits sichere Platz, etwa Platz sieben bei sieben Verbliebenen. Pfeile zeigen die Veränderung gegenüber dem bisherigen Stand. Auch die TV-Ansicht aktualisiert sich.
 
-### Jahresliga mit Saisons
+### Saisons verwalten
 
-Für eine Jahresliga mit monatlichen Turnieren: Liga anlegen, unter ⚙️ eine Saison (z. B. „2027“) erstellen und aktivieren. Jedes verknüpfte Turnier wird bei Turnierende automatisch als Spieltag dieser Saison gespeichert. Die Liga-Ansicht zeigt standardmäßig die aktive Saison, alle Saisons sind über den Filter erreichbar. Zum Jahreswechsel einfach die Saison beenden und eine neue aktivieren.
+Lege in den Liga-Einstellungen unter „Saisons“ eine Saison an, tippe auf ihren Namen und speichere die Einstellungen. Prüfe vor dem ersten Spieltag die aktive Saison. Wähle in der Tabelle „Alle Saisons“, um auch ältere Spieltage zu sehen. Zum Jahreswechsel kannst du die Saison beenden und eine neue aktivieren.
 
-### Ranking-Algorithmen
+### Wertung auswählen
 
-Drei Ranking-Modi: Standard-Punkte, ELO-Rating (mit konfigurierbarem K-Faktor) und gewichtete Punkte mit Decay (neuere Turniere zählen mehr). Head-to-Head-Matrix als NxN-Heatmap verfügbar.
+Bei „Punkte“ zählt die Punkteskala der Liga. Beim „ELO-Rating“ legt der K-Faktor fest, wie stark sich Ergebnisse auswirken. Bei „Gewichtete Punkte“ gibst du mit einem Abklingfaktor unter 1 neueren Spieltagen mehr Gewicht. Im Reiter „H2H“ vergleichst du direkte Begegnungen.
 
 ### Geldbeträge je Währung prüfen
 
 Bei mehreren Währungen wählst du für Tabelle, Finanzen und Diagramme die Währung der Auswertung. Nur Geldbeträge wechseln. Rang, Siege und Teilnahmen beziehen sich weiterhin auf alle ausgewählten Spieltage. Alte Spieltage ohne Währungsangabe zählen als Euro. Unter Spieltage steht jede Runde in ihrer eigenen Währung. Wenn du nur Datum, Bezeichnung, Ort oder Notizen änderst, bleiben die erfassten Ergebnisse erhalten.
 
-### Spieltag-Editor
+### Spieltag und Punkte korrigieren
 
-Spieltage können auch manuell angelegt werden (ohne Turnier-Timer). Spieler-Autocomplete, individuelle Buy-Ins, Gastspieler-Flag, Punkt-Korrekturen mit Begründung.
+Unter „Spieltage“ kannst du Teilnehmer, Startgelder und Gaststatus für einen manuellen Spieltag erfassen. Für einen Bonus oder Abzug öffne in der Tabelle „Korrektur“. Wähle die Person, trage positive oder negative Punkte und den Grund ein. Prüfe die Auswirkung auch in anderen Saisons, in denen die Person mitgespielt hat.
 
-### Turnier-Serien
+### Turnierserie anlegen
 
-Erstelle Turnierserien mit eigener Wertung. 3 Ranking-Modi: Punkte, Best-N (nur die N besten Ergebnisse zählen), Durchschnitt. Standings-Tabelle, JSON Import/Export, Text- und CSV-Export.
+Öffne in der Einrichtung „Weitere Funktionen“, „Serien“ und „Serie erstellen“. Gib Name und Zeitraum ein. Wähle als Wertung Punkte, Bilanz oder durchschnittliche Platzierung und bei Bedarf eine Mindestzahl an Turnieren. Tippe vor dem Start der Runde auf „Turnier verknüpfen“. Später öffnest du die Serie und änderst die Wertung unter „Punktesystem“. Du kannst die Tabelle als Text oder CSV und die Serie als JSON-Datei exportieren.
 
 ### Liga teilen
 
-Liga-Tabelle per QR-Code oder als JSON-Datei teilen. Empfänger sehen die Standings direkt in der App. Liga-Tabelle auch im TV-Modus als rotierender Screen verfügbar.
+Öffne die Ligatabelle und wähle „QR“ oder „7MPX-Link“, um einen Stand zur Ansicht zu teilen. Für den Austausch von Ligadaten nutze „JSON exportieren“ und auf dem Zielgerät „Liga importieren“. Prüfe vor der Weitergabe Namen und Beträge. Verwende für einen vollständigen Gerätewechsel die Datensicherung.
 
-### Spieler-Vorbelegung aus Liga
+### Spielerliste aus der Liga
 
-Wenn du ein Turnier aus dem Liga-Modus startest, werden die Liga-Spieler automatisch ins Setup übernommen. So sparst du dir das erneute Eingeben aller Namen.
+Startest du einen neuen Spieltag aus der Liga, übernimmt die App bekannte Namen aus den letzten fünf Spieltagen dieser Liga. „Nächster Spieltag“ unter „Basis“ beginnt dagegen mit der letzten Besetzung. Prüfe die Liste vor dem Start. Entferne abwesende Personen und ergänze neue Gäste.
 
-### Sortierung merken
+### Tabelle sortieren
 
-Die Sortierung der Liga-Tabelle (z.B. nach Punkten, Bilanz oder Name) wird gespeichert und beim nächsten Öffnen automatisch wiederhergestellt.
+Tippe auf eine Spaltenüberschrift, etwa Punkte, Bilanz oder Name. Ein zweiter Tipp kehrt die Reihenfolge um. Die App merkt sich die Sortierung für das nächste Öffnen.
 
-### Liga-Charts
+### Ligadiagramme lesen
 
-Im Charts-Tab der Liga siehst du drei Diagrammtypen: Kumulative Punkte-Entwicklung, Platzierungsverlauf und Finanzbilanz über alle Spieltage. Wähle einzelne Spieler per Toggle an/aus. Benötigt mindestens 2 Spieltage.
+Öffne nach mindestens zwei Spieltagen den Reiter „Charts“. Wähle Punkte-Verlauf, Platzierungen oder Bilanz. Blende einzelne Personen ein oder aus. Bei mehreren Währungen prüfe die für die Bilanz ausgewählte Währung.
 
 <a id="settings-customization"></a>
 
@@ -542,29 +550,45 @@ Im Charts-Tab der Liga siehst du drei Diagrammtypen: Kumulative Punkte-Entwicklu
 
 App personalisieren und konfigurieren
 
-### Dark / Light Mode
+### Hell, dunkel oder automatisch
 
-Wähle im Setup zwischen System, Hell und Dunkel. „System“ übernimmt die Darstellung deines Geräts. Die App merkt sich deine Wahl.
+Wähle in der Kopfzeile der Einrichtung „System“, „Hell“ oder „Dunkel“. Auf kleinen Bildschirmen öffnest du dafür „Weitere Funktionen“. „System“ folgt der Darstellung deines Geräts. Die App merkt sich deine Wahl.
 
 ### Akzentfarbe
 
-6 wählbare Akzentfarben (Emerald, Blau, Lila, Rot, Amber, Cyan). Beeinflusst Buttons, Timer-Glow, Progress-Bars und alle interaktiven Elemente. Einstellbar über das Zahnrad-Menü.
+Öffne im Spiel über das Zahnrad „Einstellungen“ und dann „Darstellung“. Wähle unter „Akzentfarbe“ eine der sechs Farben für Schaltflächen und Hervorhebungen.
 
-### Hintergrundmuster
+### Hintergrundbild
 
-9 CSS-Gradient-Hintergründe: Kein Muster, Filz-Grün/-Blau/-Rot, Casino, Dunkles Holz, Abstrakt, Midnight, Sunset. Vorschau-Grid in den Einstellungen.
+Wähle im Spiel unter „Darstellung“ eine der acht Vorschauen für den Hintergrund. „Keins“ entfernt das Muster.
 
-### Sprache
+### Sprache wechseln
 
-Wähle im Setup über DE/EN die Sprache für die Oberfläche und die Ansagen. Lade das passende Sprachpaket unter „Datensicherung“, wenn du offline spielen möchtest.
+Wähle in der Einrichtung oder Liga DE oder EN, auf kleinen Bildschirmen unter „Weitere Funktionen“. Das ändert die Sprache von Oberfläche und Ansagen. Eigene Texte bleiben erhalten. Lade für den Offline-Betrieb das passende Sprachpaket unter „Datensicherung“.
 
 ### Datensicherung und Backup
 
 Wähle „Backup exportieren“ und suche die angezeigte JSON-Datei in deinen Downloads. Bestätige erst dann, dass du sie gespeichert hast. Beim Import kannst du vor dem Ersetzen eine Sicherung der aktuellen Daten herunterladen. Prüfe auch diese Datei vor der Bestätigung.
 
-### PWA & Offline
+### App installieren und offline testen
 
-Öffne die App vor dem Spiel einmal online und warte, bis sie vollständig geladen ist. Teste danach den Start ohne Netz im selben Browser. Timer, Kasse und lokales TV laufen ohne Konto. Lade die Ansagen vorab unter „Datensicherung“.
+Wähle in der Einrichtung „Weitere Funktionen“ und „App installieren“. Folge der Anleitung für dein Gerät. Öffne die App vor dem Spiel einmal online, lade bei Bedarf die Ansagen und prüfe unter „Datensicherung“ die Offline-Bereitschaft. Teste den Start ohne Netz genau dort, wo du spielen möchtest.
+
+### Automatischer Levelwechsel und Anzeige
+
+Öffne im Spiel über das Zahnrad „Timer & Spielfluss“. „Automatisch weiter“ lässt die Uhr ins nächste Level oder in die Pause wechseln. Ist die Option aus, bleibt die Uhr bei null stehen. Wechsle dann manuell zum nächsten Level und starte die Uhr. „Große Anzeige“ vergrößert Uhr und Blinds. „Vollbild“ nutzt bei Unterstützung durch den Browser den ganzen Bildschirm.
+
+### Entscheidungszeit einstellen
+
+Stelle unter „Timer & Spielfluss“ die Dauer für „Call the Clock“ auf 10 bis 300 Sekunden. Die Vorgabe beträgt 30 Sekunden. Starte die Entscheidungsfrist im Spiel mit C oder über die entsprechende Aktion.
+
+### Einzeltasten und Rückgängig
+
+Öffne im Spiel „Einstellungen“ und dann „Tastenkürzel“. Schalte die Einzeltasten aus, um versehentliche Aktionen zu vermeiden. Bei geöffneten Dialogen oder wenn ein Eingabefeld oder eine Schaltfläche den Fokus hat, greifen die Einzeltasten ohnehin nicht. Strg+Z und Strg+Umschalt+Z bleiben bei ausgeschalteten Einzeltasten verfügbar. Auf dem Mac verwendest du ⌘ statt Strg.
+
+### TV-Anzeige vorbereiten
+
+Öffne im Spiel unter „Einstellungen“ den Bereich „TV / Display“. Wähle Layout und Ansichten aus und stelle das Wechselintervall auf 5 bis 60 Sekunden. Die Vorgabe beträgt 15 Sekunden. Hinterlege bei Bedarf Clubname, Logo, Slogan und Sponsorentext. Der Einbrennschutz verschiebt das Bild alle zwei Minuten um wenige Pixel.
 
 ## FAQ
 
@@ -618,7 +642,7 @@ Wähle unter Datensicherung „Wiederherstellung testen“ und öffne deine JSON
 
 ### Was ist in der Datensicherung enthalten?
 
-Die JSON-Datei sichert Turniere, Spielstand, Zahlungen, Vorlagen, Liga, Serien und Einstellungen. Eigene Audioaufnahmen bleiben auf dem Gerät. Beim Wiederherstellen siehst du die Anzahl der Einträge und fehlende Aufnahmen. Speichere die Datei vertraulich.
+Die JSON-Datei sichert Turniere, Spielstand, Zahlungen, Vorlagen, Ligen, Serien und Spieleinstellungen. Sprache, heller oder dunkler Modus, Akzentfarbe und Hintergrund bleiben im Browserprofil. Eigene Audioaufnahmen bleiben auf dem Gerät. Beim Wiederherstellen siehst du die Anzahl der Einträge und fehlende Aufnahmen. Bewahre die Datei vertraulich auf.
 
 ### Warum steht bei „Backup bestätigt“ „noch nie“?
 
@@ -646,15 +670,15 @@ Jede Zahlung zählt für den jeweiligen Einstieg. Bei einer Korrektur bleibt die
 
 ### Können bei der Jahresliga schwache Ergebnisse gestrichen werden?
 
-Ja: Liga → ⚙️ Einstellungen → „Streichergebnisse: nur die besten N zählen“. Bei 12 Monatsturnieren und N = 10 zählen pro Spieler nur die zehn besten Spieltage; die gestrichenen Punkte stehen klein in Klammern. Unter „Qualifikationsplätze“ legst du fest, wie viele Spieler sich für ein Saisonfinale qualifizieren – sie bekommen ein „Q“, auch in der Live-Tabelle und im TV.
+Wähle in den Liga-Einstellungen bei Streichergebnissen die Zahl der besten Spieltage. Bei zwölf Turnieren und dem Wert 10 zählen die zehn besten Ergebnisse jeder Person für die Punktewertung. Unter „Qualifikationsplätze“ legst du fest, wie viele Personen das Finale erreichen können. Achte auf die Mindestteilnahme und die Markierung Q in der Tabelle.
 
 ### Wie bekomme ich unser Club-Logo auf den Fernseher?
 
-Im Spiel ⚙️ → „TV / Anzeige“ → „Club-Branding für den TV“: Clubname, Slogan (läuft im Laufband), Logo und einen Text für die Club-/Sponsorenfolie eintragen. Das Logo wird automatisch verkleinert und auch an Zweitgeräte übertragen. Der Einbrennschutz verschiebt die Anzeige alle 2 Minuten um wenige Pixel.
+Öffne im Spiel über das Zahnrad „TV / Display“ und „Club-Branding für den TV“. Lade das Logo hoch und ergänze bei Bedarf Clubname, Slogan und Sponsorentext. Das Logo erscheint auch auf gekoppelten TV-Anzeigen. Prüfe die Vorschau, bevor du den Bildschirm zeigst.
 
 ### Kann ich die Spielerliste aus WhatsApp übernehmen?
 
-Ja: Setup → Spieler → „📋 Liste einfügen“. Nachricht mit den Zusagen einfügen – Nummern, Aufzählungszeichen und Häkchen werden entfernt, doppelte Namen ignoriert.
+Ja. Öffne in der Einrichtung „Spieler“ und „Liste einfügen“. Füge einen Namen pro Zeile ein oder trenne die Namen mit Kommas. Die App entfernt Nummerierungen und Aufzählungszeichen. Prüfe in der Vorschau, welche Namen nur einmal übernommen werden, und bestätige die neue Liste.
 
 ### Wie rechne ich nach dem Turnier ab („Wer zahlt wem“)?
 
@@ -666,11 +690,11 @@ Ja: Setup → Spieler → „📋 Liste einfügen“. Nachricht mit den Zusagen 
 
 ### Kann ich eine Hausgebühr, Added Money oder einen garantierten Preispool einstellen?
 
-Ja: Setup → Struktur → Auszahlung → „Hausgebühr, Added Money & Garantie“. Die Gebühr (in % und/oder pro Einstieg) geht an die Kasse, Added Money und die Aufstockung auf die Garantie zahlt der Gastgeber. Preispool, Auszahlungen, TV-Anzeige und Abrechnung rechnen automatisch mit dem Netto-Pool.
+Öffne in der Einrichtung „Struktur“, „Auszahlung“ und „Hausgebühr, Added Money & Garantie“. Die Gebühr als Prozentsatz oder Betrag pro Einstieg geht an die Kasse. Der Gastgeber zahlt den Zuschuss und eine mögliche Aufstockung auf den garantierten Betrag. Prüfe vor dem Start das angezeigte Preisgeld und die Auszahlungen.
 
-### Ich höre keinen Ton / keine Ansagen — was tun?
+### Warum höre ich keinen Ton oder keine Ansagen?
 
-Wähle am Hauptgerät „Ton testen“ unter Audio & Ansagen und prüfe Lautstärke, Stummschalter und Mikrofon-Schaltfläche. Tippe auf die Seite, falls der Browser die Wiedergabe blockiert. Fehlen einzelne Ansagen, lade unter Datensicherung das Sprachpaket für die aktive Sprache erneut. Uhr und Levelwechsel funktionieren auch ohne Ton.
+Öffne am Hauptgerät „Audio & Ansagen“. Schalte „Sound“ ein und prüfe Lautstärke und Tonausgabe mit „Ton testen“. Wähle für Ansagen das Mikrofon und prüfe in den Spieleinstellungen die Audio-Schalter. Tippe auf die Seite, falls der Browser die Wiedergabe blockiert. Fehlen einzelne Ansagen, lade unter „Datensicherung“ das aktive Sprachpaket erneut. Ton und Ansagen kommen vom Hauptgerät.
 
 ### Kann ich die Tastenkürzel abschalten?
 
@@ -682,7 +706,7 @@ Wische in der Tabelle nach links. Mit der Tastatur wählst du den Tabellenbereic
 
 ### Wie teile ich eine Vorlage oder ein Ergebnis mit einem anderen Gerät?
 
-Nutze den "7MPX-Link"-Button (Vorlagen-Dialog, Ergebnis-Screen, Liga-Tabelle). Die App prüft geteilte Vorlagen vor der Vorschau. Ungültige Blinds oder Chipwerte werden abgelehnt. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.
+Wähle bei der Vorlage oder im Ergebnis „7MPX-Link“. Teile den kopierten Link nur mit den gewünschten Empfängern. Die App prüft geteilte Vorlagen vor der Vorschau und lehnt ungültige Blinds oder Chipwerte ab. „Als Kopie speichern“ behält deinen Entwurf. Die Vorschau schließt sich, sobald die Kopie gespeichert ist. Bei einem Fehler kannst du es erneut versuchen.
 
 ### Wie starte ich ein Turnier?
 
@@ -694,11 +718,11 @@ Beim ersten Besuch bringt dich „Mit 8 Platzhaltern starten“ direkt zur Uhr. 
 
 ### Kann ich die Blindstruktur anpassen?
 
-Ja! Nutze den Blind-Generator (3 Geschwindigkeiten) oder bearbeite jedes Level einzeln in der Tabelle. Du kannst auch eine Ziel-Endzeit eingeben und die Struktur automatisch generieren lassen.
+Ja. Unter „Struktur“ kannst du einzelne Level bearbeiten oder die Blinds generieren. Wähle eine Geschwindigkeit oder gib unter „Nach Endzeit“ die gewünschte Dauer in Minuten ein. Übernimm die Struktur erst nach der Vorschau.
 
 ### Was passiert bei der Bubble?
 
-Ein roter "BUBBLE!"-Banner erscheint, begleitet von einem Spannungs-Sound. Du kannst Hand-for-Hand (Taste H) aktivieren. Wenn die Bubble platzt, gibt es einen grünen "In The Money"-Flash mit Fanfare.
+Die Bubble beginnt, wenn eine Person mehr übrig ist, als es bezahlte Plätze gibt. Mit H kannst du „Hand-für-Hand“ aktivieren. Sobald alle Verbliebenen einen Geldrang erreicht haben, zeigt die App „In The Money“. Töne und Ansagen hängen von deinen Einstellungen ab.
 
 ### Wie funktioniert der TV-Modus?
 
@@ -706,11 +730,11 @@ Für einen angeschlossenen Fernseher wähle unter 📡 „Teilen / Anzeigen“ d
 
 ### Kann ich Turniervorlagen speichern?
 
-Ja, über den "Vorlagen"-Button im Setup. Speichere beliebig viele Konfigurationen, exportiere sie als JSON oder importiere Vorlagen von anderen Geräten.
+Ja. Öffne in der Einrichtung „Vorlagen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Wähle „Aktuelle Konfiguration speichern“, vergib einen Namen und speichere die Vorlage. Mit „Als Datei speichern“ und „Aus Datei laden“ kannst du Vorlagen als JSON übertragen.
 
 ### Wie funktionieren Rebuys?
 
-Aktiviere Rebuys im Setup und konfiguriere Limit und Phase. Im Spielmodus können Spieler über den Rebuy-Button nachkaufen. Das Preisgeld aktualisiert sich automatisch. Re-Entry ermöglicht Wiedereinstieg nach Elimination.
+Aktiviere unter „Struktur“ die Rebuys und wähle Preis, Chips, Zeit- oder Levelgrenze und gegebenenfalls ein Limit pro Person. Erfasse den Nachkauf in der Spielerliste. Das Geld erhöht das Preisgeld, sofern du „Separater Topf“ ausgeschaltet lässt.
 
 ### Was ist Mystery Bounty?
 
@@ -726,11 +750,11 @@ Wähle im Setup über DE/EN die Sprache für Texte und Ansagen. Wenn du die Spra
 
 ### Wie teile ich Turnierergebnisse?
 
-Im Ergebnis kannst du den Rückblick teilen, den Text kopieren oder CSV, PDF und QR-Code nutzen. Öffentliche Dateien lassen Buchungen und private Notizen weg. Auch Spieltags- und Seriennotizen bleiben beim Teilen auf deinem Gerät. Verwende für den eigenen Gerätewechsel eine vollständige Datensicherung und behandle sie vertraulich.
+Wähle im Ergebnis den Rückblick, den Text, das Bild, CSV, PDF oder den „7MPX-Link“. Der QR-Code „App installieren“ öffnet nur die App. Öffentliche Dateien lassen Buchungen und private Notizen weg. Namen und Beträge können sichtbar sein. Verwende für den eigenen Gerätewechsel eine vollständige Datensicherung und behandle sie vertraulich.
 
 ### Wie funktioniert die Liga?
 
-Klicke im Liga-Modus auf "+ Neue Liga". Im Erstellungs-Modal konfigurierst du Name, Punktesystem (Plätze 1–N frei einstellbar, Vorlagen: Standard/Einfach/Top 10) und Ranking-Algorithmus. Verknüpfe dann Turniere mit der Liga — Spieltage werden automatisch oder manuell angelegt. Die Tabelle zeigt Punkte, Finanzen, Statistiken und Head-to-Head-Vergleiche. Einstellungen (Tiebreaker, Saisons, ELO-Konfiguration) sind jederzeit über ⚙️ erreichbar.
+Wähle unter „Ligen“ die Option „Neue Liga“. Lege Name, Punkte je Platz und Wertungsart fest. Starte aus der Liga einen Spieltag oder wähle die Liga in der Turniereinrichtung. Die Bestätigung des Ergebnisses legt den Spieltag an. Vergangene Runden kannst du unter „Spieltage“ mit „Manuell eintragen“ ergänzen.
 
 ### Warum fehlt im Saisonvergleich eine Punktedifferenz?
 
@@ -738,15 +762,15 @@ Die App vergleicht nur abgeschlossene Spieltage, die einer ausgewählten Saison 
 
 ### Sehe ich die Liga-Tabelle schon während des Turniers?
 
-Ja. Ist das Turnier mit einer Liga verknüpft, öffnet der 🏆-Button im Spielmodus die Live-Tabelle der aktiven Saison. Scheidet jemand aus, steht sein Endplatz sofort mit Punkten in der Gesamttabelle; Spieler im Turnier stehen mit ihren sicheren Mindestpunkten drin. Auch der Liga-Screen im TV-Modus zeigt den Live-Stand.
+Ja. Öffne in einem Ligaturnier „Liga-Tabelle live anzeigen“, auf kleinen Bildschirmen unter „Weitere Funktionen“. Ausgeschiedene zählen mit ihrem Endplatz, Aktive vorläufig mit dem bereits sicheren Platz. Die TV-Ansicht zeigt den Live-Stand ebenfalls.
 
 ### Kann ich den Bildschirm während des Turniers anlassen?
 
-Bei unterstützten Geräten fordert die App während der laufenden Uhr eine Bildschirmsperre gegen das Einschlafen an. Prüfe vor dem Spiel den Energiesparmodus und die automatische Sperre.
+Im Spiel und in der TV-Ansicht fordert die App bei unterstützten Geräten an, den Bildschirm wach zu halten. Das gilt auch bei pausierter Uhr. Prüfe vor dem Spiel den Energiesparmodus und die automatische Sperre deines Geräts.
 
 ### Kann ich Spieler über die Fernbedienung eliminieren?
 
-Ja! Öffne die Spielerliste auf dem Controller und tippe auf das ❌-Symbol neben dem Spieler. Bei aktivem Bounty erscheint ein Eliminator-Picker, in dem du auswählst, wer den Knockout gemacht hat.
+Ja. Öffne mit der Rolle „Steuerung“ die Spielerliste und tippe auf „Aus“. Wähle bei aktivem Kopfgeld zusätzlich aus, wer den Knockout erzielt hat. Den Abschluss bestätigst du am Hauptgerät.
 
 ### Wie funktioniert Undo/Redo?
 
@@ -754,7 +778,7 @@ Mit Strg+Z oder ⌘Z nimmst du während des Spiels etwa ein Ausscheiden oder ein
 
 ### Was ist der ICM-Rechner?
 
-Der ICM (Independent Chip Model) Rechner berechnet die Equity (Turnier-Dollar-Wert) jedes Spielers basierend auf Chipstacks und Auszahlungsstruktur. Nützlich für Deal-Verhandlungen am Final Table. Zugriff über die Seitenleiste im Spielmodus.
+Das Independent Chip Model schätzt aus den Chipständen und den Auszahlungen den Geldwert der verbleibenden Stacks. Öffne im Spiel über das Zahnrad den „ICM-Rechner“, um die Werte vor einem Deal zu vergleichen.
 
 ### Wie exportiere ich Ergebnisse als PDF?
 
@@ -764,17 +788,17 @@ Wähle nach dem Turnier „PDF herunterladen“. Für die Ligatabelle öffnest d
 
 Wähle unter 📡 „Teilen / Anzeigen“ zuerst „Geräte online verbinden“. Öffne auf jedem weiteren Gerät eine eigene Einladung unter „Auf anderem Gerät anzeigen“. Vergleiche den Kurzcode und bestätige die Freigabe am Hauptgerät. „Online-Kopplung beenden“ trennt alle Geräte.
 
-### Was sind Turnier-Serien?
+### Was sind Turnierserien?
 
-Turnier-Serien fassen mehrere Turniere zu einer Gesamtwertung zusammen. 3 Ranking-Modi: Punkte, Best-N (nur die besten N Ergebnisse), Durchschnitt. Erstelle Serien über "Serien" im Header, verknüpfe Turniere im Setup.
+Eine Serie fasst mehrere Turniere zusammen. Du kannst nach Punkten, Bilanz oder durchschnittlicher Platzierung werten. Öffne in der Einrichtung „Weitere Funktionen“, dann „Serien“. Wähle oder erstelle eine Serie und tippe vor dem Spiel auf „Turnier verknüpfen“.
 
 ### Was ist Re-Entry?
 
-Re-Entry ermöglicht es eliminierten Spielern, mit einem neuen Stack wieder einzusteigen (anders als Rebuy: neuer Turniereintrag, wie eine Neuanmeldung). Aktiviere es in den Rebuy-Einstellungen und setze ein maximales Limit.
+Beim Wiedereinstieg erhält eine ausgeschiedene Person einen neuen Stack und einen eigenen Zahlungseintrag. Aktiviere „Re-Entry“ bei den Rebuys und die Nachmeldung unter „Struktur“. Prüfe das Wiedereinstiegslimit. Solange die Nachmeldung offen und ein Platz frei ist, wählst du bei der ausgeschiedenen Person „Wiedereinstieg“ und bestätigst die Angaben.
 
 ### Wie funktionieren Display-Layouts?
 
-4 Layouts für den TV-Modus: Standard (klassischer Split), Kompakt (mehr Infobereich), Timer-Only (maximaler Timer ohne Sekundärscreens), Ultra Large (übergroßer Timer). Wähle das Layout in den Einstellungen (Zahnrad-Menü).
+Öffne im Spiel über das Zahnrad „TV / Display“. „Kompakt“ zeigt mehr Informationen, „Ultra Large“ eine größere Uhr. Mit „Standard“ teilst du die Fläche annähernd gleich auf. „Nur Timer“ blendet die wechselnden Ansichten aus.
 
 ### Sind alle Features kostenlos verfügbar?
 
@@ -782,29 +806,37 @@ Die Standardversion enthält alle Funktionen. Für Timer, Liga und lokale Anzeig
 
 ### Kann ich ein vergangenes Turnier wiederholen?
 
-Ja! Öffne die Turnier-Historie über den "Historie"-Button im Setup-Header. Bei jedem Eintrag findest du einen "Wiederholen"-Button, der die komplette Konfiguration (Blindstruktur, Spieler, Buy-In etc.) ins Setup lädt. Perfekt für regelmäßige Home Games.
+Ja, wenn die Einstellungen mit dem Ergebnis gespeichert wurden. Öffne in der Einrichtung „Weitere Funktionen“, dann „Historie“. Klappe das Turnier auf und wähle „Wiederholen“. Prüfe die Spielerliste und wähle bei Bedarf Liga oder Serie erneut aus.
 
 ### Was bedeutet das Offline-Banner?
 
 Dein Gerät meldet, dass es offline ist. Das laufende Turnier bleibt lokal bedienbar. Neue Online-Kopplungen und fehlende Sprachdateien brauchen Internet. Sobald du wieder online bist, verschwindet der Hinweis.
 
+### Wer kann mit dem Zuschauerlink zusehen?
+
+Alle mit dem Link können „Live zusehen“ wählen, auch nach einer Weiterleitung. Bis zu acht Geräte sehen gleichzeitig Uhr, Blinds, Ante, Pausen und Spielerzahl. Für die Kopplung wird eine Internetverbindung benötigt. Unter „Teilen / Anzeigen“ beendest du die Freigabe mit „Zuschauerlink abschalten und alle Zuschauer trennen“. Für eine persönliche Freigabe nutze die Einzelkopplung.
+
+### Warum kann ich zwei Namen nicht zusammenführen?
+
+Prüfe, ob beide Namen im selben Turnier, Spielstand oder Ligaspieltag vorkommen oder der Zielname bereits zugeordnet ist. Öffne unter „Statistiken“ den Bereich „Spieler umbenennen oder zusammenführen“. Prüfe die gespeicherten Zuordnungen. Eine falsche Zuordnung kannst du mit „Zuordnung lösen“ rückgängig machen.
+
 <a id="keys"></a>
 
 ## Tastenkürzel
 
-| Taste | Aktion im Spiel |
+| Taste | Aktion |
 | --- | --- |
-| Space | Start / Pause |
+| Leertaste | Start / Pause |
 | N | Nächstes Level |
 | V | Vorheriges Level |
 | R | Level zurücksetzen |
 | F | Clean View ein/aus |
 | L | Letzte Hand |
-| T | TV-Modus ein/aus |
+| T | TV-Fenster öffnen oder schließen |
 | H | Hand-for-Hand |
 | C | Call the Clock |
-| ⌘Z | Rückgängig (Undo) |
-| ⌘⇧Z | Wiederherstellen (Redo) |
-| Esc | TV-Modus beenden |
-| ← → | TV-Screens wechseln |
-| P | TV-Wechsel anhalten / Screen anheften |
+| Strg+Z / ⌘Z | Rückgängig |
+| Strg+Umschalt+Z / ⌘⇧Z | Wiederholen |
+| Esc | TV-Anzeige verlassen |
+| ← → | TV-Ansicht oder Seite wechseln |
+| P | TV-Wechsel anhalten oder fortsetzen |

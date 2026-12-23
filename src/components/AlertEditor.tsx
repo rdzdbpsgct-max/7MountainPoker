@@ -52,9 +52,10 @@ export function AlertEditor({ alerts, onChange }: Props) {
             <button
               type="button"
               role="switch"
+              aria-label={t('settings.alertEnabled')}
               aria-checked={alert.enabled}
               onClick={() => updateAlert(alert.id, { enabled: !alert.enabled })}
-              className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-all duration-200 ${
+              className={`w-11 h-11 rounded-md flex items-center justify-center shrink-0 transition-all duration-200 ${
                 alert.enabled
                   ? 'shadow-sm'
                   : 'bg-gray-200 dark:bg-gray-700/80 border border-gray-300 dark:border-gray-600/60'
@@ -69,9 +70,10 @@ export function AlertEditor({ alerts, onChange }: Props) {
             </button>
 
             <select
+              aria-label={t('settings.alertTrigger')}
               value={alert.trigger}
               onChange={(e) => updateAlert(alert.id, { trigger: e.target.value as AlertTrigger })}
-              className="flex-1 text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-[var(--accent-ring)] focus:outline-none text-gray-700 dark:text-gray-300"
+              className="min-w-0 min-h-11 flex-1 text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-[var(--accent-ring)] focus:outline-none text-gray-700 dark:text-gray-300"
             >
               {TRIGGER_OPTIONS.map((tr) => (
                 <option key={tr.value} value={tr.value}>
@@ -83,7 +85,7 @@ export function AlertEditor({ alerts, onChange }: Props) {
             <button
               type="button"
               onClick={() => deleteAlert(alert.id)}
-              className="p-1.5 rounded-md text-red-400 hover:text-red-300 hover:bg-red-900/20 transition-colors"
+              className="min-h-11 min-w-11 flex items-center justify-center rounded-md text-red-700 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 hover:bg-red-900/20 transition-colors"
               aria-label={t('alerts.delete')}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -94,12 +96,12 @@ export function AlertEditor({ alerts, onChange }: Props) {
 
           {/* Row 2: Trigger-specific field */}
           {alert.trigger === 'level_start' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{t('alerts.level')}</span>
               <NumberStepper
                 label={t('alerts.level')}
                 value={(alert.levelIndex ?? 0) + 1}
-                onChange={(v) => updateAlert(alert.id, { levelIndex: Math.max(0, v - 1) })}
+                onChange={(v) => updateAlert(alert.id, { levelIndex: Math.max(0, Math.round(v) - 1) })}
                 min={1}
                 max={99}
                 step={1}
@@ -108,12 +110,12 @@ export function AlertEditor({ alerts, onChange }: Props) {
             </div>
           )}
           {alert.trigger === 'time_remaining' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{t('alerts.seconds')}</span>
               <NumberStepper
                 label={t('alerts.seconds')}
                 value={alert.secondsBefore ?? 60}
-                onChange={(v) => updateAlert(alert.id, { secondsBefore: Math.max(1, v) })}
+                onChange={(v) => updateAlert(alert.id, { secondsBefore: Math.max(1, Math.round(v)) })}
                 min={1}
                 max={3600}
                 step={5}
@@ -123,12 +125,12 @@ export function AlertEditor({ alerts, onChange }: Props) {
             </div>
           )}
           {alert.trigger === 'player_count' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-gray-500 dark:text-gray-400 shrink-0">{t('alerts.playerCount')}</span>
               <NumberStepper
                 label={t('alerts.playerCount')}
                 value={alert.playerCount ?? 2}
-                onChange={(v) => updateAlert(alert.id, { playerCount: Math.max(1, v) })}
+                onChange={(v) => updateAlert(alert.id, { playerCount: Math.max(1, Math.round(v)) })}
                 min={1}
                 max={999}
                 step={1}
@@ -141,16 +143,21 @@ export function AlertEditor({ alerts, onChange }: Props) {
           <div>
             <input
               type="text"
+              aria-label={t('alerts.text')}
               value={alert.text}
               onChange={(e) => updateAlert(alert.id, { text: e.target.value })}
-              placeholder={t('alerts.textHint')}
-              className="w-full text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-[var(--accent-ring)] focus:outline-none text-gray-700 dark:text-gray-300 placeholder:text-gray-400 dark:placeholder:text-gray-600"
+              aria-describedby={`alert-variables-${alert.id}`}
+              placeholder={t('alerts.text')}
+              className="w-full min-h-11 text-sm bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-[var(--accent-ring)] focus:outline-none text-gray-700 dark:text-gray-300 placeholder:text-gray-400 dark:placeholder:text-gray-600"
             />
+            <p id={`alert-variables-${alert.id}`} className="mt-1 text-xs text-gray-600 dark:text-gray-400 wrap-anywhere">
+              {t('alerts.textHint', { variables: '{level}, {bigBlind}, {smallBlind}, {ante}, {players}' })}
+            </p>
           </div>
 
           {/* Row 4: Voice + Sound */}
-          <div className="flex items-center gap-4">
-            <label className="flex items-center gap-1.5 cursor-pointer">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <label className="flex items-center gap-1.5 cursor-pointer min-h-11">
               <input
                 type="checkbox"
                 checked={alert.voice}
@@ -164,9 +171,10 @@ export function AlertEditor({ alerts, onChange }: Props) {
             <div className="flex items-center gap-1.5">
               <span className="text-xs text-gray-500 dark:text-gray-400">{t('alerts.sound')}</span>
               <select
+                aria-label={t('alerts.sound')}
                 value={alert.sound}
                 onChange={(e) => updateAlert(alert.id, { sound: e.target.value as AlertConfig['sound'] })}
-                className="text-xs bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-md px-1.5 py-1 focus:ring-2 focus:ring-[var(--accent-ring)] focus:outline-none text-gray-700 dark:text-gray-300"
+                className="min-h-11 text-xs bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-md px-1.5 py-1 focus:ring-2 focus:ring-[var(--accent-ring)] focus:outline-none text-gray-700 dark:text-gray-300"
               >
                 {SOUND_OPTIONS.map((s) => (
                   <option key={s.value} value={s.value}>
@@ -182,7 +190,7 @@ export function AlertEditor({ alerts, onChange }: Props) {
       <button
         type="button"
         onClick={addAlert}
-        className="w-full px-3 py-2 text-sm font-medium rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700/60 text-gray-500 dark:text-gray-400 hover:border-[var(--accent-500)] hover:text-[var(--accent-500)] transition-colors"
+        className="w-full min-h-11 px-3 py-2 text-sm font-medium rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700/60 text-gray-500 dark:text-gray-400 hover:border-[var(--accent-500)] hover:text-[var(--accent-500)] transition-colors"
       >
         + {t('alerts.add')}
       </button>

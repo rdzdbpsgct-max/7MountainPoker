@@ -2,6 +2,8 @@ import { TableScroller } from './TableScroller';
 import { useState, useMemo, useCallback } from 'react';
 import { useTranslation } from '../i18n';
 import type { Language } from '../i18n/translations';
+import type { LanguageContextValue } from '../i18n/languageContextValue';
+import { shortcutKeyLabel } from '../domain/shortcutKeyLabel';
 import { BottomSheet } from './BottomSheet';
 import { ChevronIcon } from './ChevronIcon';
 import {
@@ -14,7 +16,7 @@ import {
 import type { HelpSection, FaqEntry } from '../domain/helpContent';
 
 type Tab = 'guide' | 'faq' | 'shortcuts';
-type TFn = (key: string, params?: Record<string, string | number>) => string;
+type TFn = LanguageContextValue['t'];
 
 interface Props {
   onClose: () => void;
@@ -28,12 +30,12 @@ export function HelpCenter({ onClose }: Props) {
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
   const filteredSections = useMemo(
-    () => filterSections(helpSections, query, language as Language),
+    () => filterSections(helpSections, query.trim(), language),
     [query, language],
   );
 
   const filteredFaq = useMemo(
-    () => filterFaq(faqEntries, query, language as Language),
+    () => filterFaq(faqEntries, query.trim(), language),
     [query, language],
   );
 
@@ -59,13 +61,13 @@ export function HelpCenter({ onClose }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-gray-700/40">
         <h2 id="help-title" className="text-lg font-bold text-gray-900 dark:text-white">
-          {t('help.title' as Parameters<typeof t>[0])}
+          {t('help.title')}
         </h2>
         <button
           onClick={onClose}
           className="min-h-11 px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
         >
-          {t('help.close' as Parameters<typeof t>[0])}
+          {t('help.close')}
         </button>
       </div>
 
@@ -84,11 +86,12 @@ export function HelpCenter({ onClose }: Props) {
               <path d="m21 21-4.35-4.35" strokeLinecap="round" />
             </svg>
             <input
-              type="text"
+              type="search"
+              aria-label={t(tab === 'guide' ? 'help.searchGuide' : 'help.searchFaq')}
               value={query}
               onChange={handleSearch}
-              placeholder={t('help.search' as Parameters<typeof t>[0])}
-              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 transition-shadow"
+              placeholder={t('help.search')}
+              className="min-h-11 w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 transition-shadow"
               style={{ boxShadow: 'none' }}
               onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px var(--accent-ring)'; }}
               onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
@@ -105,7 +108,14 @@ export function HelpCenter({ onClose }: Props) {
           return (
             <button
               key={t_}
-              onClick={() => { setTab(t_); setQuery(''); setExpandedSection(null); setExpandedFaq(null); }}
+              aria-pressed={isActive}
+              onClick={() => {
+                if (isActive) return;
+                setTab(t_);
+                setQuery('');
+                setExpandedSection(null);
+                setExpandedFaq(null);
+              }}
               className={`min-h-11 flex-1 sm:flex-none px-1 sm:px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 isActive
                   ? ''
@@ -113,26 +123,26 @@ export function HelpCenter({ onClose }: Props) {
               }`}
               style={isActive ? { borderColor: 'var(--accent-500)', color: 'var(--accent-text)' } : undefined}
             >
-              {t(labelKey as Parameters<typeof t>[0])}
+              {t(labelKey)}
             </button>
           );
         })}
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-3">
+      <div key={tab} className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3">
         {tab === 'guide' && (
           <>
             {filteredSections.map((section) => (
               <SectionAccordion
                 key={section.id}
                 section={section}
-                language={language as Language}
+                language={language}
                 expanded={expandedSection === section.id}
                 onToggle={() => toggleSection(section.id)}
               />
             ))}
-            {!hasResults && query && <NoResults query={query} t={t as TFn} />}
+            {!hasResults && query && <NoResults query={query} t={t} />}
           </>
         )}
 
@@ -142,16 +152,16 @@ export function HelpCenter({ onClose }: Props) {
               <FaqAccordion
                 key={idx}
                 entry={entry}
-                language={language as Language}
+                language={language}
                 expanded={expandedFaq === String(idx)}
                 onToggle={() => toggleFaq(idx)}
               />
             ))}
-            {!hasResults && query && <NoResults query={query} t={t as TFn} />}
+            {!hasResults && query && <NoResults query={query} t={t} />}
           </>
         )}
 
-        {tab === 'shortcuts' && <ShortcutsTable language={language as Language} t={t as TFn} />}
+        {tab === 'shortcuts' && <ShortcutsTable language={language} t={t} />}
       </div>
     </BottomSheet>
   );
@@ -178,7 +188,7 @@ function SectionAccordion({
         aria-expanded={expanded}
         className="group w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-100/80 dark:hover:bg-gray-700/30 transition-all duration-200 text-left"
       >
-        <span className="text-xl leading-none">{section.icon}</span>
+        <span aria-hidden="true" className="text-xl leading-none">{section.icon}</span>
         <div className="flex-1 min-w-0">
           <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">
             {section.title[language]}
@@ -197,9 +207,9 @@ function SectionAccordion({
         <div className="px-4 pb-4 space-y-3 animate-fade-in">
           {section.items.map((item, i) => (
             <div key={i} className="sm:pl-9">
-              <h4 className="text-sm font-medium text-gray-800 dark:text-gray-200">
+              <h3 className="text-sm font-medium text-gray-800 dark:text-gray-200">
                 {item.title[language]}
-              </h4>
+              </h3>
               <p className="text-sm text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
                 {item.body[language]}
               </p>
@@ -267,9 +277,9 @@ function ShortcutsTable({ language, t }: { language: Language; t: TFn }) {
         <tbody>
           {shortcutEntries.map((entry) => (
             <tr key={entry.key} className="border-t border-gray-200 dark:border-gray-700/40">
-              <td className="px-4 py-2.5">
-                <kbd className="inline-block bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded px-2 py-0.5 font-mono text-xs">
-                  {entry.key}
+              <td className="px-2 sm:px-4 py-2.5">
+                <kbd className="inline-block max-w-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded px-2 py-0.5 font-mono text-xs">
+                  {shortcutKeyLabel(entry.key, language)}
                 </kbd>
               </td>
               <td className="px-4 py-2.5 text-gray-700 dark:text-gray-300">
@@ -285,7 +295,7 @@ function ShortcutsTable({ language, t }: { language: Language; t: TFn }) {
 
 function NoResults({ query, t }: { query: string; t: TFn }) {
   return (
-    <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
+    <div role="status" className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
       {t('help.noResults', { q: query })}
     </div>
   );

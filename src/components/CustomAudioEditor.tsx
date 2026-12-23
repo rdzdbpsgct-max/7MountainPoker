@@ -1,7 +1,9 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import type { TranslationKey } from '../i18n/translations';
 import type { CustomAudioFile, CustomAudioMapping } from '../domain/types';
 import {
   CUSTOMIZABLE_ANNOUNCEMENTS,
+  type AnnouncementKey,
   MAX_AUDIO_FILE_SIZE,
   MAX_CUSTOM_AUDIO_FILES,
   ACCEPTED_AUDIO_TYPES,
@@ -18,7 +20,7 @@ import {
 import { useTranslation } from '../i18n';
 import { BottomSheet } from './BottomSheet';
 
-import { loadAudioBytes } from '../domain/storage';
+import { loadAudioBytes, saveAtomically } from '../domain/storage';
 
 interface Props {
   onClose: () => void;
@@ -28,7 +30,7 @@ export function CustomAudioEditor({ onClose }: Props) {
   const { t, language } = useTranslation();
   const [files, setFiles] = useState<CustomAudioFile[]>(() => loadCustomAudioFiles());
   const [mappings, setMappings] = useState<CustomAudioMapping[]>(() => loadAudioMappings());
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<TranslationKey | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [playingFileId, setPlayingFileId] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -39,9 +41,9 @@ export function CustomAudioEditor({ onClose }: Props) {
     let alive = true;
     void loadAudioBytes(true).then(() => {
       if (alive) setFiles(loadCustomAudioFiles());
-    }).catch(() => { if (alive) setError(t('storage.warning')); });
+    }).catch(() => { if (alive) setError('storage.warning'); });
     return () => { alive = false; };
-  }, [t]);
+  }, []);
 
   // Cleanup preview audio and blob URL on unmount
   useEffect(() => {
@@ -57,51 +59,55 @@ export function CustomAudioEditor({ onClose }: Props) {
     };
   }, []);
 
-  const clearError = useCallback(() => {
-    if (error) setTimeout(() => setError(null), 3000);
+  useEffect(() => {
+    if (!error) return;
+    const id = setTimeout(() => setError(null), 5000);
+    return () => clearTimeout(id);
   }, [error]);
 
-  useEffect(clearError, [clearError]);
-
-  const handleFileUpload = useCallback(async (fileList: FileList) => {
-    const currentFiles = loadCustomAudioFiles();
-    if (currentFiles.length >= MAX_CUSTOM_AUDIO_FILES) {
-      setError('customAudio.errorMaxFiles');
-      return;
+  const handleFileUpload = useCallback(async (fileList: File[]) => {
+    setError(null);
+    try {
+      await loadAudioBytes(true);
+      for (const file of fileList) {
+        if (loadCustomAudioFiles().length >= MAX_CUSTOM_AUDIO_FILES) {
+          setError('customAudio.errorMaxFiles');
+          break;
+        }
+        if (file.size > MAX_AUDIO_FILE_SIZE) {
+          setError('customAudio.errorTooLarge');
+          continue;
+        }
+        if (!ACCEPTED_AUDIO_TYPES.includes(file.type)) {
+          setError('customAudio.errorUnsupported');
+          continue;
+        }
+        const data = await file.arrayBuffer();
+        if (!isValidAudioFile(data)) {
+          setError('customAudio.errorUnsupported');
+          continue;
+        }
+        saveCustomAudioFile({
+          id: generateId(),
+          name: file.name.slice(0, 100),
+          data,
+          mimeType: file.type,
+          sizeBytes: file.size,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    } catch {
+      setError('storage.warning');
+    } finally {
+      setFiles(loadCustomAudioFiles());
     }
-    for (const file of Array.from(fileList)) {
-      if (file.size > MAX_AUDIO_FILE_SIZE) {
-        setError('customAudio.errorTooLarge');
-        continue;
-      }
-      if (!ACCEPTED_AUDIO_TYPES.includes(file.type)) {
-        setError('customAudio.errorUnsupported');
-        continue;
-      }
-      const arrayBuffer = await file.arrayBuffer();
-      if (!isValidAudioFile(arrayBuffer)) {
-        setError('customAudio.errorUnsupported');
-        continue;
-      }
-      const audioFile: CustomAudioFile = {
-        id: generateId(),
-        name: file.name.slice(0, 100),
-        data: arrayBuffer,
-        mimeType: file.type,
-        sizeBytes: file.size,
-        createdAt: new Date().toISOString(),
-      };
-      await saveCustomAudioFile(audioFile);
-    }
-    const updated = await loadCustomAudioFiles();
-    setFiles(updated);
   }, []);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(false);
     if (e.dataTransfer.files.length > 0) {
-      void handleFileUpload(e.dataTransfer.files);
+      void handleFileUpload(Array.from(e.dataTransfer.files));
     }
   }, [handleFileUpload]);
 
@@ -140,7 +146,13 @@ export function CustomAudioEditor({ onClose }: Props) {
       URL.revokeObjectURL(url);
       previewUrlRef.current = null;
     };
-    audio.play().catch(() => setPlayingFileId(null));
+    void audio.play().catch(() => {
+      if (previewAudioRef.current !== audio) return;
+      setError('customAudio.errorUnsupported');
+      setPlayingFileId(null);
+      URL.revokeObjectURL(url);
+      previewUrlRef.current = null;
+    });
     previewAudioRef.current = audio;
     setPlayingFileId(file.id);
   }, [playingFileId]);
@@ -157,14 +169,15 @@ export function CustomAudioEditor({ onClose }: Props) {
     setMappings(loadAudioMappings()); // Mappings may have been cleaned up
   }, [playingFileId]);
 
-  const handleSetMapping = useCallback((announcementKey: string, audioFileId: string, lang: 'de' | 'en' | 'all') => {
-    if (!audioFileId) return;
-    setAudioMapping(announcementKey, audioFileId, lang);
-    setMappings(loadAudioMappings());
-  }, []);
-
-  const handleRemoveMapping = useCallback((mappingId: string) => {
-    removeAudioMapping(mappingId);
+  const changeMapping = useCallback(async (key: string, fileId: string, lang: CustomAudioMapping['language']) => {
+    try {
+      await saveAtomically(() => {
+        if (fileId) setAudioMapping(key, fileId, lang);
+        else removeAudioMapping(key, lang);
+      });
+    } catch {
+      setError('storage.warning');
+    }
     setMappings(loadAudioMappings());
   }, []);
 
@@ -183,7 +196,7 @@ export function CustomAudioEditor({ onClose }: Props) {
         </h2>
         <button
           onClick={onClose}
-          className="px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
+          className="min-h-11 px-3 py-1.5 bg-gray-100/80 dark:bg-gray-800/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
           aria-label={t('history.close')}
         >
           {t('history.close')}
@@ -192,8 +205,8 @@ export function CustomAudioEditor({ onClose }: Props) {
 
       {/* Error banner */}
       {error && (
-        <div className="mx-5 mt-2 px-3 py-2 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700/40 rounded-lg text-red-700 dark:text-red-300 text-xs">
-          {t(error as Parameters<typeof t>[0])}
+        <div role="alert" className="mx-5 mt-2 px-3 py-2 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700/40 rounded-lg text-red-700 dark:text-red-300 text-xs">
+          {t(error)}
         </div>
       )}
 
@@ -208,6 +221,14 @@ export function CustomAudioEditor({ onClose }: Props) {
 
           {/* Drop zone */}
           <div
+            role="button"
+            tabIndex={0}
+            onKeyDown={event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
@@ -224,7 +245,10 @@ export function CustomAudioEditor({ onClose }: Props) {
               accept=".mp3,.wav,.ogg,.m4a"
               multiple
               className="hidden"
-              onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+              onChange={e => {
+                if (e.target.files) void handleFileUpload(Array.from(e.target.files));
+                e.target.value = '';
+              }}
             />
             <svg className="w-8 h-8 mx-auto mb-2 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
@@ -234,7 +258,7 @@ export function CustomAudioEditor({ onClose }: Props) {
                 ? t('customAudio.dropActive' as Parameters<typeof t>[0])
                 : t('customAudio.dropHint' as Parameters<typeof t>[0])}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">MP3, WAV, OGG, M4A (max 5 MB)</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('settings.audioLimits')}</p>
           </div>
 
           {/* File list */}
@@ -247,23 +271,23 @@ export function CustomAudioEditor({ onClose }: Props) {
               {files.map((file) => (
                 <div
                   key={file.id}
-                  className="flex items-center gap-3 px-3 py-2 bg-gray-50/80 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/40 rounded-lg"
+                  className="flex flex-wrap items-center gap-2 px-3 py-2 bg-gray-50/80 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/40 rounded-lg"
                 >
                   {/* Audio icon */}
                   <svg className="w-4 h-4 shrink-0 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
                   </svg>
                   {/* Name + meta */}
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 max-sm:basis-[75%]">
                     <span className="text-sm text-gray-900 dark:text-white truncate block">{file.name}</span>
                     <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {formatFileSize(file.sizeBytes)} &middot; {formatDate(file.createdAt)}
+                      {formatFileSize(file.sizeBytes, language)} &middot; {formatDate(file.createdAt)}
                     </span>
                   </div>
                   {/* Preview button */}
                   <button
                     onClick={(e) => { e.stopPropagation(); handlePreview(file); }}
-                    className="px-2 py-1 text-xs font-medium rounded-md transition-colors bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+                    className="min-h-11 px-2 py-1 text-xs font-medium rounded-md transition-colors bg-gray-100 dark:bg-gray-700/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
                     aria-label={playingFileId === file.id
                       ? t('customAudio.stop' as Parameters<typeof t>[0])
                       : t('customAudio.preview' as Parameters<typeof t>[0])}
@@ -275,7 +299,7 @@ export function CustomAudioEditor({ onClose }: Props) {
                   {/* Delete button */}
                   <button
                     onClick={(e) => { e.stopPropagation(); void handleDeleteFile(file.id); }}
-                    className="px-2 py-1 text-xs font-medium rounded-md transition-colors bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400"
+                    className="min-h-11 px-2 py-1 text-xs font-medium rounded-md transition-colors bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400"
                     aria-label={t('customAudio.delete' as Parameters<typeof t>[0])}
                   >
                     {t('customAudio.delete' as Parameters<typeof t>[0])}
@@ -298,27 +322,16 @@ export function CustomAudioEditor({ onClose }: Props) {
             </p>
           ) : (
             <div className="space-y-1">
-              {/* Header row */}
-              <div className="grid grid-cols-[1fr_80px_1fr_40px] gap-2 px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-medium">
-                <span>{t('customAudio.announcement' as Parameters<typeof t>[0])}</span>
-                <span>{t('customAudio.language' as Parameters<typeof t>[0])}</span>
-                <span>{t('customAudio.file' as Parameters<typeof t>[0])}</span>
-                <span />
-              </div>
-
-              {CUSTOMIZABLE_ANNOUNCEMENTS.map((key) => {
-                const mapping = mappings.find((m) => m.announcementKey === key);
-                return (
-                  <MappingRow
-                    key={key}
-                    announcementKey={key}
-                    mapping={mapping}
-                    files={files}
-                    onSetMapping={handleSetMapping}
-                    onRemoveMapping={handleRemoveMapping}
-                  />
-                );
-              })}
+              <p className="mb-3 text-xs text-gray-600 dark:text-gray-400">{t('settings.mappingHint')}</p>
+              {CUSTOMIZABLE_ANNOUNCEMENTS.map(key => (
+                <MappingRow
+                  key={key}
+                  announcementKey={key}
+                  mappings={mappings.filter(m => m.announcementKey === key)}
+                  files={files}
+                  onSetMapping={changeMapping}
+                />
+              ))}
             </div>
           )}
         </div>
@@ -330,40 +343,32 @@ export function CustomAudioEditor({ onClose }: Props) {
 // --- Mapping Row ---
 function MappingRow({
   announcementKey,
-  mapping,
+  mappings,
   files,
   onSetMapping,
-  onRemoveMapping,
 }: {
-  announcementKey: string;
-  mapping: CustomAudioMapping | undefined;
+  announcementKey: AnnouncementKey;
+  mappings: CustomAudioMapping[];
   files: CustomAudioFile[];
   onSetMapping: (key: string, fileId: string, lang: 'de' | 'en' | 'all') => void;
-  onRemoveMapping: (mappingId: string) => void;
 }) {
   const { t } = useTranslation();
-  const [selectedLang, setSelectedLang] = useState<'de' | 'en' | 'all'>(mapping?.language ?? 'all');
+  const [selectedLang, setSelectedLang] = useState<CustomAudioMapping['language']>(mappings[0]?.language ?? 'all');
+  const mapping = mappings.find(item => item.language === selectedLang);
 
-  const label = t(`customAudio.announce.${announcementKey}` as Parameters<typeof t>[0]);
+  const label = t(`customAudio.announce.${announcementKey}`);
 
   return (
-    <div className="grid grid-cols-[1fr_80px_1fr_40px] gap-2 px-3 py-1.5 items-center bg-gray-50/50 dark:bg-gray-800/20 rounded-lg hover:bg-gray-100/50 dark:hover:bg-gray-800/40 transition-colors">
+    <div role="group" aria-label={label} className="grid grid-cols-[5rem_minmax(0,1fr)_2.75rem] gap-2 px-3 py-1.5 items-center bg-gray-50/50 dark:bg-gray-800/20 rounded-lg hover:bg-gray-100/50 dark:hover:bg-gray-800/40 transition-colors">
       {/* Announcement label */}
-      <span className="text-sm text-gray-700 dark:text-gray-300 truncate">{label}</span>
+      <span className="col-span-3 text-sm text-gray-700 dark:text-gray-300 wrap-anywhere">{label}</span>
 
       {/* Language selector */}
       <select
+        aria-label={`${t('customAudio.language')} · ${label}`}
         value={selectedLang}
-        onChange={(e) => {
-          const lang = e.target.value as 'de' | 'en' | 'all';
-          setSelectedLang(lang);
-          if (mapping) {
-            // Update existing mapping language
-            onRemoveMapping(mapping.id);
-            onSetMapping(announcementKey, mapping.audioFileId, lang);
-          }
-        }}
-        className="text-xs bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-md px-1.5 py-1 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
+        onChange={e => setSelectedLang(e.target.value as CustomAudioMapping['language'])}
+        className="min-h-11 min-w-0 text-xs bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-md px-1.5 py-1 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
       >
         <option value="all">{t('customAudio.languageAll' as Parameters<typeof t>[0])}</option>
         <option value="de">DE</option>
@@ -372,16 +377,10 @@ function MappingRow({
 
       {/* File dropdown */}
       <select
+        aria-label={`${t('customAudio.file')} · ${label}`}
         value={mapping?.audioFileId ?? ''}
-        onChange={(e) => {
-          const fileId = e.target.value;
-          if (fileId) {
-            onSetMapping(announcementKey, fileId, selectedLang);
-          } else if (mapping) {
-            onRemoveMapping(mapping.id);
-          }
-        }}
-        className="text-xs bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-md px-1.5 py-1 text-gray-700 dark:text-gray-300 truncate focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
+        onChange={event => onSetMapping(announcementKey, event.target.value, selectedLang)}
+        className="min-h-11 min-w-0 text-xs bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-md px-1.5 py-1 text-gray-700 dark:text-gray-300 truncate focus:outline-none focus:ring-1 focus:ring-[var(--accent-ring)]"
       >
         <option value="">{t('customAudio.noFile' as Parameters<typeof t>[0])}</option>
         {files.map((f) => (
@@ -392,9 +391,9 @@ function MappingRow({
       {/* Remove button */}
       {mapping ? (
         <button
-          onClick={() => onRemoveMapping(mapping.id)}
-          className="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 text-sm font-medium transition-colors text-center"
-          aria-label={t('customAudio.delete' as Parameters<typeof t>[0])}
+          onClick={() => onSetMapping(announcementKey, '', selectedLang)}
+          className="min-h-11 text-red-700 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 text-sm font-medium transition-colors text-center"
+          aria-label={t('settings.clearMapping')}
         >
           &times;
         </button>

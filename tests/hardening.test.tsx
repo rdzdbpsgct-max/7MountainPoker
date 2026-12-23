@@ -218,6 +218,7 @@ describe('persistent storage', () => {
   it('formats byte sizes', () => {
     expect(formatBytes(512)).toBe('512 B');
     expect(formatBytes(3 * 1024 * 1024)).toBe('3.0 MB');
+    expect(formatBytes(3 * 1024 * 1024, 'de')).toBe('3,0 MB');
   });
 });
 
