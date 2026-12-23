@@ -363,7 +363,21 @@ export function saveConfig(config: TournamentConfig): void {
 
 /** Load tournament config from storage. Returns null if absent. */
 export function loadConfig(): TournamentConfig | null {
-  return getCached('config');
+  const draft = getCached('config');
+  if (!draft || !Array.isArray(draft.levels)) return null;
+  if (draft.rebuy && draft.addOn && draft.bounty && draft.chips && draft.payout && Array.isArray(draft.players)) return draft;
+
+  // Older drafts may lack whole rule sections. Keep empty roster slots and
+  // existing rules intact instead of processing the draft as a finished game.
+  return {
+    ...draft,
+    players: Array.isArray(draft.players) ? draft.players : [],
+    rebuy: draft.rebuy ?? defaultRebuyConfig(draft.buyIn, draft.startingChips),
+    addOn: draft.addOn ?? defaultAddOnConfig(draft.buyIn, draft.startingChips),
+    bounty: draft.bounty ?? defaultBountyConfig(),
+    chips: draft.chips ?? defaultChipConfig(),
+    payout: draft.payout ?? defaultPayoutConfig(),
+  };
 }
 
 /** Persist application settings to storage. */

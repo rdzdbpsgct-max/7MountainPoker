@@ -1,3 +1,5 @@
+import { AppIcon } from './AppIcon';
+import { BrandLogo } from './BrandLogo';
 import { memo, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import type { AppFeature } from '../domain/entitlements';
 import type { Settings } from '../domain/types';
@@ -62,7 +64,7 @@ interface Props {
 interface MenuItem {
   key: string;
   label: string;
-  icon: string;
+  icon: ReactNode;
   onClick: () => void;
 }
 
@@ -118,7 +120,7 @@ function HeaderMenu({ label, items, preferences }: { label: string; items: MenuI
         title={label}
         data-testid="header-more"
         data-header-menu
-        className="min-h-11 min-w-11 inline-flex items-center justify-center bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-300 dark:border-gray-700/30 text-lg leading-none"
+        className="min-h-11 min-w-11 inline-flex items-center justify-center header-tool rounded-lg border text-lg leading-none"
       >
         <span aria-hidden="true">⋯</span>
       </button>
@@ -141,7 +143,7 @@ function HeaderMenu({ label, items, preferences }: { label: string; items: MenuI
                 }}
                 className="w-full min-h-11 px-4 py-2 flex items-center gap-3 text-left text-sm text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
               >
-                <span aria-hidden="true" className="w-5 text-center">{item.icon}</span>
+                <span aria-hidden="true" className="w-5 text-[var(--accent-text)]">{item.icon}</span>
                 {item.label}
               </button>
             ))}
@@ -218,48 +220,52 @@ export const AppHeader = memo(function AppHeader({
   if (compact) {
     if (mode === 'game') {
       if (!tournamentFinished) {
-        secondary.push({ key: 'tv', label: tvWindowActive ? t('display.tvWindowActive') : t('display.activate'), icon: '📺', onClick: toggleTV });
-        secondary.push({ key: 'remote', label: t('remote.openRemote'), icon: '📱', onClick: openRemote });
-        if (showLogButton && onShowLog) secondary.push({ key: 'log', label: t('log.title'), icon: '📋', onClick: onShowLog });
+        secondary.push({ key: 'tv', label: tvWindowActive ? t('display.tvWindowActive') : t('display.activate'), icon: <AppIcon name="tv" size={18} />, onClick: toggleTV });
+        secondary.push({ key: 'remote', label: t('remote.openRemote'), icon: <AppIcon name="phone" size={18} />, onClick: openRemote });
+        if (showLogButton && onShowLog) secondary.push({ key: 'log', label: t('log.title'), icon: <AppIcon name="log" size={18} />, onClick: onShowLog });
       }
-      if (onShowLeagueLive) secondary.push({ key: 'league-live', label: t('leagueLive.open'), icon: '🏆', onClick: onShowLeagueLive });
-      secondary.push({ key: 'setup', label: t('app.setup'), icon: '', onClick: onExitToSetup });
+      if (onShowLeagueLive) secondary.push({ key: 'league-live', label: t('leagueLive.open'), icon: <AppIcon name="trophy" size={18} />, onClick: onShowLeagueLive });
+      secondary.push({ key: 'setup', label: t('app.setup'), icon: <span className="block rotate-180"><AppIcon name="arrow" size={18} /></span>, onClick: onExitToSetup });
     } else {
-      if (mode === 'setup') secondary.push({ key: 'templates', label: t('app.templates'), icon: '📄', onClick: onShowTemplates });
-      secondary.push({ key: 'league', label: t('app.leagues'), icon: '🏆', onClick: toggleLeague });
+      if (mode === 'setup') secondary.push({ key: 'templates', label: t('app.templates'), icon: <AppIcon name="templates" size={18} />, onClick: onShowTemplates });
+      secondary.push({ key: 'league', label: t('app.leagues'), icon: <AppIcon name="trophy" size={18} />, onClick: toggleLeague });
     }
     if (mode !== 'game' || !tournamentFinished) {
-      if (onShowBackup) secondary.push({ key: 'backup', label: t('backup.title'), icon: '💾', onClick: onShowBackup });
+      if (onShowBackup) secondary.push({ key: 'backup', label: t('backup.title'), icon: <AppIcon name="backup" size={18} />, onClick: onShowBackup });
     }
-    secondary.push({ key: 'help', label: t('help.title'), icon: '?', onClick: onShowHelp });
+    secondary.push({ key: 'help', label: t('help.title'), icon: <AppIcon name="book" size={18} />, onClick: onShowHelp });
   }
 
   return (<>
     <a href="#main-content" className="skip-link">
       {t('accessibility.skipToMain')}
     </a>
-    <header className="relative z-40 flex items-center gap-2 justify-between px-3 py-2.5 sm:px-4 sm:py-3 border-b border-gray-300 dark:border-gray-700/30 bg-white/95 dark:bg-gray-900/50 backdrop-blur-sm">
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
-        <h1 className="text-sm min-[360px]:text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight truncate">
-          {compact ? (mode === 'game' && tournamentName ? tournamentName : t('app.title').replace(/[♠♥♦♣]/g, '').trim())
-            : mode === 'game' && tournamentName ? `♠ ♥ ${tournamentName} ♦ ♣` : t('app.title')}
+    <header className="relative z-40 flex items-center gap-1.5 sm:gap-3 justify-between px-3 py-2.5 sm:px-5 sm:py-3.5 border-b border-gray-200 dark:border-white/10 bg-white/95 dark:bg-gray-950/95 backdrop-blur-md">
+      <div className="flex min-w-0 flex-col items-start gap-0.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-2 sm:gap-3">
+        <h1 className="flex min-w-0 max-w-full items-center text-[13px] min-[350px]:text-[15px] min-[390px]:text-[17px] sm:text-xl xl:text-[clamp(20px,1.63vw,25px)]">
+          {mode === 'game' && tournamentName ? (
+            <>
+              <img src={import.meta.env.BASE_URL + 'brand-mark.svg'} width={48} height={44} className="h-auto w-[1.55em] shrink-0 mr-2" alt="" />
+              <span className="font-bold truncate" title={tournamentName}>{tournamentName}</span>
+            </>
+          ) : <BrandLogo />}
         </h1>
         {mode === 'game' && (
-          <span className="hidden min-[360px]:inline text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-mono tabular-nums shrink-0">{clockTime}</span>
+          <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-mono tabular-nums shrink-0">{clockTime}</span>
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 md:gap-2 justify-end">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 xl:gap-2 justify-end">
         {!compact && preferences}
 
         {mode === 'game' && !tournamentFinished && onShowShareHub && (
           <button
             onClick={onShowShareHub}
-            className="relative min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border border-gray-300 dark:border-gray-700/60 hover:border-gray-400 dark:hover:border-gray-600 bg-white/80 dark:bg-gray-800/60"
+            className="relative min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border header-tool"
             title={t('shareHub.title')}
             aria-label={t('shareHub.title')}
           >
-            {String.fromCodePoint(0x1F4E1)}
+            <AppIcon name="share" size={18} />
               <span className="hidden xl:inline ml-1.5">{t('header.share')}</span>
             {((displayCount ?? 0) > 0 || remoteHostConnected || tvWindowActive) && (
               <span
@@ -276,13 +282,13 @@ export const AppHeader = memo(function AppHeader({
               onClick={openRemote}
               className={`relative min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
                 canUseRemoteControl
-                  ? 'bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-600/30'
+                  ? 'header-tool'
                   : 'bg-amber-50 dark:bg-amber-900/25 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/60'
               }`}
               title={canUseRemoteControl ? t('remote.openRemote') : lockedTitle(t('paywall.feature.remoteControl'))}
               aria-label={canUseRemoteControl ? t('remote.openRemote') : t('paywall.feature.remoteControl')}
             >
-              {String.fromCodePoint(0x1F4F1)} {!canUseRemoteControl ? String.fromCodePoint(0x1F512) : ''}
+              <AppIcon name="phone" size={18} /> {!canUseRemoteControl ? String.fromCodePoint(0x1F512) : ''}
               <span className="hidden xl:inline ml-1.5">{t('remote.openRemote')}</span>
               {canUseRemoteControl && remoteHostConnected && (
                 <span
@@ -298,25 +304,25 @@ export const AppHeader = memo(function AppHeader({
                 canUseTVDisplay
                   ? (tvWindowActive
                     ? 'text-white shadow-sm'
-                    : 'bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border-gray-200 dark:border-gray-600/30')
+                    : 'header-tool')
                   : 'bg-amber-50 dark:bg-amber-900/25 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/60'
               }`}
               style={canUseTVDisplay && tvWindowActive ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-500)', boxShadow: `0 1px 2px var(--accent-900)` } : undefined}
               title={canUseTVDisplay ? (tvWindowActive ? t('display.tvWindowActive') : t('display.activate')) : lockedTitle(t('paywall.feature.tvDisplay'))}
               aria-label={canUseTVDisplay ? t('display.activate') : t('paywall.feature.tvDisplay')}
             >
-              📺 {!canUseTVDisplay ? String.fromCodePoint(0x1F512) : ''}
+              <AppIcon name="tv" size={18} /> {!canUseTVDisplay ? String.fromCodePoint(0x1F512) : ''}
               <span className="hidden xl:inline ml-1.5">{t('header.tv')}</span>
             </button>
 
             {showLogButton && onShowLog && (
               <button
                 onClick={onShowLog}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 border header-tool rounded-lg text-sm font-medium transition-all duration-200"
                 title={t('log.title' as Parameters<typeof t>[0])}
                 aria-label={t('log.title' as Parameters<typeof t>[0])}
               >
-                {String.fromCodePoint(0x1F4CB)}
+                <AppIcon name="log" size={18} />
               <span className="hidden xl:inline ml-1.5">{t('log.title')}</span>
               </button>
             )}
@@ -326,27 +332,27 @@ export const AppHeader = memo(function AppHeader({
         {!compact && mode === 'game' && onShowLeagueLive && (
           <button
             onClick={onShowLeagueLive}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 border header-tool rounded-lg text-sm font-medium transition-all duration-200"
             title={t('leagueLive.open')}
             aria-label={t('leagueLive.open')}
             data-testid="league-live-button"
           >
-            🏆
+            <AppIcon name="trophy" size={18} />
           </button>
         )}
 
         {mode !== 'game' && (
           <button
             onClick={onResume ?? onToggleSetupGame}
-            data-testid={onResume ? 'header-resume' : undefined}
-            className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+            data-testid={onResume ? 'header-resume' : mode === 'setup' ? 'header-start' : undefined}
+            className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-200 ${
               mode === 'league'
-                ? 'bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30'
-                : 'text-white shadow-md'
+                ? 'border header-tool'
+                : 'btn-primary gap-1.5 max-[375px]:px-2 max-[360px]:text-xs'
             }`}
-            style={mode === 'setup' ? { background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))', boxShadow: `0 4px 6px -1px var(--accent-900)` } : undefined}
             title={onResume ? t('checkpoint.restore') : mode === 'setup' ? t('app.startGame') : t('app.setup')}
           >
+            {mode === 'setup' && <span className="hidden min-[375px]:inline-flex"><AppIcon name="play" size={14} /></span>}
             {onResume ? t('start.resume') : mode === 'setup' ? t('app.startGame') : t('app.setup')}
           </button>
         )}
@@ -356,16 +362,16 @@ export const AppHeader = memo(function AppHeader({
             {onShowSettings && (
               <button
                 onClick={onShowSettings}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center px-2.5 py-1.5 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 border border-gray-300 dark:border-gray-700/30 rounded-lg text-sm transition-all duration-200"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center px-2.5 py-1.5 header-tool border rounded-lg text-sm transition-all duration-200"
                 title={t('settings.modalTitle')}
                 aria-label={t('settings.modalTitle')}
               >
-                {String.fromCodePoint(0x2699, 0xFE0F)}
+                <AppIcon name="settings" size={19} />
               </button>
             )}
             {!compact && <button
               onClick={onExitToSetup}
-              className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700/80 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/30 rounded-lg text-sm font-medium transition-all duration-200"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center px-3 py-1.5 border header-tool rounded-lg text-sm font-medium transition-all duration-200"
               title={t('app.setup')}
             >
               {t('app.setup')}
@@ -378,7 +384,7 @@ export const AppHeader = memo(function AppHeader({
             {mode === 'setup' && (
               <button
                 onClick={onShowTemplates}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center px-2.5 sm:px-3 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg text-xs sm:text-sm transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center px-2.5 sm:px-3 header-tool rounded-lg text-xs sm:text-sm transition-all duration-200 border"
                 title={t('app.templates')}
                 data-tour="templates"
               >
@@ -392,7 +398,7 @@ export const AppHeader = memo(function AppHeader({
                 canUseLeagueMode
                   ? (mode === 'league'
                     ? 'text-white shadow-sm'
-                    : 'bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 border-gray-300 dark:border-gray-700/30')
+                    : 'header-tool')
                   : 'bg-amber-50 dark:bg-amber-900/25 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700/60'
               }`}
               style={canUseLeagueMode && mode === 'league' ? { backgroundColor: 'var(--accent-700)', borderColor: 'var(--accent-500)' } : undefined}
@@ -408,13 +414,13 @@ export const AppHeader = memo(function AppHeader({
         {!compact && onShowBackup && (mode !== 'game' || !tournamentFinished) && (
           <button
             onClick={onShowBackup}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 header-tool rounded-lg transition-all duration-200 border"
             aria-label={t('backup.title')}
             title={t('backup.title')}
             data-testid="header-backup"
             data-tour="backup"
           >
-            <span aria-hidden="true" className="block w-4 h-4 leading-4 text-sm">💾</span>
+            <AppIcon name="backup" size={18} />
           </button>
         )}
 
@@ -428,19 +434,19 @@ export const AppHeader = memo(function AppHeader({
             )}
             items={mode === 'game' ? secondary : [
               ...secondary,
-              ...(mode === 'setup' && onShowSeries ? [{ key: 'series', label: t('app.series'), icon: '🏅', onClick: onShowSeries }] : []),
-              { key: 'history', label: t('app.history'), icon: '🗂️', onClick: onShowHistory },
-              ...(onShowStats ? [{ key: 'stats', label: t('dashboard.title' as Parameters<typeof t>[0]), icon: '📊', onClick: onShowStats }] : []),
-              ...(mode === 'setup' ? [{ key: 'install', label: t('settings.installApp' as Parameters<typeof t>[0]), icon: '⬇️', onClick: onShowInstallGuide }] : []),
-              ...(mode === 'setup' && !onResume && onShowWizard ? [{ key: 'wizard', label: t('wizard.restartWizard' as Parameters<typeof t>[0]), icon: '🧭', onClick: onShowWizard }] : []),
-              ...(mode === 'setup' && onShowTour ? [{ key: 'tour', label: t('tour.restartTour' as Parameters<typeof t>[0]), icon: '💡', onClick: onShowTour }] : []),
+              ...(mode === 'setup' && onShowSeries ? [{ key: 'series', label: t('app.series'), icon: <AppIcon name="series" size={18} />, onClick: onShowSeries }] : []),
+              { key: 'history', label: t('app.history'), icon: <AppIcon name="history" size={18} />, onClick: onShowHistory },
+              ...(onShowStats ? [{ key: 'stats', label: t('dashboard.title' as Parameters<typeof t>[0]), icon: <AppIcon name="levels" size={18} />, onClick: onShowStats }] : []),
+              ...(mode === 'setup' ? [{ key: 'install', label: t('settings.installApp' as Parameters<typeof t>[0]), icon: <AppIcon name="backup" size={18} />, onClick: onShowInstallGuide }] : []),
+              ...(mode === 'setup' && !onResume && onShowWizard ? [{ key: 'wizard', label: t('wizard.restartWizard' as Parameters<typeof t>[0]), icon: <AppIcon name="wizard" size={18} />, onClick: onShowWizard }] : []),
+              ...(mode === 'setup' && onShowTour ? [{ key: 'tour', label: t('tour.restartTour' as Parameters<typeof t>[0]), icon: <AppIcon name="tour" size={18} />, onClick: onShowTour }] : []),
             ]}
           />
         )}
 
         {!compact && <button
           onClick={onShowHelp}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-lg transition-all duration-200 border border-gray-300 dark:border-gray-700/30"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 header-tool rounded-lg transition-all duration-200 border"
           title={t('help.title')}
           aria-label={t('help.title')}
         >

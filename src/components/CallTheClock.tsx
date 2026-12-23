@@ -93,7 +93,7 @@ export function CallTheClock({ durationSeconds, endsAt, soundEnabled, voiceEnabl
         <p className="text-sm text-gray-300 mb-6">{t('callTheClock.subtitle')}</p>
 
         {/* Large countdown */}
-        <div className={`text-8xl font-mono font-bold tabular-nums mb-6 transition-colors ${
+        <div className={`text-8xl font-timer font-bold tabular-nums mb-6 transition-colors ${
           isExpired ? 'text-red-500 animate-countdown-pulse' :
           isUrgent ? 'text-red-400' : 'text-white'
         }`}>

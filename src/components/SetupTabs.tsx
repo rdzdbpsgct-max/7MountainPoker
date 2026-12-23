@@ -1,3 +1,4 @@
+import { AppIcon } from './AppIcon';
 import { useId } from 'react';
 import { useTranslation } from '../i18n';
 
@@ -14,7 +15,7 @@ interface Props {
   };
 }
 
-const TAB_ICONS = ['\u{1F3AF}', '\u{1F465}', '\u{1F4CA}', '\u{1F680}'];
+const TAB_ICONS = { basis: 'blinds', players: 'users', structure: 'levels', review: 'play' } as const;
 
 export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
   const { t } = useTranslation();
@@ -40,8 +41,8 @@ export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
   const progress = Math.round((completedCount / 4) * 100);
 
   return (
-    <div className="sticky top-0 z-20 bg-white/80 dark:bg-gray-900/60 backdrop-blur-md border-b border-gray-200 dark:border-gray-700/40">
-      <div className="max-w-2xl mx-auto">
+    <div className="sticky top-0 z-20 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+      <div className="max-w-4xl mx-auto">
         <div role="tablist" className="flex" data-tour="setup-tabs">
           {tabKeys.map((key, i) => {
             const status = tabStatus[key];
@@ -68,21 +69,21 @@ export function SetupTabs({ activeTab, onTabChange, tabStatus }: Props) {
                   onTabChange(next);
                 }}
                 onClick={() => onTabChange(i)}
-                className={`flex-1 min-h-12 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 sm:py-3 text-sm font-medium transition-colors relative
+                className={`flex-1 min-h-12 flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-2 md:py-4 text-sm font-semibold transition-colors relative
                   ${isActive
-                    ? 'text-[var(--accent-text)] dark:text-[var(--accent-400)] border-b-2 border-[var(--accent-500)]'
+                    ? 'text-[var(--accent-text)] dark:text-[var(--accent-400)] bg-[color-mix(in_srgb,var(--accent-400)_8%,transparent)] shadow-[inset_0_-3px_var(--accent-text)]'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                   }`}
               >
-                <span aria-hidden="true" className="text-lg sm:text-sm leading-none">{TAB_ICONS[i]}</span>
-                <span className="hidden sm:inline">{tabLabels[i]}</span>
-                <span className="sm:hidden text-2xs leading-tight">{shortLabels[i]}</span>
+                <AppIcon name={TAB_ICONS[key]} size={18} />
+                <span className="hidden lg:inline">{tabLabels[i]}</span>
+                <span className="lg:hidden text-xs md:text-sm leading-tight">{shortLabels[i]}</span>
                 <span id={`${id}-status-${i}`} hidden>{statusText(status)}</span>
                 {status === 'complete' && (
-                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-[var(--accent-text)] text-xs">{'\u2713'}</span>
+                  <span aria-hidden="true" data-status={status} className="absolute top-1 right-1 md:static text-[var(--accent-text)] text-xs"><AppIcon name="check" size={15} /></span>
                 )}
                 {status === 'warning' && (
-                  <span aria-hidden="true" className="absolute top-1 right-1 sm:static text-amber-800 dark:text-amber-300 text-xs">{'\u26A0'}</span>
+                  <span aria-hidden="true" data-status={status} className="absolute top-1 right-1 md:static text-amber-800 dark:text-amber-300 text-xs"><AppIcon name="alert" size={14} /></span>
                 )}
               </button>
             );

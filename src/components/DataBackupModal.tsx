@@ -270,7 +270,7 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
 
         <button
           disabled={busy || !!pending} onClick={() => requestDownload('export')}
-          className="w-full min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold text-white btn-accent-gradient"
+          className="w-full min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold btn-primary"
           data-testid="backup-export"
         >
           {t('backup.export')}
@@ -307,7 +307,7 @@ export function DataBackupModal({ onClose, snapshot, inGame }: Props) {
             {saveCurrentFirst && (
               <button type="button" disabled={busy} onClick={() => requestDownload('beforeRestore')}
                 data-testid="backup-restore-download"
-                className="w-full min-h-11 px-2 py-2 rounded-lg text-sm font-semibold text-white btn-accent-gradient">
+                className="w-full min-h-11 px-2 py-2 rounded-lg text-sm font-semibold btn-primary">
                 {t('backup.downloadBeforeRestore')}
               </button>
             )}

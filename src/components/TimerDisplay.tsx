@@ -16,30 +16,6 @@ interface Props {
   anteMode?: AnteMode | undefined;
 }
 
-function NextLevelInfo({ levels, currentLevelIndex, largeDisplay }: { levels: Level[]; currentLevelIndex: number; largeDisplay: boolean }) {
-  const { t } = useTranslation();
-  const nextIdx = currentLevelIndex + 1;
-  const nextLvl = nextIdx < levels.length ? levels[nextIdx] : null;
-  if (!nextLvl) return null;
-  const nextLabel = getLevelLabel(nextLvl, nextIdx, levels, t);
-  return (
-    <div className="game-next text-center min-w-0 wrap-anywhere">
-      <p className={`text-gray-600 dark:text-gray-400 ${largeDisplay ? 'text-sm' : 'text-xs'} uppercase tracking-wider`}>
-        {t('timer.next')} {nextLabel}
-      </p>
-      {nextLvl.type === 'break' ? (
-        <p className={`text-amber-800 dark:text-amber-300 font-medium mt-0.5 ${largeDisplay ? 'text-lg' : 'text-sm'}`}>
-          {formatTime(nextLvl.durationSeconds)}
-        </p>
-      ) : (
-        <p className={`text-gray-600 dark:text-gray-400 font-medium mt-0.5 ${largeDisplay ? 'text-lg' : 'text-sm'}`}>
-          {getBlindsText(nextLvl, t)} ({formatTime(nextLvl.durationSeconds)})
-        </p>
-      )}
-    </div>
-  );
-}
-
 function ScrubSlider({
   trackRef,
   progress,
@@ -102,7 +78,7 @@ function ScrubSlider({
   const pct = Math.min(100, progress * 100);
 
   return (
-    <div className="w-full flex items-center gap-3">
+    <div className="game-scrub w-full max-w-xl flex items-center gap-3">
       <span className="text-xs text-gray-600 dark:text-gray-400 w-12 text-right">0:00</span>
       <div
         ref={trackRef}
@@ -138,10 +114,7 @@ function ScrubSlider({
                 ? 'bg-gradient-to-r from-amber-600 to-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.4)]'
                 : ''
             }`}
-            style={isBreak ? undefined : {
-              background: 'linear-gradient(to right, var(--accent-600), var(--accent-400))',
-              boxShadow: `0 0 8px var(--accent-glow)`,
-            }}
+            style={{ width: `${pct}%`, backgroundColor: isBreak ? undefined : 'var(--accent-text)' }}
           />
         </div>
         {/* Thumb — visible dot + invisible ≥44px touch target */}
@@ -187,80 +160,142 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
 
   if (!currentLevel) return null;
 
-  const label = srLabel;
+  const nextIndex = timerState.currentLevelIndex + 1;
+  const nextLevel = levels[nextIndex];
   const remaining = timerState.remainingSeconds;
   const isCountdown = countdownEnabled && remaining <= 10 && remaining > 0 && timerState.status === 'running';
   const isBreak = currentLevel.type === 'break';
   const progress = Math.max(0, Math.min(1, 1 - remaining / Math.max(1, currentLevel.durationSeconds)));
-  const blindLength = String(currentLevel.smallBlind ?? 0).length + String(currentLevel.bigBlind ?? 0).length + 3;
+  const blinds = `${currentLevel.smallBlind ?? 0} / ${currentLevel.bigBlind ?? 0}`;
+  const preview = nextLevel && getBlindsText(nextLevel, t);
 
   return (
-    <div className={`game-clock ${largeDisplay ? "game-large" : ""} flex flex-col items-center justify-center gap-2 sm:gap-4 select-none w-full @container`}>
-      {/* Progress bar */}
+    <div className={`game-clock ${largeDisplay ? 'game-large' : ''} flex flex-col items-center gap-3 sm:gap-5 select-none w-full max-w-3xl @container`}>
+      <div className="game-level grid grid-cols-3 items-center w-full">
+        {!cleanView && (
+          <p className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300">
+            <span aria-hidden="true" className={`size-2 rounded-full ${timerState.status === 'running'
+              ? 'bg-[var(--accent-text)] shadow-[0_0_10px_var(--accent-glow)]'
+              : 'bg-amber-500 dark:bg-amber-300'}`} />
+            {timerState.status === 'running'
+              ? t('timer.running')
+              : timerState.status === 'paused'
+              ? t('timer.paused')
+              : remaining <= 0
+              ? t('timer.finished')
+              : t('timer.stopped')}
+          </p>
+        )}
+        <p
+          data-testid="level-label"
+          className={`col-start-2 text-center font-display font-extrabold uppercase tracking-[0.1em] wrap-anywhere ${isBreak
+            ? 'text-amber-800 dark:text-amber-300' : 'text-[var(--accent-text)]'
+          } ${largeDisplay ? 'text-base min-[375px]:text-lg sm:text-2xl' : 'text-sm sm:text-lg'}`}
+        >
+          {srLabel}
+        </p>
+        {!cleanView && onScrub && (
+          <button
+            aria-expanded={scrubbing}
+            onClick={() => setScrubbing((v) => !v)}
+            className={`min-h-11 justify-self-end px-1 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${scrubbing
+              ? 'bg-amber-700 text-white'
+              : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'
+            }`}
+          >
+            {scrubbing ? t('timer.closeSlider') : t('timer.adjustTime')}
+          </button>
+        )}
+      </div>
+
+      {/* Timer */}
       <div
-        className="game-progress w-full max-w-xl h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"
+        data-testid="game-time"
+        className={`game-digits font-timer font-bold tracking-[-0.065em] pr-[0.065em] tabular-nums ${
+          largeDisplay ? 'text-[clamp(3rem,20cqw,10rem)] leading-none' : 'text-[clamp(2.5rem,15cqw,6rem)] leading-none'
+        } ${
+          isCountdown
+            ? 'text-red-700 dark:text-red-400 animate-countdown-pulse'
+            : timerState.status === 'paused'
+            ? 'text-amber-800 dark:text-yellow-400'
+            : remaining <= 0
+            ? 'text-gray-600 dark:text-gray-400'
+            : 'text-gray-950 dark:text-gray-50 dark:[text-shadow:0_0_24px_#dcefff1f]'
+        }`}
+        aria-label={formatTime(remaining)}
+        aria-hidden="true"
+      >
+        {formatTime(remaining)}
+      </div>
+      {/* Screen reader: level change and time thresholds */}
+      <div aria-live="polite" role="status" className="sr-only">{srAnnouncement}</div>
+
+      <div
+        className="game-progress w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
         role="progressbar"
-        aria-valuenow={Math.round(Math.min(100, progress * 100))}
+        aria-valuenow={Math.round(progress * 100)}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={t('timer.progress')}
       >
         <div
-          className={`h-full rounded-full transition-all duration-500 ${
-            isBreak ? 'bg-gradient-to-r from-amber-600 to-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.4)]' : ''
-          }`}
-          style={{
-            width: `${Math.min(100, progress * 100)}%`,
-            ...(isBreak ? {} : {
-              background: 'linear-gradient(to right, var(--accent-600), var(--accent-400))',
-              boxShadow: `0 0 8px var(--accent-glow)`,
-            }),
-          }}
+          className={`h-full rounded-full transition-[width] duration-500 ${isBreak
+            ? 'bg-amber-600 dark:bg-amber-300' : 'bg-[var(--accent-text)]'}`}
+          style={{ width: `${progress * 100}%` }}
         />
       </div>
+      {!cleanView && onScrub && scrubbing && (
+        <ScrubSlider
+          trackRef={trackRef}
+          progress={progress}
+          remaining={remaining}
+          running={timerState.status === 'running'}
+          duration={currentLevel.durationSeconds}
+          isBreak={isBreak}
+          onScrub={onScrub}
+          onScrubEnd={onScrubEnd}
+          ariaLabel={t('timer.adjustTime')}
+        />
+      )}
 
-      {/* Level info */}
-      <div className="game-level text-center max-w-full wrap-anywhere">
-        <p
-          data-testid="level-label"
-          className={`font-bold uppercase tracking-wider ${
-            isBreak ? 'text-amber-800 dark:text-amber-300' : ''
-          } ${largeDisplay ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}
-          style={isBreak ? undefined : { color: 'var(--accent-text)' }}
-        >
-          {label}
-        </p>
-        {currentLevel.type === 'level' && (
-          <div className={`mt-2 ${largeDisplay ? 'space-y-1' : 'space-y-0.5'}`}>
-            <p style={{ '--blind-length': blindLength } as React.CSSProperties} className={`game-blinds text-gray-900 dark:text-white font-bold tabular-nums tracking-wide drop-shadow-[0_0_12px_rgba(255,255,255,0.1)] ${
-              largeDisplay ? 'text-[clamp(2rem,14cqw,8rem)] leading-tight' : 'text-[clamp(2rem,10cqw,3.75rem)] leading-tight'
-            }`}>
-              {currentLevel.smallBlind ?? 0} / {currentLevel.bigBlind ?? 0}
+      <div className="game-stakes flex w-full text-center wrap-anywhere">
+        <div className="flex-1 min-w-0 px-1 @container">
+          {isBreak ? (
+            <p className="text-amber-800 dark:text-amber-300 text-xl sm:text-3xl font-bold">{t('timer.break')}</p>
+          ) : (
+            <>
+              <p className="text-xs sm:text-base font-medium text-gray-600 dark:text-gray-400">{t('display.col.blinds')}</p>
+              <p style={{ '--blind-length': blinds.length } as React.CSSProperties}
+                className="game-blinds mt-1 text-gray-950 dark:text-gray-50 font-display font-bold leading-tight tracking-tight tabular-nums">
+                {blinds}
+              </p>
+              {currentLevel.ante != null && currentLevel.ante > 0 && (
+                <p className={`text-gray-700 dark:text-gray-300 font-semibold ${largeDisplay ? 'text-base sm:text-xl' : 'text-sm sm:text-base'}`}>
+                  {anteMode === 'bigBlindAnte' ? t('timer.bba') : t('timer.ante')} {currentLevel.ante}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+        {nextLevel && (
+          <div className="flex-1 min-w-0 px-1 border-l border-gray-300 dark:border-gray-700 @container">
+            <p className="text-xs sm:text-base font-medium text-gray-600 dark:text-gray-400">
+              {t('timer.next')} {getLevelLabel(nextLevel, nextIndex, levels, t)}
             </p>
-            {currentLevel.ante != null && currentLevel.ante > 0 && (
-              <p className={`text-gray-600 dark:text-gray-400 font-semibold ${
-                largeDisplay ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg'
-              }`}>
-                {anteMode === 'bigBlindAnte' ? t('timer.bba') : t('timer.ante')} {currentLevel.ante}
+            {preview && (
+              <p style={{ '--blind-length': preview.length } as React.CSSProperties}
+                className="game-next mt-1 font-display font-bold text-gray-700 dark:text-gray-200 leading-tight tracking-tight tabular-nums">
+                {preview}
               </p>
             )}
+            <p className={nextLevel.type === 'break'
+              ? 'mt-1 text-amber-800 dark:text-amber-300 font-bold text-xl sm:text-3xl'
+              : 'text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400'}>
+              {formatTime(nextLevel.durationSeconds)}
+            </p>
           </div>
         )}
-        {isBreak && (
-          <p className={`text-amber-800 dark:text-amber-300 font-semibold mt-2 ${
-            largeDisplay ? 'text-3xl sm:text-5xl' : 'text-xl sm:text-2xl'
-          }`}>
-            {t('timer.break')}
-          </p>
-        )}
       </div>
-
-      {/* Next Level info */}
-      <NextLevelInfo
-        levels={levels}
-        currentLevelIndex={timerState.currentLevelIndex}
-        largeDisplay={largeDisplay}
-      />
 
       {/* Color-Up Banner */}
       {chipConfig?.enabled && chipConfig.colorUpEnabled && (() => {
@@ -285,70 +320,6 @@ export const TimerDisplay = memo(function TimerDisplay({ timerState, levels, lar
           </div>
         );
       })()}
-
-      {/* Timer */}
-      <div
-        className={`game-digits font-mono font-bold tabular-nums ${
-          largeDisplay ? 'text-[clamp(3rem,20cqw,10rem)] leading-none' : 'text-[clamp(2.5rem,15cqw,6rem)] leading-none'
-        } ${
-          isCountdown
-            ? 'text-red-700 dark:text-red-400 animate-countdown-pulse'
-            : timerState.status === 'paused'
-            ? 'text-amber-800 dark:text-yellow-400'
-            : remaining <= 0
-            ? 'text-gray-600 dark:text-gray-400'
-            : 'text-gray-900 dark:text-white animate-timer-glow'
-        }`}
-        aria-label={formatTime(remaining)}
-        aria-hidden="true"
-      >
-        {formatTime(remaining)}
-      </div>
-      {/* Screen reader: periodic timer announcement (every 15s + countdown) */}
-      <div aria-live="polite" role="status" className="sr-only">{srAnnouncement}</div>
-
-      {/* Time-Scrub Controls (hidden in clean view) */}
-      {!cleanView && onScrub && (
-        <div className="game-scrub flex flex-col items-center gap-2 w-full max-w-xl">
-          <button
-            aria-expanded={scrubbing}
-            onClick={() => setScrubbing((v) => !v)}
-            className={`min-h-11 px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-              scrubbing
-                ? 'bg-amber-700 hover:bg-amber-700 text-white'
-                : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
-            }`}
-          >
-            {scrubbing ? t('timer.closeSlider') : t('timer.adjustTime')}
-          </button>
-          {scrubbing && (
-            <ScrubSlider
-              trackRef={trackRef}
-              progress={progress}
-              remaining={remaining}
-              running={timerState.status === 'running'}
-              duration={currentLevel.durationSeconds}
-              isBreak={isBreak}
-              onScrub={onScrub}
-              onScrubEnd={onScrubEnd}
-              ariaLabel={t('timer.adjustTime')}
-            />
-          )}
-        </div>
-      )}
-
-      {/* Status (hidden in clean view) */}
-      {!cleanView && (
-        <p className="game-status text-sm text-gray-600 dark:text-gray-400 uppercase tracking-widest">
-          {timerState.status === 'running'
-            ? t('timer.running')
-            : timerState.status === 'paused'
-            ? t('timer.paused')
-            : remaining <= 0
-            ? t('timer.finished')
-            : t('timer.stopped')}
-        </p>
-      )}
     </div>
   );
 });

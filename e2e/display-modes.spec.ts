@@ -16,7 +16,7 @@ test.describe('Display Modes', () => {
     await page.waitForTimeout(500);
 
     // Timer should still be visible
-    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible();
+    await expect(page.getByTestId('game-time')).toBeVisible();
 
     // Press F again to exit clean view
     await page.keyboard.press('f');
@@ -36,7 +36,7 @@ test.describe('Display Modes', () => {
     await page.waitForTimeout(1000);
 
     // Should be back to normal game view — timer visible
-    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 5000 });
   });
 
 });
@@ -141,8 +141,10 @@ test('phone commands and the last KO require host approval in separate browser c
 
     await start.click();
     await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'true');
+    await expect(phone.getByRole('status')).toHaveText('Läuft');
     await phone.getByRole('button', { name: 'Pause', exact: true }).click();
     await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
+    await expect(phone.getByRole('status')).toHaveText('Pausiert');
     const sound = phone.getByRole('button', { name: /Sound/ });
     await sound.click();
     await expect(tone).toHaveAttribute('aria-pressed', 'false');

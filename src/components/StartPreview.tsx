@@ -44,7 +44,7 @@ export function StartPreview({ config, title, fallback, onClose, onLoad, onStart
         <div className="flex flex-wrap gap-2">
           <button type="button" className="desk-btn grow" onClick={onClose}>{t('accessibility.cancel')}</button>
           <button type="button" className="desk-btn grow" onClick={onLoad}>{t('home.load')}</button>
-          {!issues.length && <button type="button" data-testid="draft-start" className="w-full min-h-11 rounded-lg text-white btn-accent-gradient font-bold" onClick={onStart}>
+          {!issues.length && <button type="button" data-testid="draft-start" className="w-full min-h-11 rounded-lg btn-primary font-bold" onClick={onStart}>
             {t('app.startTournament')}
           </button>}
         </div>

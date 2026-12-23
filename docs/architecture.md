@@ -3,6 +3,13 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.25.0
+
+- `loadConfig` ergänzt fehlende Regelblöcke älterer lokaler Entwürfe beim Lesen. `tests/persistence.test.ts` prüft dabei insbesondere unbesetzte Plätze und vorhandene individuelle Regeln. Die gespeicherten Spielstände und das Austauschformat bleiben unverändert.
+- `BrandLogo.tsx` lädt das Berg-Pik aus `public/brand-mark.svg`. Form, Farbe und Wortmarke entsprechen `Brand.tsx` der Website. Auf hellen Flächen wird der Schriftzug dunkler. Die Markenfarbe bleibt unabhängig von den sechs Akzentfarben aus `ThemeContext.tsx`. `AppIcon.tsx` liefert die Symbole der Navigation und Spielansicht. Unter 375 px zeigt die Starttaste nur ihre Beschriftung, damit die Wortmarke auch mit einer Scrollleiste Platz hat. Die TV-Kopfzeile gibt Clubdaten und Turniernamen Vorrang.
+- `index.css` definiert die Farben, die Hauptaktionen und die drei lokalen variablen Schriften aus `public/fonts` mit [Lizenzen](../public/fonts). Instrument Sans ist die Textschrift, Bricolage Grotesque die Titelschrift und JetBrains Mono die Ziffernschrift der Uhren. `SetupWizard.tsx` und `SetupTabBasis.tsx` teilen sich `table-night.webp`. `TimerDisplay.tsx` gruppiert Restzeit, Fortschritt und Blinds. `Controls.tsx` behält die Beschriftung auch für reine Symboltasten bei.
+- `index.html` berücksichtigt Sprache und Farbmodus bereits beim Start. Bei Änderungen des Startskripts den CSP-Hash dort und in `vercel.json` synchron halten. `vite.config.ts` nimmt auch WOFF2, ICO und WebP in den Workbox-Cache auf. `e2e/brand.spec.ts` prüft das Layout und die geladenen Schriften, `e2e/audit.spec.ts` den Cache und das Manifest. Browserprüfungen greifen über `header-start` und `game-time` auf die Bedienelemente zu.
+
 ## Stand 7.24.1
 
 - `settings.ts` bündelt Vorgaben, Wertegrenzen und TV-Auswahl. `configPersistence.ts` rettet gültige lokale Felder. `importValidation.ts` prüft Einstellungen und Spielstand vor dem Import. `useCheckpointManager.ts` schreibt den aktuellen Stand beim Schließen der Spieleinstellungen. `SettingsSwitch.tsx` verwendet eine einzige Schaltfläche pro Zeile. `NumberStepper.tsx` berücksichtigt beim Gedrückthalten den jeweils letzten Wert.
@@ -396,9 +403,13 @@ tests/
 └── setup.ts                     # Test setup: jest-dom matchers, matchMedia mock, fake-indexeddb
 
 public/
-├── favicon.svg                  # Spade symbol favicon
+├── brand-mark.svg               # Website mark used by BrandLogo
+├── favicon.svg, favicon.ico, icon.png, apple-touch-icon.png
+├── fonts/                       # Local WOFF2 families
+├── table-night.webp             # Shared mountain panorama
 ├── pwa-192x192.png              # PWA icon 192×192
-└── pwa-512x512.png              # PWA icon 512×512 (+ maskable)
+├── pwa-512x512.png              # PWA icon 512×512
+└── pwa-512x512-maskable.png     # Extra padding for OS masks
 ```
 
 ## Architecture & Patterns
@@ -573,7 +584,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1836 tests** across 77 test files + 1 setup file (+ 171 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1839 tests** across 77 test files + 1 setup file (+ 174 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

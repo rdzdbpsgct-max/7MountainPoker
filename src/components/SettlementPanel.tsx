@@ -195,7 +195,7 @@ export function SettlementPanel({ result: initial, currency }: Props) {
         onClick={() => { void copy(); }}
         data-testid="settle-copy"
         disabled={!confirmed}
-        className="min-h-11 w-full px-4 py-2 rounded-lg text-sm font-medium text-white btn-accent-gradient disabled:opacity-50"
+        className="min-h-11 w-full px-4 py-2 rounded-lg text-sm btn-primary disabled:opacity-50"
       >
         📋 {t('settle.copy')}
       </button>

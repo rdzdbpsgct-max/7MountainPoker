@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.24.1 · Handbuch
+# 7Mountain Poker 7.25.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -36,7 +36,7 @@ Wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 1
 
 ### Schnellstart ohne Liga
 
-Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga. Beim Wechsel der Setup-Reiter bleibt die gewählte Spielerzahl erhalten.
+Tippe bei der gewünschten Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga. Beim Wechsel der Setup-Reiter bleibt die gewählte Spielerzahl erhalten.
 
 ### Turnier einrichten
 
@@ -52,7 +52,7 @@ Für den Start brauchst du mindestens zwei Spieler mit unterschiedlichen Namen. 
 
 ### Vorlagen & Presets
 
-Wähle unter „Schnellstart“ Turbo, Standard oder Deep Stack. Tippe links auf den Namen der Vorlage, um mit deiner Spielerliste und der gewählten Liga weiterzuplanen. Eigene Vorlagen kannst du speichern und als JSON-Datei übertragen.
+Wähle unter „Schnellstart“ Turbo, Standard oder Deep Stack. Tippe auf den Namen der Vorlage, um mit deiner Spielerliste und der gewählten Liga weiterzuplanen. Eigene Vorlagen kannst du speichern und als JSON-Datei übertragen.
 
 ### Spielstand fortsetzen
 
@@ -710,7 +710,7 @@ Wähle bei der Vorlage oder im Ergebnis „7MPX-Link“. Teile den kopierten Lin
 
 ### Wie starte ich ein Turnier?
 
-Beim ersten Besuch bringt dich „Mit 8 Platzhaltern starten“ direkt zur Uhr. Für eine anonyme Runde mit anderer Spielerzahl wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle links die Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.
+Beim ersten Besuch bringt dich „Mit 8 Platzhaltern starten“ direkt zur Uhr. Für eine anonyme Runde mit anderer Spielerzahl wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle den Namen der Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.
 
 ### Wie nutze ich die Fernbedienung?
 

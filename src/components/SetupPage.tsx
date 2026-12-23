@@ -169,7 +169,7 @@ export function SetupPage({
         <div
           id="setup-content"
           key={activeTab}
-          className={`max-w-2xl mx-auto p-3 sm:p-6 ${
+          className={`max-w-4xl mx-auto p-3 sm:p-6 [@media(max-height:500px)]:pt-2 ${
             slideDirection === 'right' ? 'animate-slide-in-right' : 'animate-slide-in-left'
           }`}
         >
@@ -224,7 +224,7 @@ export function SetupPage({
 
         {/* Inline validation errors (shown on tabs 0-2, not on Review which has its own display) */}
         {activeTab > 0 && activeTab < 3 && startErrors.length > 0 && (
-          <div className="max-w-2xl mx-auto px-3 sm:px-6 pb-2">
+          <div className="max-w-4xl mx-auto px-3 sm:px-6 pb-2">
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-500/30 rounded-xl text-sm overflow-hidden">
               <button
                 onClick={() => setErrorsExpanded((prev) => !prev)}
@@ -259,7 +259,7 @@ export function SetupPage({
 
         {/* Back/Next navigation */}
         {activeTab < 3 && (
-          <div className="max-w-2xl mx-auto px-3 sm:px-6 pb-4 flex justify-between items-center">
+          <div className="max-w-4xl mx-auto px-3 sm:px-6 pb-4 flex justify-between items-center">
             {activeTab > 0 ? (
               <button
                 onClick={() => goToTab(activeTab - 1)}
@@ -270,8 +270,7 @@ export function SetupPage({
             ) : <div />}
             <button
               onClick={() => goToTab(activeTab + 1)}
-              className="min-h-11 px-6 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97] ml-auto"
-              style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))', boxShadow: '0 4px 6px -1px var(--accent-900)' }}
+              className="min-h-11 px-6 py-2 btn-primary rounded-xl text-sm transition-all duration-200 active:scale-[0.97] ml-auto"
             >
               {t('setup.tabNext' as Parameters<typeof t>[0])} {'\u2192'}
             </button>

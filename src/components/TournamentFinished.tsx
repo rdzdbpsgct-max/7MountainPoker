@@ -574,7 +574,7 @@ export function TournamentFinished({
           <button
             onClick={captureScreenshot}
             disabled={capturing}
-            className="w-full px-6 py-3 btn-accent-gradient text-white rounded-xl text-lg font-medium transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
+            className="w-full px-6 py-3 btn-primary rounded-xl text-lg transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
             title={t('finished.shareResults')}
           >
             {capturing ? t('finished.capturing') : t('finished.shareResults')}

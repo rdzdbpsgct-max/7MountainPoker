@@ -166,7 +166,7 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleCreate}
-            className="px-3 py-1.5 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
+            className="px-3 py-1.5 btn-primary rounded-lg text-sm transition-all duration-200 active:scale-[0.97]"
           >
             + {t('series.create')}
           </button>

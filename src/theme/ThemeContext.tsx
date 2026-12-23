@@ -10,15 +10,15 @@ const BG_KEY = 'poker-timer-bg';
 /** CSS custom property values for each accent color */
 const ACCENT_COLORS: Record<AccentColor, Record<string, string>> = {
   emerald: {
-    '--accent-400': '#34d399',
-    '--accent-500': '#10b981',
+    '--accent-400': '#32daa0',
+    '--accent-500': '#12b982',
     '--accent-600': '#059669',
     '--accent-700': '#047857',
     '--accent-800': '#065f46',
     '--accent-900': 'rgba(6,78,59,0.3)',
-    '--accent-ring': 'rgba(16,185,129,0.25)',
-    '--accent-glow': 'rgba(16,185,129,0.4)',
-    '--accent-glow-strong': 'rgba(16,185,129,0.5)',
+    '--accent-ring': 'rgba(18,185,130,0.25)',
+    '--accent-glow': 'rgba(18,185,130,0.4)',
+    '--accent-glow-strong': 'rgba(18,185,130,0.5)',
   },
   blue: {
     '--accent-400': '#60a5fa',
@@ -187,7 +187,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', resolved === 'dark' ? '#111827' : '#ffffff');
+      meta.setAttribute('content', resolved === 'dark' ? '#080e18' : '#f4f7fb');
     }
   }, [resolved]);
 

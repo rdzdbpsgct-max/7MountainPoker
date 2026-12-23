@@ -482,8 +482,7 @@ export function GameDayEditor({ league, editingGameDay, onClose, onSaved, curren
           <button
             onClick={handleSave}
             disabled={participants.length < 2}
-            className="px-4 py-2 text-white rounded-lg text-sm font-medium shadow-md transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
+            className="px-4 py-2 btn-primary rounded-lg text-sm transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t('league.editor.save')}
           </button>

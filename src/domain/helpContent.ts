@@ -82,8 +82,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Schnellstart ohne Liga', en: 'Quick start outside a league' },
         body: {
-          de: 'Tippe rechts neben der Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga. Beim Wechsel der Setup-Reiter bleibt die gewählte Spielerzahl erhalten.',
-          en: 'Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league. Switching setup tabs keeps your selected player count.',
+          de: 'Tippe bei der gewünschten Vorlage auf „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. So beginnst du eine eigene Runde mit Platzhaltern wie „Spieler 1“. Die Runde zählt für keine Liga. Beim Wechsel der Setup-Reiter bleibt die gewählte Spielerzahl erhalten.',
+          en: 'Tap “Quick Start” for the preset you want, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league. Switching setup tabs keeps your selected player count.',
         },
       },
       {
@@ -110,8 +110,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Vorlagen & Presets', en: 'Templates & Presets' },
         body: {
-          de: 'Wähle unter „Schnellstart“ Turbo, Standard oder Deep Stack. Tippe links auf den Namen der Vorlage, um mit deiner Spielerliste und der gewählten Liga weiterzuplanen. Eigene Vorlagen kannst du speichern und als JSON-Datei übertragen.',
-          en: 'Choose Turbo, Standard or Deep Stack under “Quick Start”. Tap the preset name on the left to keep your roster and selected league. Save custom templates and transfer them as JSON files.',
+          de: 'Wähle unter „Schnellstart“ Turbo, Standard oder Deep Stack. Tippe auf den Namen der Vorlage, um mit deiner Spielerliste und der gewählten Liga weiterzuplanen. Eigene Vorlagen kannst du speichern und als JSON-Datei übertragen.',
+          en: 'Choose Turbo, Standard or Deep Stack under “Quick Start”. Tap the preset name to keep your roster and selected league. Save custom templates and transfer them as JSON files.',
         },
       },
       {
@@ -1213,8 +1213,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Wie starte ich ein Turnier?', en: 'How do I start a tournament?' },
     answer: {
-      de: 'Beim ersten Besuch bringt dich „Mit 8 Platzhaltern starten“ direkt zur Uhr. Für eine anonyme Runde mit anderer Spielerzahl wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle links die Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.',
-      en: 'On your first visit, choose “Start with 8 placeholder players” to go straight to the clock. For a different player count, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset on the left and edit the player list. You can also start a league game from the league.',
+      de: 'Beim ersten Besuch bringt dich „Mit 8 Platzhaltern starten“ direkt zur Uhr. Für eine anonyme Runde mit anderer Spielerzahl wähle im Setup „Direkt starten“, stelle die Spielerzahl ein und tippe auf „Los!“. Die Runde läuft mit Platzhaltern ohne Liga. Für eigene Namen wähle den Namen der Vorlage und bearbeite die Spielerliste. Für einen Spieltag kannst du auch direkt aus deiner Liga starten.',
+      en: 'On your first visit, choose “Start with 8 placeholder players” to go straight to the clock. For a different player count, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset name and edit the player list. You can also start a league game from the league.',
     },
   },
   {

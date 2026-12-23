@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/%F0%9F%83%8F%207Mountain%20Poker-1a1a2e?style=for-the-badge&labelColor=065f46&color=1a1a2e" alt="7Mountain Poker" height="40" />
+<img src="public/brand-mark.svg" width="72" height="66" alt="" />
 
 # 7Mountain Poker
 
 **Der Poker-Turnier-Timer für deinen Spieleabend**
 
-[![Version](https://img.shields.io/badge/Version-7.24.1-blue?style=flat-square)](#)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+[![Version](https://img.shields.io/badge/Version-7.25.0-blue?style=flat-square)](#)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-32daa0?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1836%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1839%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -140,7 +140,7 @@ Eine vollständig clientseitige Web-App zur Verwaltung von Poker-Heimturnieren. 
 | Cloud Export | Einheitlicher Export (JSON/CSV/Text) über Web Share API, File System Access API oder Download |
 | Multi-Controller | Mehrere Smartphones gleichzeitig als Fernsteuerung verbinden |
 | Premium UI | Glassmorphism, Gradient-Buttons, Timer-Glow, benutzerdefinierte Animationen, taktile Interaktionen |
-| Design-System | Einheitliche Abrundungen, Border-Opacities, Focus-Glow, Custom Number-Stepper, SVG-Chevrons |
+| Design-System | Berg-Pik, Marineblau und Mint wie auf der Website. Lokale Schriften, responsive Schnellstartkarten und einheitliche SVG-Symbole |
 | Validierung | Eingabeprüfung vor Turnierstart mit klaren Fehlermeldungen |
 | Offline-Banner | Amber-Warnhinweis im Header bei fehlender Internetverbindung |
 | Turnier-Klon | Turnier-Konfiguration aus der Historie wiederholen — gleiche Blinds, Buy-In, Spieler |
@@ -287,7 +287,7 @@ A fully client-side web app for managing home poker tournaments. No server, no a
 | Cloud Export | Unified export (JSON/CSV/text) via Web Share API, File System Access API, or download |
 | Multi-Controller | Connect multiple smartphones as remote controllers simultaneously |
 | Premium UI | Glassmorphism, gradient buttons, timer glow, custom animations, tactile interactions |
-| Design system | Unified rounding, border opacities, focus glow, custom number stepper, SVG chevrons |
+| Design system | The website’s mountain spade, navy and mint palette, local fonts, responsive Quick Start cards and SVG icons |
 | Validation | Input validation before tournament start with clear error messages |
 | Offline Banner | Amber warning in header when internet connection is lost |
 | Tournament Log | 📋 Chronological event log with filter (All/Eliminations/Rebuys/Levels), text export, "History" tab on results screen |
@@ -317,13 +317,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1836_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1839_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1836 Tests / Unit tests
+- **Vitest 5** — 1839 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatisches Deploy / Auto-deploy on push
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -362,10 +362,10 @@ npm run docs:check     # Handbücher und Übersetzungen / manuals and translatio
 npm run lint        # ESLint + docs:check
 npm audit --omit=dev --audit-level=moderate
 npm audit --include=dev --audit-level=moderate
-npm run test        # 1836 Tests
+npm run test        # 1839 Tests
 npm run build       # Production-Build → ./dist
 npm run test:peerjs  # WebRTC mit lokaler Vermittlung / local signalling
-npm run test:e2e:cross -- --workers=3 --retries=0   # 171 × Chromium + 171 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 174 × Chromium + 174 × WebKit
 npm run test:duration            # Beschleunigter Offline-Test / accelerated offline test
 npm run test:duration -- --real  # Drei echte Stunden / three hours of wall-clock time
 ```
@@ -472,7 +472,7 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1836 Tests (77 Testdateien / test files)
+                        # gesamt / total: 1839 Tests (77 Testdateien / test files)
 e2e/
   output.spec.ts        # Druck, PDF und Tastatur / printing, PDF and keyboard
   quality.spec.ts       # Diagramm und Serienübernahme / chart and retained series
@@ -485,11 +485,11 @@ e2e/
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
 
-## Änderungen in 7.24.1 / Changes in 7.24.1
+## Änderungen in 7.25.0 / Changes in 7.25.0
 
-Die [deutsche Anleitung](docs/handbuch.de.md) und die App-Hilfe beschreiben dieselben 116 Schritte und Themen. Die Spieleinstellungen werden beim Schließen gespeichert. Fehlen Daten für die ausgewählten TV-Ansichten, erscheint der Blindplan. Die Offline-Werkzeuge wurden aktualisiert.
+Die App übernimmt Logo, Farben und Schriften der [Website](https://7mountain-poker.vercel.app/). Die drei Vorlagen stehen auf größeren Bildschirmen nebeneinander. Die Uhr zeigt die laufenden und nächsten Blinds auf einen Blick. Alle Grafiken und Schriften sind offline verfügbar. [Deutsche Anleitung](docs/handbuch.de.md)
 
-The [user guide](docs/manual.en.md) and in-app help cover the same 116 steps and topics. Game settings are saved when you close the dialog. If the selected TV screens have no data, the display falls back to the blind schedule. The offline build tools have been updated.
+The app now shares the [website’s](https://7mountain-poker.vercel.app/) logo, colours and locally hosted fonts. Compare presets side by side on larger displays and see both current and upcoming blinds below the timer. The new artwork and fonts work offline. [English user guide](docs/manual.en.md)
 
 [Audit und Tests / Audit results](docs/AUDIT_IMPLEMENTATION.md) · [Changelog](CHANGELOG.md) · [Archiv / Previous releases](docs/archive/release-notes-7.9-7.22.md)
 

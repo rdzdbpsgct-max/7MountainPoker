@@ -75,7 +75,7 @@ export function RemoteHostModal({ peerId, access, status, onStart, onStop, contr
             {access && <RemoteAccessPanel peerId={peerId} access={access} />}
             {/* Peer ID display */}
             <div className="text-center space-y-1">
-              <p className="text-xs text-gray-400 dark:text-gray-500">{t('remote.peerId')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">{t('remote.peerId')}</p>
               <p className="text-xl font-mono font-bold tracking-widest break-all text-gray-900 dark:text-white select-all">
                 {peerId}
               </p>
@@ -92,14 +92,14 @@ export function RemoteHostModal({ peerId, access, status, onStart, onStop, contr
                       : t('remote.connected')}
                   </span>
                 </div>
-                <p className="text-xs text-gray-400 dark:text-gray-500 text-center">
+                <p className="text-xs text-gray-600 dark:text-gray-400 text-center">
                   {t('remote.canClose')}
                 </p>
               </div>
             )}
 
             {status === 'ready' && (
-              <p className="text-xs text-gray-400 dark:text-gray-500 text-center">
+              <p className="text-xs text-gray-600 dark:text-gray-400 text-center">
                 {t('remote.waitingForConnection')}
               </p>
             )}
@@ -322,7 +322,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                 className="w-2 h-2 rounded-full"
                 style={{ backgroundColor: status === 'connected' ? 'var(--accent-500)' : '#f59e0b' }}
               />
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-gray-400">
                 {status === 'connected' ? t('remote.connected') : t('remote.reconnecting')}
               </span>
             </div>
@@ -342,7 +342,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                 <div className="text-sm text-gray-400 mb-1">
                   {state.isBreak ? `${String.fromCodePoint(0x2615)} ${state.levelLabel}` : state.levelLabel}
                 </div>
-                <div className="text-5xl font-mono font-bold tabular-nums tracking-tight mb-2">
+                <div className="text-5xl font-timer font-bold tabular-nums tracking-tight mb-2">
                   {formatTime(shownSeconds)}
                 </div>
                 {state.isBreak ? (
@@ -356,7 +356,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                   </div>
                 )}
                 {state.nextLevelLabel && (
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-gray-400 mt-1">
                     {t('remote.nextLevel')}: {state.nextLevelLabel}
                   </div>
                 )}
@@ -364,7 +364,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
 
               {/* Status row */}
               <div className="flex justify-between items-center mt-3 pt-3 border-t border-gray-800">
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-400">
                   {state.activePlayerCount}/{state.totalPlayerCount} {t('remote.players')}
                 </span>
                 <div className="flex items-center gap-2">
@@ -377,13 +377,13 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                     <span className="text-xs font-bold text-red-400 animate-pulse">{t('bubble.bubble')}</span>
                   )}
                   <span
-                    className="text-xs font-medium px-2 py-0.5 rounded-full"
+                    role="status" className="text-xs font-medium px-2 py-0.5 rounded-full"
                     style={state.timerStatus === 'running'
                       ? { backgroundColor: 'color-mix(in srgb, var(--accent-500) 20%, transparent)', color: 'var(--accent-400)' }
                       : { backgroundColor: 'rgba(245, 158, 11, 0.2)', color: '#fbbf24' }
                     }
                   >
-                    {state.timerStatus === 'running' ? t('remote.play') : t('remote.pause')}
+                    {t(`timer.${state.timerStatus}`)}
                   </span>
                 </div>
               </div>
@@ -392,17 +392,17 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
               {(state.prizePool != null || state.avgStackBB != null || state.elapsedSeconds != null) && (
                 <div className="flex justify-center gap-3 mt-2 pt-2 border-t border-gray-800/60">
                   {state.prizePool != null && state.prizePool > 0 && (
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-400">
                       {String.fromCodePoint(0x1F4B0)} {state.prizePool.toLocaleString(language, moneyDigits)} {state.currency && CURRENCY_SYMBOLS[state.currency]}
                     </span>
                   )}
                   {state.avgStackBB != null && state.avgStackBB > 0 && !state.isBreak && (
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-400">
                       {t('remote.avgStackShort')} {state.avgStackBB} BB
                     </span>
                   )}
                   {state.elapsedSeconds != null && state.elapsedSeconds > 0 && (
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-400">
                       {String.fromCodePoint(0x23F1)} {formatElapsedTime(state.elapsedSeconds)}
                     </span>
                   )}
@@ -441,16 +441,19 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                   title={t('remote.prev')}
                   aria-label={t('remote.prev')}
                 >
-                  {String.fromCodePoint(0x23EE)}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-7 rotate-180">
+                    <path d="M4 5v14l11-7zM16 5h3v14h-3z" />
+                  </svg>
                 </button>
                 <button
                   onClick={() => sendCmd('toggle')}
-                  className="aspect-square flex items-center justify-center text-white rounded-xl text-3xl active:scale-95 transition-transform shadow-lg"
-                  style={{ backgroundColor: 'var(--accent-700)', boxShadow: '0 10px 15px -3px var(--accent-900)' }}
+                  className="btn-primary aspect-square flex items-center justify-center rounded-xl active:scale-95 transition-transform"
                   title={state?.timerStatus === 'running' ? t('remote.pause') : t('remote.play')}
                   aria-label={state?.timerStatus === 'running' ? t('remote.pause') : t('remote.play')}
                 >
-                  {state?.timerStatus === 'running' ? String.fromCodePoint(0x23F8) : String.fromCodePoint(0x25B6, 0xFE0F)}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-8">
+                    <path d={state?.timerStatus === 'running' ? 'M5 4h5v16H5zm9 0h5v16h-5z' : 'M6 3v18l15-9z'} />
+                  </svg>
                 </button>
                 <button
                   onClick={() => sendCmd('next')}
@@ -458,7 +461,9 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                   title={t('remote.next')}
                   aria-label={t('remote.next')}
                 >
-                  {String.fromCodePoint(0x23ED)}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-7">
+                    <path d="M4 5v14l11-7zM16 5h3v14h-3z" />
+                  </svg>
                 </button>
               </div>
 
@@ -470,7 +475,10 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
                     className="px-4 py-3 bg-amber-900/30 text-amber-400 rounded-xl text-sm font-medium active:scale-95 transition-transform border border-amber-700/40"
                     title={t('controls.skipBreak')}
                   >
-                    {String.fromCodePoint(0x23ED)} {t('controls.skipBreak')}
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="inline-block size-4">
+                      <path d="M4 5v14l11-7zM16 5h3v14h-3z" />
+                    </svg>{' '}
+                    {t('controls.skipBreak')}
                   </button>
                   <button
                     onClick={() => sendCmd('extendBreak', { seconds: 120 })}
@@ -551,7 +559,7 @@ export function RemoteControllerView({ hostPeerId, secret, role, onClose }: Cont
           <div className="mt-auto pt-3">
             <button
               onClick={onClose}
-              className="w-full px-4 py-3 bg-gray-800/60 text-gray-500 rounded-xl text-sm active:scale-95 transition-transform border border-gray-700/30"
+              className="w-full px-4 py-3 bg-gray-800/60 text-gray-400 rounded-xl text-sm active:scale-95 transition-transform border border-gray-700/30"
             >
               {t('remote.disconnect')}
             </button>
@@ -619,7 +627,7 @@ function PlayerSection({
         </span>
         <ChevronIcon
           open={expanded}
-          className="text-gray-500 group-active:text-gray-300"
+          className="text-gray-400 group-active:text-gray-300"
         />
       </button>
 
@@ -628,7 +636,7 @@ function PlayerSection({
         <div className="border-t border-gray-800">
           {activeCount === 2 && <p className="px-4 pt-3 text-sm text-gray-300">{t('remote.finalApproval')}</p>}
           {activePlayers.length === 0 ? (
-            <div className="px-4 py-6 text-center text-sm text-gray-500">
+            <div className="px-4 py-6 text-center text-sm text-gray-400">
               {t('remote.noPlayers')}
             </div>
           ) : (
@@ -700,10 +708,10 @@ function PlayerRow({
         <span className="flex-1 min-w-0 text-sm text-gray-200 truncate">
           {player.n}
           {player.r > 0 && (
-            <span className="ml-1.5 text-xs text-gray-500">R{player.r}</span>
+            <span className="ml-1.5 text-xs text-gray-400">R{player.r}</span>
           )}
           {player.ao && (
-            <span className="ml-1 text-xs text-gray-500">A</span>
+            <span className="ml-1 text-xs text-gray-400">A</span>
           )}
         </span>
 

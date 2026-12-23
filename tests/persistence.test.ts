@@ -100,6 +100,30 @@ describe('Config persistence round-trips', () => {
     expect(loaded!.levels.length).toBe(config.levels.length);
   });
 
+  it('fills only missing draft sections without dropping blank seats or changing custom rules', () => {
+    const draft = defaultConfig();
+    draft.buyIn = 25;
+    draft.startingChips = 40000;
+    draft.players = ['', 'River'].map((name, i) => ({
+      id: String(i), name, status: 'active', rebuys: 0, addOn: false, knockouts: 0, placement: null, eliminatedBy: null,
+    }));
+    draft.bounty = { enabled: true, type: 'fixed', amount: 12 };
+    for (const section of ['rebuy', 'addOn', 'chips', 'payout']) Reflect.deleteProperty(draft, section);
+    saveConfig(draft);
+    const loaded = loadConfig()!;
+    expect(loaded.players).toEqual(draft.players);
+    expect(loaded.bounty).toEqual(draft.bounty);
+    expect(loaded.levels).toEqual(draft.levels);
+    expect(loaded.rebuy).toEqual(defaultRebuyConfig(25, 40000));
+    expect(loaded.addOn).toMatchObject({ enabled: false, cost: 25, chips: 40000 });
+    expect(loaded.payout).toEqual(defaultConfig().payout);
+    const expected = defaultConfig().chips;
+    expect(loaded.chips).toEqual({
+      ...expected,
+      denominations: expected.denominations.map(chip => ({ ...chip, id: expect.any(String) })),
+    });
+  });
+
   it('loadConfig returns null when nothing saved', () => {
     // Storage is reset before each test by setup.ts
     const loaded = loadConfig();

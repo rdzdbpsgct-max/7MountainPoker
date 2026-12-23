@@ -10,8 +10,7 @@ test.describe('PWA Basics', () => {
     await expect(page).toHaveTitle(/Poker|7Mountain/i, { timeout: 15000 });
 
     // Setup page elements should be visible
-    // The start button with ▶ prefix
-    const startBtn = page.locator('button:has-text("▶")').first();
+    const startBtn = page.getByTestId('header-start');
     await expect(startBtn).toBeVisible({ timeout: 15000 });
 
     // At least one collapsible section should be visible (setup uses CollapsibleSection cards)

@@ -7,6 +7,7 @@ import { CrossDeviceDisplay } from '../src/components/display/CrossDeviceDisplay
 import { withDisplayContract, type DisplayMessage } from '../src/domain/displayChannel';
 import { DisplayMode } from '../src/components/display/DisplayMode';
 import { PlayerManager } from '../src/components/PlayerManager';
+import { LeagueCharts } from '../src/components/LeagueCharts';
 import { LeagueScreen } from '../src/components/display/LeagueScreen';
 import { defaultConfig, defaultPlayers } from '../src/domain/logic';
 
@@ -88,6 +89,22 @@ it('uses the blind schedule if no selected TV screen has data, keeping deselecte
     }
   }
   view.unmount();
+});
+
+it.each(['de', 'en'])('labels chart dates in %s and keeps undated game days visible', language => {
+  const previous = localStorage.getItem('poker-timer-language');
+  localStorage.setItem('poker-timer-language', language);
+  try {
+    const gameDays = ['', '2026-03-21'].map((date, i) => ({
+      date, id: String(i), leagueId: 'league', participants: [], totalPrizePool: 0, totalBuyIns: 0, cashBalance: 0,
+    }));
+    wrap(<LeagueCharts gameDays={gameDays} standings={[]} currency="EUR" currencySymbol="€" />);
+    expect(screen.getByText('–')).toBeInTheDocument();
+    expect(screen.getByText(language === 'de' ? '21.3.' : '3/21')).toBeInTheDocument();
+  } finally {
+    if (previous === null) localStorage.removeItem('poker-timer-language');
+    else localStorage.setItem('poker-timer-language', previous);
+  }
 });
 
 describe('TV branding', () => {

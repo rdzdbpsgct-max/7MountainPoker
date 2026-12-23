@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.24.1 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 7.25.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 - [Qualitätsplan 7.16.2 bis 7.22.0](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md) · [Prüfbericht](docs/pruefbericht-7.22.0.md)
@@ -26,8 +26,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1836 Tests, 77 Dateien)
-npx playwright test  # 171 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1839 Tests, 77 Dateien)
+npx playwright test  # 174 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -81,7 +81,7 @@ Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/T
 - Neue Runden über `startPlan.ts` und `collectStartIssues` vorbereiten. Wiederaufnahme übernimmt stattdessen den Spielstand. Einsatz und gezogenes Mystery-Los getrennt halten. PKO aus der vollständigen KO-Kette berechnen. Profilzuordnungen nur bei der Anzeige auflösen.
 - Vorab-Download und bestätigte Sicherung unterscheiden. Bei fehlgeschlagenem Abschluss muss der erneute Versuch im aktiven Ergebnisdialog bleiben.
 
-- Base-Pfad nur über `VITE_BASE_PATH`, nie in `index.html` hart kodieren.
+- Logo, App-Symbole und Schriften mit der Website abgleichen. Eigene Akzentfarben ändern das Berg-Pik nicht. Base-Pfad nur über `VITE_BASE_PATH`, nie in `index.html` hart kodieren.
 - Playwright nutzt `npm run preview` (= `dist/`) und einen laufenden Server weiter — vor E2E immer `npm run build`.
 - Node 22.22.2+ (22.x), 24.15+ (24.x) oder 26+ nötig (jsdom 31, Vitest 5, `@rolldown/plugin-babel`).
 - Dependabot bündelt Vite-/Test- und ESLint-Pakete (`vite-stack`, `eslint-stack`); TypeScript- und Babel-Hauptversionen kommen nicht automatisch — TypeScript erst, wenn `typescript-eslint` sie unterstützt (`npm view typescript-eslint peerDependencies`); Babel 8 lässt im React Compiler still Komponenten aus (Prüfung: `grep -l memo_cache_sentinel dist/assets/*.js | wc -l` darf nicht sinken).

@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.24.1 · User guide
+# 7Mountain Poker 7.25.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -36,7 +36,7 @@ On your first visit, choose “Start with 8 placeholder players” for a €10 b
 
 ### Quick start outside a league
 
-Tap “Quick Start” to the right of a preset, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league. Switching setup tabs keeps your selected player count.
+Tap “Quick Start” for the preset you want, choose the player count and tap “Go!”. This starts a separate game with placeholder names such as “Player 1”. It does not count towards a league. Switching setup tabs keeps your selected player count.
 
 ### Customize the tournament
 
@@ -52,7 +52,7 @@ You need at least two players with distinct names. Check “Opening cash box” 
 
 ### Templates & Presets
 
-Choose Turbo, Standard or Deep Stack under “Quick Start”. Tap the preset name on the left to keep your roster and selected league. Save custom templates and transfer them as JSON files.
+Choose Turbo, Standard or Deep Stack under “Quick Start”. Tap the preset name to keep your roster and selected league. Save custom templates and transfer them as JSON files.
 
 ### Resume a saved game
 
@@ -710,7 +710,7 @@ Choose “7MPX link” on a template or in the results. Only send the copied lin
 
 ### How do I start a tournament?
 
-On your first visit, choose “Start with 8 placeholder players” to go straight to the clock. For a different player count, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset on the left and edit the player list. You can also start a league game from the league.
+On your first visit, choose “Start with 8 placeholder players” to go straight to the clock. For a different player count, choose “Quick Start” in setup, select the player count and tap “Go!”. This starts a separate game with placeholder names outside any league. To use your roster, choose the preset name and edit the player list. You can also start a league game from the league.
 
 ### How do I use the remote control?
 

@@ -1,9 +1,10 @@
+import { AppIcon } from './AppIcon';
 import { usePlayerProfiles } from '../hooks/usePlayerProfiles';
 import { StartPreview } from './StartPreview';
 import type { StartIssue } from '../domain/startValidation';
 import { showToast } from '../domain/toast';
 import { MAX_IMPORT_BYTES } from '../domain/importValidation';
-import { useEffect, useCallback, useState } from 'react';
+import { Fragment, useEffect, useCallback, useState } from 'react';
 import type { TournamentConfig, TournamentCheckpoint, League, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
@@ -168,8 +169,7 @@ export function SetupTabBasis({
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => onRestoreCheckpoint(false)}
-              className="min-h-11 px-4 py-2 text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
-              style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))', boxShadow: `0 4px 6px -1px var(--accent-900)` }}
+              className="min-h-11 px-4 py-2 btn-primary rounded-xl text-sm transition-all duration-200 active:scale-[0.97]"
             >
               {t('checkpoint.restore')}
             </button>
@@ -200,7 +200,7 @@ export function SetupTabBasis({
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => { setShowBackupReminder(false); onOpenBackup(); }}
-              className="min-h-11 px-4 py-2 text-sm font-semibold rounded-lg text-white btn-accent-gradient"
+              className="min-h-11 px-4 py-2 text-sm font-semibold rounded-lg btn-primary"
             >
               💾 {t('backup.reminderAction')}
             </button>
@@ -216,7 +216,7 @@ export function SetupTabBasis({
 
       {pendingCheckpoint && <p className="text-sm text-gray-700 dark:text-gray-200">{t('start.safeDraft')}</p>}
       {(favorites.length > 0 || target) && <section aria-labelledby="repeat-heading" className="space-y-2">
-        <h2 id="repeat-heading" className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('start.repeat')}</h2>
+        <h2 id="repeat-heading" className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-50">{t('start.repeat')}</h2>
         <div className="grid gap-2 sm:grid-cols-2">
         {favorites.map(template =>
           <button key={template.id} className="desk-btn min-w-0 wrap-anywhere text-left flex justify-between items-center gap-2"
@@ -225,7 +225,7 @@ export function SetupTabBasis({
               if (draft) showDraft(template.name, draft);
               else showToast(t('templates.invalidFile'));
             }}>
-            <span>★ {template.name}</span><span aria-hidden="true">→</span>
+            <span>★ {template.name}</span><AppIcon name="arrow" />
           </button>)}
         {recent.length > 1 && <select className="desk-field max-w-full text-gray-800 dark:text-gray-100 sm:max-w-60" aria-label={t('home.pick')}
           value={target?.league.id} onChange={e => setQuick({ ...quick, league: e.target.value })}>
@@ -245,54 +245,63 @@ export function SetupTabBasis({
         onStart={() => { setPreview(null); onSwitchToGame(preview.config); }}
       />}
       {/* Quick Start Presets */}
-      <div className="space-y-2" data-tour="presets">
-        <h2 className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('preset.title')}</h2>
-        <div className="grid gap-2">
+      <div className="space-y-3" data-tour="presets">
+        <h2 className="relative isolate overflow-hidden rounded-xl bg-gray-950 px-4 py-3 md:px-6 md:py-5 text-2xl md:text-3xl tracking-[-0.04em] font-extrabold text-white [@media(max-height:500px)]:py-1">
+          <img aria-hidden="true" src={import.meta.env.BASE_URL + 'table-night.webp'} alt=""
+            className="absolute -z-10 top-0 right-0 min-w-[44rem] md:min-w-[58rem] w-full" />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-gray-950 via-gray-950/75 via-40% to-transparent md:via-25% md:to-70%" />
+          {t('preset.title')}
+        </h2>
+        <div className="grid gap-2 md:grid-cols-3 md:gap-3">
           {getBuiltInPresets().map((preset) => (
-            <div
-              key={preset.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch bg-white dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700/40 rounded-xl transition-all duration-200 overflow-hidden"
-            >
-              <button
-                onClick={() => {
-                  onConfirm(
-                    t('confirm.presetOverwrite.title'),
-                    t('confirm.presetOverwrite.message'),
-                    t('confirm.presetOverwrite.confirm'),
-                    () => {
-                      setConfig((prev) => ({
-                        ...prev,
-                        ...preset.config,
-                        players: prev.players,
-                        dealerIndex: prev.dealerIndex,
-                        tables: prev.tables,
-                        leagueId: prev.leagueId,
-                      }));
-                    },
-                  );
-                }}
-                title={t('setup.withPlayers', { name: t(preset.nameKey as Parameters<typeof t>[0]) })}
-                className="w-full min-h-11 px-3 py-2 text-left hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 group"
-              >
-                <span className="block text-sm font-medium text-gray-800 dark:text-gray-100 group-hover:text-[var(--accent-600)]">{t(preset.nameKey as Parameters<typeof t>[0])}</span>
-                <span className="block text-xs text-gray-600 dark:text-gray-400">
-                  {t(preset.descKey as Parameters<typeof t>[0], { duration: presetDuration(preset) })}
-                </span>
-              </button>
-              <div className="flex border-l border-gray-200 dark:border-gray-700/40">
+            <Fragment key={preset.id}>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-1 md:grid-rows-[1fr_auto] items-stretch bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl transition-colors hover:border-[var(--accent-500)] has-aria-expanded:border-[var(--accent-500)]">
                 <button
-                  onClick={() => setQuick({ ...quick, preset: expandedPresetId === preset.id ? null : preset.id })}
-                  aria-label={`${t('setup.quickStart')} · ${t('setup.withGuests', { name: t(preset.nameKey as Parameters<typeof t>[0]) })}`}
-                  aria-expanded={expandedPresetId === preset.id}
-                  className="w-full min-h-11 px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-[var(--accent-700)] dark:text-[var(--accent-400)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
-                  data-testid={`quick-start-toggle-${preset.id}`}
+                  onClick={() => {
+                    onConfirm(
+                      t('confirm.presetOverwrite.title'),
+                      t('confirm.presetOverwrite.message'),
+                      t('confirm.presetOverwrite.confirm'),
+                      () => {
+                        setConfig((prev) => ({
+                          ...prev,
+                          ...preset.config,
+                          players: prev.players,
+                          dealerIndex: prev.dealerIndex,
+                          tables: prev.tables,
+                          leagueId: prev.leagueId,
+                        }));
+                      },
+                    );
+                  }}
+                  title={t('setup.withPlayers', { name: t(preset.nameKey as Parameters<typeof t>[0]) })}
+                  className="w-full min-h-11 max-md:rounded-l-2xl md:rounded-t-2xl px-3 py-2 md:p-4 [@media(max-height:500px)]:py-1 text-left hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 group"
                 >
-                  {t('setup.quickStart')}
-                  <svg className={`w-3 h-3 transition-transform ${expandedPresetId === preset.id ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
+                  <span className="flex items-center gap-2 font-display font-bold text-base md:text-xl tracking-tight text-gray-900 dark:text-gray-50 group-hover:text-[var(--accent-text)]">
+                    <span className="text-[var(--accent-text)]">
+                      <AppIcon name={preset.id === 'turbo' ? 'bolt' : preset.id === 'standard' ? 'clock' : 'stack'} size={19} />
+                    </span>
+                    {t(preset.nameKey as Parameters<typeof t>[0])}
+                  </span>
+                  <span className="block text-xs md:text-[13px] md:mt-1 text-balance leading-snug text-gray-600 dark:text-gray-400">
+                    {t(preset.descKey as Parameters<typeof t>[0], { duration: presetDuration(preset) })}
+                  </span>
                 </button>
+                <div className="flex border-l md:border-l-0 md:border-t border-gray-200 dark:border-gray-700">
+                  <button
+                    onClick={() => setQuick({ ...quick, preset: expandedPresetId === preset.id ? null : preset.id })}
+                    aria-label={`${t('setup.quickStart')} · ${t('setup.withGuests', { name: t(preset.nameKey as Parameters<typeof t>[0]) })}`}
+                    aria-expanded={expandedPresetId === preset.id}
+                    className="w-full min-h-11 max-md:rounded-r-2xl md:rounded-b-2xl px-2 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-[var(--accent-text)] hover:bg-[color-mix(in_srgb,var(--accent-500)_8%,transparent)] transition-all duration-200 flex items-center justify-center gap-1"
+                    data-testid={`quick-start-toggle-${preset.id}`}
+                  >
+                    {t('setup.quickStart')}
+                    <svg className={`w-3 h-3 transition-transform ${expandedPresetId === preset.id ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
+                  </button>
+                </div>
               </div>
               {expandedPresetId === preset.id && (
-                <div className="col-span-full grid sm:grid-cols-[1fr_auto] items-center gap-2 border-t border-gray-200 dark:border-gray-700/60 p-3">
+                <div className="col-span-full md:order-last grid sm:grid-cols-[1fr_auto] items-center gap-2 border border-gray-200 dark:border-gray-700 p-3 rounded-xl bg-white dark:bg-gray-900">
                   <div className="flex items-center flex-wrap justify-between sm:justify-start gap-2">
                     <span className="text-sm text-gray-700 dark:text-gray-300">{t('setup.quickStartPlayers')}</span>
                     <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={players => setQuick({ ...quick, players })} min={2} max={DEFAULT_FIELD_LIMIT} step={1} inputClassName="w-14" />
@@ -306,7 +315,7 @@ export function SetupTabBasis({
                       payout: defaultPayoutForPlayerCount(quickStartPlayers),
                       currency: config.currency,
                     })}
-                    className="w-full min-h-11 px-5 py-1.5 btn-accent-gradient text-white text-sm font-medium rounded-lg shadow-md active:scale-[0.97] transition-all"
+                    className="w-full min-h-11 px-5 py-1.5 btn-primary text-sm rounded-lg active:scale-[0.97] transition-all"
                     data-testid={`quick-start-go-${preset.id}`}
                   >
                     {t('setup.quickStartGo')}
@@ -315,23 +324,23 @@ export function SetupTabBasis({
                     {quickStartPlayers > SINGLE_TABLE_LIMIT && ' ' + t('desk.autoTables', { n: suggestedTableCount(quickStartPlayers) })}</p>
                 </div>
               )}
-            </div>
+            </Fragment>
           ))}
         </div>
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-sm font-bold text-gray-800 dark:text-gray-100">{t('setup.adjust')}</h2>
+        <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-50">{t('setup.adjust')}</h2>
         <button
           type="button"
-          className="min-h-11 w-full flex items-center justify-between gap-2 px-3 py-2 text-left rounded-lg text-sm bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100"
+          className="min-h-11 w-full flex items-center justify-between gap-2 px-4 py-3 text-left rounded-xl text-sm bg-[color-mix(in_srgb,var(--accent-400)_7%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent-400)_12%,transparent)] border border-[var(--accent-ring)] text-gray-800 dark:text-gray-100"
           onClick={() => issues[0] ? onFix(issues[0]) : onSwitchToGame()}
         >
           <span>
             <span className="block font-semibold text-[var(--accent-text)]">{issues[0] ? t('setup.nextStep') : t('setup.readyShort')}</span>
             {issues[0]?.message ?? t(pendingCheckpoint ? 'setup.newGameStart' : 'app.startTournament')}
           </span>
-          <span aria-hidden="true">→</span>
+          <AppIcon name="arrow" />
         </button>
       </div>
 
@@ -349,9 +358,9 @@ export function SetupTabBasis({
             aria-label={t('app.tournamentName')}
             className="w-full min-h-11 px-3 py-2 bg-white dark:bg-gray-800/80 border border-gray-300 dark:border-gray-700/60 rounded-lg text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[var(--accent-500)] focus:ring-2 focus:ring-[var(--accent-ring)] transition-all duration-200"
           />
-          <div className="flex items-center gap-4 flex-wrap">
+          <div className="flex items-center gap-4 md:gap-8 flex-wrap">
             <div className="flex flex-wrap items-center gap-1.5">
-              <label className="text-xs text-gray-600 dark:text-gray-400">{t('app.buyIn')}</label>
+              <label className="text-sm font-medium text-gray-600 dark:text-gray-400">{t('app.buyIn')}</label>
               <NumberStepper
                 value={config.buyIn}
                 onChange={(newBuyIn) => {
@@ -385,7 +394,7 @@ export function SetupTabBasis({
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <label className="text-xs text-gray-600 dark:text-gray-400">{t('app.startingChips')}</label>
+              <label className="text-sm font-medium text-gray-600 dark:text-gray-400">{t('app.startingChips')}</label>
               <NumberStepper
                 inputId="setup-starting-chips"
                 value={config.startingChips}
@@ -416,7 +425,7 @@ export function SetupTabBasis({
           </div>
           {/* League dropdown + import */}
           <div id="setup-league" className="flex items-center gap-2 flex-wrap">
-            <label className="text-xs text-gray-600 dark:text-gray-400">{t('league.assignLeague')}</label>
+            <label className="text-sm font-medium text-gray-600 dark:text-gray-400">{t('league.assignLeague')}</label>
             <select
               aria-label={t('league.assignLeague')}
               value={config.leagueId ?? ''}

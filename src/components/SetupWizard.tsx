@@ -14,6 +14,7 @@ import {
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { BrandLogo } from './BrandLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NumberStepper } from './NumberStepper';
 
@@ -93,88 +94,166 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
     { key: 'slow', label: t('blindGenerator.slow'), desc: t('blindGenerator.slowDesc') },
   ];
 
+  const selectedEstimate = estimates.find((e) => e.speed === speed);
+  const title = {
+    welcome: t('wizard.welcome'),
+    players: t('wizard.players'),
+    buyIn: t('wizard.buyInStep'),
+    blindSpeed: t('wizard.blindSpeed'),
+    review: t('wizard.review'),
+  }[step];
+  const playIcon = (
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="currentColor" className="shrink-0">
+      <path d="M4 3Q4 1 6 2L18 9Q20 10 18 11L6 18Q4 19 4 17Z" />
+    </svg>
+  );
+  const skipButton = (
+    <button
+      type="button"
+      onClick={handleSkip}
+      className="min-h-11 rounded-lg px-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+    >
+      {t('wizard.skip')}
+    </button>
+  );
+  const secondaryButton = 'min-h-11 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800/60 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-[var(--accent-500)] dark:hover:border-[var(--accent-500)] transition-colors font-semibold';
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="wizard-step-title" className="max-h-full overflow-y-auto overscroll-contain bg-white/95 dark:bg-gray-900/95 border border-gray-200 dark:border-gray-700/50 rounded-2xl p-4 sm:p-8 max-w-lg w-full shadow-2xl shadow-gray-300/40 dark:shadow-black/40 animate-scale-in">
-        {/* Step indicator dots */}
-        <p className="sr-only" aria-live="polite">{t('wizard.stepOf', { n: stepIndex + 1, total: STEPS.length })}</p>
-        <div className="flex justify-center gap-2 mb-6" aria-hidden="true">
-          {STEPS.map((s, i) => (
-            <div
-              key={s}
-              className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                i > stepIndex ? 'bg-gray-300 dark:bg-gray-600' : ''
-              }`}
-              style={i === stepIndex
-                ? { backgroundColor: 'var(--accent-500)', boxShadow: '0 0 6px color-mix(in srgb, var(--accent-500) 50%, transparent)' }
-                : i < stepIndex
-                ? { backgroundColor: 'color-mix(in srgb, var(--accent-500) 40%, transparent)' }
-                : undefined
-              }
-            />
-          ))}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/55 dark:bg-black/70 backdrop-blur-md">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wizard-step-title"
+        className="w-full max-w-[34rem] rounded-3xl border border-white/30 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-2xl shadow-black/30 animate-scale-in"
+      >
+        <div className={isFirst ? 'sr-only' : 'px-4 pt-3 sm:px-7 sm:pt-4 [@media(max-height:500px)]:pt-1'}>
+          <div className="flex items-center justify-between">
+            <p aria-live="polite" className="text-sm font-bold text-amber-800 dark:text-[#eeb558]">
+              {t('wizard.stepOf', { n: stepIndex + 1, total: STEPS.length })}
+            </p>
+            {!isFirst && skipButton}
+          </div>
+          <div className="mt-1 flex gap-1.5" aria-hidden="true">
+            {STEPS.map((s, i) => (
+              <span key={s} className={`h-1 flex-1 rounded-full ${i <= stepIndex
+                ? 'bg-[var(--accent-500)]'
+                : 'bg-gray-200 dark:bg-gray-700'}`} />
+            ))}
+          </div>
         </div>
 
-        {/* Step content */}
-        <div className="min-h-[260px] flex flex-col items-center justify-center animate-fade-in" key={step}>
+        <div key={step} className="animate-fade-in">
           {step === 'welcome' && (
-            <div className="text-center space-y-4">
-              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-3xl font-bold text-gray-900 dark:text-white">{t('wizard.welcome')}</h2>
-              <p className="text-gray-600 dark:text-gray-300 text-lg">{t('wizard.welcomeDesc')}</p>
-              <div className="flex justify-center pt-4">
-                <LanguageSwitcher />
-              </div>
-              <button type="button" data-testid="wizard-quick-eight" className="w-full min-h-11 rounded-xl px-4 py-3 btn-accent-gradient text-white"
-                onClick={() => handleComplete(true, 8)}>
-                <span className="block font-bold">{t('start.eight')}</span>
-                <span className="block text-sm mt-1">{t('start.terms', {
-                  fee: buyIn.toLocaleString(language) + ' ' + CURRENCY_SYMBOLS[currency],
-                  chips: startingChips.toLocaleString(language),
-                })}</span>
-              </button>
-            </div>
-          )}
-
-          {step === 'players' && (
-            <div className="text-center space-y-6">
-              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.players')}</h2>
-              <div className="flex justify-center">
-                <NumberStepper
-                  label={t('wizard.players')}
-                  value={playerCount}
-                  onChange={(v) => setPlayerCount(Math.max(2, Math.min(DEFAULT_FIELD_LIMIT, Math.round(v))))}
-                  min={2}
-                  max={DEFAULT_FIELD_LIMIT}
-                  step={1}
-                  inputClassName="w-20 text-center text-2xl"
-                />
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 text-sm">
-                {t('section.playerCount', { n: playerCount })}
-                {playerCount > SINGLE_TABLE_LIMIT && ' · ' + t('desk.autoTables', { n: suggestedTableCount(playerCount) })}
-              </p>
-            </div>
-          )}
-
-          {step === 'buyIn' && (
-            <div className="text-center space-y-6">
-              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.buyInStep')}</h2>
-              <div className="flex flex-col items-center gap-4">
-                <div className="flex flex-wrap justify-center items-center gap-2">
-                  <label className="text-sm text-gray-600 dark:text-gray-300 w-full sm:w-24 sm:text-right">{t('app.buyIn')}</label>
-                  <NumberStepper
-                    label={t('app.buyIn')}
-                    value={buyIn}
-                    onChange={(v) => setBuyIn(Math.max(1, v))}
-                    min={1}
-                    step={1}
-                    inputClassName="w-20 text-center"
+            <>
+              <div className="relative isolate overflow-hidden bg-gray-950 px-5 pt-6 pb-9 sm:px-8 sm:pt-8 sm:pb-11 [@media(max-height:500px)]:py-3">
+                {/* Fade out the empty monitor in the website illustration, keeping the mountains and chips. */}
+                <div className="absolute right-0 top-0 -z-20 h-full min-w-full aspect-[1961/802]">
+                  <img
+                    src={import.meta.env.BASE_URL + 'table-night.webp'}
+                    alt=""
+                    className="w-full [mask-image:linear-gradient(to_bottom,black_5%,transparent_21%),linear-gradient(to_left,black_8%,transparent_16%),linear-gradient(to_top,black_4%,transparent_20%)]"
                   />
-                  <span className="text-gray-600 dark:text-gray-300 text-sm">{CURRENCY_SYMBOLS[currency]}</span>
                 </div>
-                <div className="flex flex-wrap justify-center items-center gap-2">
-                  <span className="text-sm text-gray-600 dark:text-gray-300 w-full sm:w-24 sm:text-right">{t('wizard.currency')}</span>
-                  <div role="radiogroup" aria-label={t('wizard.currency')} className="flex flex-wrap justify-center rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600/60">
+                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-gray-950 via-gray-950/70 to-transparent" />
+                <BrandLogo onDark className="text-xl sm:text-2xl" />
+                <h2
+                  id="wizard-step-title"
+                  data-dialog-focus
+                  tabIndex={-1}
+                  className="mt-9 outline-hidden! text-3xl min-[360px]:text-4xl sm:text-5xl font-extrabold tracking-[-0.05em] text-white [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:text-3xl"
+                >
+                  {title}
+                </h2>
+                <p className="mt-2 max-w-[76%] text-pretty leading-snug text-gray-200 sm:text-lg [@media(max-height:500px)]:mt-1 [@media(max-height:500px)]:text-base">
+                  {t('wizard.welcomeDesc')}
+                </p>
+              </div>
+
+              <div className="px-4 py-5 sm:px-8 sm:py-6 [@media(max-height:500px)]:py-3">
+                <button
+                  type="button"
+                  data-testid="wizard-quick-eight"
+                  className="btn-primary w-full min-h-11 rounded-xl px-2 py-3 [@media(max-height:500px)]:py-2"
+                  onClick={() => handleComplete(true, 8)}
+                >
+                  <span className="flex items-center justify-center gap-2 font-bold sm:text-lg">
+                    {playIcon}
+                    {t('start.eight')}
+                  </span>
+                  <span className="block text-sm mt-0.5 font-medium">
+                    {t('start.terms', {
+                      fee: buyIn.toLocaleString(language) + ' ' + CURRENCY_SYMBOLS[currency],
+                      chips: startingChips.toLocaleString(language),
+                    })}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="wizard-next"
+                  onClick={goNext}
+                  className={`${secondaryButton} mt-3 flex w-full items-center justify-center gap-2 py-3 [@media(max-height:500px)]:mt-2 [@media(max-height:500px)]:py-2`}
+                >
+                  {t('start.custom')}
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 12h16m-7-7 7 7-7 7" />
+                  </svg>
+                </button>
+                <div className="mt-5 flex items-center justify-between gap-2 [@media(max-height:500px)]:mt-2">
+                  <LanguageSwitcher />
+                  {skipButton}
+                </div>
+              </div>
+            </>
+          )}
+
+          {!isFirst && (
+            <div className="px-4 py-6 sm:px-7 [@media(max-height:500px)]:py-3">
+              <h2
+                id="wizard-step-title"
+                data-dialog-focus
+                tabIndex={-1}
+                className="text-center text-2xl sm:text-3xl font-extrabold tracking-tight text-balance outline-hidden! [@media(max-height:500px)]:text-2xl"
+              >
+                {title}
+              </h2>
+
+              {step === 'players' && (
+                <div className="my-12 flex flex-col items-center gap-4 [@media(max-height:500px)]:my-4">
+                  <NumberStepper
+                    label={t('wizard.players')}
+                    value={playerCount}
+                    onChange={(v) => setPlayerCount(Math.max(2, Math.min(DEFAULT_FIELD_LIMIT, Math.round(v))))}
+                    min={2}
+                    max={DEFAULT_FIELD_LIMIT}
+                    step={1}
+                    inputClassName="w-24 text-center text-2xl! font-bold"
+                  />
+                  <p className="text-gray-600 dark:text-gray-300 text-center">
+                    {t('section.playerCount', { n: playerCount })}
+                    {playerCount > SINGLE_TABLE_LIMIT && ' · ' + t('desk.autoTables', { n: suggestedTableCount(playerCount) })}
+                  </p>
+                </div>
+              )}
+
+              {step === 'buyIn' && (
+                <div className="mt-5 [@media(max-height:500px)]:mt-3 mx-auto w-fit max-w-full grid items-center justify-items-center gap-x-4 gap-y-1.5 sm:grid-cols-[auto_auto] sm:gap-y-4 sm:justify-items-start text-sm font-medium">
+                  <label htmlFor="wizard-buy-in">{t('app.buyIn')}</label>
+                  <div className="flex items-center gap-2">
+                    <NumberStepper
+                      inputId="wizard-buy-in"
+                      label={t('app.buyIn')}
+                      value={buyIn}
+                      onChange={(v) => setBuyIn(Math.max(1, v))}
+                      min={1}
+                      step={1}
+                      inputClassName="w-24 text-center"
+                    />
+                    <span className="text-gray-600 dark:text-gray-300">{CURRENCY_SYMBOLS[currency]}</span>
+                  </div>
+                  <span className="mt-2 sm:mt-0">{t('wizard.currency')}</span>
+                  <div role="radiogroup" aria-label={t('wizard.currency')} className="flex flex-wrap justify-center rounded-xl overflow-hidden border border-gray-300 dark:border-gray-600">
                     {CURRENCIES.map((c) => (
                       <button
                         key={c}
@@ -182,144 +261,115 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                         role="radio"
                         aria-checked={currency === c}
                         onClick={() => setCurrency(c)}
-                        className={`min-w-11 min-h-11 px-2 text-sm font-medium transition-colors ${currency === c ? 'bg-accent-700 text-white' : 'bg-white dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+                        className="switch-option px-2 aria-checked:bg-[var(--accent-400)]/15 aria-checked:text-[var(--accent-text)]"
                       >
                         {CURRENCY_SYMBOLS[c]}
                       </button>
                     ))}
                   </div>
+                  <label htmlFor="wizard-chips" className="mt-2 sm:mt-0">{t('app.startingChips')}</label>
+                  <div className="flex items-center gap-2">
+                    <NumberStepper
+                      inputId="wizard-chips"
+                      label={t('app.startingChips')}
+                      value={startingChips}
+                      onChange={(raw) => setStartingChips(snapSpinnerValue(raw, startingChips, 1000))}
+                      min={1}
+                      step={1000}
+                      inputClassName="w-24 text-center"
+                    />
+                    <span className="text-gray-600 dark:text-gray-300">{t('unit.chips')}</span>
+                  </div>
                 </div>
-                <div className="flex flex-wrap justify-center items-center gap-2">
-                  <label className="text-sm text-gray-600 dark:text-gray-300 w-full sm:w-24 sm:text-right">{t('app.startingChips')}</label>
-                  <NumberStepper
-                    label={t('app.startingChips')}
-                    value={startingChips}
-                    onChange={(raw) => setStartingChips(snapSpinnerValue(raw, startingChips, 1000))}
-                    min={1}
-                    step={1000}
-                    inputClassName="w-24 text-center"
-                  />
-                  <span className="text-gray-600 dark:text-gray-300 text-sm">{t('unit.chips')}</span>
-                </div>
-              </div>
-            </div>
-          )}
+              )}
 
-          {step === 'blindSpeed' && (
-            <div className="text-center space-y-6 w-full">
-              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.blindSpeed')}</h2>
-              <div className="flex flex-col gap-3">
-                {speeds.map((s) => {
-                  const estimate = estimates.find((e) => e.speed === s.key);
-                  const isSelected = speed === s.key;
-                  return (
-                    <button
-                      key={s.key}
-                      onClick={() => setSpeed(s.key)}
-                      aria-pressed={isSelected}
-                      className={`flex items-center justify-between px-5 py-4 rounded-xl text-left transition-all duration-200 ${
-                        isSelected
-                          ? 'border-2 text-gray-900 dark:text-white shadow-lg'
-                          : 'bg-gray-100 dark:bg-gray-800/60 border-2 border-gray-200 dark:border-gray-700/40 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600/70'
-                      }`}
-                      style={isSelected ? { backgroundColor: 'color-mix(in srgb, var(--accent-700) 30%, transparent)', borderColor: 'color-mix(in srgb, var(--accent-500) 60%, transparent)', boxShadow: '0 10px 15px -3px color-mix(in srgb, var(--accent-900) 20%, transparent)' } : undefined}
-                    >
-                      <div>
-                        <span className="text-lg font-semibold">{s.label}</span>
-                        <span className="text-sm text-gray-700 dark:text-gray-200 ml-2">{s.desc}</span>
-                      </div>
-                      {estimate && (
-                        <span className={`text-sm font-medium ${isSelected ? '' : 'text-gray-600 dark:text-gray-300'}`} style={isSelected ? { color: 'var(--accent-text)' } : undefined}>
-                          {formatDuration(estimate.totalSeconds)}
+              {step === 'blindSpeed' && (
+                <div className="mt-5 grid gap-2 [@media(max-height:500px)]:mt-3">
+                  {speeds.map((s) => {
+                    const estimate = estimates.find((e) => e.speed === s.key);
+                    const isSelected = speed === s.key;
+                    return (
+                      <button
+                        key={s.key}
+                        type="button"
+                        onClick={() => setSpeed(s.key)}
+                        aria-pressed={isSelected}
+                        className={`min-h-11 flex items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3 [@media(max-height:500px)]:py-2 rounded-xl text-left border transition-colors ${isSelected
+                          ? 'border-[var(--accent-500)] bg-[var(--accent-500)]/10'
+                          : 'border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
+                      >
+                        <span className="flex items-center gap-3">
+                          <span aria-hidden="true" className={`size-4 rounded-full border ${isSelected ? 'border-[5px] border-[var(--accent-text)]' : 'border-gray-400'}`} />
+                          <span className="sm:flex sm:items-center sm:gap-3">
+                            <span className="block font-bold">{s.label}</span>
+                            <span className="block text-sm text-gray-600 dark:text-gray-300">{s.desc}</span>
+                          </span>
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+                        {estimate && (
+                          <span className={`text-right text-sm tabular-nums ${isSelected ? 'text-[var(--accent-text)] font-bold' : 'text-gray-600 dark:text-gray-300'}`}>
+                            {formatDuration(estimate.totalSeconds)}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-          {step === 'review' && (
-            <div className="text-center space-y-4 w-full">
-              <h2 id="wizard-step-title" data-dialog-focus tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">{t('wizard.review')}</h2>
-              <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-4 space-y-2 text-left">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-300">{t('app.players')}</span>
-                  <span className="text-gray-900 dark:text-white font-medium">{playerCount}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-300">{t('app.buyIn')}</span>
-                  <span className="text-gray-900 dark:text-white font-medium">{buyIn.toLocaleString(language)} {CURRENCY_SYMBOLS[currency]}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-300">{t('app.startingChips')}</span>
-                  <span className="text-gray-900 dark:text-white font-medium">{startingChips.toLocaleString(language)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-300">{t('wizard.blindSpeed')}</span>
-                  <span className="text-gray-900 dark:text-white font-medium">
-                    {speeds.find((s) => s.key === speed)?.label}
-                  </span>
-                </div>
-                {(() => {
-                  const estimate = estimates.find((e) => e.speed === speed);
-                  return estimate ? (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 dark:text-gray-300">{t('blindGenerator.estimated')}</span>
-                      <span className="text-gray-900 dark:text-white font-medium">{formatDuration(estimate.totalSeconds)}</span>
+              {step === 'review' && (
+                <dl className="mt-5 [@media(max-height:500px)]:mt-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 px-4 py-1 text-sm sm:text-base divide-y divide-gray-200 dark:divide-gray-700">
+                  {[
+                    [t('app.players'), playerCount],
+                    [t('app.buyIn'), buyIn.toLocaleString(language) + ' ' + CURRENCY_SYMBOLS[currency]],
+                    [t('app.startingChips'), startingChips.toLocaleString(language)],
+                    [t('wizard.blindSpeed'), speeds.find((s) => s.key === speed)?.label],
+                    [t('blindGenerator.estimated'), selectedEstimate && formatDuration(selectedEstimate.totalSeconds)],
+                  ].map(([label, value]) => value != null && (
+                    <div className="flex justify-between gap-2 py-2 [@media(max-height:500px)]:py-1" key={label}>
+                      <dt className="text-gray-600 dark:text-gray-300">{label}</dt>
+                      <dd className="text-right font-semibold tabular-nums">{value}</dd>
                     </div>
-                  ) : null;
-                })()}
+                  ))}
+                </dl>
+              )}
+
+              <div className="mt-6 flex items-center justify-between flex-wrap gap-2 text-sm [@media(max-height:500px)]:mt-3">
+                <button type="button" onClick={goBack} className={`${secondaryButton} px-4 py-2`}>
+                  {t('wizard.back')}
+                </button>
+                {isLast ? (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="wizard-customize"
+                      onClick={() => handleComplete(false)}
+                      className={`${secondaryButton} px-4 py-2 sm:ml-auto`}
+                    >
+                      {t('wizard.customize')}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="wizard-start-now"
+                      onClick={() => handleComplete(true)}
+                      className="min-h-11 w-full sm:w-auto flex justify-center items-center gap-2 px-5 py-2 btn-primary rounded-xl"
+                    >
+                      {playIcon}
+                      {t('wizard.startNow')}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="wizard-next"
+                    onClick={goNext}
+                    className="min-h-11 px-6 py-2 btn-primary rounded-xl"
+                  >
+                    {t('wizard.next')}
+                  </button>
+                )}
               </div>
             </div>
           )}
-        </div>
-
-        {/* Navigation buttons */}
-        <div className="flex flex-wrap gap-2 items-center justify-between mt-6 pt-4 border-t border-gray-200 dark:border-gray-700/40">
-          <button
-            onClick={handleSkip}
-            className="min-h-11 px-2 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-          >
-            {t('wizard.skip')}
-          </button>
-          <div className="flex flex-wrap gap-2">
-            {!isFirst && (
-              <button
-                onClick={goBack}
-                className="min-h-11 px-4 py-2 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
-              >
-                {t('wizard.back')}
-              </button>
-            )}
-            {isLast ? (
-              <>
-                <button
-                  data-testid="wizard-customize"
-                  onClick={() => handleComplete(false)}
-                  className="min-h-11 px-4 py-2 bg-gray-100 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg text-sm font-medium transition-colors border border-gray-200 dark:border-gray-700/40"
-                >
-                  {t('wizard.customize')}
-                </button>
-                <button
-                  data-testid="wizard-start-now"
-                  onClick={() => handleComplete(true)}
-                  className="min-h-11 px-5 py-2 btn-accent-gradient text-white rounded-lg text-sm font-bold transition-all duration-200 active:scale-[0.97]"
-                >
-                  {t('wizard.startNow')}
-                </button>
-              </>
-            ) : (
-              <button
-                data-testid="wizard-next"
-                onClick={goNext}
-                className="min-h-11 px-6 py-2 btn-accent-gradient text-white rounded-lg text-sm font-medium transition-all duration-200 active:scale-[0.97]"
-              >
-                {isFirst ? t('start.custom') : t('wizard.next')}
-              </button>
-            )}
-          </div>
         </div>
       </div>
     </div>

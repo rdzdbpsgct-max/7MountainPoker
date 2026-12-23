@@ -1,35 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#0a0a0f"/>
-      <stop offset="50%" style="stop-color:#111827"/>
-      <stop offset="100%" style="stop-color:#0a0a0f"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#10b981"/>
-      <stop offset="100%" style="stop-color:#059669"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <!-- Subtle radial glow -->
-  <circle cx="600" cy="315" r="400" fill="#10b981" opacity="0.03"/>
-  <!-- Spade symbol -->
-  <text x="600" y="220" text-anchor="middle" font-size="120" fill="#10b981" font-family="system-ui, sans-serif">♠</text>
-  <!-- App name -->
-  <text x="600" y="320" text-anchor="middle" font-size="72" font-weight="700" fill="#f9fafb" font-family="system-ui, -apple-system, sans-serif">7Mountain Poker</text>
-  <!-- Tagline -->
-  <text x="600" y="390" text-anchor="middle" font-size="32" fill="#9ca3af" font-family="system-ui, -apple-system, sans-serif">Tournament Timer for Home Games</text>
-  <!-- Feature pills -->
-  <rect x="200" y="440" width="160" height="40" rx="20" fill="#10b981" opacity="0.15"/>
-  <text x="280" y="466" text-anchor="middle" font-size="16" fill="#10b981" font-family="system-ui, sans-serif">Blind Timer</text>
-  <rect x="380" y="440" width="140" height="40" rx="20" fill="#10b981" opacity="0.15"/>
-  <text x="450" y="466" text-anchor="middle" font-size="16" fill="#10b981" font-family="system-ui, sans-serif">Liga-Modus</text>
-  <rect x="540" y="440" width="180" height="40" rx="20" fill="#10b981" opacity="0.15"/>
-  <text x="630" y="466" text-anchor="middle" font-size="16" fill="#10b981" font-family="system-ui, sans-serif">Fernsteuerung</text>
-  <rect x="740" y="440" width="140" height="40" rx="20" fill="#10b981" opacity="0.15"/>
-  <text x="810" y="466" text-anchor="middle" font-size="16" fill="#10b981" font-family="system-ui, sans-serif">TV-Modus</text>
-  <!-- Accent line -->
-  <rect x="300" y="510" width="600" height="3" rx="1.5" fill="url(#accent)" opacity="0.4"/>
-  <!-- Bottom text -->
-  <text x="600" y="560" text-anchor="middle" font-size="20" fill="#6b7280" font-family="system-ui, sans-serif">Kostenlos · Offline · PWA · Deutsch &amp; English</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">7Mountain Poker — Tournament Timer</title>
+  <rect width="1200" height="630" fill="#080e18"/>
+  <g transform="translate(72 126) scale(1.25)">
+    <path fill="#32daa0" d="M24 1C19 9 2 17 2 27a10 10 0 0 0 18 6c0 3-2 7-5 9h18c-3-2-5-6-5-9a10 10 0 0 0 18-6C46 17 29 9 24 1Z"/>
+    <path fill="#080e18" d="m6 29 10-13 3 4 6-10 15 19-9-6-6-7-8 13 1-5-2-3Z"/>
+  </g>
+  <g fill="#fff" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800">
+    <text x="146" y="168" font-size="40" letter-spacing="-1.5">7Mountain <tspan fill="#32daa0">Poker</tspan></text>
+    <text x="72" y="292" font-size="64" letter-spacing="-2">Dein Pokerturnier.</text>
+    <text x="72" y="364" font-size="64" letter-spacing="-2" fill="#32daa0">Deine Regeln.</text>
+    <text x="72" y="458" font-size="28" font-weight="400">Kostenlos und ohne Anmeldung</text>
+    <g text-anchor="middle" transform="translate(900 315)">
+      <rect x="-230" y="-190" width="460" height="380" rx="32" fill="#111b2b" stroke="#293447" stroke-width="2"/>
+      <text y="-106" fill="#32daa0" font-size="27" letter-spacing="2">LEVEL 4</text>
+      <text y="23" font-size="120" letter-spacing="-5">09:44</text>
+      <rect x="-175" y="60" width="350" height="6" rx="3" fill="#32daa0"/>
+      <text y="127" font-size="33" font-weight="500">Blinds 100 / 200</text>
+    </g>
+  </g>
 </svg>

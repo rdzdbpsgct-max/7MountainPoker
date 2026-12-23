@@ -1714,8 +1714,11 @@ describe('SetupTabs', () => {
       <SetupTabs activeTab={0} onTabChange={() => {}} tabStatus={{ basis: 'complete', players: 'complete', structure: 'incomplete', review: 'incomplete' }} />
     );
     const tabs = screen.getAllByRole('tab');
-    expect(tabs[0]).toHaveTextContent('\u2713');
-    expect(tabs[1]).toHaveTextContent('\u2713');
+    for (const tab of tabs.slice(0, 2)) {
+      expect(tab).toHaveAccessibleDescription('vollständig');
+      expect(tab.querySelector('[data-status="complete"] svg')).toBeVisible();
+    }
+    expect(tabs[2]?.querySelector('[data-status="complete"]')).toBeNull();
   });
 
   it('renders progress bar', () => {

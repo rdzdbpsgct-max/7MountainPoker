@@ -155,8 +155,7 @@ export function LicenseActivation({ onClose, onActivated }: Props) {
             <button
               onClick={handleActivate}
               disabled={!input.trim() || loading}
-              className="px-5 py-2 text-sm font-medium text-white rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: 'linear-gradient(to bottom, var(--accent-700), var(--accent-800))' }}
+              className="px-5 py-2 text-sm btn-primary rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {loading ? '...' : t('license.activate')}
             </button>

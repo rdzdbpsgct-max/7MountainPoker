@@ -37,7 +37,7 @@ test.describe('League and Multi-Table happy paths', () => {
     await quickStartButton.click();
 
     // Wait for game mode timer
-    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 15000 });
   });
 
   test('multi-table can be enabled and tournament started', async ({ page }) => {
@@ -63,12 +63,11 @@ test.describe('League and Multi-Table happy paths', () => {
     // After enabling, the button should show a checkmark
     await expect(page.locator('button:has-text("Multi-Table ✓")').first()).toBeVisible({ timeout: 5000 });
 
-    // Start tournament — click the ▶ button
-    const startTournamentButton = page.locator('button:has-text("▶")').first();
+    const startTournamentButton = page.getByTestId('header-start');
     await expect(startTournamentButton).toBeEnabled({ timeout: 5000 });
     await startTournamentButton.click({ force: true });
 
     // Should reach game mode (timer visible) — seating overlay may or may not appear
-    await expect(page.locator('.font-mono.font-bold.tabular-nums').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('game-time')).toBeVisible({ timeout: 15000 });
   });
 });
