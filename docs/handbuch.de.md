@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.23.0 · Handbuch
+# 7Mountain Poker 7.24.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -153,6 +153,10 @@ Vergleiche Spieler oder zwei Saisons, zeige Saisonhighlights auf dem TV und teil
 ### 1. Ein Profil öffnen
 
 Öffne im Menü Statistiken und wähle Profile oder tippe in der Tabelle auf einen Namen. Der Zeitraum gilt für die lokal gespeicherten Turniere, auch ohne Liga. Bei mehreren Währungen kannst du in der Tabelle, im Diagramm und in der Historienstatistik eine Währung wählen. Die App rechnet Beträge nicht um. Profile zählen alle Teilnahmen im Zeitraum. In der Ligatabelle öffnet ein Name das Profil der gewählten Saison. Aktiviere dort Gesamte Liga für alle Spieltage. Verwende eindeutige Namen. Großschreibung und Leerzeichen am Rand spielen beim Vergleich keine Rolle.
+
+### Namen korrigieren
+
+Öffne unter Statistiken „Spieler umbenennen oder zusammenführen“. Wähle den bisherigen Namen und gib die gewünschte Schreibweise oder ein vorhandenes Profil an. Prüfe in der Vorschau die betroffenen Turniere und Ligaspieltage. Wer am selben Abend getrennt gewertet wurde, lässt sich nicht zusammenführen. Bestätige erst nach der Prüfung. Die Zuordnung gilt lokal und lässt sich einzeln lösen. Originalergebnisse und Abrechnungen bleiben erhalten.
 
 ### 2. Verlauf und Duelle lesen
 
@@ -354,6 +358,10 @@ Enden die Rebuys nach einem festgelegten Level, kannst du in der anschließenden
 
 Jeder Spieler hat ein festes Kopfgeld. Bei Elimination geht das Kopfgeld an den Eliminator. Knockouts werden im Spielerpanel und in den Ergebnissen angezeigt.
 
+### Progressive KO
+
+Jeder Einstieg startet mit dem eingestellten Kopfgeld, auch beim Re-Entry. Wähle bei jedem Ausscheiden den Gewinner des K. o. Die Hälfte des aktuellen Kopfgelds wird ihm gutgeschrieben, der Rest erhöht sein eigenes Kopfgeld. Von 5,01 erhält er sofort 2,51 und sein Kopfgeld steigt um 2,50. Der Sieger behält sein Kopfgeld zusätzlich zum Preisgeld. Bei einem Deal gilt das für alle verbliebenen Spieler. Eine Korrektur berechnet auch spätere K. o. neu.
+
 ### Mystery Bounty
 
 Lege den Bounty-Einsatz je Einstieg fest und füge mindestens ein Los mit positivem Wert hinzu. Beim Ausscheiden wählst du aus, wer den Knockout erzielt hat. Solange Lose übrig sind, zieht die App eine Prämie. Eine Korrektur gibt das zugehörige Los wieder frei.
@@ -382,7 +390,11 @@ Die Fernbedienung zeigt Preisgeld, durchschnittlichen Stack in Big Blinds, Spiel
 
 ### Geräte und Rollen
 
-Jedes Gerät braucht eine eigene Einladung. Mit der Rolle „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. Nur Geräte mit der Rolle „Kasse“ sehen und ändern offene Beträge pro Einstieg. Zuschauer und TV sehen keine Zahlungsliste. Du kannst jedes Gerät einzeln trennen.
+Bei der Einzelkopplung braucht jedes Gerät eine eigene Einladung. Mit der Rolle „Steuerung“ bedienst du die Uhr und verwaltest die Spieler. Nur Geräte mit der Rolle „Kasse“ sehen und ändern offene Beträge pro Einstieg. Zuschauer und TV sehen keine Zahlungsliste. Du kannst jedes Gerät einzeln trennen.
+
+### Gemeinsamer Zuschauerlink
+
+Starte im Spiel die Online-Kopplung und wähle „Zuschauerlink freigeben“. Teile den Link oder QR-Code mit höchstens acht Zuschauern gleichzeitig. Jeder mit dem Link kann ohne Einzelbestätigung beitreten und sieht Uhr, Blinds, Ante, Pausen und Spielerzahlen. Namen, Beträge und Steuerung bleiben privat. Die Freigabe endet beim Abschalten, beim Turnierende oder beim Verlassen des Hauptgeräts. Für erneuten Zugriff ist ein neuer Link nötig.
 
 ### Verbindungsstatus
 

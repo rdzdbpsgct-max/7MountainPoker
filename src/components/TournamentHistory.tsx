@@ -9,6 +9,7 @@ import type { TournamentConfig } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import {
   loadTournamentHistory,
+  playerProfiles,
   deleteTournamentResult,
   clearTournamentHistory,
   formatResultPlayers,
@@ -78,7 +79,7 @@ export function TournamentHistory({ onClose, onCloneConfig }: Props) {
   const currencies = [...groups.keys()];
   const currency = chosenCurrency && groups.has(chosenCurrency) ? chosenCurrency : currencies[0] ?? 'EUR';
   const scope = groups.get(currency) ?? [];
-  const stats = tab === 'stats' ? computePlayerStats(scope) : [];
+  const stats = tab === 'stats' ? computePlayerStats(playerProfiles().results(scope)) : [];
 
   return (
     <BottomSheet onClose={onClose} ariaLabelledBy="history-title">

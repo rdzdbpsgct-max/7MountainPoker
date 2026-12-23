@@ -3,6 +3,15 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 7.24.0
+
+- `useTournamentDevices.ts` verbindet Fernbedienung, lokales TV und die gemeinsame Entscheidungsfrist. Die geschützten Timeraktionen gelten auch am Zweitgerät. `DeviceDialogs.tsx` hält die beiden Kopplungsdialoge zusammen. `SharedContent.tsx` zeigt eingehende Vorlagen, Ergebnisse und Ligatabellen. Erst im Spiel erzeugt `useGameComputedState.ts` ein Ergebnis.
+- `playerIdentities.ts` speichert lokale Zuordnungen atomar als optionales `RegisteredPlayer.profileName`. `usePlayerProfiles.ts`, `PlayerIdentities.tsx`, Statistik, Spielerlisten und Liga verwenden eine gemeinsame Ansicht. Gemeinsame Auftritte unterschiedlicher Personen sperren die Zusammenführung. Die Kasse, einzelne Originalergebnisse und das Austauschformat behalten die ursprünglichen Namen. Vollsicherungen enthalten die Zuordnungen.
+- `progressiveBounty.ts` berechnet Gewinn und Kopfgeld je Einstieg von den ersten K. o. bis zu den letzten aktiven Spielern. Kein zusätzlicher Buchungsspeicher. Geldbeträge in Cent. Das Ergebnis enthält auch verbleibende Kopfgelder, die Live-Tabelle nur gesicherte Gewinne. `GameDayEditor.tsx` behält erfasste Einzelkosten und Prämien bei späteren Änderungen.
+- `SpectatorAccess.tsx` gibt einen widerrufbaren Gruppenlink für acht Geräte frei. `main.tsx` entfernt `#watch=` aus der Adresse. `SpectatorView.tsx` verbindet erst nach Beitritt. `remoteProtocol.ts` wählt ausschließlich Anzeigefelder aus und sperrt Befehle. `remote.ts` trennt diese Kanäle von Einzelgeräten. `monitoring/policy.ts` schließt solche Aufrufe von externen Messdiensten aus.
+- `vite.config.ts` nimmt nur den dynamischen PeerJS-Baustein zusätzlich aus dem Offline-Index und dem Precache. Der erste Service Worker übernimmt das aktuelle Fenster nach Aktivierung. Spätere Aktualisierungen warten weiterhin. `scripts/test-peerjs.mjs` vermittelt lokal zwischen Chromium-Prozessen, ohne öffentliche Server zu nutzen.
+- Die 652 übrigen Fälle aus `logic.test.ts` stehen in 21 fachlichen `domain-*.test.ts` mit `domain-fixtures.ts`. Dazu kommen `playerIdentities.test.tsx`, `progressiveBounty.test.tsx`, `game-day-editor.test.tsx`, erweiterte Geräte-, Speicher- und Hooktests sowie `identities.spec.ts`, `pko.spec.ts`, `spectators.spec.ts` und `pwa.spec.ts`.
+
 ## Stand 7.23.0
 
 - `timer.ts` ermittelt in `timerAt` die Restzeit und die kumulierte Laufzeit gemeinsam. `useTimer`, `useCheckpointManager` und `useTournamentModeTransitions` verwenden dieselbe Logik und die Add-on-Grenze aus `rebuyBoundary`. Fehlt `timer.elapsedSeconds`, dient die Levelposition einmalig als Schätzung. Der gespeicherte Laufzeitstand `levelStartSeconds` bei Eintritt in das Level begrenzt das zeitbasierte Add-on auch nach einer Wiederaufnahme. Die Prognose im Spiel verwendet die aktiven Spieler und den Durchschnittsstack.
@@ -355,7 +364,7 @@ tests/
 ├── voice-cache.test.ts         # audio index validation, per-language warm-up, refresh on change, first visit, offline
 ├── league-live.test.ts          # live league table tests (buildLiveGameDay, computeLiveLeagueStandings, season scope)
 ├── league-live-ui.test.tsx      # LeagueLiveTable / RankChangeBadge / TV LeagueScreen live tests
-├── logic.test.ts                # unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
+├── domain-*.test.ts             # unit tests for domain logic + PeerJS remote control + undo/redo + ICM + cloud export + series + prizepool + side-pots + license + payout rounding
 ├── acceptance.test.ts          # Turnierproben bis zur gespeicherten Auszahlung
 ├── components.test.tsx          # UI component tests (NumberStepper, CollapsibleSection, PrintView, CallTheClock, BubbleIndicator, RebuyStatus, ChevronIcon, CollapsibleSubSection, LanguageSwitcher, ThemeSwitcher, ErrorBoundary, useTimer, useConfirmDialog, LoadingFallback, ConfigEditor, SettingsPanel, PlayerPanel, TournamentLog)
 ├── edge-cases.test.ts           # edge case tests (timer, blinds, players, multi-table, format, tournament, validation, helpers)
@@ -433,7 +442,6 @@ public/
 - **Gate prop threading**: App.tsx → SetupModeContainer → SetupPage (multiTable); App.tsx → GameModeContainer → PlayerPanel (sidePot); App.tsx → GameModeContainer → SettingsPanel (customAccent/Background/Layout); GameModeContainer safety-guards MultiTablePanel render
 - **License Key System** Optionale ECDSA-P-256-Signaturen. Die Web-App erhält ausschließlich den öffentlichen Schlüssel. Die lokale Produktstufe ist keine serverseitige Autorisierung.
 - **Free tier defaults**: Emerald accent only, none/felt-green backgrounds, standard display layout. All 5 core features (TV, Remote, Liga, Multi-Table, Side-Pot) gated. Custom Audio, Series, ICM gated
-- **Feature Discovery**: `markFeatureDiscovered(feature)` called at all premium feature entry points — persisted in localStorage
 - **Usage Telemetry**: `trackFeatureUsed(feature, context)` called at premium feature usage points
 - **Session Telemetry**: `trackSessionStarted()` called once per page load in `main.tsx`
 - **Pro tier** (future): cloud backup, team roles, multi-event — would require a backend (the unused `proBlueprint.ts` type sketch was removed in v7.8.0)
@@ -552,14 +560,13 @@ public/
 - **AudioService Facade**: Centralized `audioService.ts` syncs master volume and language across `sounds.ts`, `audioPlayer.ts`, `speech.ts`. Single point for audio configuration changes.
 - **App.tsx State Extraction**: 8 new hooks extracted from App.tsx reducing complexity: `useGameComputedState`, `useTournamentEventLog`, `useCheckpointManager`, `useDisplayBridge`, `useWakeLock`, `useConfirmDialog`, `useOnlineStatus`, `useInstallPrompt`.
 - **Checkpoint Schema Versioning**: Version field in checkpoint for forward compatibility.
-- **Feature Discovery**: `isFeatureDiscovered()`, `markFeatureDiscovered()`, `getUndiscoveredFeatures()` in `entitlements.ts`. Tracks which features users have found.
 - **Conversion Telemetry** Lokale Zähler und nur auf Vercel optionale Messereignisse. Fehlerberichte übertragen nur technische Positions- und Builddaten.
 
 ## Testing
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1794 tests** across 52 test files + 1 setup file (+ 155 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1817 tests** across 75 test files + 1 setup file (+ 159 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

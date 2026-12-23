@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import type { AppFeature } from '../domain/entitlements';
-import { markFeatureDiscovered } from '../domain/entitlements';
 import type { Settings } from '../domain/types';
 import { useTranslation } from '../i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -199,17 +198,14 @@ export const AppHeader = memo(function AppHeader({
   const compact = useSyncExternalStore(viewport.subscribe, viewport.getSnapshot);
 
   const openRemote = () => {
-    markFeatureDiscovered('remoteControl');
     if (canUseRemoteControl) onStartRemoteHost();
     else onOpenFeatureGate('remoteControl');
   };
   const toggleTV = () => {
-    markFeatureDiscovered('tvDisplay');
     if (canUseTVDisplay) onToggleTVWindow();
     else onOpenFeatureGate('tvDisplay');
   };
   const toggleLeague = () => {
-    markFeatureDiscovered('league');
     if (canUseLeagueMode) onToggleLeagueMode();
     else onOpenFeatureGate('league');
   };

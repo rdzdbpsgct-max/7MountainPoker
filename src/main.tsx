@@ -12,7 +12,7 @@ import { setCurrentLanguage } from './i18n/translations'
 import { requestPersistentStorage } from './domain/dataSafety'
 import { installAudioResumeListeners } from './domain/audioContext'
 import { trackSessionStarted } from './domain/monetizationTelemetry'
-import { clearHostSession, parseDisplayHash, parseRemoteHash } from './domain/remote'
+import { clearHostSession, parseDisplayHash, parseRemoteHash, parseSpectatorHash } from './domain/remote'
 // @ts-expect-error — virtual module provided by vite-plugin-pwa at build time
 import { registerSW } from 'virtual:pwa-register';
 
@@ -33,7 +33,8 @@ const hash = window.location.hash;
 const isLocalDisplayWindow = hash === '#display';
 const displayHashResult = parseDisplayHash(hash);
 const controller = parseRemoteHash(hash);
-const isPairingWindow = hash.startsWith('#display=') || hash.startsWith('#remote=');
+const spectator = parseSpectatorHash(hash);
+const isPairingWindow = hash.startsWith('#display=') || hash.startsWith('#remote=') || hash.startsWith('#watch=');
 if (!embedded && isPairingWindow) history.replaceState(null, '', window.location.pathname + window.location.search);
 if (!embedded) clearHostSession();
 
@@ -71,6 +72,10 @@ function renderApp(protectedByLock = true) {
   );
   const RemoteControllerView = lazy(() =>
     import('./components/RemoteControl').then(m => ({ default: m.RemoteControllerView }))
+  );
+
+  const SpectatorView = lazy(() =>
+    import('./components/SpectatorView').then(m => ({ default: m.SpectatorView }))
   );
 
   function InvalidInvite() {
@@ -121,6 +126,8 @@ function renderApp(protectedByLock = true) {
                 <TVDisplayWindow />
               ) : displayHashResult ? (
                 <CrossDeviceDisplay hostPeerId={displayHashResult.peerId} secret={displayHashResult.secret} />
+              ) : spectator ? (
+                <SpectatorView peerId={spectator.peerId} secret={spectator.secret} />
               ) : controller ? (
                 <RemoteControllerView
                   hostPeerId={controller.peerId}

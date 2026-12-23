@@ -28,6 +28,8 @@ export const MAX_MESSAGE_AGE_MS = 30_000;
 export const MAX_CONTROLLERS = 4;
 /** Maximum simultaneous display connections */
 export const MAX_DISPLAYS = 8;
+/** Separate from the lists of individually approved devices. */
+export const MAX_SPECTATORS = 8;
 
 /** Generate a 16-byte random secret, returned as URL-safe base64 */
 export function generateSecret(): string {
@@ -111,6 +113,7 @@ export class RateLimiter {
 
 export const REMOTE_STATE_CONTRACT_VERSION = 3;
 export type SessionRole = RemoteRole | 'display';
+export type TransportRole = SessionRole | 'spectator';
 
 export function clearHostSession(): void {
   try {
@@ -131,17 +134,22 @@ export function buildDisplayUrl(peerId: string, secret: string): string {
     + '&s=' + secret + '&v=' + REMOTE_STATE_CONTRACT_VERSION;
 }
 
+export function buildSpectatorUrl(peerId: string, secret: string): string {
+  return window.location.origin + import.meta.env.BASE_URL + '#watch=' + peerId
+    + '&s=' + secret + '&v=' + REMOTE_STATE_CONTRACT_VERSION;
+}
+
 const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 const PEER = /^PKR-[A-HJ-NP-Z2-9]{8}$/;
 
-function invite(hash: string, kind: 'remote' | 'display') {
+function invite(hash: string, kind: 'remote' | 'display' | 'watch') {
   if (!hash.startsWith('#' + kind + '=') || hash.length > 150) return null;
   const params = new URLSearchParams(hash.slice(1));
   const peerId = params.get(kind);
   const secret = params.get('s');
   if (params.get('v') !== String(REMOTE_STATE_CONTRACT_VERSION)
     || !peerId || !PEER.test(peerId) || !secret || !TOKEN.test(secret)
-    || params.size !== (kind === 'display' ? 3 : 4)) return null;
+    || params.size !== (kind === 'remote' ? 4 : 3)) return null;
   return { peerId, secret, role: params.get('role') };
 }
 
@@ -155,6 +163,11 @@ export function parseRemoteHash(hash: string) {
 
 export function parseDisplayHash(hash: string) {
   const result = invite(hash, 'display');
+  return result ? { peerId: result.peerId, secret: result.secret } : null;
+}
+
+export function parseSpectatorHash(hash: string) {
+  const result = invite(hash, 'watch');
   return result ? { peerId: result.peerId, secret: result.secret } : null;
 }
 
@@ -173,7 +186,7 @@ function isSignature(value: unknown): value is string {
 export interface HelloMessage {
   type: 'hello';
   version: number;
-  role: SessionRole;
+  role: TransportRole;
   device: string | null;
   hmac: string;
 }
@@ -181,13 +194,13 @@ export interface HelloMessage {
 export function isHelloMessage(msg: unknown): msg is HelloMessage {
   return isRecord(msg) && Object.keys(msg).length === 5 && msg.type === 'hello'
     && msg.version === REMOTE_STATE_CONTRACT_VERSION
-    && (msg.role === 'admin' || msg.role === 'viewer' || msg.role === 'display' || msg.role === 'cashier')
+    && (msg.role === 'admin' || msg.role === 'viewer' || msg.role === 'display' || msg.role === 'cashier' || (msg.role === 'spectator' && msg.device === null))
     && (msg.device === null || isToken(msg.device))
     && isSignature(msg.hmac);
 }
 
 /** Every proof and command binds both peers, the host-issued role and a fresh channel nonce. */
-export function channelContext(host: string, peer: string, role: SessionRole, device: string | null, nonce: string): string {
+export function channelContext(host: string, peer: string, role: TransportRole, device: string | null, nonce: string): string {
   return JSON.stringify([REMOTE_STATE_CONTRACT_VERSION, host, peer, role, device, nonce]);
 }
 
@@ -323,14 +336,37 @@ export function isSignedCommand(msg: unknown): msg is SignedCommand {
   }
 }
 
-export function permits(role: SessionRole, action: RemoteCommand['action']): boolean {
-  if (!VALID_COMMAND_ACTIONS.has(action)) return false;
+export function permits(role: TransportRole, action: RemoteCommand['action']): boolean {
+  if (role === 'spectator' || !VALID_COMMAND_ACTIONS.has(action)) return false;
   if (action === 'requestState') return role !== 'display';
   if (action === 'togglePaid') return role === 'cashier';
   return role === 'admin';
 }
 
-/** Public scoreboard for all roles. Only the cashier sees outstanding payments. */
+/** A shared link has its own allowlist. Even level labels can contain private text. */
+export type SpectatorState = Pick<RemoteState['data'],
+  'timerStatus' | 'remainingSeconds' | 'smallBlind' | 'bigBlind' | 'activePlayerCount' | 'totalPlayerCount'
+> & { ante: number; isBreak: boolean };
+
+export function isSpectatorState(data: unknown): data is SpectatorState {
+  const amount = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  return isRecord(data) && Object.keys(data).length === 8
+    && (data.timerStatus === 'paused' || data.timerStatus === 'running' || data.timerStatus === 'finished')
+    && typeof data.isBreak === 'boolean'
+    && [data.remainingSeconds, data.smallBlind, data.bigBlind, data.ante].every(amount)
+    && [data.activePlayerCount, data.totalPlayerCount].every(v => amount(v) && Number.isSafeInteger(v));
+}
+
+export function spectatorState(state: RemoteState['data']) {
+  const data: SpectatorState = {
+    timerStatus: state.timerStatus, remainingSeconds: state.remainingSeconds,
+    smallBlind: state.smallBlind, bigBlind: state.bigBlind, ante: state.ante ?? 0,
+    isBreak: state.isBreak ?? false, activePlayerCount: state.activePlayerCount, totalPlayerCount: state.totalPlayerCount,
+  };
+  return isSpectatorState(data) ? { type: 'watch', version: REMOTE_STATE_CONTRACT_VERSION, data } : null;
+}
+
+/** Scoreboard for individually approved controllers. Only the cashier sees outstanding payments. */
 export function stateForRole(state: RemoteState['data'], role: RemoteRole): RemoteState {
   const data: RemoteState['data'] = {
     timerStatus: state.timerStatus, remainingSeconds: state.remainingSeconds,

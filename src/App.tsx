@@ -15,8 +15,6 @@ import {
   storageMode,
   type Registration, clearEntryPayments, markPaid, readyForNextHand, resetSeatChecks,
   isTournamentFinished,
-  saveTemplate,
-  saveAtomically,
   createEvent,
 } from './domain/logic';
 import { UndoStack } from './domain/undoStack';
@@ -29,7 +27,7 @@ import { useGameEvents } from './hooks/useGameEvents';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useTournamentActions } from './hooks/useTournamentActions';
 import { useTournamentModeTransitions } from './hooks/useTournamentModeTransitions';
-import { useDisplayBridge } from './hooks/useDisplayBridge';
+import { useTournamentDevices } from './hooks/useTournamentDevices';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useAudioBlocked } from './hooks/useAudioBlocked';
 import { initAudio } from './domain/sounds';
@@ -44,7 +42,6 @@ import { showToast } from './domain/toast';
 import {
   getRequiredTier,
 } from './domain/entitlements';
-import { trackFeatureUsed } from './domain/monetizationTelemetry';
 import {
   announceLastHand,
   announceHandForHand,
@@ -61,7 +58,8 @@ import { isTourCompleted } from './domain/configPersistence';
 import { useModalManager } from './hooks/useModalManager';
 import { useAppHeaderCallbacks } from './hooks/useAppHeaderCallbacks';
 import { ToastContainer } from './components/Toast';
-import { useRemoteHostBridge } from './hooks/useRemoteHostBridge';
+import { DeviceDialogs } from './components/DeviceDialogs';
+import { SharedContent } from './components/SharedContent';
 import { collectStartErrors } from './domain/startValidation';
 import { useTournamentFinish } from './hooks/useTournamentFinish';
 import { generatePlayerId } from './domain/helpers';
@@ -88,18 +86,17 @@ import { useCheckpointManager } from './hooks/useCheckpointManager';
 // Game-mode components (lazy — only needed after tournament starts)
 // DisplayMode is now rendered in a separate TV window via TVDisplayWindow
 const SetupWizard = lazy(() => import('./components/SetupWizard').then(m => ({ default: m.SetupWizard })));
-const SharedResultView = lazy(() => import('./components/SharedResultView').then(m => ({ default: m.SharedResultView })));
-const SharedLeagueView = lazy(() => import('./components/SharedLeagueView').then(m => ({ default: m.SharedLeagueView })));
+
 const CallTheClock = lazy(() => import('./components/CallTheClock').then(m => ({ default: m.CallTheClock })));
 const SeatingOverlay = lazy(() => import('./components/SeatingOverlay').then(m => ({ default: m.SeatingOverlay })));
-const RemoteHostModal = lazy(() => import('./components/RemoteControl').then(m => ({ default: m.RemoteHostModal })));
+
 const OnboardingTour = lazy(() => import('./components/OnboardingTour').then(m => ({ default: m.OnboardingTour })));
 const PWAInstallGuide = lazy(() => import('./components/PWAInstallGuide').then(m => ({ default: m.PWAInstallGuide })));
 const TemplateManager = lazy(() => import('./components/TemplateManager').then(m => ({ default: m.TemplateManager })));
 const TournamentHistory = lazy(() => import('./components/TournamentHistory').then(m => ({ default: m.TournamentHistory })));
 const SeriesManager = lazy(() => import('./components/SeriesManager').then(m => ({ default: m.SeriesManager })));
 const CustomAudioEditor = lazy(() => import('./components/CustomAudioEditor').then(m => ({ default: m.CustomAudioEditor })));
-const ShareHub = lazy(() => import('./components/ShareHub').then(m => ({ default: m.ShareHub })));
+
 const DataBackupModal = lazy(() => import('./components/DataBackupModal').then(m => ({ default: m.DataBackupModal })));
 const LicenseActivation = lazy(() => import('./components/LicenseActivation').then(m => ({ default: m.LicenseActivation })));
 
@@ -145,31 +142,7 @@ function App() {
     }
   }, [whatsNewReleases.length]);
 
-  const {
-    invalidShare,
-    setInvalidShare,
-    sharedResult,
-    setSharedResult,
-    sharedLeague,
-    setSharedLeague,
-    importedTemplate,
-    setImportedTemplate,
-  } = useSharedPayloads();
-  const [copyingTemplate, setCopyingTemplate] = useState(false);
-
-  async function copySharedTemplate() {
-    if (!importedTemplate || copyingTemplate) return;
-    setCopyingTemplate(true);
-    try {
-      await saveAtomically(() => saveTemplate(importedTemplate.name, importedTemplate));
-      setImportedTemplate(null);
-      showToast(t('interchange.templateImported'));
-    } catch {
-      showToast(t('shared.copyFailed'));
-    } finally {
-      setCopyingTemplate(false);
-    }
-  }
+  const shared = useSharedPayloads();
 
   const [config, setConfig] = useState<TournamentConfig>(
     () => {
@@ -190,7 +163,7 @@ function App() {
   }
   const modals = useModalManager();
   // Give an explicit share link priority. Only one startup dialog may own focus.
-  const sharedDialog = !!(sharedResult || sharedLeague);
+  const sharedDialog = !!(shared.sharedResult || shared.sharedLeague);
   const newsVisible = showWhatsNew && !sharedDialog && !modals.showInstallGuide && !modals.showShareHub;
   const printing = usePrintView();
   const {
@@ -441,7 +414,6 @@ function App() {
     );
   }, [t, timer.resetLevel, confirmBeforeAction]);
 
-
   const toggleFullscreen = useCallback(() => {
     try {
       const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
@@ -470,6 +442,7 @@ function App() {
   const displaySeconds = Math.floor(timer.timerState.remainingSeconds);
 
   const computed = useGameComputedState({
+    mode,
     tournamentId: session.id,
     config,
     timerState: timer.timerState,
@@ -538,82 +511,6 @@ function App() {
     prevBubbleForHfH.current = bubbleActive;
   }, [bubbleActive, setHandForHandActive]);
 
-  // ---------------------------------------------------------------------------
-  // Remote host bridge (PeerJS) — must be before useDisplayBridge which reads the ref
-  // ---------------------------------------------------------------------------
-
-  const {
-    remoteHostRef,
-    remoteHostPeerId,
-    remoteAccess,
-    remoteHostStatus,
-    remoteControllerCount,
-    showRemoteControl,
-    setShowRemoteControl,
-    startRemoteHost,
-    stopRemoteHost,
-  } = useRemoteHostBridge({
-    tournamentId: session.id,
-    mode,
-    config,
-    settings,
-    timerState: timer.timerState,
-    timerControls: {
-      toggleStartPause: timer.toggleStartPause,
-      start: timer.start,
-      pause: timer.pause,
-      nextLevel: timer.nextLevel,
-      previousLevel: timer.previousLevel,
-      resetLevel: timer.resetLevel,
-      extendLevel: timer.extendLevel,
-    },
-    activePlayerCount,
-    bubbleActive,
-    rebuyActive,
-    addOnWindowOpen,
-    bountyEnabled: config.bounty.enabled,
-    averageStack,
-    tournamentElapsed,
-    isItm: inTheMoney,
-    onAdvanceDealer: handleAdvanceDealer,
-    onEliminatePlayer: eliminatePlayer,
-    onUpdatePlayerRebuys: updatePlayerRebuys,
-    onUpdatePlayerAddOn: updatePlayerAddOn,
-    onTogglePlayerPaid: togglePlayerPaid,
-    setShowCallTheClock: modals.setShowCallTheClock,
-    setSettings,
-    onAppendEvent: handleAppendEvent,
-    t,
-  });
-
-  // BroadcastChannel: send state to TV display window (placed after computed values)
-  // ---------------------------------------------------------------------------
-
-  // One deadline for the host, local popup and externally approved displays.
-  const decisionClock = useMemo(() => modals.callTheClockStartedAt === null ? null : {
-    endsAt: modals.callTheClockStartedAt + settings.callTheClockSeconds * 1000,
-    durationSeconds: settings.callTheClockSeconds,
-    soundEnabled: settings.soundEnabled,
-    voiceEnabled: settings.voiceEnabled,
-  }, [modals.callTheClockStartedAt, settings.callTheClockSeconds, settings.soundEnabled, settings.voiceEnabled]);
-
-  // Display bridge: payload construction + local TV + cross-device PeerJS display
-  const { tvWindowActive, handleToggleTVWindow, closeTVWindow, displayCount } = useDisplayBridge({
-    mode,
-    config,
-    settings,
-    timerState: timer.timerState,
-    computed: { colorUpMap, activePlayerCount, bubbleActive, averageStack, tournamentElapsed, leagueDisplayData },
-    lastHandActive,
-    handForHandActive,
-    showDealerBadges,
-    sidePotData,
-    decisionClock,
-    remoteHostRef,
-    remoteHostStatus,
-    connectedDisplays: remoteAccess?.devices.filter(d => d.role === 'display' && d.status === 'connected').length ?? 0,
-  });
-
   const {
     lockedFeature,
     openFeatureGate,
@@ -630,14 +527,17 @@ function App() {
     setShowLicenseActivation(true);
   }, [_handleUpgradeIntentBase, setShowLicenseActivation]);
 
-  const handleToggleTVWindowWithGate = useCallback(() => {
-    if (!canUseTVDisplay) {
-      openFeatureGate('tvDisplay');
-      return;
-    }
-    trackFeatureUsed('tvDisplay', 'game');
-    handleToggleTVWindow();
-  }, [canUseTVDisplay, openFeatureGate, handleToggleTVWindow]);
+  const devices = useTournamentDevices({
+    tournamentId: session.id, mode, config, settings, timer, computed, t,
+    ui: { lastHandActive, handForHandActive, showDealerBadges, sidePotData },
+    modals, canUseTVDisplay, canUseRemoteControl, openFeatureGate,
+    actions: {
+      onAdvanceDealer: handleAdvanceDealer, onEliminatePlayer: eliminatePlayer,
+      onUpdatePlayerRebuys: updatePlayerRebuys, onUpdatePlayerAddOn: updatePlayerAddOn,
+      onTogglePlayerPaid: togglePlayerPaid, onAppendEvent: handleAppendEvent, setSettings,
+    },
+  });
+  const { setShowRemoteControl, closeTVWindow, handleToggleTVWindow, decisionClock } = devices;
 
   useKeyboardShortcuts({
     mode,
@@ -648,7 +548,7 @@ function App() {
     onResetLevel: handleResetLevelShortcut,
     onToggleCleanView: modals.toggleCleanView,
     onLastHand: handleLastHand,
-    onToggleTVWindow: handleToggleTVWindowWithGate,
+    onToggleTVWindow: devices.toggleTVWithGate,
     onHandForHand: handleHandForHand,
     onCallTheClock: useCallback(() => modals.setShowCallTheClock((v) => !v), [modals]),
     onUndo: handleUndo,
@@ -847,17 +747,6 @@ function App() {
     switchToGame();
   }, [startErrors, switchToGame]);
 
-  const handleStartOnlinePairing = () => {
-    if (!canUseRemoteControl) {
-      modals.setShowShareHub(false);
-      setShowRemoteControl(false);
-      openFeatureGate('remoteControl');
-      return;
-    }
-    trackFeatureUsed('remoteControl', 'game');
-    startRemoteHost();
-  };
-
   const headerCallbacks = useAppHeaderCallbacks(
     {
       mode, setMode, modals, canUseSeries, openFeatureGate,
@@ -923,13 +812,13 @@ function App() {
         canUseRemoteControl={canUseRemoteControl}
         canUseTVDisplay={canUseTVDisplay}
         canUseLeagueMode={canUseLeagueMode}
-        remoteHostConnected={remoteHostStatus !== null}
-        tvWindowActive={tvWindowActive}
+        remoteHostConnected={devices.remoteHostStatus !== null}
+        tvWindowActive={devices.tvWindowActive}
         isOnline={isOnline}
         onToggleTVWindow={handleToggleTVWindow}
         showLogButton={mode === 'game' && !tournamentFinished}
         onShowLeagueLive={mode === 'game' && leagueDisplayData ? () => modals.setShowLeagueLive(true) : undefined}
-        displayCount={displayCount}
+        displayCount={devices.displayCount}
         {...headerCallbacks}
       />
 
@@ -939,23 +828,7 @@ function App() {
           <button className="min-h-11 px-3 underline" onClick={() => modals.setShowDataBackup(true)}>{t('backup.title')}</button>
         </aside>
       )}
-      {invalidShare && <aside role="alert" className="p-3 text-center bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
-        {t('shared.invalid')}
-        <button className="min-h-11 px-2 underline" onClick={() => setInvalidShare(false)}>{t('common.close')}</button>
-      </aside>}
-      {importedTemplate && mode === 'setup' && (
-        <aside data-testid="shared-preview" className="mx-auto p-4 bg-sky-50 text-sky-950 dark:bg-sky-950 dark:text-sky-100">
-          <p>{t('shared.preview', { name: importedTemplate.name, levels: importedTemplate.levels.length, players: importedTemplate.players.length })}</p>
-          <fieldset disabled={copyingTemplate} aria-busy={copyingTemplate} className="flex flex-wrap gap-2 disabled:opacity-60">
-            <button className="min-h-11 px-3 underline" onClick={() => setImportedTemplate(null)}>{t('common.cancel')}</button>
-            <button className="min-h-11 px-3 underline" onClick={copySharedTemplate}>{t('shared.copy')}</button>
-            <button className="min-h-11 px-3 font-bold underline" onClick={() => {
-              setConfig(importedTemplate);
-              setImportedTemplate(null);
-            }}>{t('shared.apply')}</button>
-          </fieldset>
-        </aside>
-      )}
+      <SharedContent shared={shared} setup={mode === 'setup'} onApply={setConfig} />
       {/* Main content */}
       <main tabIndex={-1} id="main-content" className="flex-1 flex">
         {mode === 'league' ? (
@@ -1062,42 +935,7 @@ function App() {
         </Suspense></SectionErrorBoundary>
       )}
 
-      {/* Remote Control Modal */}
-      {showRemoteControl && !modals.showShareHub && mode === 'game' && (
-        <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-          <RemoteHostModal
-            peerId={remoteHostPeerId ?? ''}
-            access={remoteAccess}
-            status={remoteHostStatus}
-            onStart={handleStartOnlinePairing}
-            onStop={stopRemoteHost}
-            controllerCount={remoteControllerCount}
-            onClose={() => setShowRemoteControl(false)}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Share Hub Modal */}
-      {modals.showShareHub && (
-        <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-          <ShareHub
-            sessionId={remoteHostPeerId}
-            status={remoteHostStatus}
-            onStart={handleStartOnlinePairing}
-            onStop={stopRemoteHost}
-            access={remoteAccess}
-            displayCount={displayCount}
-            controllerCount={remoteControllerCount}
-            localTVActive={tvWindowActive}
-            onOpenLocalTV={() => {
-              if (!canUseTVDisplay) modals.setShowShareHub(false);
-              handleToggleTVWindowWithGate();
-            }}
-            onToggleFullscreen={toggleFullscreen}
-            onClose={() => { setShowRemoteControl(false); modals.setShowShareHub(false); }}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
+      <DeviceDialogs devices={devices} onToggleFullscreen={toggleFullscreen} />
 
       {/* Call the Clock Modal */}
       {decisionClock && mode === 'game' && (
@@ -1207,24 +1045,6 @@ function App() {
             canPrompt={canInstallPrompt}
             isInstalled={isPWAInstalled}
             onPromptInstall={promptInstall}
-          />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Shared Result Modal (from QR code) */}
-      {sharedResult && (
-        <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-          <SharedResultView result={sharedResult} onClose={() => setSharedResult(null)} />
-        </Suspense></SectionErrorBoundary>
-      )}
-
-      {/* Shared League Standings Modal (from QR code) */}
-      {sharedLeague && (
-        <SectionErrorBoundary><Suspense fallback={<LoadingFallback />}>
-          <SharedLeagueView
-            leagueName={sharedLeague.leagueName}
-            standings={sharedLeague.standings}
-            onClose={() => setSharedLeague(null)}
           />
         </Suspense></SectionErrorBoundary>
       )}

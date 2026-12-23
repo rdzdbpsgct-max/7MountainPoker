@@ -2,13 +2,13 @@ import type PeerType from 'peerjs';
 import type { DataConnection } from 'peerjs';
 import { isDisplayMessage, type DisplayMessage } from './displayChannel';
 import {
-  MAX_CONTROLLERS, MAX_DISPLAYS, MAX_MESSAGE_AGE_MS, MAX_MESSAGE_SIZE,
+  MAX_CONTROLLERS, MAX_DISPLAYS, MAX_SPECTATORS, MAX_MESSAGE_AGE_MS, MAX_MESSAGE_SIZE,
   REMOTE_STATE_CONTRACT_VERSION as VERSION, RateLimiter, generatePeerId, generateSecret,
   channelContext, clearHostSession, commandPayload, deviceKey, importHmacKey,
-  isHelloMessage, isRecord, isRemoteState, isSignedCommand, isToken, permits,
-  signMessage, stateForRole, verifyMessage,
+  isHelloMessage, isRecord, isRemoteState, isSignedCommand, isSpectatorState, isToken, permits,
+  signMessage, spectatorState, stateForRole, verifyMessage,
 } from './remoteProtocol';
-import type { RemoteCommand, RemoteState, SessionRole, SignedCommand } from './remoteProtocol';
+import type { RemoteCommand, RemoteState, SessionRole, SignedCommand, SpectatorState, TransportRole } from './remoteProtocol';
 
 export * from './remoteProtocol';
 
@@ -25,6 +25,8 @@ export interface RemoteDevice {
 export interface RemoteAccess {
   invitations: Record<SessionRole, string>;
   devices: RemoteDevice[];
+  spectators: { secret: string; count: number } | null;
+  setSpectatorsEnabled: (enabled: boolean) => void;
   approve: (id: string) => void;
   revoke: (id: string) => void;
   renew: () => void;
@@ -93,6 +95,7 @@ export class RemoteHost {
   private _peerId = generatePeerId();
   private invitations = { admin: generateSecret(), cashier: generateSecret(), viewer: generateSecret(), display: generateSecret() };
   private expires = Date.now() + INVITATION_MS;
+  private spectators: { secret: string; channels: Set<Connection> } | null = null;
   private grants = new Map<string, Grant>();
   private connections = new Set<Connection>();
   private keepalive: ReturnType<typeof setInterval>;
@@ -121,6 +124,8 @@ export class RemoteHost {
   get access(): RemoteAccess {
     return {
       invitations: { ...this.invitations },
+      spectators: this.spectators && { secret: this.spectators.secret, count: this.spectators.channels.size },
+      setSpectatorsEnabled: enabled => this.setSpectatorsEnabled(enabled),
       devices: [...this.grants.values()].map(({ role, id, approved, active }) => ({
         role, id, status: !approved ? 'pending' : active ? 'connected' : 'offline',
       })),
@@ -139,6 +144,16 @@ export class RemoteHost {
     if (this._status !== 'error') this._status = this.connected ? 'connected' : 'ready';
     this.callbacks.onStatusChange(this._status);
     this.callbacks.onAccessChange?.(this.access);
+  }
+
+  private setSpectatorsEnabled(enabled: boolean) {
+    if (this.destroyed || enabled === !!this.spectators) return;
+    if (enabled && this._status !== 'ready' && this._status !== 'connected') return;
+    const previous = this.spectators;
+    this.spectators = enabled ? { secret: generateSecret(), channels: new Set() } : null;
+    // Invalidate the link before closing channels, including any handshake still in flight.
+    previous?.channels.forEach(c => this.deny(c));
+    this.notify();
   }
 
   private renew() {
@@ -176,7 +191,8 @@ export class RemoteHost {
           return;
         }
         this._status = 'error';
-        this.notify();
+        if (this.spectators) this.setSpectatorsEnabled(false);
+        else this.notify();
         this.callbacks.onError?.('Connection error');
       });
       peer.on('disconnected', () => {
@@ -202,6 +218,11 @@ export class RemoteHost {
     conn.on('data', raw => {
       if (!this.live(channel)) return this.drop(channel);
       const msg = parse(raw, MAX_MESSAGE_SIZE);
+      if (this.spectators?.channels.has(channel)) {
+        // Spectators never get a device grant or reach the command dispatcher.
+        if (isRecord(msg) && msg.type === 'pong') channel.deadline = Date.now() + STALE_MS;
+        return;
+      }
       if (!channel.grant) {
         if (channel.verifying || !isHelloMessage(msg)) return this.deny(channel);
         channel.verifying = true;
@@ -227,6 +248,7 @@ export class RemoteHost {
 
   private drop(c: Connection) {
     if (!this.connections.delete(c)) return;
+    if (this.spectators?.channels.delete(c)) this.notify();
     if (c.grant?.active === c) {
       c.grant.active = undefined;
       if (!c.grant.approved) this.grants.delete(c.grant.id);
@@ -240,7 +262,27 @@ export class RemoteHost {
     this.drop(c);
   }
 
+  private async admitSpectator(c: Connection, proof: string) {
+    const session = this.spectators;
+    if (!session || session.channels.size >= MAX_SPECTATORS) return this.deny(c);
+    const context = channelContext(this.peerId, c.conn.peer, 'spectator', null, c.nonce);
+    const key = await importHmacKey(session.secret);
+    if (!await verifyMessage(key, 'hello:' + context, proof)) return this.deny(c);
+    const hmac = await signMessage(await deviceKey(key, context), 'approved:' + context);
+    if (!this.live(c)) return this.drop(c);
+    if (session !== this.spectators || session.channels.size >= MAX_SPECTATORS) return this.deny(c);
+    session.channels.add(c);
+    c.deadline = Date.now() + STALE_MS;
+    send(c.conn, { type: 'approved', version: VERSION, hmac });
+    if (this.snapshot) {
+      const current = spectatorState(this.snapshot);
+      if (current) send(c.conn, current);
+    }
+    this.notify();
+  }
+
   private async authenticate(c: Connection, msg: import('./remoteProtocol').HelloMessage) {
+    if (msg.role === 'spectator') return this.admitSpectator(c, msg.hmac);
     const paired = msg.device ? this.grants.get(msg.device) : undefined;
     if (msg.device && (!paired?.approved || paired.role !== msg.role)) return this.deny(c);
     // A proposed role selects a distinct host credential. It confers no permissions.
@@ -322,12 +364,20 @@ export class RemoteHost {
     if (Date.now() >= this.expires) this.renew();
     for (const c of this.connections) {
       if (Date.now() >= c.deadline) this.deny(c);
-      else if (c.grant?.approved) send(c.conn, { type: 'ping' });
+      else if (c.grant?.approved || this.spectators?.channels.has(c)) send(c.conn, { type: 'ping' });
     }
   }
 
   sendState(state: RemoteState['data']) {
     this.snapshot = state;
+    if (this.spectators?.channels.size) {
+      const current = spectatorState(state);
+      if (current) {
+        for (const c of this.spectators.channels) {
+          if (this.live(c)) send(c.conn, current);
+        }
+      }
+    }
     for (const g of this.grants.values()) {
       if (g.approved && g.active && this.live(g.active) && g.role !== 'display') {
         send(g.active.conn, stateForRole(state, g.role));
@@ -349,6 +399,8 @@ export class RemoteHost {
     this.destroyed = true;
     clearInterval(this.keepalive);
     this.grants.clear();
+    this.spectators?.channels.forEach(c => this.deny(c));
+    this.spectators = null;
     for (const c of this.connections) this.drop(c);
     const peer = this.peer;
     this.peer = null;
@@ -358,19 +410,20 @@ export class RemoteHost {
 
 interface RemoteControllerCallbacks {
   onState?: (state: RemoteState['data']) => void;
+  onSpectatorState?: (state: SpectatorState) => void;
   onDisplay?: (message: DisplayMessage) => void;
   onStatusChange: (status: ControllerStatus) => void;
   onCode?: (code: string) => void;
   onVersionMismatch?: (remoteVersion: number) => void;
 }
 
-/** Shared authenticated transport for phones and cross-device TVs. */
+/** Shared authenticated transport for phones, cross-device TVs and spectators. */
 export class RemoteController {
   private peer: Peer | null = null;
   private conn: DataConnection | null = null;
   private callbacks: RemoteControllerCallbacks;
   private host: string;
-  private role: SessionRole;
+  private role: TransportRole;
   private secret: string;
   private key?: CryptoKey;
   private device: string | null = null;
@@ -382,7 +435,7 @@ export class RemoteController {
   private sequence = 0;
   private queue = Promise.resolve();
 
-  constructor(host: string, callbacks: RemoteControllerCallbacks, secret: string, role: SessionRole) {
+  constructor(host: string, callbacks: RemoteControllerCallbacks, secret: string, role: TransportRole) {
     this.callbacks = callbacks;
     this.host = host;
     this.role = role;
@@ -446,7 +499,7 @@ export class RemoteController {
           send(conn, { type: 'hello', version: VERSION, role: this.role, device: this.device, hmac });
           return;
         }
-        if (msg.type === 'confirm' && key && !this.device) {
+        if (msg.type === 'confirm' && this.role !== 'spectator' && key && !this.device) {
           clearTimeout(this.timer);
           this.timer = setTimeout(() => this.deny(), 125_000);
           this.callbacks.onCode?.(nonce.slice(0, 6));
@@ -459,10 +512,13 @@ export class RemoteController {
           return;
         }
         if (this.conn !== conn) return;
-        this.device ??= nonce;
-        this.key = key;
-        this.secret = '';
-        this.context = context;
+        // Shared links must still be enabled on every reconnect. No persistent grant.
+        if (this.role !== 'spectator') {
+          this.device ??= nonce;
+          this.key = key;
+          this.secret = '';
+          this.context = context;
+        }
         this.attempts = 0;
         clearTimeout(this.timer);
         this.setStatus('connected');
@@ -473,7 +529,10 @@ export class RemoteController {
         this.callbacks.onVersionMismatch?.(Number(msg.version));
         return this.deny();
       }
-      if (this.role === 'display') {
+      if (this.role === 'spectator') {
+        if (msg.type === 'watch' && isSpectatorState(msg.data)) this.callbacks.onSpectatorState?.(msg.data);
+        else this.deny();
+      } else if (this.role === 'display') {
         if (isDisplayMessage(msg)) this.callbacks.onDisplay?.(msg);
         else this.deny();
       } else if (msg.type === 'state' && msg._v === VERSION && isRemoteState(msg.data, this.role)) {
@@ -487,8 +546,11 @@ export class RemoteController {
         if (this.conn === conn) this.deny();
       });
     });
-    conn.on('close', () => this.reconnect(peer));
-    conn.on('error', () => this.reconnect(peer));
+    // A final denial can be queued immediately before the channel closes.
+    // Finish handling it before deciding whether this was a transient outage.
+    const disconnected = () => { void incoming.then(() => this.reconnect(peer)); };
+    conn.on('close', disconnected);
+    conn.on('error', disconnected);
   }
 
   private deny() {

@@ -9,6 +9,7 @@ import {
   deleteSeries as deleteSeriesFromStore,
   createSeries,
   loadTournamentHistory,
+  playerProfiles,
   computeSeriesStandings,
   formatSeriesStandingsAsText,
   formatSeriesStandingsAsCSV,
@@ -74,7 +75,7 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
   }, [expandedId, currentConfig.seriesId, onLinkSeries, t]);
 
   const handleCopyText = useCallback(async (series: TournamentSeries) => {
-    const history = loadTournamentHistory();
+    const history = playerProfiles().results(loadTournamentHistory());
     const standings = computeSeriesStandings(series, history);
     try {
       await navigator.clipboard.writeText(formatSeriesStandingsAsText(series, standings));
@@ -86,7 +87,7 @@ export function SeriesManager({ onClose, currentConfig, onLinkSeries }: Props) {
   }, [t]);
 
   const handleDownloadCSV = useCallback((series: TournamentSeries) => {
-    const history = loadTournamentHistory();
+    const history = playerProfiles().results(loadTournamentHistory());
     const standings = computeSeriesStandings(series, history);
     const csv = formatSeriesStandingsAsCSV(series, standings);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -269,7 +270,7 @@ function SeriesEntry({
 }) {
   const { t, language } = useTranslation();
 
-  const allResults = useMemo(() => expanded ? loadTournamentHistory() : [], [expanded]);
+  const allResults = useMemo(() => expanded ? playerProfiles().results(loadTournamentHistory()) : [], [expanded]);
   const standings = useMemo(
     () => expanded ? computeSeriesStandings(series, allResults) : [],
     [expanded, series, allResults],

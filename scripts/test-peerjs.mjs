@@ -1,0 +1,117 @@
+// Run after a standard build. Only server signalling is emulated. PeerJS, the
+// application handshake and all data channels run in two Chromium processes.
+import assert from 'node:assert/strict';
+import { chromium, expect } from '@playwright/test';
+import { preview } from 'vite';
+
+const port = 4188;
+const origin = 'http://127.0.0.1:' + port;
+const sockets = new Map();
+const errors = [];
+let nextId = 0;
+
+async function localContext(browser) {
+  const context = await browser.newContext({ locale: 'de-DE', serviceWorkers: 'block' });
+  context.setDefaultTimeout(15_000);
+  context.on('page', page => page.on('pageerror', err => errors.push(err.message)));
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) return route.continue();
+    if (url.hostname === '0.peerjs.com' && url.pathname === '/peerjs/id') {
+      return route.fulfill({ body: 'test-device-' + ++nextId, headers: { 'Access-Control-Allow-Origin': origin } });
+    }
+    return route.abort();
+  });
+  await context.routeWebSocket(/^wss?:/, socket => {
+    const url = new URL(socket.url());
+    const src = url.searchParams.get('id');
+    if (!src || url.hostname !== '0.peerjs.com' || url.pathname !== '/peerjs') return socket.close();
+    sockets.set(src, socket);
+    socket.onClose(() => sockets.delete(src));
+    socket.onMessage(raw => {
+      const { type, dst, payload } = JSON.parse(raw);
+      if (['OFFER', 'ANSWER', 'CANDIDATE'].includes(type)) {
+        sockets.get(dst)?.send(JSON.stringify({ type, src, dst, payload }));
+      }
+    });
+    socket.send(JSON.stringify({ type: 'OPEN' }));
+  });
+  await context.addInitScript(localOrigin => {
+    if (location.origin !== localOrigin) return;
+    // Limit discovery to local host candidates. No STUN or TURN service.
+    window.testConnections = [];
+    window.RTCPeerConnection = class extends RTCPeerConnection {
+      constructor(config) {
+        super({ ...config, iceServers: [] });
+        window.testConnections.push(this);
+      }
+    };
+    localStorage.setItem('poker-timer-wizard-completed', 'true');
+    localStorage.setItem('poker-timer-tour-completed', 'true');
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      async writeText(link) { window.testLink = link; },
+    } });
+  }, origin);
+  return context;
+}
+
+async function activeChannels(page) {
+  return page.evaluate(async () => {
+    const connections = window.testConnections.filter(c => c.connectionState === 'connected');
+    const stats = await Promise.all(connections.map(c => c.getStats()));
+    return stats.filter(report => [...report.values()].some(entry =>
+      entry.type === 'data-channel' && entry.state === 'open' && entry.bytesSent > 0 && entry.bytesReceived > 0,
+    )).length;
+  });
+}
+
+const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port, strictPort: true } });
+let hostBrowser;
+let mobileBrowser;
+try {
+  // Two headless processes need directly usable host candidates on systems
+  // without multicast DNS. Candidates never leave the local Playwright router.
+  const options = { args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] };
+  hostBrowser = await chromium.launch(options);
+  mobileBrowser = await chromium.launch(options);
+  const host = await localContext(hostBrowser);
+  const mobile = await localContext(mobileBrowser);
+  const page = await host.newPage();
+  const guest = await mobile.newPage();
+  const phone = await mobile.newPage();
+  await page.goto(origin);
+  await page.getByTestId('quick-start-toggle-turbo').click();
+  await page.getByTestId('quick-start-go-turbo').click();
+  await page.getByRole('button', { name: 'Teilen / Anzeigen' }).click();
+  await page.getByTestId('pairing-start').click();
+  await page.getByRole('button', { name: 'Zuschauerlink freigeben' }).click();
+  await page.getByRole('button', { name: 'Zuschauerlink kopieren' }).click();
+  await guest.goto(await page.evaluate(() => window.testLink));
+  await guest.getByRole('button', { name: 'Live zusehen' }).click();
+  await expect(guest.getByRole('timer')).toBeVisible({ timeout: 15_000 });
+  await expect(guest.getByRole('button')).toHaveText('Trennen');
+
+  await page.getByRole('button', { name: 'Link kopieren', exact: true }).last().click();
+  await phone.goto(await page.evaluate(() => window.testLink));
+  await expect(phone.locator('code')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('dialog').locator('code')).toHaveText(await phone.locator('code').innerText());
+  const play = phone.getByRole('button', { name: 'Start', exact: true });
+  await expect(play).toHaveCount(0);
+  await page.getByRole('button', { name: 'Freigeben', exact: true }).click();
+  await play.click();
+  await expect(guest.getByText('Läuft')).toBeVisible();
+  await expect.poll(() => activeChannels(page)).toBe(2);
+
+  await page.getByRole('button', { name: /Zuschauerlink abschalten/ }).click();
+  await expect(guest.getByRole('alert')).toContainText('Zuschauerlink', { timeout: 15_000 });
+  await expect(guest.getByRole('timer')).toHaveCount(0);
+  await phone.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => activeChannels(page)).toBe(1);
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ browser: hostBrowser.version(), processes: 2, dataChannels: 2,
+    signalling: 'local', iceServers: 0, passed: true }));
+} finally {
+  await Promise.all([mobileBrowser?.close(), hostBrowser?.close()]);
+  await server.close();
+}

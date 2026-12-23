@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
-import { loadLeagues, loadLeagueScopeGameDays, seasonHighlights } from '../domain/logic';
+import { loadLeagues, loadLeagueScopeGameDays, seasonHighlights, playerProfiles } from '../domain/logic';
 import type { TournamentConfig, Settings, PotResult, PlayerPayout, TimerState } from '../domain/types';
 import type { DisplayClock, DisplayStatePayload } from '../domain/displayChannel';
 import { serializeColorUpMap } from '../domain/displayChannel';
@@ -68,7 +68,7 @@ export function useDisplayBridge({
     if (mode !== 'game' || !highlightsEnabled || !config.leagueId) return undefined;
     const league = loadLeagues().find(l => l.id === config.leagueId);
     if (!league) return undefined;
-    const rows = seasonHighlights(loadLeagueScopeGameDays(league));
+    const rows = seasonHighlights(playerProfiles().days(loadLeagueScopeGameDays(league)));
     return rows.length ? rows : undefined;
   }, [mode, highlightsEnabled, config.leagueId]);
 

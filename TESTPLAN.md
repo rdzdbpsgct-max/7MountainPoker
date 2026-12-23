@@ -1,17 +1,19 @@
 # Testplan — 7Mountain Poker Timer
 
-## Abnahme 7.23.0
+## Abnahme 7.24.0
 
 Die Befehle im Projektverzeichnis prüfen Handbücher und Sprachkatalog, Unit- und Komponententests, Produktionsbuild sowie die gesamte Browsersuite.
 
 ```bash
 npm run lint
 npm run test
+npx tsc -b --force
 npm run build
+npm run test:peerjs
 npm run test:e2e:cross -- --workers=3 --retries=0
 ```
 
-[Audit und Abnahme 7.23.0](docs/AUDIT_IMPLEMENTATION.md) · [Abschlussbericht 7.22.0](docs/pruefbericht-7.22.0.md) · [Messbasis 7.16.2](docs/pruefbericht-7.16.2.md)
+[Audit und Abnahme 7.24.0](docs/AUDIT_IMPLEMENTATION.md) · [Abschlussbericht 7.22.0](docs/pruefbericht-7.22.0.md) · [Messbasis 7.16.2](docs/pruefbericht-7.16.2.md)
 
 Nach dem Standardbuild die beiden Zeitläufe getrennt ausführen. Für den Echtzeitlauf das Gerät drei Stunden wach halten. Nur der letzte Eintrag mit `passed: true` bestätigt den vollständigen Durchlauf einschließlich Offline-Neustart. Die Leistung separat bei geringer Systemlast messen.
 
@@ -22,12 +24,14 @@ npm run lighthouse
 npm run test:memory
 ```
 
+- [Profile](e2e/identities.spec.ts) auf dem Handy zusammenführen, Statistik und Liga nach Neuladen prüfen und die Zuordnung lösen. Keine doppelten Teilnahmen zulassen. [Progressive KO](e2e/pko.spec.ts) mit 5,01 je Einstieg, Rücknahme, Neuladen und bestätigtem Abschluss prüfen. [Ligaspieltag](tests/game-day-editor.test.tsx) bearbeiten und Bilanzen, Kopfgelder und Gegner vergleichen.
+- [Zuschauerlink](e2e/spectators.spec.ts) mit 320 Pixeln Breite und im Querformat prüfen. Der [WebRTC-Test](scripts/test-peerjs.mjs) nutzt zwei Chromium-Prozesse und lokale Vermittlung ohne fremde ICE-Server. Er öffnet zwei Datenkanäle, widerruft den Link und pausiert danach per bestätigtem Handy.
 - [Auditfälle](e2e/audit.spec.ts) prüfen Änderungen kommender Blinds, Uhr und Zahlungen nach Rücknahme und Neustart, Vorlagenfehler, Datenschutz, Einbettung und Offline-Dateiliste. [Spieler](e2e/players.spec.ts) prüft Doppeltipp und Finalbestätigung. [Anzeige](e2e/display-modes.spec.ts) verbindet zwei Browserkontexte über einen simulierten PeerJS-Transport.
 - [Vier Proberunden](tests/acceptance.test.ts) bis zum gespeicherten Ergebnis prüfen. Bei 8, 20, 48 und 96 Startplätzen sind 95, 210, 480 und 960 Euro vollständig auszuzahlen. Nach dem Öffnen muss die Kasse jeweils null ergeben. Die Liga hat einen Spieltag.
 - [Druck und PDF](e2e/output.spec.ts) in beiden Sprachen direkt nach dem Öffnen prüfen. Blindplan, Ergebnis und Ligatabelle getrennt ausgeben. Die Tabelle nach Namen absteigend sortieren. Fokus, Reihenfolge, Punkte, Elo, gewichtete Punkte, Teilnahmequote und Geldbeträge der Saison vergleichen. Eine geöffnete private Notiz muss im Druckmedium verschwinden und danach im Dialog erhalten bleiben. [PDF-Test](tests/localization.test.ts) mit 96 Personen und fortlaufenden Seitenzahlen.
 - [Unterbrechungen](e2e/pwa.spec.ts) mit zwei Offline-Neustarts prüfen. Das Update erst nach dem Abschluss anzeigen. [Ältere Sicherung](e2e/quality.spec.ts) mit der Freigabe zur Trennung fehlender Verknüpfungen einspielen.
-- 1.794 Tests in 52 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
-- 155 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
+- 1.817 Tests in 75 Dateien. [Sprachtests](tests/localization.test.ts) prüfen u. a. PDF-Inhalte, CSV, Kalendertage und alle Platzhalter.
+- 159 Szenarien je Browser. [Englische Abläufe](e2e/english.spec.ts) mit deutschem Browser umfassen die vier Setup-Schritte, Sprachwechsel, Suche, FAQ, Shortcuts, drei Tische mit 24 Personen, Kasse, Fehlermeldung, TV-Fenster und Saisonfinale.
 - [TV und Wiederanmeldung](docs/pruefbericht-7.21.0.md) bei 1280 × 720, 1920 × 1080 und 3840 × 2160 prüfen. Sofort wieder öffnen, während die Uhr läuft und nachdem sie angehalten wurde. Im Stillstand müssen die Sekunden identisch sein, im Lauf ist nach Abgleich ein angezeigter Sekundenschritt erlaubt.
 - Bei 24 Personen auf drei Tischen bis zum letzten Platz blättern. Nach dem Wechsel von Nord zu West die neue Belegung und die nächsten Blinds prüfen. Eine private Buchung und Entscheidung dürfen weder im übertragenen Stand noch in öffentlichen Dateien auftauchen. Ohne Sprachpaket muss die Uhr weiterlaufen. Den gespeicherten Clip ohne Netz abrufen. Bei 320 × 568 und 390 × 844 die letzte Person pro Seite und Platz acht im Sitzplan prüfen. Bei laufender Entscheidungsfrist nach zwölf Sekunden neu laden. Die Anzeige übernimmt die Restzeit und schließt bei Ablauf.
 - [Saisonvergleich](e2e/career.spec.ts) in der Ligatabelle über einen Namen öffnen. Bei einem Sieg aus zwei Teilnahmen und zwei Siegen aus vier müssen beide Spalten 50 % zeigen. Bei Saison B ergeben 36 erfasste Punkte nach aktueller Skala 34, nach Streichung 20 und gegenüber Saison A mit 17 Punkten eine Differenz von +3. Spalten tauschen und −3 prüfen. Eine leere Saison und ein ehemaliger Spieler dürfen keine Differenz erzeugen. Danach Filter, Fokus und aktive Saison kontrollieren. [Prüfbericht](docs/pruefbericht-7.20.0.md)

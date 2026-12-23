@@ -1,3 +1,5 @@
+import { cents, fromCents } from './settlement';
+import { validProgressiveAmount } from './progressiveBounty';
 import { MAX_SETUP_PLAYERS } from './players';
 import { isPayoutEntry } from './validation';
 import type { Level } from './types';
@@ -52,12 +54,31 @@ export function validLevel(level: unknown): level is Level {
       positive(level.bigBlind) && level.smallBlind < level.bigBlind));
 }
 
+/** Shared results have no KO links. Every PKO entry fee must still be paid out exactly once. */
+export function validResultBounties(result: Row) {
+  const { bountyType, bountyAmount, bountyEnabled, playerCount, players } = result;
+  if (bountyType !== 'progressive') return bountyType === undefined || bountyType === 'fixed' || bountyType === 'mystery';
+  if (bountyEnabled !== true || !count(playerCount) || !validProgressiveAmount(bountyAmount, playerCount) ||
+      !Array.isArray(players) || players.length < 2 || players.length > playerCount) return false;
+  let awarded = 0;
+  for (const player of players) {
+    if (!record(player) || !amount(player.bountyEarned) || fromCents(cents(player.bountyEarned)) !== player.bountyEarned) return false;
+    awarded += cents(player.bountyEarned);
+  }
+  return awarded === playerCount * cents(bountyAmount);
+}
+
 /** Missing rule groups inherit their legacy defaults. Never spread malformed fields into the UI. */
 export function validRuleFields(config: Row, allowPartialSeats = false) {
-  const { chips, payout, rebuy, addOn, lateRegistration, multiTable, tables } = config;
+  const { chips, payout, rebuy, addOn, bounty, lateRegistration, multiTable, tables } = config;
   if (!flags(config, ['anteEnabled']) || !amounts(config, ['buyIn']) ||
       (config.startingChips !== undefined && !positive(config.startingChips)) ||
       (config.anteMode !== undefined && config.anteMode !== 'standard' && config.anteMode !== 'bigBlindAnte')) return false;
+  if (bounty !== undefined && (!record(bounty) || !flags(bounty, ['enabled']) ||
+      (bounty.type !== undefined && bounty.type !== 'fixed' && bounty.type !== 'mystery' && bounty.type !== 'progressive') ||
+      !amounts(bounty, ['amount']) ||
+      (bounty.type === 'progressive' && !validProgressiveAmount(bounty.amount)) ||
+      (bounty.mysteryPool !== undefined && (!Array.isArray(bounty.mysteryPool) || !bounty.mysteryPool.every(amount))))) return false;
   if (chips !== undefined && (!record(chips) || !flags(chips, ['enabled', 'colorUpEnabled']) ||
       (chips.denominations !== undefined && !collection(chips.denominations, chip =>
         positive(chip.value) && text(chip.color) && typeof chip.label === 'string')) ||

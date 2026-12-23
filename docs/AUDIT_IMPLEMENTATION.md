@@ -1,15 +1,15 @@
-# Umsetzung des Audits für 7Mountain Poker 7.23.0
+# Umsetzung des Audits für 7Mountain Poker 7.24.0
 
-22. Dezember 2026 · Ausgangspunkt 7.22.0, Commit `2e9b656` · lokaler Arbeitsstand auf `codex/audit-7-23`
+23. Dezember 2026 · Auditstand 7.22.0 (`2e9b656`) · erste Korrekturen 7.23.0 (`3db3894`) · Abschluss 7.24.0
 
-Alle drei als hoch eingestuften Fehler aus `docs/AUDIT_REPORT.md` sind behoben. Von 20 Befunden sind 17 umgesetzt und drei teilweise umgesetzt. Der Bericht nannte keinen kritischen Befund. Es gab weder ein Deployment noch einen Eingriff in produktive Turnierdaten.
+Alle 20 Befunde aus `docs/AUDIT_REPORT.md` sind technisch bearbeitet und umgesetzt, darunter drei mit hoher Priorität. Der Bericht nannte keinen kritischen Befund. Seit 7.23 wurden F9, F11, F19, die drei zurückgestellten Erweiterungen und die Aufteilung der Tests abgeschlossen. Die Tests verwenden isolierte Browserprofile und synthetische Spielstände. Produktive Turnierdaten blieben unberührt.
 
 ## Priorisierung und Abhängigkeiten
 
 1. **Turnier schützen.** Ausscheiden und Abschluss trennen, Tonwahl erhalten und die tatsächliche Spielzeit zur gemeinsamen Grundlage für Rebuys, Speicherung und Historie machen.
 2. **Folgefehler vermeiden.** Eingaben vor der Vorschau prüfen, Preise und Rückgaben richtig zuordnen, Wiederaufnahme und Prognose aus derselben Uhr ableiten.
 3. **Bedienung und Offlinebetrieb prüfen.** Helles Design tatsächlich aktivieren, Datenflüsse erklären und Cache sowie Offline-Prüfliste gemeinsam ändern.
-4. **Gezielt erweitern.** Auf der korrigierten Uhr aufbauend spätere Blinds editierbar machen. Dialoge und Tests nach Verantwortlichkeit aufteilen. Korrekturen und Erweiterung liegen im selben Arbeitsstand. Es wurde keine Version ausgeliefert.
+4. **Gezielt erweitern.** Zuerst kommende Blinds und Abschluss absichern, dann Profile ohne Änderung alter Buchungen zusammenführen, Kopfgelder aus den K. o. ableiten und die Zuschaueruhr von Einzelrollen trennen. Zuletzt Aktualisierung, Offline-Betrieb und beide Hosting-Pfade prüfen.
 
 ## Abgleich der Befunde
 
@@ -25,9 +25,9 @@ Dateien sind jeweils in Auswahl genannt. Komponenten liegen in `src/components/`
 | F6 · Mittel · „Einstellungen“ beendet die Runde | Bestätigt. „← Zum Setup“ bzw. „← To setup“ führt zur Rückfrage. Das Zahnrad öffnet die Einstellungen. | `AppHeader.tsx`, `translations.ts` | umgesetzt |
 | F7 · Mittel · Helle Kontraste und irreführender Test | Fehler im tatsächlich hellen Setup mit axe reproduziert. Texte in Übersicht und Audiobereich abgedunkelt. Tests setzen die App-Präferenz und prüfen die HTML-Klasse sowie die Auswahl nach Neuladen. Dunkel bleibt die Vorgabe. „System“ bleibt wählbar. | `SetupTabReview.tsx`, `SetupAudioSection.tsx`, `e2e/a11y.spec.ts`, `e2e/display-modes.spec.ts` | umgesetzt |
 | F8 · Mittel · Abweichende Restzeiten | Unterschiedliche Modelle bestätigt. Setup, Spiel und TV verwenden dieselbe Blindschwelle. Im Spiel zählen aktive Personen und Durchschnittsstack einschließlich umverteilter und hinzugekaufter Chips. Historische Vergleiche sind gesondert bezeichnet. Ohne zwei Teilnehmer entfällt die Schätzung in der Startübersicht. | `blinds.ts`, `SetupTabBasis.tsx`, `SetupTabReview.tsx`, `TournamentStats.tsx`, `display/StatsScreen.tsx`, `modes/GameModeContainer.tsx` | umgesetzt |
-| F9 · Mittel · Datenschutzhinweise widersprechen sich | Die [externe Erklärung](https://7mountain-poker.vercel.app/datenschutz) nennt Analytics und unterschiedliche Stände. Das Setup erklärt nun Hosting, lokale Daten, Links, Rollen, Verbindung und die im jeweiligen Build aktivierte Messung. Die externe Seite liegt außerhalb dieses Projekts. Ihre redaktionelle Korrektur und rechtliche Prüfung bleiben offen. | `SetupTabReview.tsx`, `translations.ts`, `src/monitoring/policy.ts` (geprüft) | teilweise umgesetzt |
-| F10 · Mittel · Unnötige Offline-Dateien | Bestätigt. Der Build ermittelt anhand der Module getrennt ladbare PDF-Hilfspakete und deaktivierte Messdienste. Statische Abhängigkeiten bleiben erhalten. Workbox und Offline-Index verwenden dieselbe Auswahl. PDF-Export ohne Netz geprüft. | `vite.config.ts`, `e2e/audit.spec.ts`, `e2e/pwa.spec.ts` | umgesetzt |
-| F11 · Mittel · Zu viel Verantwortung in App.tsx | Bestätigt. Sieben Dialoge und die Versionshinweise ausgelagert und das Add-on-Fenster aus dem Timer abgeleitet. `App.tsx` sank von 1.442 auf 1.298 Zeilen. Die vorhandenen TV- und Fernbedienungshooks bleiben angebunden. Weitere Entkopplung bei Änderungen der jeweiligen Schnittstelle. | `App.tsx`, `GameDialogs.tsx`, `WhatsNewDialog.tsx`, `useGameUiState.ts` | teilweise umgesetzt |
+| F9 · Mittel · Widersprüchliche Datenschutzhinweise | Bestätigt. Setup und [veröffentlichte Erklärung](https://7mountain-poker.vercel.app/datenschutz) trennen Website-Statistik und konfigurationsabhängige Messung der App. Beide Hosts, lokaler Speicher, Links, PeerJS, WebRTC und Zuschauerzugang beschrieben. Ein Stand, Dezember 2026. [Website-Änderung](https://github.com/rdzdbpsgct-max/7mountain-poker/pull/1) live geprüft. Keine juristische Freigabe. | `SetupTabReview.tsx`, `translations.ts`, `monitoring/policy.ts`, Website mit `src/app/datenschutz/page.tsx` und `src/lib/i18n.ts` | umgesetzt |
+| F10 · Mittel · Unnötige Offline-Dateien | Bestätigt. Dynamische, ungenutzte PDF-Renderer, inaktive Messdienste und das reine Online-Modul PeerJS entfallen in Workbox und Offline-Index. Die Erstinstallation übernimmt das offene Fenster, spätere Updates warten. Lokales TV und PDF funktionieren offline. | `vite.config.ts`, `OnlinePairing.tsx`, `e2e/pwa.spec.ts`, `e2e/audit.spec.ts` | umgesetzt |
+| F11 · Mittel · Zu viel Verantwortung in App.tsx | Bestätigt. Dialoge, Anzeigen geteilter Inhalte und die TV- und Fernbedienungsanbindung ausgelagert. Gemeinsame Frist und geprüfte Timeraktionen bleiben erhalten. Ergebnisberechnung nur im Spiel. Die Hauptkomponente sank von 1.442 über 1.298 auf 1.118 Zeilen. | `App.tsx`, `GameDialogs.tsx`, `WhatsNewDialog.tsx`, `DeviceDialogs.tsx`, `SharedContent.tsx`, `useGameUiState.ts`, `useTournamentDevices.ts`, `useGameComputedState.ts` | umgesetzt |
 | F12 · Mittel · Wiederaufnahme übergeht Add-on | Bestätigt. Laufende und wiederhergestellte Uhr beachten dieselbe Levelgrenze, planmäßige Pausen und die Einstellung für automatischen Wechsel. Bei Zeitlimits verhindert der gespeicherte Spielzeitstand zu Levelbeginn, dass sich das Fenster in einem späteren Level erneut öffnet. | `timer.ts`, `useTournamentModeTransitions.ts`, `useGameComputedState.ts`, `useCheckpointManager.ts` | umgesetzt |
 | F13 · Niedrig · Navigation startet pausierte Uhr | Bestätigt. Vor und zurück erhalten die Pause. „Weiter“ aus dem anfänglichen Stopp startet weiterhin die Uhr. | `useTimer.ts` | umgesetzt |
 | F14 · Niedrig · Doppelte Side Pots und Überhang | Bestätigt. Gleiche Gewinnberechtigungen werden zusammengefasst. Ein nicht mitgegangener Einsatz geht automatisch zurück und erscheint auch auf TV und Zwischenablage. | `tournament.ts`, `SidePotCalculator.tsx`, `display/SidePotScreen.tsx` | umgesetzt |
@@ -35,7 +35,7 @@ Dateien sind jeweils in Auswahl genannt. Komponenten liegen in `src/components/`
 | F16 · Niedrig · Pages lässt Einbettung zu | Im eingebetteten Fenster startet weder Spiel noch Kopplung oder Service Worker. Die lokale Prüfung erhält beide Hostingziele. Auf Vercel bleibt der stärkere HTTP-Schutz bestehen. Der Skriptschutz setzt erst nach dem Laden ein. | `src/main.tsx`, `vercel.json` (geprüft), `e2e/audit.spec.ts` | umgesetzt |
 | F17 · Niedrig · Tonwahl nur farblich erkennbar | Bestätigt. `aria-pressed` zeigt die tatsächliche Auswahl. Bei Stummschaltung sind beide Ausgaben aus. | `VoiceSwitcher.tsx`, `RemoteControl.tsx` | umgesetzt |
 | F18 · Niedrig · Datumswechsel nach UTC | Bestätigt. Lokale Kalendertage für Spieltage und Saisonvorgaben. Absolute Zeitstempel bleiben in UTC. | `format.ts`, `league.ts`, `GameDayEditor.tsx`, `LeagueSettings.tsx`, `LeagueView.tsx`, `SeriesManager.tsx` | umgesetzt |
-| F19 · Niedrig · 36 Exporte ohne direkten App-Aufruf | Davon sind 27 in Tests verwendet. Drei ungenutzte interne Funktionen entfernt, Side-Pot-Berechnung vereinheitlicht. Testzugänge, dokumentierte Schnittstellen und die optionale Lizenzvariante bleiben erhalten. Eine pauschale Löschung gefährdet unterstützte Builds. | `storage.ts`, `tables.ts`, `tournament.ts` | teilweise umgesetzt |
+| F19 · Niedrig · 36 Exporte ohne direkten App-Aufruf und optionale Lizenzierung | 27 Testzugänge im Audit. Querverweise zusätzlich auf dynamische Aufrufe geprüft. Nach drei Löschungen in 7.23 weitere sieben ungenutzte Hilfsfunktionen und das Schreiben einer nie ausgewerteten Entdeckungsliste entfernt. Beide PDF-Exporte, getestete Domänenfunktionen und die unterstützte Free-Variante bleiben erhalten. Zugriffssperre im separaten Build geprüft. | `storage.ts`, `tables.ts`, `tournament.ts`, `cloudExport.ts`, `entitlements.ts`, `monetizationTelemetry.ts`, `AppHeader.tsx`, `SetupTabPlayers.tsx`, `PlayerPanel.tsx` | umgesetzt |
 | F20 · Niedrig · Mehrfach gepflegte Dokumentation | Überschneidungen bestätigt. Alte Versionshinweise und der frühere Testplan sind archiviert. README und Testplan verweisen auf die aktuelle Abnahme. Bestehende Prüfberichte bleiben unter ihren verlinkten Pfaden erreichbar. | `README.md`, `TESTPLAN.md`, `docs/archive/release-notes-7.9-7.22.md`, `docs/archive/testplan-6.9.2.md` | umgesetzt |
 
 ## Vermutungen und Produktentscheidungen
@@ -44,29 +44,35 @@ Dateien sind jeweils in Auswahl genannt. Komponenten liegen in `src/components/`
 - **Gemeinsames Befehlslimit – umgesetzt.** Ein Gerät konnte das gesamte Kontingent ausschöpfen. `remote.ts` verwaltet zehn Befehle pro Sekunde je Gerätefreigabe, auch nach Wiederverbindung. `tests/audit-devices.test.ts` prüft gleichzeitige Helfer.
 - **Kommende Blinds – umgesetzt.** Unter Einstellungen lässt sich je ein späteres Spiellevel mit Small Blind, Big Blind und gegebenenfalls Ante ändern. Big-Blind-Ante folgt dem Big Blind. `FutureBlinds.tsx` und `futureBlinds.ts` prüfen beim Speichern den aktuellen Zeitstand, die Blindfolge und die Chips nach geplanten Farbwechseln. Das laufende Level, Zahlungen und Spielerrücknahme bleiben erhalten. Die Änderung wird sofort gesichert.
 - **Mobile Liste, Laptop, TV und Begriffe – umgesetzt.** `PlayerPanel.tsx` scrollt mobil mit der Seite. Acht Standardzeilen passen bei 390 × 844 in die sichtbare Liste. `AppHeader.tsx` zeigt ab 1.280 Pixeln Beschriftungen. `display/DisplayMode.tsx` und `src/index.css` vergrößern bei höchstens neun Einträgen die Ziffern auf der Spielerseite im Standardquerformat ab 600 Pixel Höhe. Die deutsche Oberfläche verwendet Startgeld, Preisgeld und „Turnier neu starten“.
-- **Zusammenführen von Namen – zurückgestellt.** Gleiche Namen sind kein Identitätsnachweis. Ein dauerhafter Eingriff in Liga und frühere Ergebnisse braucht Vorschau, Konfliktregeln und Rücknahme. **Progressive KO – zurückgestellt.** Aufteilung und Rundung verändern Bounty-Buchungen und Abrechnung. Dafür fehlen bestätigte Spielregeln. **Sammellink für Zuschauer – zurückgestellt.** Eine allgemeine Freigabe würde die bisherige Einzelbestätigung umgehen. Netzwerk- und Weitergaberisiken bleiben offen. **Backend, Konten und Online-Zahlung – verworfen.** Für die lokalen Abläufe reichen Sicherung und bestätigte Kopplung.
+- **Namen korrigieren und zusammenführen – umgesetzt.** Die Vorschau zeigt frühere Namen, Spiele, Ligaspieltage und Korrekturen. Getrennte Auftritte im selben Spiel verhindern das Zusammenführen. Spätere Konflikte setzen eine Zuordnung aus. Der Nutzer bestätigt die Identität und kann jede Zuordnung lösen. Spielstände, Buchungen und Originalergebnisse bleiben unverändert. `playerIdentities.ts`, `usePlayerProfiles.ts`, `PlayerIdentities.tsx`, `StatsDashboard.tsx`, `LeagueView.tsx`, `PlayerManager.tsx`, `importValidation.ts`.
+- **Progressive KO – umgesetzt.** Gewählte Regel je Einstieg einschließlich Re-Entry. Die Hälfte des aktuellen Kopfgelds wird sofort gutgeschrieben, bei ungeraden Cent der zusätzliche Cent ebenfalls. Der Rest erhöht das eigene Kopfgeld. Sieger und bei einem Deal alle Verbliebenen behalten ihr Kopfgeld. Die KO-Kette wird nach Korrekturen neu berechnet. Beim Bearbeiten eines Ligaspieltags bleiben Einzelkosten und Prämien erhalten. `progressiveBounty.ts`, `tournament.ts`, `league.ts`, `BountyEditor.tsx`, `GameDayEditor.tsx`, `useTournamentActions.ts`, `interchange.ts`.
+- **Zuschauerlink – umgesetzt.** Freiwillige, widerrufbare Freigabe für bis zu acht Geräte. Wer den Link hat, kann ohne Einzelbestätigung beitreten. Nur Uhr, Blinds, Ante, Pausen und Spielerzahlen werden übertragen. Keine Befehle, Namen, individuellen Daten oder Beträge. Die Einzelkopplung für andere Rollen bleibt getrennt. `remote.ts`, `remoteProtocol.ts`, `main.tsx`, `SpectatorAccess.tsx`, `SpectatorView.tsx`.
+- **Backend, Konten und Online-Zahlung – verworfen.** Das Audit rät davon ab. Lokale Sicherungen, Austauschdateien und Gerätefreigaben decken die vorgesehenen Abläufe ab.
 
 ## Prüfprotokoll
 
 Die Befehle stehen im [Testplan](../TESTPLAN.md). Geprüft wurde lokal mit Node 22.24.0 und getrennten Browserprofilen.
 
-Im ersten [PR-Testlauf](https://github.com/rdzdbpsgct-max/7MountainPoker/actions/runs/51097620811) fehlte unter WebKit bei 1.280 Pixeln die erste TV-Anzeige. Die Wartemeldung kann schon sichtbar sein, bevor das TV-Fenster den Empfangskanal eingerichtet hat. Der Test in `e2e/display-modes.spec.ts` wartet deshalb wie das Hauptgerät auf die Zustandsanfrage des TV-Fensters. Die Prüfung der Anzeige und die Zeitlimits bleiben erhalten. Alle vier betroffenen Fälle liefen danach in Chromium und WebKit lokal je viermal fehlerfrei durch.
-
-| Prüfung | Ergebnis |
+| Prüfung | Ergebnis für 7.24 |
 |---|---|
-| ESLint, Sprachkatalog, Handbuch, `npx tsc -b --force` und Build | Bestanden. 17 Hilfeabschnitte, 55 FAQ, 14 Tastenkürzel pro Sprache. |
-| Vitest | 1.794 von 1.794 in 52 Dateien, zuvor 1.738 in 44. Neue Fälle u. a. in `remote-audio.test.ts`, `tournament-clock.test.ts`, `template-import.test.ts`, `deal-side-pots.test.tsx` und `future-blinds.test.ts`. |
-| Chromium und WebKit | 310 von 310 bestanden, je 155 ohne Wiederholungen in 4,9 Minuten insgesamt. Nach dem ersten Lauf wurde der Importtest korrigiert, weil seine Hilfsseite `about:blank` keinen Zugriff auf den Browser-Speicher hat. |
-| Sichtprüfung und Bedienung | 320, 390, 820 und 1.366 Pixel Breite sowie TV bei 1.280 × 720. Schnellstart, Einstellungen, Blindänderung, Spielerliste und Abschluss geprüft. Kein horizontaler Überlauf in den Stichproben. axe lief im echten hellen und dunklen Design. |
-| PWA | Standardbuild mit 98 Einträgen und 2.438,04 KiB gegenüber 105 und 3.251 KiB im Audit. Rund 25 % weniger. Separater Pages-Build mit 2.438,60 KiB. Der Hauptbaustein liegt mit 433.563 Byte unter der CI-Grenze von 670.000 Byte. |
-| Update und Wiederaufnahme | Unter `/7MountainPoker/` im lokalen Chromium 7.22.0 mit Spielstand durch 7.23.0 ersetzt. Der Service Worker wartete bis zum Schließen. Offline blieben 05:58, sieben aktive Spieler und die Zahlung erhalten. Cache und Index stimmten bei allen 87 JS- und CSS-Dateien überein. |
-| Zeit und Speicher | Drei Stunden offline beschleunigt, 37 Stichproben, höchstens eine Sekunde Anzeigeabweichung. Nach je 20 Öffnungen von Statistik und TV keine zusätzlichen offenen Fenster, Intervalle oder Kanäle. Der JS-Speicher stieg nach Bereinigung von 4.292 auf 5.548 KiB bzw. von 6.159 auf 6.405 KiB. |
-| Lighthouse | Desktop dreimal 100 Punkte für Leistung, Barrierefreiheit, Best Practices und SEO. Alle Projektbudgets eingehalten. Mobil zunächst 90 / 90 / 91 Leistungspunkte. Im direkten Wechsel erreichten beide Versionen jeweils dreimal 91, gegenüber 92 im Audit. Median der größten sichtbaren Inhaltsdarstellung (LCP) 3,535 s vorher und 3,534 s nachher, blockierte Zeit (TBT) jeweils 25 ms. |
-| Abhängigkeiten | `npm audit --omit=dev --audit-level=high` ohne Meldung. Mit Entwicklungswerkzeugen vier mittlere Meldungen in der Build-Kette über `workbox-build` und `glob`. Der erzwungene Wechsel auf eine ältere Hauptversion des PWA-Plug-ins würde das Offline-Verhalten gefährden. Keine neuen Abhängigkeiten. |
+| Lint, TypeScript und Build | ESLint, 2.035 englische Sprachschlüssel, Handbuchabgleich und `npx tsc -b --force` bestanden. Standard-, Pages- und Free-Build erfolgreich. |
+| Vitest | 1.817 von 1.817 in 75 Dateien. Neue Fälle für Profile, K. o., Ligabearbeitung, Importe, Aufruf im Setup und Gerätefreigaben. |
+| Chromium und WebKit | 318 von 318 in 5,3 Minuten, je 159 ohne Wiederholungen. Im ersten Durchlauf scheiterte der neue Offline-TV-Fall in beiden Browsern. Nach der Korrektur erst den Einzelfall und dann die gesamte Suite wiederholt. |
+| Darstellung und Bedienung | WebKit bei 390 Pixeln visuell geprüft. Namenskorrektur mit Neuladen und Rücknahme, Progressive KO bei 360 Pixeln mit 5,01 je Einstieg, Zuschauer bei 320 Pixeln und im Querformat. Website mit Navigation in beiden Browsern bei 390, 820 und 1.440 Pixeln ohne horizontalen Überlauf. |
+| Kopplung | `npm run test:peerjs` mit zwei Chromium-Prozessen, zwei echten WebRTC-Datenkanälen und lokaler Vermittlung. Handy startet, Zuschauer sieht die Uhr, Freigabe endet, Handy pausiert weiterhin. Keine externen ICE-Server. |
+| PWA | 101 Einträge, 2.387,45 KiB im Standardbuild und 2.388,08 KiB unter Pages, gegenüber 3.251 KiB im Audit. Hauptdatei 395.687 Byte bei 670.000 Byte Grenze. Beim ersten Offline-Test ließ sich die TV-Ansicht im ersten Fenster nicht nachladen. Beide Browser bestätigen die Korrektur. |
+| Update | In Chromium unter `/7MountainPoker/` von 7.23 auf 7.24 aktualisiert. Kein Neuladen im Spiel. Nach dem Schließen offline wiederaufgenommen mit 05:59, sieben aktiven Spielern und gebuchter Zahlung. Cache und Liste identisch für 90 JS- und CSS-Dateien. |
+| Zeit und Speicher | Drei Stunden beschleunigt, 37 Stichproben, höchstens eine Sekunde Anzeigeabweichung. Nach je 20 Öffnungen von Statistik und TV keine zusätzlichen offenen Fenster, Intervalle oder Kanäle. JS-Speicher nach Bereinigung von 4.313 auf 5.599 KiB bzw. von 6.267 auf 6.499 KiB. |
+| Lighthouse | Desktop dreimal gemessen. Leistung 100, 99 und 100 Punkte. Barrierefreiheit, Best Practices und SEO je 100. Median LCP 819 ms und TBT 0 ms. Alle Projektbudgets eingehalten. Zusatzkategorie Agentic Browsing 50 Punkte ohne `llms.txt` und ARD-Schema. Diese sind kein Auditkriterium. |
+| Abhängigkeiten | `npm audit --omit=dev --audit-level=high` ohne Meldung. Mit Entwicklungswerkzeugen vier mittlere Meldungen über `workbox-build`, `glob` und `minimatch`. Der angebotene erzwungene Rücksprung auf eine ältere Hauptversion des PWA-Plug-ins birgt ein Offline-Risiko. Keine neuen Abhängigkeiten. |
 
-### Testlücken und Grenzen
+### Testabdeckung und Grenzen
 
-`.github/workflows/deploy.yml` erhöht die Untergrenze von 1.300 auf 1.794 Tests und prüft `e2e/audit.spec.ts` bei Pull Requests. Aus `tests/logic.test.ts` wurden Timer, Deals und Side Pots in drei Dateien ausgegliedert. Der Rest umfasst 8.064 Zeilen. Der Kopplungstest in `e2e/display-modes.spec.ts` prüft Freigabe, Befehle und Widerruf in zwei getrennten Browserkontexten. `e2e/peer-transport.js` simuliert die Übertragung. Öffentliche Vermittlung, physische Geräte, VoiceOver und ein dreistündiger Echtzeitlauf bleiben ungeprüft. Für ältere Spielstände sind früher ausgelassene Sekunden im Nachhinein nicht rekonstruierbar.
+Die CI verlangt mindestens 1.817 Tests, führt die neuen Browserfälle und den lokalen WebRTC-Test aus. Alle 652 verbliebenen Testnamen aus `tests/logic.test.ts` sind nach der Aufteilung in 21 Themensuiten identisch. Die größte hat 669 Zeilen. Details zu Modulen und Testdateien stehen in der [Architektur](architecture.md).
+
+- Eine Namensgleichheit beweist keine Identität. Die Vorschau erfordert eine bewusste Auswahl. Später erfasste Spiele behalten ihren eingegebenen Namen, wenn eine Zuordnung gelöst wird.
+- PKO-Vorlagen nur ab 7.24 verwenden. Ältere Clients können die neue Variante ablehnen oder als festes Kopfgeld lesen. Bei manuellen Spieltagen ohne verknüpftes Ergebnis kostet ein zusätzlicher Rebuy weiterhin den Einsatz.
+- Keine Prüfung auf physischen Geräten, mit VoiceOver, über öffentliche Vermittlung und fremde Netze oder über drei Stunden Echtzeit. Frühere verlorene Spielsekunden sind nicht rekonstruierbar. Der Datenschutzabgleich ist technischer Natur.
 
 ## Qualitätsbewertung
 
@@ -74,11 +80,11 @@ Die Vorher-Werte stammen aus dem Audit. Die Nachher-Werte sind meine fachliche E
 
 | Kategorie | Vorher | Nachher | Ausschlaggebend |
 |---|---:|---:|---|
-| Architektur und Codequalität | 68 | 75 | Weniger Zustandslogik in der Hauptkomponente, gemeinsame Prüfungen, weiterhin große Dateien |
-| Sicherheit und Datenschutz | 84 | 89 | Importgrenzen und isolierte Gerätefreigaben, externe Erklärung offen |
-| Funktionalität | 74 | 90 | Bestätigter Abschluss, richtige Laufzeit, verlässliche Tonwahl und Preisverteilung |
-| UX/UI | 79 | 87 | Kompakte Listen, Kontrast, verständlichere Navigation und Rückfragen |
-| Performance | 86 | 90 | Kleineres Offline-Paket, unveränderte mobile Leistung im direkten Vergleich |
-| Produktqualität | 82 | 86 | Blinds während des Spiels anpassbar, Identitätskorrektur weiter offen |
-| Qualitätssicherung | 78 | 90 | Mehr negative Testfälle, echte Themenwechsel und geprüftes Versionsupdate, reale Kopplung offen |
-| **Gesamt** | **79** | **87** | **+8 Punkte** |
+| Architektur und Codequalität | 68 | 81 | Geräte und Dialoge entkoppelt, Tests geteilt, große Hauptkomponente verbleibt |
+| Sicherheit und Datenschutz | 84 | 92 | Importgrenzen, isolierte Gerätefreigaben, technisch abgeglichene Datenschutzerklärung |
+| Funktionalität | 74 | 94 | Bestätigter Abschluss, richtige Laufzeit und Preisverteilung, PKO mit Korrekturen |
+| UX/UI | 79 | 89 | Kompakte Listen, Kontrast, Vorschau, Konfliktschutz und Rücknahme |
+| Performance | 86 | 90 | Kleineres Offline-Paket trotz neuer Funktionen |
+| Produktqualität | 82 | 92 | Alle vier empfohlenen Funktionen und verlässlicherer Ligaabschluss |
+| Qualitätssicherung | 78 | 93 | Negative Fälle, echte Datenkanäle, zwei Browser und geprüftes Versionsupdate |
+| **Gesamt** | **79** | **90** | **+11 Punkte** |

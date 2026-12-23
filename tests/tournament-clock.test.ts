@@ -51,6 +51,7 @@ it('keeps a paused clock paused when navigating either way', () => {
 it('uses actual elapsed time for rebuy deadlines and tournament history after skipping levels', () => {
   const cfg = { ...config, rebuy: { ...config.rebuy, enabled: true, limitType: 'time' as const, timeLimit: 60 } };
   const { result, rerender } = renderHook((elapsedSeconds: number) => useGameComputedState({
+    mode: 'game',
     config: { ...cfg, players: cfg.players.map((p, i) => elapsedSeconds < 60 || i === 0
       ? p : { ...p, status: 'eliminated', placement: i + 1 }) },
     timerState: { currentLevelIndex: 3, remainingSeconds: 500, status: elapsedSeconds > 60 ? 'paused' : 'running', elapsedSeconds },
@@ -148,6 +149,7 @@ it('keeps a time-based add-on in the level in which the rebuy deadline passed, i
       mode: 'game', config: cfg, settings, timerState: timer.timerState, tournamentEvents: [],
     });
     const game = useGameComputedState({
+      mode: 'game',
       config: cfg, timerState: timer.timerState, tournamentEvents: [], t: key => key, lastRebuyLevelIndex: -1,
       displaySeconds: Math.floor(timer.timerState.remainingSeconds),
     });

@@ -1,3 +1,4 @@
+import { usePlayerProfiles } from '../hooks/usePlayerProfiles';
 import { useState, useCallback, useMemo, lazy, Suspense } from 'react';
 import type { League, ExtendedLeagueStanding, LeagueCorrection, GameDay, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS, parseCurrency } from '../domain/types';
@@ -78,7 +79,8 @@ export function LeagueView({ onStartTournament }: Props) {
     [leagues, selectedLeagueId],
   );
 
-  const gameDays = useMemo(() => {
+  const profiles = usePlayerProfiles();
+  const originalDays = useMemo(() => {
     void refreshKey;
     if (!selectedLeagueId) return [];
     if (seasonFilter !== 'all') {
@@ -87,6 +89,9 @@ export function LeagueView({ onStartTournament }: Props) {
     return loadGameDaysForLeague(selectedLeagueId);
   }, [selectedLeagueId, refreshKey, seasonFilter]);
 
+  const gameDays = useMemo(() => profiles.days(originalDays), [profiles, originalDays]);
+  const allDays = useMemo(() => !selectedLeagueId || seasonFilter === 'all'
+    ? gameDays : profiles.days(loadGameDaysForLeague(selectedLeagueId)), [selectedLeagueId, seasonFilter, gameDays, profiles]);
   const [chosenCurrency, setChosenCurrency] = useState<Currency>();
   const currencies = useMemo(() => [...new Set(gameDays.map(day => parseCurrency(day.currency)))], [gameDays]);
   const currency = chosenCurrency && currencies.includes(chosenCurrency) ? chosenCurrency : currencies[0] ?? 'EUR';
@@ -95,8 +100,8 @@ export function LeagueView({ onStartTournament }: Props) {
 
   const standings: ExtendedLeagueStanding[] = useMemo(() => {
     if (!selectedLeague) return [];
-    return computeExtendedStandings(selectedLeague, gameDays, { financeCurrency: currency });
-  }, [selectedLeague, gameDays, currency]);
+    return computeExtendedStandings(profiles.league(selectedLeague), gameDays, { financeCurrency: currency });
+  }, [selectedLeague, gameDays, currency, profiles]);
 
   const activeSeason = useMemo(
     () => selectedLeague ? getActiveSeason(selectedLeague) : undefined,
@@ -385,15 +390,15 @@ export function LeagueView({ onStartTournament }: Props) {
               {activeTab === 'standings' && (
                 <>
                 {gameDays.length > 0 && <Championship key={selectedLeague.id + ':' + seasonFilter}
-                  league={selectedLeague} days={gameDays} all={loadGameDaysForLeague(selectedLeague.id)}
+                  league={profiles.league(selectedLeague)} days={gameDays} all={allDays}
                   onDraft={finalDraft => onStartTournament(selectedLeague.id, { finalDraft })} />}
                 {(gameDays.length > 0 || seasonFilter !== 'all') && (
                   <RecordBook key={selectedLeague.id + ':' + seasonFilter + ':records'} days={gameDays}
-                    all={seasonFilter === 'all' ? undefined : loadGameDaysForLeague(selectedLeague.id)} />
+                    all={seasonFilter === 'all' ? undefined : allDays} />
                 )}
                 <LeagueStandingsTable
-                  allDays={seasonFilter === 'all' ? undefined : loadGameDaysForLeague(selectedLeague.id)}
-                  league={selectedLeague}
+                  allDays={seasonFilter === 'all' ? undefined : allDays}
+                  league={profiles.league(selectedLeague)}
                   standings={standings}
                   gameDays={gameDays}
                   onUpdatePointSystem={handleUpdatePointSystem}
@@ -404,7 +409,7 @@ export function LeagueView({ onStartTournament }: Props) {
               )}
               {activeTab === 'gameDays' && (
                 <LeagueGameDays
-                  gameDays={gameDays}
+                  gameDays={originalDays}
                   onStartGameDay={handleStartGameDay}
                   onRefresh={refreshData}
                   onManualEntry={() => {

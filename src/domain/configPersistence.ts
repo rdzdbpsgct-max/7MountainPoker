@@ -1,3 +1,4 @@
+import { progressiveBounties } from './progressiveBounty';
 import { FIELD_LIMITS, MAX_SETUP_PLAYERS } from './players';
 import { validDesk, publicFields } from './desk';
 import type {
@@ -246,7 +247,7 @@ export function parseConfigObject(
     : defaultAddOnConfig(buyIn, startingChips);
   const bounty = parsed.bounty as BountyConfig | undefined;
 
-  return {
+  const config: TournamentConfig = {
     name: typeof parsed.name === 'string' ? parsed.name : 'Tournament',
     levels: (options?.localCheckpoint ? parsed.levels : parsed.levels.slice(0, MAX_LEVELS)).filter(validLevel),
     fieldLimit: FIELD_LIMITS.find(limit => parsed.fieldLimit === limit),
@@ -295,7 +296,7 @@ export function parseConfigObject(
     bounty: bounty
       ? {
           enabled: bounty.enabled === true,
-          type: bounty.type === 'mystery' ? 'mystery' : 'fixed',
+          type: bounty.type ?? 'fixed',
           amount: validMoney(bounty.amount) ? bounty.amount : defaultBountyConfig().amount,
           mysteryPool: Array.isArray(bounty.mysteryPool)
             ? bounty.mysteryPool.filter(prize => validMoney(prize) && prize > 0)
@@ -331,6 +332,10 @@ export function parseConfigObject(
           .map((t) => migrateTable(t))
       : undefined,
   };
+  if (options?.localCheckpoint && config.bounty.enabled && config.bounty.type === 'progressive' &&
+      (!Array.isArray(parsed.players) || config.players.length !== parsed.players.length ||
+       !progressiveBounties(config.players, config.bounty))) return null;
+  return config;
 }
 
 /**

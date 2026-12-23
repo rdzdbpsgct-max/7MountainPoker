@@ -299,7 +299,7 @@ tests/
 
 ### 5.3 Gate-Infrastruktur
 
-- **Entitlements**: `entitlements.ts` — `isFeatureAvailable()`, `loadEntitlements()`, `markFeatureDiscovered()`
+- **Entitlements**: `entitlements.ts` — `isFeatureAvailable()`, `loadEntitlements()`, `getRequiredTier()`
 - **Telemetrie**: `monetizationTelemetry.ts` — `trackFeatureUsed()`, `trackSessionStarted()`
 - **UI**: `FeatureGateModal.tsx` — zeigt Upgrade-Dialog bei gesperrtem Feature
 - **Default-Tier**: `'premium'` — alle Features frei, Wechsel zu `'free'` per `VITE_APP_TIER` Env-Variable

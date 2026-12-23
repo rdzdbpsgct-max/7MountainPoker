@@ -2,8 +2,7 @@ import { useState, useRef, lazy, Suspense, memo } from 'react';
 import type { Player, PayoutConfig, BountyConfig, RebuyConfig, AddOnConfig, Table, PotResult, PlayerPayout, Currency } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
-import { markFeatureDiscovered } from '../domain/entitlements';
-import { moneyDigits, freeSeats, seatPlayerAtSmallestTable, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
+import { progressiveBounties, fromCents, moneyDigits, freeSeats, seatPlayerAtSmallestTable, canReinstate, isPlayerNameTaken, computePrizePool, findChipLeader, canPlayerRebuy, canReEntry, findPlayerSeat, computePaymentSummary, computePlayerOpen, computePlayerDue } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useEliminationLock } from '../hooks/useEliminationLock';
 import { LoadingFallback } from './LoadingFallback';
@@ -115,6 +114,8 @@ export const PlayerPanel = memo(function PlayerPanel({
   const multiTableActive = !!tables?.length;
   const hasSeat = freeSeats({ players, tables, fieldLimit }) > 0;
 
+  const progressive = progressiveBounties(players, bountyConfig);
+  const money = (amount: number) => fromCents(amount).toLocaleString(language, moneyDigits) + ' ' + sym;
   const allActivePlayers = players.filter((p) => p.status === 'active');
   // Earlier entries still show their KO and prize, but only the last entry
   // represents the player in the standings.
@@ -410,7 +411,6 @@ export const PlayerPanel = memo(function PlayerPanel({
                 <div className="absolute right-0 top-full mt-1 z-30 min-w-[140px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700/40 rounded-lg shadow-lg shadow-gray-300/30 dark:shadow-black/30 py-1 animate-fade-in">
                   <button
                     onClick={() => {
-                      markFeatureDiscovered('sidePot');
                       if (canUseSidePot === false && onOpenFeatureGate) {
                         onOpenFeatureGate('sidePot');
                       } else {
@@ -483,6 +483,7 @@ export const PlayerPanel = memo(function PlayerPanel({
         )}
         <ul className="mt-1 space-y-1" role="list">
           {activePlayers.map((player) => {
+            const pko = progressive?.get(player.id);
             const seatIndex = players.indexOf(player);
             const isDealer = seatIndex === dealerIndex;
             return (
@@ -517,6 +518,12 @@ export const PlayerPanel = memo(function PlayerPanel({
                 {bountyConfig.enabled && player.knockouts > 0 && (
                   <span className="text-xs text-amber-800 dark:text-amber-400 shrink-0 ml-auto">
                     {player.knockouts} KO
+                  </span>
+                )}
+                {pko && (
+                  <span className="basis-full text-xs text-amber-800 dark:text-amber-300 tabular-nums wrap-anywhere">
+                    {t('pko.head', { amount: money(pko.headCents) })}
+                    {pko.earnedCents > 0 && ' · ' + t('pko.secured', { amount: money(pko.earnedCents) })}
                   </span>
                 )}
                 {!rebuyActive && player.rebuys > 0 && (
@@ -679,6 +686,11 @@ export const PlayerPanel = memo(function PlayerPanel({
                         )}
                       </div>
                     )}
+                    {progressive && player.knockouts > 0 && (
+                      <span className="text-xs text-amber-800 dark:text-amber-300 tabular-nums">
+                        {t('pko.secured', { amount: money(progressive.get(player.id)!.earnedCents) })}
+                      </span>
+                    )}
                     {onReEntryPlayer && lateRegOpen && canReEntry(player, rebuyConfig, players) && (
                       <button
                         onClick={() => setReturning(returning === player ? undefined : player)}
@@ -729,6 +741,7 @@ export const PlayerPanel = memo(function PlayerPanel({
           players={players}
           payout={payout}
           prizePool={prizePool}
+          progressive={progressive}
           currency={currency}
           onAcceptDeal={(payoutMap, method) => { setShowDealMaker(false); onAcceptDeal(payoutMap, method); }}
         />

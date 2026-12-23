@@ -7,6 +7,8 @@ export * from './timer';
 export * from './blinds';
 export * from './futureBlinds';
 export * from './players';
+export * from './playerIdentities';
+export { progressiveBounties } from './progressiveBounty';
 export * from './chips';
 export * from './validation';
 export * from './tournament';

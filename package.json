@@ -1,7 +1,7 @@
 {
   "name": "7mountain-poker",
   "private": true,
-  "version": "7.23.0",
+  "version": "7.24.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,7 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:cross": "env -u NO_COLOR PW_INCLUDE_WEBKIT=1 playwright test",
     "lighthouse": "lhci autorun && lhci assert --no-lighthouserc --budgetsFile=./budget.json",
+    "test:peerjs": "node scripts/test-peerjs.mjs",
     "test:duration": "node scripts/test-duration.mjs",
     "test:memory": "node scripts/check-memory.mjs",
     "prepare": "husky"

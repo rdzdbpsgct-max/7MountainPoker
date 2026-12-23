@@ -1,4 +1,4 @@
-# 7Mountain Poker 7.23.0 · User guide
+# 7Mountain Poker 7.24.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -153,6 +153,10 @@ Compare players or two seasons, show season highlights on TV and share a recap v
 ### 1. Open a profile
 
 Open Statistics in the menu and choose Profiles or tap a name in the table. The selected period covers locally saved tournaments, including games outside a league. If you play in multiple currencies, choose one in the table, chart or history statistics. No conversion takes place. Profiles include all appearances in the period. In league standings, tap a name to open the selected season. Enable All league games to include every game day. Use distinct names. Comparisons ignore letter case and surrounding spaces.
+
+### Correct names
+
+In Statistics, open Rename or merge players. Select the old name and enter the corrected spelling or an existing profile. Review the affected tournaments and league game days. Players recorded separately in the same event cannot be merged. Confirm after checking the preview. Each local link can be undone. Original results and settlements are preserved.
 
 ### 2. Review results and duels
 
@@ -354,6 +358,10 @@ When rebuys close after a set level, record add-ons during the following break. 
 
 Each player has a fixed bounty. On elimination, the bounty goes to the eliminator. Knockouts are shown in the player panel and results.
 
+### Progressive KO
+
+Every entry, including a re-entry, starts with the selected bounty. Record who made each knockout. Half the current bounty is secured immediately, with any odd cent, and the rest increases the winner’s bounty. For 5.01, the player earns 2.51 and adds 2.50 to their own bounty. The champion keeps their own bounty on top of the prize. In a deal, every remaining player does so. Corrections also recalculate later knockouts.
+
 ### Mystery Bounty
 
 Set the bounty fee per entry and add at least one prize with a positive value. Select who made the knockout when recording an elimination. The app draws one prize while prizes remain. Reinstating a player returns that prize to the pool.
@@ -382,7 +390,11 @@ The remote shows the prize pool, average stack in big blinds, elapsed time, next
 
 ### Devices and roles
 
-Each device needs its own invitation. The Controls role can run the timer and manage players. Only paired devices with the Cashier role can see and update amounts due per entry. Viewers and TVs get no payment list. You can disconnect individual devices.
+Individual pairing requires one invitation per device. The Controls role can run the timer and manage players. Only paired devices with the Cashier role can see and update amounts due per entry. Viewers and TVs get no payment list. You can disconnect individual devices.
+
+### Shared spectator link
+
+Start online pairing during the game and choose Enable spectator link. Share the link or QR code with up to eight simultaneous spectators. Anyone with the link can join without individual approval to see the timer, blinds, ante, breaks and player counts. Names, amounts and controls stay private. Access ends when disabled, when the tournament ends or when the host leaves. A new link is required to rejoin.
 
 ### Connection Status
 

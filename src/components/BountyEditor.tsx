@@ -24,11 +24,12 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
     onChange({ ...bounty, enabled: !bounty.enabled });
   };
 
-  const setType = (type: 'fixed' | 'mystery') => {
+  const setType = (type: BountyConfig['type']) => {
     onChange({
       ...bounty,
       type,
-      amount: type === 'fixed' ? Math.max(1, bounty.amount) : bounty.amount,
+      amount: type === 'progressive' ? Math.max(0.01, fromCents(cents(bounty.amount)))
+        : type === 'fixed' ? Math.max(1, bounty.amount) : bounty.amount,
       mysteryPool: type === 'mystery' && !bounty.mysteryPool ? [1, 2, 3, 5, 5, 10] : bounty.mysteryPool,
     });
   };
@@ -54,8 +55,9 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
   };
 
   const poolTotal = fromCents((bounty.mysteryPool ?? []).reduce((sum, v) => sum + cents(v), 0));
-  const entryLabel = bounty.type === 'mystery' ? t('bountyEditor.entryFee') : t('bountyEditor.perKnockout');
-  const minEntry = bounty.type === 'mystery' ? 0 : 1;
+  const progressive = bounty.type === 'progressive';
+  const entryLabel = bounty.type === 'fixed' ? t('bountyEditor.perKnockout') : t('bountyEditor.entryFee');
+  const minEntry = progressive ? 0.01 : bounty.type === 'mystery' ? 0 : 1;
 
   return (
     <div className="space-y-3">
@@ -75,32 +77,23 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
       {/* Settings (only when enabled) */}
       {bounty.enabled && (
         <div className="space-y-3 pl-2 border-l-2" style={{ borderColor: 'var(--accent-700)' }}>
-          {/* Type toggle: Fixed / Mystery */}
-          <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-700 dark:text-gray-300">{t('bountyEditor.type')}</label>
-            <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700/40">
-              <button
-                aria-pressed={bounty.type === 'fixed'}
-                onClick={() => setType('fixed')}
-                className={`min-h-11 px-3 py-1.5 text-xs font-medium transition-colors ${
-                  bounty.type === 'fixed'
-                    ? 'bg-accent-700 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                }`}
-              >
-                {t('bountyEditor.fixed')}
-              </button>
-              <button
-                aria-pressed={bounty.type === 'mystery'}
-                onClick={() => setType('mystery')}
-                className={`min-h-11 px-3 py-1.5 text-xs font-medium transition-colors ${
-                  bounty.type === 'mystery'
-                    ? 'bg-accent-700 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                }`}
-              >
-                {t('bountyEditor.mystery')}
-              </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-gray-700 dark:text-gray-300">{t('bountyEditor.type')}</span>
+            <div role="group" aria-label={t('bountyEditor.type')}
+              className="flex flex-wrap gap-1">
+              {(['fixed', 'mystery', 'progressive'] as const).map(type => (
+                <button key={type}
+                  aria-pressed={bounty.type === type}
+                  onClick={() => setType(type)}
+                  className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    bounty.type === type
+                      ? 'bg-accent-700 text-white'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  {type === 'progressive' ? t('pko.title') : t(`bountyEditor.${type}`)}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -109,9 +102,9 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
             <NumberStepper
               label={entryLabel}
               value={bounty.amount}
-              onChange={(v) => onChange({ ...bounty, amount: Math.max(minEntry, v) })}
+              onChange={(v) => onChange({ ...bounty, amount: Math.max(minEntry, progressive ? fromCents(cents(v)) : v) })}
               min={minEntry}
-              step={1}
+              step={progressive ? 0.01 : 1}
             />
             <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>
           </div>
@@ -178,7 +171,7 @@ export function BountyEditor({ bounty, onChange, currency }: Props) {
           )}
 
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            {bounty.type === 'mystery' ? t('bountyEditor.mysteryHelp') : t('bountyEditor.description')}
+            {progressive ? t('pko.help') : bounty.type === 'mystery' ? t('bountyEditor.mysteryHelp') : t('bountyEditor.description')}
           </p>
         </div>
       )}

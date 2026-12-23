@@ -19,6 +19,7 @@ import type {
   SidePotPayoutResult,
 } from './types';
 import { CURRENCY_SYMBOLS, parseCurrency, type Currency } from './types';
+import { progressiveBounties } from './progressiveBounty';
 import { generatePlayerId } from './helpers';
 import { cents, computeEntryPaymentCents, fromCents } from './settlement';
 import { t as moduleT } from '../i18n/translations';
@@ -411,6 +412,11 @@ export function computePlayerResults(
   const payouts = computePayouts(config.payout, prizePool);
   const payoutMap = new Map(payouts.map((p) => [p.place, p.amount]));
 
+  const progressive = progressiveBounties(config.players, config.bounty);
+  if (config.bounty.enabled && config.bounty.type === 'progressive' && !progressive) {
+    throw new Error('Invalid progressive knockout assignments');
+  }
+  const oneLeft = progressive && config.players.filter(p => p.status === 'active').length === 1;
   // Group re-entry instances by original player
   const reEntryGroups = new Map<string, typeof config.players>();
   for (const p of config.players) {
@@ -446,7 +452,14 @@ export function computePlayerResults(
       entryPayments,
       totalCost: entryPayments.reduce((sum, entry) => sum + entry.due, 0),
       paid: entryPayments.reduce((sum, entry) => sum + entry.paid, 0),
-      totalBountyEarned: group.reduce((sum, p) => sum + cents(p.bountyEarned ?? 0), 0),
+      totalBountyEarned: group.reduce((sum, p) => {
+        if (!progressive) return sum + cents(p.bountyEarned ?? 0);
+        const { earnedCents, headCents } = progressive.get(p.id)!;
+        // A live league table includes secured winnings only. The winner and
+        // each deal participant also keep their own final bounty.
+        const keepsHead = (oneLeft && p.status === 'active') || p.dealPayout !== undefined;
+        return sum + earnedCents + (keepsHead ? headCents : 0);
+      }, 0),
       dealPayout: group.find((p) => p.dealPayout !== undefined)?.dealPayout,
       eliminatedBy: !isActive && bestInstance.eliminatedBy ? nameById.get(bestInstance.eliminatedBy) : undefined,
     };
@@ -471,7 +484,7 @@ export function computePlayerResults(
     // Each survivor keeps their own fixed bounty chip, also after a deal.
     const ownChip = p.isActive || p.dealPayout !== undefined ? 1 : 0;
     const bountyEarned = config.bounty.enabled
-      ? (config.bounty.type === 'mystery' ? p.totalBountyEarned : (p.totalKnockouts + ownChip) * cents(config.bounty.amount))
+      ? (config.bounty.type === 'mystery' || progressive ? p.totalBountyEarned : (p.totalKnockouts + ownChip) * cents(config.bounty.amount))
       : 0;
     return {
       name: p.name,
@@ -520,6 +533,7 @@ export function buildTournamentResult(
     players,
     bountyEnabled: config.bounty.enabled,
     bountyAmount: config.bounty.amount,
+    ...(config.bounty.enabled ? { bountyType: config.bounty.type } : {}),
     rebuyEnabled: config.rebuy.enabled,
     totalRebuys: computeTotalRebuys(config.players),
     addOnEnabled: config.addOn.enabled,

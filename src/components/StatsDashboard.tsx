@@ -1,3 +1,5 @@
+import { usePlayerProfiles } from '../hooks/usePlayerProfiles';
+import { PlayerIdentities } from './PlayerIdentities';
 import { TableScroller } from './TableScroller';
 import { CareerProfile } from './CareerProfile';
 import { StatsCurrency } from './StatsCurrency';
@@ -63,10 +65,11 @@ function compareStats(a: PlayerStat, b: PlayerStat, key: SortKey, asc: boolean):
 export function StatsDashboard({ onClose }: Props) {
   const { t, language } = useTranslation();
 
+  const profiles = usePlayerProfiles();
   const history = useMemo(() => {
     const h = getCached('history') as TournamentResult[] | null;
-    return [...(h || [])].sort((a, b) => calendarDate(b.date).getTime() - calendarDate(a.date).getTime());
-  }, []);
+    return [...profiles.results(h ?? [])].sort((a, b) => calendarDate(b.date).getTime() - calendarDate(a.date).getTime());
+  }, [profiles]);
 
   const dialogRef = useDialogA11y(onClose);
   const [profile, setProfile] = useState('');
@@ -245,6 +248,7 @@ export function StatsDashboard({ onClose }: Props) {
 
         {/* Content */}
         <div className="overflow-y-auto p-4 space-y-4 flex-1">
+          <PlayerIdentities onChange={name => { setProfile(name); setSelection(undefined); }} />
           {history.length === 0 ? (
             <div className="text-center py-12 text-gray-500 dark:text-gray-400">
               {t('dashboard.noData' as Parameters<typeof t>[0])}
