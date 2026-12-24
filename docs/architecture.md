@@ -3,6 +3,15 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 8.0.0
+
+- `App.tsx` öffnet über `hooks/nightLaunch.ts` und `NightLaunchButtons.tsx` die nachgeladene `NightHome.tsx`. Der klassische Spielstand bleibt getrennt. Das Sitzungsmerkmal öffnet bei einem Reload denselben Bereich. `NightRoster.tsx` verwaltet Gäste, Termine und Rückmeldungen. `nightCalendar.ts` erzeugt lokale Kalenderzeiten, Wiederholungen und die Erinnerung. `NightShare.tsx` teilt nur den angezeigten Text.
+- `night.ts` bündelt Spielabend, Warteliste, Runde, Freigaben, Archiv und Ligaspieltag. `nightGame.ts` liefert Regeln, Tische, K.-o.-Folge, Mystery-Lose, Zeitwertung und Wiederholung. `NightRound`, `NightRulesEditor`, `NightGame`, `NightBracket`, `NightCountForm` und `NightScores` verwenden dieselbe Logik. `NightResults` und `NightReplay` unterscheiden bestätigte und vorläufige Ergebnisse. Der Spieltag hat die stabile ID `night-<Runden-ID>`. `league.ts` erhält die Zusatzpunkte beim Neuberechnen mit geänderten Platzpunkten.
+- `nightClock.ts` verwendet `timerAt`. `NightClock` bleibt auch beim Wechsel der Ansicht aktiv. `NightSchedule` prüft einen Entwurf vor der Übernahme gegen die laufende Uhr. `chipCase.ts` und `ChipCase.tsx` planen Bestände unabhängig von den klassischen Chipfarben.
+- `main.tsx` trennt TV und Gäste vor dem Datenbankstart. `NightTV` erhält über `nightDisplay.ts` den lokalen Anzeigestand. `NightPortal` und `NightGuest` verwenden `nightChannel.ts` für Kopplung, Wiederverbindung und Widerruf. `nightPortal.ts` beschränkt Befehle und Daten nach Rolle. Das Fragment `#club=` ist eine kurzlebige Kopplung, kein 7MPX-Export. Verbindungen enden mit dem Hauptgerät.
+- `storage.ts` ergänzt zwei Einzelwerte in Schema 5. `importValidation.ts` prüft beide auch in älteren Sicherungen, falls vorhanden. `saveAtomically` bestätigt Änderungen der aktiven Runde vor der Anzeige. Die aktive Uhr wird anhand des gespeicherten Zeitankers fortgeschrieben. Lokale Komplettsicherungen enthalten private Einladungs- und Turnierdaten.
+- Tests in `tests/night-host.test.ts`, `nightGame.test.tsx`, `nightClock.test.ts`, `nightTools.test.tsx`, `chipCase.test.ts` und `night-portal.test.ts`. Browserprüfungen in `e2e/night.spec.ts`, `night-tools.spec.ts`, `a11y.spec.ts` und `scripts/test-peerjs.mjs`.
+
 ## Stand 7.25.0
 
 - `loadConfig` ergänzt fehlende Regelblöcke älterer lokaler Entwürfe beim Lesen. `tests/persistence.test.ts` prüft dabei insbesondere unbesetzte Plätze und vorhandene individuelle Regeln. Die gespeicherten Spielstände und das Austauschformat bleiben unverändert.
@@ -435,14 +444,14 @@ public/
   - `storage.ts` (IndexedDB cache layer, migration), `helpers.ts` (ID generators, spinner rounding), `format.ts` (time/level formatting), `timer.ts` (level navigation, elapsed time), `blinds.ts` (blind generation, ante calculation), `players.ts` (player management, stacks, bubble), `chips.ts` (chip denominations, color-up), `validation.ts` (config validation, rebuy/late-reg checks), `tournament.ts` (results, payouts, stats, export, league standings, mystery bounty), `persistence.ts` (config parsing, templates, player database, league management, wizard), `tables.ts` (multi-table management, balancing, final table merge), `undoStack.ts` (undo/redo snapshots), `icm.ts` (ICM equity calculation), `cloudExport.ts` (unified export), `audioService.ts` (audio facade)
 - Importe der Fachlogik laufen bevorzugt über `domain/logic.ts`. Die Speicher- und Protokollmodule haben auch direkte Nutzer.
 
-### Speicherarchitektur (7.12.0)
+### Speicherarchitektur (8.0.0)
 - **Cache-First**: In-memory cache populated from IndexedDB on app start (~50ms)
 - **Reads**: Synchronous from cache — `getCached('history')`, `getCached('config')`, etc.
 - **Writes** Eine gemeinsame Warteschlange serialisiert normale Schreibvorgänge und Transaktionen. Änderungen an Sammlungen werden bei einem Abschluss anhand stabiler IDs geschrieben.
 - **Init** React startet erst nach dem Einlesen. Eigene Audiodateien werden beim Start über Schlüssel erfasst, die Daten bei Benutzung nachgeladen.
-- **Migration** Elf JSON-Bereiche können aus localStorage übernommen werden. Die Markierung folgt dem Commit. Fehler bleiben sichtbar.
+- **Migration** Dreizehn JSON-Bereiche können aus localStorage übernommen werden. Die Markierung folgt dem Commit. Fehler bleiben sichtbar.
 - **Fallback** Bei fehlender IndexedDB lokaler JSON-Ersatz ohne Audio-Binärdateien. Wiederherstellung ist gesperrt. Spätere Ersatzdaten werden separat angeboten.
-- **IndexedDB schema** (`poker-timer-db`, v4): 3 singleton stores (config, settings, checkpoint) + 9 collection stores (templates, history, players, leagues, gameDays, events, series, customAudio, audioMappings — keyPath: `id`)
+- **IndexedDB schema** (`poker-timer-db`, v5) — 5 singleton stores (config, settings, checkpoint, night, chipCases) + 9 collection stores (templates, history, players, leagues, gameDays, events, series, customAudio, audioMappings — keyPath: `id`)
 - **localStorage retains**: `poker-timer-theme`, `poker-timer-language`, `poker-timer-accent`, `poker-timer-bg`, `poker-timer-wizard-completed`, `poker-timer-migrated`
 
 ### i18n
@@ -584,7 +593,7 @@ public/
 
 - `e2e/local-director.spec.ts` prüft Schnellstart und Bedienung bei sieben Bildschirmgrößen sowie Fokus, Namensvorschau, manuelle Zeitkorrektur, getrennte Fenster, Schutz eines Spielstands und Wiederholen nach Schreibabbruch. `e2e/pwa.spec.ts` umfasst den vollständigen Spielabend ohne Netz bis zur Historie. `e2e/display-modes.spec.ts` prüft lokales TV und den ausdrücklichen Start der Online-Kopplung mit simuliertem Signalisierungsdienst. `e2e/data-safety.spec.ts` prüft auch blockierte Downloads.
 
-- **1839 tests** across 77 test files + 1 setup file (+ 174 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
+- **1896 tests** across 83 test files + 1 setup file (+ 185 Playwright E2E tests in `e2e/`, incl. `navigation.spec.ts`: header ⋯ menu not covered by sticky content; `a11y.spec.ts`: axe WCAG 2.1 AA for setup, game, settings, league and the 390 px phone layout)
 - Die Testdateien mit ihren Fallzahlen stehen oben im Projektbaum.
 - Use Vitest with globals mode (`describe`, `it`, `expect` available without imports)
 - Run `npm run test` before committing — CI will fail on test failures

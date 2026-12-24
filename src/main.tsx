@@ -32,12 +32,14 @@ const updateSW = !embedded && registerSW({
 (window as unknown as Record<string, unknown>).__updateSW = updateSW;
 
 const hash = window.location.hash;
+const isNightTV = hash === '#night-tv';
+const isNightGuest = hash.startsWith('#club=');
 const isLocalDisplayWindow = hash === '#display';
 const displayHashResult = parseDisplayHash(hash);
 const controller = parseRemoteHash(hash);
 const spectator = parseSpectatorHash(hash);
-const isPairingWindow = hash.startsWith('#display=') || hash.startsWith('#remote=') || hash.startsWith('#watch=');
-if (!embedded && isPairingWindow) history.replaceState(null, '', window.location.pathname + window.location.search);
+const isPairingWindow = isNightTV || isNightGuest || hash.startsWith('#display=') || hash.startsWith('#remote=') || hash.startsWith('#watch=');
+if (!embedded && isPairingWindow && !isNightTV) history.replaceState(null, '', window.location.pathname + window.location.search);
 if (!embedded) clearHostSession();
 
 function scheduleSentry(dsn: string) {
@@ -66,6 +68,8 @@ function scheduleSentry(dsn: string) {
 function renderApp(protectedByLock = true) {
   // Lazy-loaded inside renderApp to avoid top-level component declarations
   // in the entry-point file (react-refresh/only-export-components).
+  const NightGuest = lazy(() => import('./components/NightGuest').then(m => ({ default: m.NightGuest })));
+  const NightTV = lazy(() => import('./components/NightTV').then(m => ({ default: m.NightTV })));
   const TVDisplayWindow = lazy(() =>
     import('./components/display').then(m => ({ default: m.TVDisplayWindow }))
   );
@@ -124,7 +128,7 @@ function renderApp(protectedByLock = true) {
         <ThemeProvider>
           <LanguageProvider>
             <Suspense fallback={<div style={{ width: '100vw', height: '100vh' }} />}>
-              {isLocalDisplayWindow ? (
+              {isNightTV ? <NightTV /> : isNightGuest ? <NightGuest hash={hash} /> : isLocalDisplayWindow ? (
                 <TVDisplayWindow />
               ) : displayHashResult ? (
                 <CrossDeviceDisplay hostPeerId={displayHashResult.peerId} secret={displayHashResult.secret} />

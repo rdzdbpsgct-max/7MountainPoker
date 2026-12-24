@@ -5,6 +5,15 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 8.0.0 — Spielabende ohne Geld
+
+- Aus dem Startdialog oder der Basis direkt die Uhr starten, Gäste planen oder eine Runde anlegen. Das klassische Turnier bleibt separat und akzeptiert auch null Startgeld.
+- Start-Countdown, Zielzeit, feste Essenspause, Vorschau für künftige Blinds, Entscheidungsuhr und persönliche Zeitbank ergänzen den Timer. Der Chipkoffer berechnet Stückelung, Reserven und Alternativen aus dem echten Bestand.
+- Einladungen mit Hausregeln und Kalenderdatei, wiederkehrende Treffen, Rückmeldungen, Warteliste, Teams und mehrere Runden teilen sich eine Gästeliste. Zur Auswahl stehen Freizeit, Punkte-KO, Mystery-Punkte, Heads-up, Shootout, Zeitturnier und Qualifikation.
+- Sachpreise, eigene Platzpunkte, Titelverteidigung, Last Longer und Teamwertung ergänzen das Archiv. Bestätigte Runden lassen sich nachspielen, als Bild, Text oder CSV teilen und einmal als Spieltag übernehmen.
+- Der TV zeigt Begrüßung, Sitzplan, Uhr, Rangliste und Siegerehrung. Das optionale Spielerportal verbindet bis zu 16 einzeln freigegebene Geräte. Zeitassistenz und Tischfreigaben haben getrennte Rechte.
+- Die neue Datenbankversion ergänzt zwei Bereiche für Spielabend und Chipkoffer. Ältere Sicherungen lassen beide Bereiche erhalten. Die deutsche und englische Hilfe umfasst jeweils 23 Abschnitte, 64 FAQ und 14 Tastenkürzel.
+
 ## 7.25.0 — Ein gemeinsamer Auftritt für Website und App
 
 - Das Berg-Pik, die Wortmarke und die App-Symbole entsprechen der Website. Beim Start begrüßt das Bergpanorama aus der Website die Spieler.

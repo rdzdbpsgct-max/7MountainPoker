@@ -499,6 +499,8 @@ export interface ExtendedLeagueStanding extends LeagueStanding {
 }
 
 export interface GameDayParticipant {
+  /** Optional non-financial bonuses from game night, fixed at round end. */
+  nightBonus?: number | undefined;
   name: string;
   place: number;
   points: number;

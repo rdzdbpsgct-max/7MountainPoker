@@ -1,3 +1,4 @@
+import { NightLaunchButtons } from './NightLaunchButtons';
 import { AppIcon } from './AppIcon';
 import { usePlayerProfiles } from '../hooks/usePlayerProfiles';
 import { StartPreview } from './StartPreview';
@@ -252,6 +253,7 @@ export function SetupTabBasis({
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-gray-950 via-gray-950/75 via-40% to-transparent md:via-25% md:to-70%" />
           {t('preset.title')}
         </h2>
+        <NightLaunchButtons />
         <div className="grid gap-2 md:grid-cols-3 md:gap-3">
           {getBuiltInPresets().map((preset) => (
             <Fragment key={preset.id}>
@@ -377,7 +379,7 @@ export function SetupTabBasis({
                     },
                   }));
                 }}
-                min={1}
+                min={0}
                 step={1}
                 inputClassName="w-16"
                 label={t('app.buyIn')}

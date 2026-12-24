@@ -1,10 +1,16 @@
-# 7Mountain Poker 7.25.0 · Handbuch
+# 7Mountain Poker 8.0.0 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
 Öffne „Hilfe & Anleitung“ über das Fragezeichen in der Kopfzeile oder über „Weitere Funktionen“ (⋯). Anleitung und FAQ haben jeweils eine eigene Suche.
 
 - [Erste Schritte](#getting-started)
+- [Spielabend ohne Geld](#game-night)
+- [Sofort-Timer und Zeitplan](#night-clock)
+- [Chipkoffer und Reserven](#chip-cases)
+- [Spielabend mit sieben Formaten](#night-rounds)
+- [Wertung, Archiv und Liga](#night-results)
+- [Spielabend auf TV und Handy](#night-devices)
 - [Heimrunde mit acht Personen](#home-night)
 - [Turnierleitung am Spielabend](#director-guide)
 - [Monatsliga und Saisonfinale](#monthly-league)
@@ -32,7 +38,7 @@ Turnier einrichten und starten
 
 ### Setup-Wizard
 
-Wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 10 € Startgeld und 20.000 Chips pro Person. Die Uhr wartet auf dein Startsignal. Mit „Weiter zum Einrichten“ kannst du Spielerzahl, Startgeld, Währung, Chips und Blindgeschwindigkeit selbst wählen. Du kannst den Assistenten auch überspringen.
+Wähle „Sofort-Timer“ für die Uhr allein oder „Spielabend“ für Runden ohne Geld. Für ein klassisches Turnier wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 10 € Startgeld und 20.000 Chips pro Person. Die Uhr wartet auf dein Startsignal. Mit „Weiter zum Einrichten“ kannst du Spielerzahl, Startgeld, Währung, Chips und Blindgeschwindigkeit selbst wählen. Du kannst den Assistenten auch überspringen.
 
 ### Schnellstart ohne Liga
 
@@ -66,6 +72,170 @@ Wähle bei einer Vorlage, im Ergebnis oder in der Ligatabelle „7MPX-Link“. F
 
 Öffne in der Einrichtung „Weitere Funktionen“ und wähle „Einführungstour starten“. Auf dem Handy führt die Tour auch zum Menü für weitere Funktionen. Ohne laufenden Spielstand kannst du über „Setup-Wizard starten“ den Assistenten erneut aufrufen. Sichere einen Entwurf vorab als Vorlage, wenn du ihn behalten möchtest.
 
+<a id="game-night"></a>
+
+## ♠️ Spielabend ohne Geld
+
+Gäste einladen, Plätze vergeben und mehrere Runden am selben Abend spielen
+
+### Einstieg und Bedienung
+
+Wähle im Assistenten oder unter „Basis“ den „Spielabend“. Zum Ausprobieren öffnest du „Runde“ → „Demo ansehen“. Unter „Kurz erklärt“ findest du die Reihenfolge der Pokerhände. In „Bedienung“ kannst du Sprache und Darstellung ändern. „Einfach“ zeigt vier Reiter und bündelt Chipkoffer, TV und Geräte unter „Mehr Funktionen“. „Erweitert“ zeigt alle Reiter direkt. Die Ansicht „Turnierleitung“ hält Tischfreigaben und Rundeninfos offen.
+
+### Termin und Einladung
+
+Trage unter „Planen“ Titel, Termin, Ort, Dauer und Hausregeln ein. Prüfe „Vorschau der Einladung“, bevor du „Einladung teilen“ wählst. Mit einem Termin kannst du über „Kalenderdatei laden“ eine ICS-Datei für deinen Kalender herunterladen. Wöchentliche und monatliche Wiederholungen und die Erinnerung zwei Stunden vorher hängen von der Kalender-App ab.
+
+### Gästeliste und Teams
+
+Trenne Namen mit Komma oder Zeilenumbruch und wähle „Als Zusagen eintragen“. Du kannst auch „Namen aus der Einrichtung“ oder „Stammgäste auswählen“ nutzen. Die Liste fasst 192 Gäste mit eindeutigen Namen bis 40 Zeichen. Vergib für eine gemeinsame Teamwertung denselben Teamnamen. Nutze über mehrere Abende dieselben Namen, damit die Wertung zusammenpasst.
+
+### Check-in und Warteliste
+
+Stelle „Verfügbare Plätze“ auf 2 bis 96. „Zugesagt“ und „Anwesend“ zählen in Listenreihenfolge. Weitere Zusagen warten, bis ein Platz frei wird. Wer nach einer Absage oder „Vielleicht“ zusagt, kommt ans Ende. Mit „Nur Anwesende setzen“ zählen ausschließlich als „Anwesend“ markierte Personen. Änderungen während einer Runde gelten für die nächste Runde.
+
+### Eine Runde starten
+
+Wähle mit mindestens zwei gesetzten Personen „Runde vorbereiten“. Bei leerer Gästeliste kannst du unter „Runde“ mit Platzhaltern spielen. Prüfe Format und Startchips. Wähle bei Bedarf „Sitzreihenfolge auslosen“, „Zeitplan & Blinds“ oder „Chipkoffer prüfen“. „Runde starten“ setzt die Uhr auf Level 1 und berücksichtigt einen noch ausstehenden Starttermin der Uhr.
+
+### Spielstand und nächster Termin
+
+Der Spielabend bleibt in diesem Browser auf diesem Gerät gespeichert. Bei einem Fehler wähle „Speichern wiederholen“. „Zur Einrichtung“ pausiert die Uhr und trennt Geräte. Über „Spielabend öffnen“ kehrst du zur laufenden Runde zurück. Nach dem Abschluss stellt „Planen“ → „Neuen Abend planen“ die Antworten auf „Vielleicht“, setzt die Uhr zurück und rückt bei Wiederholung den Termin vor. Das Rundenarchiv bleibt erhalten.
+
+<a id="night-clock"></a>
+
+## ⏱️ Sofort-Timer und Zeitplan
+
+Mit einem Klick starten oder Blinds, Pausen und Zielzeit selbst planen
+
+### Ohne Einrichtung starten
+
+„Sofort-Timer“ im Assistenten oder unter „Basis“ startet die zuletzt verwendete Spielabend-Uhr oder setzt sie fort. Du brauchst keine Namen. Bei aktiver Runde oder laufender Uhr öffnet „Uhr öffnen“ den vorhandenen Stand. Wechsle im Spielabend zu „Uhr“, um die verbleibende Zeit, die nächsten Blinds und die nächste Pause abzulesen.
+
+### Uhr bedienen
+
+Mit „Anhalten“ und „Los“ pausierst du die Uhr und setzt sie fort. „Zurück“ und „Weiter“ springen zum Anfang der benachbarten Stufe. −1′ und +1′ korrigieren nur die aktuelle Restzeit. Wähle Vollbild oder unter „Ton beim Levelwechsel“ zwischen „Ohne Ton“, „Signalton“ und „Sprachansagen“. Lass die App für hörbare Hinweise im Vordergrund.
+
+### Struktur vor dem Start
+
+Öffne „Uhr“ → „Zeitplan & Blinds“. Wähle „Schnell“, „Normal“ oder „Langsam“. Unter „Level und Pausen bearbeiten“ kannst du Blinds, Ante und Dauer in Sekunden ändern oder Stufen hinzufügen und entfernen. Plane höchstens 60 Abschnitte und beginne und ende mit einem Spiellevel. „Uhr zurücksetzen“ bringt dich bei Bedarf wieder zum ersten Level und füllt die Zeitbanken auf. Im laufenden Zeitturnier ist diese Funktion gesperrt.
+
+### Start-Countdown und Essenspause
+
+Lege vor dem Start eine Dauer oder „Zieluhrzeit“ fest. „Feste Pause um“ ersetzt dann alle anderen Pausen. Gib ihre Länge in Minuten an. „Automatischer Start um“ startet nach dem Countdown, unabhängig vom Einladungstermin. Alle Uhrzeiten beziehen sich auf die nächste passende Uhrzeit vor Ort, auch nach Mitternacht. Prüfe „Vorschau“ und wähle „Zeitplan übernehmen“. Mit „Start absagen“ stoppst du den Countdown.
+
+### Verspätung aufholen
+
+Nach dem Start zeigt die Uhr das voraussichtliche Planende an. Öffne „Zeitplan & Blinds“ und trage eine neue Zieluhrzeit ein oder wähle „Kommende Level wieder auf die Zielzeit abstimmen“. Prüfe die Vorschau und bestätige. Nur kommende Level werden neu berechnet. Pausendauern bleiben erhalten. Für die Anpassung braucht jeder Abschnitt mindestens 30 Sekunden. Bei einem Levelwechsel prüfst du die Vorschau erneut.
+
+### Entscheidungsuhr und Zeitbank
+
+Öffne „Uhr“ → „Entscheidungsuhr & Zeitbank“. Wähle eine Person und „30 Sekunden starten“. Während die Frist läuft, gibt „+15 s“ Zeit aus dem persönlichen Vorrat von 60 Sekunden pro Runde hinzu. Ohne Namen gibt es eine gemeinsame Zeitbank. „Frist aufheben“ beendet die Entscheidungsuhr. Auch nach Ablauf entscheidet ihr am Tisch, wie die Hand weitergeht.
+
+<a id="chip-cases"></a>
+
+## 🧮 Chipkoffer und Reserven
+
+Mit dem tatsächlichen Bestand gleich große Stacks vorbereiten
+
+### Koffer einrichten und speichern
+
+Wähle im Spielabend „Mehr Funktionen“ → „Chipkoffer“ oder im klassischen Turnier „Struktur“ → „Chip-Werte“ → „Chipkoffer“. Starte mit „Muster laden“ oder gib einen eigenen Namen ein. Erfasse bis zu zehn Farben mit unterschiedlichen ganzzahligen Werten und bis zu 9.999 Chips je Wert. „Koffer speichern“ legt bis zu 20 Koffer lokal ab. Wähle einen gespeicherten Koffer zum Aktualisieren oder Löschen.
+
+### Startstacks packen
+
+Gib 2 bis 96 Personen, 0 bis 96 Extra-Einstiege und einen Startstack von 1 bis 250.000 ein. Die App sucht für jede Person und jeden reservierten Einstieg dieselbe exakte Stückelung. Ist das unmöglich, prüfe einen angebotenen kleineren Stack oder reduziere die Anzahl der Personen oder Reserven. Reserven sind eine Planungshilfe und melden niemanden an.
+
+### Chipwechsel, Übernahme und Ausdruck
+
+Prüfe für den ersten Chipwechsel, ob die übrigen Chips des nächsten Werts reichen. Die Rechnung umfasst die Reserve und rundet den Gesamtbedarf auf. Bei passender Teilnehmerzahl kannst du die Anzahl der Startchips übernehmen. Die Blindstruktur bleibt unverändert. Im laufenden Spielabend gilt der Stack für die nächste Runde. „Verteilung drucken“ öffnet ein Druckfenster.
+
+<a id="night-rounds"></a>
+
+## 🃏 Spielabend mit sieben Formaten
+
+Unter „Runde“ → „Turnierformat“ legst du vor dem Start die Regeln fest
+
+### Freizeit nach Platzierung
+
+Wähle „Freizeit · Platzierung“ und spielt bis zur letzten Person. Für ein Spiel ganz ohne Punkte wählst du bei der Formatwahl „Nur Platzierung“. Mit „Standardpunkte“ setzt du die Punkte für die ersten sieben Plätze auf 10, 7, 5, 4, 3, 2 und 1. Prüfe nach einem Formatwechsel auch die übrigen Bonusfelder.
+
+### Punkte-KO und Mystery-Punkte
+
+Im „Punkte-KO“ vergibst du mindestens einen Punkt für jeden K. o. Bei „Mystery-Punkte“ passt du unter „Lose mit Punkten“ den verdeckten Vorrat an. Pro K. o. zieht die App ein Los, bis der Vorrat leer ist. Dann mischt sie neu. Wer einen K. o. korrigiert, behält die Ziehung an dieser Stelle.
+
+### Heads-up-Baum und Shootout mit Finale
+
+Im „Heads-up-Baum“ spielen Paare in Listen- oder Losreihenfolge. Freilose sind in der ersten Runde möglich. Tippe beim Sieger auf „Gewonnen“. Beim „Shootout mit Finale“ wähle 2 bis 10 Plätze pro Tisch. Die App verteilt die Personen möglichst gleichmäßig. Die Tischsieger kommen weiter, sobald alle Tische der Stufe fertig sind. Die Platzierung folgt der Reihenfolge des Ausscheidens.
+
+### Qualifikation
+
+Stelle „Gewonnene Startplätze“ auf mindestens einen Platz und weniger als die Teilnehmerzahl. Sobald nur noch entsprechend viele Personen übrig sind, haben sie ihren Startplatz sicher. Spielt bis zum Sieg weiter und prüft das Ergebnis. Die App markiert die Qualifizierten in der Wertung.
+
+### Zeitturnier und Chipzählung
+
+Setze „Zeitlimit in Minuten“ auf 1 bis 1.440. Geplante Pausen zählen mit, manuelle Unterbrechungen halten das Limit an. Endet der Blindplan früher, bleiben die letzten Blinds bestehen. Beendet nach Ablauf die letzte Hand. Trage unter „Runde“ für alle Verbliebenen ganze Chipstände ein, auch null. „Rest eintragen“ füllt das letzte offene Feld aus. Die Summe muss allen ausgegebenen Chips entsprechen. Löse Gleichstände mit den Pfeilen und markiere „Stichentscheid bestätigt“. Wähle „Ergebnis prüfen“.
+
+### Sachpreise, Titelverteidigung und Last Longer
+
+Unter „Punkte, Sachpreise und Bonus“ kannst du je Platz Punkte und einen Sachpreis eintragen. Mit „Platz ergänzen“ legst du weitere Ränge an. Vergib bei Bedarf Punkte für Teilnahme und K. o. sowie einen Bonus für das Ausschalten des Titelverteidigers. Spielt der letzte Sieger wieder mit, steht „Titelverteidiger übernehmen“ bereit. Unter „Last Longer · Nebenwertung“ wählst du mindestens zwei Personen aus. Wer davon am weitesten kommt, gewinnt die Nebenwertung.
+
+### Ausscheiden festhalten und korrigieren
+
+Tippe unter „Runde“ bei der ausgeschiedenen Person auf „Raus“, prüfe „K. o. durch“ und tippe auf „K. o. bestätigen“. Kontrolliere „Punktedetails“ und „Verlauf der Runde“. Bis zum Abschluss oder zur Chipzählung kannst du „Letzten K. o. zurücknehmen“. Prüfe auch den vorläufigen Sieg und wähle „Ergebnis bestätigen und Runde beenden“. „Runde verwerfen“ beendet nur die laufende Runde ohne Eintrag im Archiv.
+
+### Hand für Hand im Spielabend
+
+Öffne bei mehreren Tischen „Runde“ → „Hand für Hand“. Markiere jeden fertigen Tisch oder lass ihn am gekoppelten Gerät bestätigen. Tische mit nur einer Person sind ausgenommen. Prüfe alle Meldungen und tippe auf „Nächste Hand freigeben“. Nach Änderungen am Spielfeld prüfst du die Tische neu. Die Uhr bedienst du im Spielabend separat.
+
+<a id="night-results"></a>
+
+## 🏆 Wertung, Archiv und Liga
+
+Einen Spielabend auswerten, Ergebnisse teilen und Runden nachspielen
+
+### Runden und Teams vergleichen
+
+Öffne „Wertung“. „Dieser Abend“ zeigt eine laufende Runde zusätzlich als vorläufige Wertung. Für bestätigte Runden kannst du auch „Diesen Monat“, „Diese Saison“ oder „Alle Abende“ wählen. Für die Saison trägst du unter „Planen“ → „Saison oder Gruppe“ denselben Namen ein. Punkte, Siege, K. o. und die beste Platzierung entscheiden in dieser Reihenfolge. Bei Gleichstand teilen sich die Beteiligten den Rang. Teammitglieder sammeln gemeinsam Punkte.
+
+### Pokale und Export
+
+Die „Pokalsammlung“ zeigt Rundensiege und bei passenden Ergebnissen die meisten K. o. und Siegesserien. Mit „Wertung teilen“ gibst du die bestätigte Einzelwertung als Text weiter. „Ergebnisbild laden“ zeigt bis zu zehn Namen. „Tabelle als CSV“ exportiert die gesamte Einzelwertung des gewählten Zeitraums. Prüfe vor dem Teilen, welche Namen und Ergebnisse sichtbar sind.
+
+### Runde nachspielen oder weiterspielen
+
+Wähle unter „Wertung“ → „Rundenarchiv“ die gewünschte Runde. Mit „Wiedergabe starten“ oder dem Schieberegler verfolgst du Start, einzelne K. o. und bestätigtes Ergebnis. Der Spielstand bleibt unverändert. „Nächste Runde“ bereitet eine weitere Runde für denselben Abend vor.
+
+### Als Ligaspieltag übernehmen
+
+Wenn bereits eine Liga angelegt ist, wähle unter dem Rundenarchiv „Liga auswählen“ und „In eine Liga übernehmen“. Prüfe die Ziel-Liga vor der Bestätigung. Jede Runde lässt sich einmal als Spieltag ohne Geldbeträge in die aktive Saison übernehmen. Für die Platzierung gelten die Ligapunkte. Teilnahme-, K.-o.- und Titelboni der Runde kommen dazu.
+
+<a id="night-devices"></a>
+
+## 📺 Spielabend auf TV und Handy
+
+Einen gemeinsamen Bildschirm nutzen oder bis zu 16 Geräte einzeln freigeben
+
+### TV-Anzeige auf dem eigenen Gerät
+
+Öffne „Mehr Funktionen“ → „TV-Anzeige“. Wähle „Auf diesem Gerät zeigen“ oder „TV-Fenster öffnen“ und verschiebe das Fenster auf den angeschlossenen Bildschirm. Erlaube bei Bedarf Pop-ups. Wähle dort „Willkommen“, „Uhr & Wertung“, „Nur die Uhr“, „Tischplan“ oder „Siegerehrung“. Ein „Hinweis auf dem TV“ erscheint ebenfalls im Bild. Mit „TV-Übertragung beenden“ stoppst du die Fensterübertragung.
+
+### Spielerportal online verbinden
+
+Wähle im Spielabend „Mehr Funktionen“ → „Geräte“ → „Portal online öffnen“. Lass die App offen. Teile den QR-Code oder nutze „Einladungslink kopieren“. Am Handy wählst du „Mit Spielabend verbinden“. Vergleiche beide Codes am Hauptgerät, wähle die Rolle und tippe nur bei Übereinstimmung auf „Freigeben“. PeerJS vermittelt die Verbindung über das Internet. WebRTC kann deine IP-Adresse an die Gegenseite übermitteln.
+
+### Gast und persönlicher Platz
+
+„Gast“ sieht Uhr, Blinds und Spielerzahl und kann mit einem Namen zu- oder absagen oder „Vielleicht“ wählen. Ordne „Mein Platz“ nur der zugehörigen Person zu. Sie sieht zusätzlich den eigenen Platz und ihre verfügbare Wertung. Antworten prüfst du unter „Geräte“ und wählst „Übernehmen“ oder lehnst sie ab. Achte auf gleiche Namen, damit du keine fremde Antwort änderst.
+
+### Tisch und Zeitassistenz
+
+„Tisch“ meldet die aktuelle Hand für den zugeordneten Tisch als beendet. Die Freigabe der nächsten Hand bleibt am Hauptgerät unter „Runde“. „Zeitassistenz“ darf die Uhr starten und pausieren. Während eines Start-Countdowns und nach Ablauf ist diese Bedienung gesperrt. Nutze auf dem Handy die Ansicht „Spielabend“ für die Bedienelemente.
+
+### Freigaben begrenzen und beenden
+
+„Titel und Termin teilen“ und „Tageswertung mit Namen teilen“ sind anfangs ausgeschaltet. Aktiviere sie nur, wenn alle freigegebenen Geräte diese Daten sehen dürfen. Bei geteilter Wertung steht zusätzlich „Tageswertung“ am Handy bereit. „Widerrufen“ trennt ein Gerät. Mit „Portal schließen und alle trennen“ beendest du die Sitzung. Öffne das Portal erneut für einen neuen Einladungslink.
+
 <a id="home-night"></a>
 
 ## 🏠 Heimrunde mit acht Personen
@@ -96,7 +266,7 @@ Prüfe am Ende die Zahlungen. Bei vollständiger Einzahlung zahlt die Kasse die 
 
 ## 🧾 Turnierleitung am Spielabend
 
-Kasse, Anmeldung, Tischwechsel und Hand für Hand findest du unter Spieler → Turnierleitung.
+Unter „Spieler“ → „Turnierleitung“ findest du Kasse, Anmeldung, Tischwechsel und Ausnahmen für Hand für Hand.
 
 ### 1. Plätze und Warteliste
 
@@ -116,7 +286,7 @@ Pausiere die Uhr. Prüfe unter Tische vor einer Auflösung oder dem Finaltisch d
 
 ### 5. Hand für Hand
 
-Aktiviere bei mehreren belegten Tischen Hand für Hand. Bestätige unter Regeln die beendete Hand für jeden Tisch. Warte bei einer offenen Hand. Eine begründete Ausnahme gilt nur für diese Hand und bleibt im privaten Protokoll. Starte die Uhr anschließend selbst.
+Aktiviere bei mehreren belegten Tischen Hand für Hand. Bestätige direkt bei der Uhr jeden Tisch, der die Hand beendet hat. Warte bei einer offenen Hand. Unter „Turnierleitung“ → „Regeln“ kannst du eine Ausnahme begründen. Sie gilt nur für diese Hand und bleibt im privaten Protokoll. Starte die Uhr anschließend selbst.
 
 <a id="monthly-league"></a>
 
@@ -310,7 +480,7 @@ Sobald noch eine Person mehr im Turnier ist, als es bezahlte Plätze gibt, ersch
 
 ### Letzte Hand & Hand-for-Hand
 
-L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe bei mehreren Tischen unter Turnierleitung → Regeln die Bestätigungen vor der Freigabe und starte die Uhr danach wieder.
+L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe die Tischbestätigungen bei der Uhr und starte die Uhr nach der Freigabe wieder. Ausnahmen findest du unter „Turnierleitung“ → „Regeln“.
 
 ### Call the Clock
 
@@ -592,6 +762,34 @@ Stelle unter „Timer & Spielfluss“ die Dauer für „Call the Clock“ auf 10
 
 ## FAQ
 
+### Wie starte ich eine Runde ganz ohne Startgeld?
+
+Wähle „Spielabend“ → „Runde“. Zum Testen kannst du mit acht Platzhaltern spielen. Bei „Freizeit · Platzierung“ kannst du über „Nur Platzierung“ auch die Punkte abschalten. Wenn du allein Blinds und Pausen brauchst, wähle „Sofort-Timer“.
+
+### Warum startet der Timer nicht zur Einladungszeit?
+
+„Planen“ legt den Termin für Gäste und Kalender fest. Für einen Countdown wähle vor dem Start unter „Uhr“ → „Zeitplan & Blinds“ die automatische Startzeit und bestätige die Vorschau. Die Uhr verwendet die nächste passende Uhrzeit vor Ort.
+
+### Wann endet ein Zeitturnier?
+
+Das Zeitlimit gilt für alle Level zusammen und enthält geplante Pausen. Manuelles Anhalten unterbricht die Gesamtzeit. Eine Änderung am Blindplan verändert das Limit nicht. Nach Ablauf beendest du die Hand, trägst die restlichen Chipstände ein und bestätigst das Ergebnis.
+
+### Warum reicht der Chipwert im Koffer und trotzdem fehlen Chips?
+
+Für jeden Startstack und jeden Extra-Einstieg braucht die App dieselbe Anzahl Chips je Wert. Versuche den vorgeschlagenen kleineren Stack, weniger Reserven oder andere Stückelungen. Prüfe anschließend, ob der erste Chipwechsel mit dem Restbestand klappt.
+
+### Wie kommen Rückmeldungen in die Gästeliste?
+
+Nachrichten zu einer geteilten Einladung trägst du selbst unter „Planen“ ein. Im Spielerportal prüfst du jede Rückmeldung unter „Geräte“ und wählst „Übernehmen“. Sind alle Plätze belegt, landet eine weitere Zusage auf der Warteliste. Für eine laufende Runde bleibt die Besetzung bestehen.
+
+### Welche Daten sehen Gäste auf dem Handy?
+
+Freigegebene Geräte sehen Uhr, Blinds und Spielerzahl. Für einen persönlichen Platz musst du das Gerät einer Person zuordnen. Titel und Termin sowie die Tageswertung mit Namen haben eigene Freigaben. Der gemeinsame TV-Bildschirm kann je nach Profil Namen zeigen, auch wenn sie im Spielerportal verborgen sind.
+
+### Warum weichen Ligapunkte und Spielabendpunkte voneinander ab?
+
+Bei „In eine Liga übernehmen“ zählt die Punktetabelle der gewählten Liga für die Platzierung. Die App übernimmt außerdem die Teilnahme-, K.-o.- und Titelboni der Runde. Die im Rundenarchiv gespeicherte Spielabendwertung bleibt unverändert.
+
 ### Wie lese ich Gewinnverlauf und ROI?
 
 Wähle unter Statistiken einen Zeitraum und bei Bedarf die Währung. Der Gewinnverlauf addiert die gespeicherten Bilanzen. Jeder Punkt steht für ein gespieltes Turnier. Wer aussetzt, hat dort keinen Punkt. Der ROI zeigt die Bilanz eines Turniers im Verhältnis zum gesamten Einsatz einschließlich Wiedereinstiegen, Rebuys, Add-ons und Kopfgeld. Bei 20 € Einsatz und 25 € Einnahmen sind das 5 € Gewinn und 25 % ROI.
@@ -626,7 +824,7 @@ Schnellstart und Assistent unterstützen bis zu 48 Personen. Unter Spieler kanns
 
 ### Was passiert, wenn ein Tisch noch nicht fertig ist?
 
-Bei Hand für Hand bleibt die pausierte Uhr gesperrt, bis alle belegten Tische bestätigt sind. Unter Turnierleitung → Regeln kannst du eine Ausnahme für die aktuelle Hand begründen. Die Uhr startest du danach selbst. Prüfe nach einem Platzwechsel erneut Button und Blinds.
+Im klassischen Turnier bleibt bei Hand für Hand die pausierte Uhr gesperrt, bis du alle belegten Tische direkt bei der Uhr bestätigt hast. Unter Turnierleitung → Regeln kannst du eine Ausnahme für die aktuelle Hand begründen. Die Uhr startest du danach selbst. Prüfe nach einem Platzwechsel erneut Button und Blinds.
 
 ### Wo finde ich Kasse und Warteliste?
 

@@ -389,7 +389,7 @@ export function computeEloRatings(
 
 // A removed place is worth zero under the current rules. Stored scores belong to history.
 function pointsForPlace(pointMap: ReadonlyMap<number, number>, player: GameDayParticipant) {
-  return pointMap.get(player.place) ?? 0;
+  return (pointMap.get(player.place) ?? 0) + (player.nightBonus ?? 0);
 }
 
 // The screen, print sheet and PDF must all describe the score used for ranking.

@@ -125,7 +125,7 @@ export default defineConfig({
       manifest: {
         name: '7Mountain Poker - Tournament Timer',
         short_name: '7Mountain Poker',
-        description: 'Poker tournament timer for home games',
+        description: 'Poker-Timer und Spielabende ohne Geld · Poker tournament timer and game night planner',
         theme_color: '#080e18',
         background_color: '#080e18',
         display: 'standalone',

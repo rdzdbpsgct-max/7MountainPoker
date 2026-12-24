@@ -2,7 +2,7 @@
 
 Poker-Turnier-Timer als rein clientseitige React/TypeScript-PWA für Homegames: Blinds, Timer, Spieler, Rebuys/Bounties, Chips, Auszahlung, Abrechnung, Liga, TV-Anzeige, Handy-Fernbedienung. Kein Server; Daten in IndexedDB (Fallback localStorage).
 
-**Version**: 7.25.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
+**Version**: 8.0.0 · **Live**: [Vercel](https://7mountainpoker.vercel.app/) und [GitHub Pages](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 
 ## Referenzen
 - [Qualitätsplan 7.16.2 bis 7.22.0](docs/superpowers/plans/2026-12-16-qualitaet-7-16-2-bis-7-22.md) · [Prüfbericht](docs/pruefbericht-7.22.0.md)
@@ -26,8 +26,8 @@ npm run dev          # Dev-Server http://localhost:5173/
 npm run build        # tsc + Vite → dist/
 npm run docs:generate # Nach Änderungen an Hilfe oder Version
 npm run lint         # ESLint und npm run docs:check
-npm run test         # Vitest (1839 Tests, 77 Dateien)
-npx playwright test  # 174 E2E-Tests gegen npm run preview (vorher bauen!)
+npm run test         # Vitest (1896 Tests, 83 Dateien)
+npx playwright test  # 185 E2E-Tests gegen npm run preview (vorher bauen!)
 ```
 
 CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, dazu E2E-Jobs (`e2e`, `e2e-cross-pr` mit Chromium + WebKit) und Deploy auf GitHub Pages (`VITE_BASE_PATH=/7MountainPoker/`). Vercel deployt `main` automatisch mit Base `/`.
@@ -62,10 +62,10 @@ CI: Job `quality` (lint → test → build) in `.github/workflows/deploy.yml`, d
 Bei jeder Änderung: **CHANGELOG.md** (Eintrag), **README.md** (Badges Version/Tests, Feature-Tabelle DE+EN, Testzahl), **CLAUDE.md** (Version, Testzahl, Gotchas — kurz halten, < 100 Zeilen), **docs/architecture.md** (neue Dateien, Module, Tests, Feature-Details). 7MPX-Änderungen zusätzlich in `docs/7mpx-v1.md`.
 
 ## Gotchas
+- Spielabende in night.ts getrennt von klassischen Checkpoints halten. Rundenschritte vor Anzeige speichern. Sitzplan, KO und Freigaben aus nightGroups ableiten. Nur nightView an gekoppelte Geräte senden. Liga übernimmt eigene Platzpunkte plus nightBonus.
 - [Audit 7.24.1](docs/AUDIT_IMPLEMENTATION.md) · Laufzeit nur über `timerAt`. Bei künftigen Blinds bisherige Levelobjekte erhalten. Das letzte Ausscheiden erst nach Bestätigung buchen. Offline-Index und Workbox müssen dieselben Pakete auslassen. Online-Kopplung mit `npm run test:peerjs` prüfen.
 - Für den ersten Ausdruck muss `usePrintView` im Ereignis `beforeprint` synchron rendern. In der Liga `sorted` und `currencySymbol` an Ausdruck und PDF geben. `npm run test:duration` prüft beschleunigt, `npm run test:duration -- --real` dauert drei Stunden.
 - Bei geringer Höhe bestimmt `useVisibleViewport` den Platz über der Tastatur. Dialoge mit `useDialogA11y`, mobile Blätter über `BottomSheet`, breite Tabellen mit `TableScroller`. Nach Drehung den Fokus und die Erreichbarkeit mit `e2e/mobile-input.spec.ts` prüfen.
-
 - Geldstatistik vor der Berechnung mit `historyByCurrency` trennen. Bei alten Sicherungen ohne Serienliste `retainedSeriesImpact` prüfen und fehlende Verknüpfungen nur mit Zustimmung lösen.
 
 - `transfer.ts` trennt bestätigte Sicherung, Probe und Import. Im Spiel den aktuellen Snapshot exportieren. Vor dem Ersetzen die Testdatenbank prüfen. `offline.ts` prüft `offline-index.json` im Cache der laufenden Version, auch unter dem Pages-Basispfad.

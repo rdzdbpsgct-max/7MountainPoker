@@ -1,3 +1,5 @@
+import { validNight } from './night';
+import { validCaseBook } from './chipCase';
 import { parseSettings } from './settings';
 import { progressiveBounties } from './progressiveBounty';
 import { cents } from './settlement';
@@ -84,6 +86,7 @@ function validPayments(p: Row) {
 }
 
 function validPlayer(p: Row) {
+  if (p.nightBonus !== undefined && (!amount(p.nightBonus) || Number(p.nightBonus) > 10_000_000)) return false;
   return text(p.name) && (p.eliminatedBy == null || typeof p.eliminatedBy === 'string') &&
     amount(p.place) && amount(p.payout) && Number.isFinite(p.netBalance) &&
     amounts(p, ['buyIn', 'addOnCost', 'rebuys', 'knockouts', 'bountyEarned', 'totalCost', 'paidAmount']) &&
@@ -112,9 +115,11 @@ export function validCompetition(leagues: unknown, history: unknown, days: unkno
 }
 
 export const BACKUP_STORES = ['config', 'settings', 'checkpoint', 'templates', 'history', 'players',
-  'leagues', 'gameDays', 'events', 'series', 'audioMappings'] as const;
+  'leagues', 'gameDays', 'events', 'series', 'audioMappings', 'night', 'chipCases'] as const;
 
 export function validBackupStores(s: Row) {
+  // Optional in backups made before 8.0. Missing stores must remain untouched.
+  if ((s.night != null && !validNight(s.night)) || (s.chipCases != null && !validCaseBook(s.chipCases))) return false;
   if (Object.keys(s).some(k => !(BACKUP_STORES as readonly string[]).includes(k))) return false;
   // v1 files predating the event, series and mapping stores retain their original scope.
   if (!BACKUP_STORES.slice(0, 8).every(k => Object.prototype.hasOwnProperty.call(s, k))) return false;

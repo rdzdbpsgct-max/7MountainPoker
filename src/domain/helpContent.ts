@@ -75,8 +75,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Setup-Wizard', en: 'Setup Wizard' },
         body: {
-          de: 'Wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 10 € Startgeld und 20.000 Chips pro Person. Die Uhr wartet auf dein Startsignal. Mit „Weiter zum Einrichten“ kannst du Spielerzahl, Startgeld, Währung, Chips und Blindgeschwindigkeit selbst wählen. Du kannst den Assistenten auch überspringen.',
-          en: 'On your first visit, choose “Start with 8 placeholder players” for a €10 buy-in and 20,000 chips per player. The clock waits for you to start it. Choose “Next, customize” to set the player count, buy-in, currency, chips and blind speed. You can also skip the wizard.',
+          de: 'Wähle „Sofort-Timer“ für die Uhr allein oder „Spielabend“ für Runden ohne Geld. Für ein klassisches Turnier wähle beim ersten Besuch „Mit 8 Platzhaltern starten“ für eine Runde mit 10 € Startgeld und 20.000 Chips pro Person. Die Uhr wartet auf dein Startsignal. Mit „Weiter zum Einrichten“ kannst du Spielerzahl, Startgeld, Währung, Chips und Blindgeschwindigkeit selbst wählen. Du kannst den Assistenten auch überspringen.',
+          en: 'Choose “Instant clock” for the timer alone or “Game night” for rounds without money. For a classic tournament, choose “Start with 8 placeholder players” on your first visit for a €10 buy-in and 20,000 chips per player. The clock waits for you to start it. Choose “Next, customize” to set the player count, buy-in, currency, chips and blind speed. You can also skip the wizard.',
         },
       },
       {
@@ -138,6 +138,278 @@ export const helpSections: HelpSection[] = [
     ],
   },
   {
+    id: 'game-night',
+    icon: '♠️',
+    title: { de: "Spielabend ohne Geld", en: "Game night without money" },
+    description: { de: "Gäste einladen, Plätze vergeben und mehrere Runden am selben Abend spielen", en: "Invite guests, assign seats and play several rounds in one night" },
+    items: [
+      {
+        title: { de: "Einstieg und Bedienung", en: "Getting around" },
+        body: {
+          de: "Wähle im Assistenten oder unter „Basis“ den „Spielabend“. Zum Ausprobieren öffnest du „Runde“ → „Demo ansehen“. Unter „Kurz erklärt“ findest du die Reihenfolge der Pokerhände. In „Bedienung“ kannst du Sprache und Darstellung ändern. „Einfach“ zeigt vier Reiter und bündelt Chipkoffer, TV und Geräte unter „Mehr Funktionen“. „Erweitert“ zeigt alle Reiter direkt. Die Ansicht „Turnierleitung“ hält Tischfreigaben und Rundeninfos offen.",
+          en: "Choose “Game night” in the wizard or under “Basics”. To try it out, open “Round” → “Watch demo”. See “Quick guide” for poker hand rankings. Under “Controls”, change the language and appearance. “Simple” shows four tabs and groups the chip case, TV and devices under “More tools”. “Advanced” shows all tabs directly. “Director” keeps table confirmations and round details open.",
+        },
+      },
+      {
+        title: { de: "Termin und Einladung", en: "Date and invitation" },
+        body: {
+          de: "Trage unter „Planen“ Titel, Termin, Ort, Dauer und Hausregeln ein. Prüfe „Vorschau der Einladung“, bevor du „Einladung teilen“ wählst. Mit einem Termin kannst du über „Kalenderdatei laden“ eine ICS-Datei für deinen Kalender herunterladen. Wöchentliche und monatliche Wiederholungen und die Erinnerung zwei Stunden vorher hängen von der Kalender-App ab.",
+          en: "Under “Plan”, enter the title, date, location, duration and house rules. Check “Invitation preview” before choosing “Share invitation”. Set a date to use “Download calendar file” and import the ICS file into your calendar. Weekly and monthly repeats and the two-hour reminder depend on the calendar app.",
+        },
+      },
+      {
+        title: { de: "Gästeliste und Teams", en: "Guest list and teams" },
+        body: {
+          de: "Trenne Namen mit Komma oder Zeilenumbruch und wähle „Als Zusagen eintragen“. Du kannst auch „Namen aus der Einrichtung“ oder „Stammgäste auswählen“ nutzen. Die Liste fasst 192 Gäste mit eindeutigen Namen bis 40 Zeichen. Vergib für eine gemeinsame Teamwertung denselben Teamnamen. Nutze über mehrere Abende dieselben Namen, damit die Wertung zusammenpasst.",
+          en: "Separate names with commas or line breaks and choose “Add as attending”. You can also use “Names from setup” or “Choose regulars”. The list holds 192 guests with unique names up to 40 characters. Give teammates the same team name. Use consistent names across nights so the standings combine correctly.",
+        },
+      },
+      {
+        title: { de: "Check-in und Warteliste", en: "Check-in and waiting list" },
+        body: {
+          de: "Stelle „Verfügbare Plätze“ auf 2 bis 96. „Zugesagt“ und „Anwesend“ zählen in Listenreihenfolge. Weitere Zusagen warten, bis ein Platz frei wird. Wer nach einer Absage oder „Vielleicht“ zusagt, kommt ans Ende. Mit „Nur Anwesende setzen“ zählen ausschließlich als „Anwesend“ markierte Personen. Änderungen während einer Runde gelten für die nächste Runde.",
+          en: "Set “Available seats” to 2–96. “Going” and “Checked in” count in list order. Extra players wait for a seat to open. Anyone changing from “Declined” or “Maybe” to attending joins the end of the list. With “Seat checked-in players only”, only “Checked in” counts. Changes during play apply to the next round.",
+        },
+      },
+      {
+        title: { de: "Eine Runde starten", en: "Starting a round" },
+        body: {
+          de: "Wähle mit mindestens zwei gesetzten Personen „Runde vorbereiten“. Bei leerer Gästeliste kannst du unter „Runde“ mit Platzhaltern spielen. Prüfe Format und Startchips. Wähle bei Bedarf „Sitzreihenfolge auslosen“, „Zeitplan & Blinds“ oder „Chipkoffer prüfen“. „Runde starten“ setzt die Uhr auf Level 1 und berücksichtigt einen noch ausstehenden Starttermin der Uhr.",
+          en: "With at least two seated players, select “Set up round”. If the guest list is empty, use placeholders under “Round”. Check the format and starting stack. Optionally select “Shuffle seats”, “Schedule & blinds” or “Check chip case”. “Start round” resets the clock to level 1 and respects a pending automatic clock start.",
+        },
+      },
+      {
+        title: { de: "Spielstand und nächster Termin", en: "Saving and planning the next night" },
+        body: {
+          de: "Der Spielabend bleibt in diesem Browser auf diesem Gerät gespeichert. Bei einem Fehler wähle „Speichern wiederholen“. „Zur Einrichtung“ pausiert die Uhr und trennt Geräte. Über „Spielabend öffnen“ kehrst du zur laufenden Runde zurück. Nach dem Abschluss stellt „Planen“ → „Neuen Abend planen“ die Antworten auf „Vielleicht“, setzt die Uhr zurück und rückt bei Wiederholung den Termin vor. Das Rundenarchiv bleibt erhalten.",
+          en: "Game night is saved in this browser on this device. If a save fails, select “Retry save”. “Back to setup” pauses the clock and disconnects devices. Use “Open game night” to return to a round in progress. After finishing, select “Plan” → “Plan a new night” to reset replies to “Maybe”, reset the clock and advance a recurring date. The round archive stays intact.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'night-clock',
+    icon: '⏱️',
+    title: { de: "Sofort-Timer und Zeitplan", en: "Instant clock and schedule" },
+    description: { de: "Mit einem Klick starten oder Blinds, Pausen und Zielzeit selbst planen", en: "Start in one tap or plan your own blinds, breaks and finish time" },
+    items: [
+      {
+        title: { de: "Ohne Einrichtung starten", en: "Start without setup" },
+        body: {
+          de: "„Sofort-Timer“ im Assistenten oder unter „Basis“ startet die zuletzt verwendete Spielabend-Uhr oder setzt sie fort. Du brauchst keine Namen. Bei aktiver Runde oder laufender Uhr öffnet „Uhr öffnen“ den vorhandenen Stand. Wechsle im Spielabend zu „Uhr“, um die verbleibende Zeit, die nächsten Blinds und die nächste Pause abzulesen.",
+          en: "“Instant clock” in the wizard or under “Basics” starts or resumes the last game night clock. No names are required. If a round or clock is active, “Open clock” shows its current state. In game night, select “Clock” to see the time left, next blinds and next break.",
+        },
+      },
+      {
+        title: { de: "Uhr bedienen", en: "Clock controls" },
+        body: {
+          de: "Mit „Anhalten“ und „Los“ pausierst du die Uhr und setzt sie fort. „Zurück“ und „Weiter“ springen zum Anfang der benachbarten Stufe. −1′ und +1′ korrigieren nur die aktuelle Restzeit. Wähle Vollbild oder unter „Ton beim Levelwechsel“ zwischen „Ohne Ton“, „Signalton“ und „Sprachansagen“. Lass die App für hörbare Hinweise im Vordergrund.",
+          en: "Select “Pause” or “Start” to pause or resume. “Back” and “Next” jump to the beginning of the adjacent stage. −1′ and +1′ adjust only the current time left. Use fullscreen or set “Level change sound” to “Muted”, “Alert tone” or “Voice Announcements”. Keep the app in the foreground to hear alerts.",
+        },
+      },
+      {
+        title: { de: "Struktur vor dem Start", en: "Structure before starting" },
+        body: {
+          de: "Öffne „Uhr“ → „Zeitplan & Blinds“. Wähle „Schnell“, „Normal“ oder „Langsam“. Unter „Level und Pausen bearbeiten“ kannst du Blinds, Ante und Dauer in Sekunden ändern oder Stufen hinzufügen und entfernen. Plane höchstens 60 Abschnitte und beginne und ende mit einem Spiellevel. „Uhr zurücksetzen“ bringt dich bei Bedarf wieder zum ersten Level und füllt die Zeitbanken auf. Im laufenden Zeitturnier ist diese Funktion gesperrt.",
+          en: "Open “Clock” → “Schedule & blinds”. Select “Fast”, “Normal” or “Slow”. Under “Edit levels and breaks”, change blinds, ante and length in seconds, or add and remove stages. Use up to 60 stages, starting and ending with a playing level. If needed, “Reset clock” returns to level 1 and refills time banks. Resetting is unavailable during a timed tournament.",
+        },
+      },
+      {
+        title: { de: "Start-Countdown und Essenspause", en: "Start countdown and meal break" },
+        body: {
+          de: "Lege vor dem Start eine Dauer oder „Zieluhrzeit“ fest. „Feste Pause um“ ersetzt dann alle anderen Pausen. Gib ihre Länge in Minuten an. „Automatischer Start um“ startet nach dem Countdown, unabhängig vom Einladungstermin. Alle Uhrzeiten beziehen sich auf die nächste passende Uhrzeit vor Ort, auch nach Mitternacht. Prüfe „Vorschau“ und wähle „Zeitplan übernehmen“. Mit „Start absagen“ stoppst du den Countdown.",
+          en: "Before starting, enter a duration or “Target finish time”. “Fixed break at” then replaces all other breaks. Enter its length in minutes. “Automatic start at” starts play after a countdown, independently of the invitation date. Times use the next applicable local time, including after midnight. Check “Preview” and select “Apply schedule”. Use “Cancel start” to stop the countdown.",
+        },
+      },
+      {
+        title: { de: "Verspätung aufholen", en: "Getting back on schedule" },
+        body: {
+          de: "Nach dem Start zeigt die Uhr das voraussichtliche Planende an. Öffne „Zeitplan & Blinds“ und trage eine neue Zieluhrzeit ein oder wähle „Kommende Level wieder auf die Zielzeit abstimmen“. Prüfe die Vorschau und bestätige. Nur kommende Level werden neu berechnet. Pausendauern bleiben erhalten. Für die Anpassung braucht jeder Abschnitt mindestens 30 Sekunden. Bei einem Levelwechsel prüfst du die Vorschau erneut.",
+          en: "Once play starts, the clock shows the projected finish. Open “Schedule & blinds” and set a new finish time or choose “Realign future levels with the target”. Review the preview and confirm. Only future levels are recalculated. Break lengths stay the same. Allow at least 30 seconds per stage. If the level changes, review the preview again.",
+        },
+      },
+      {
+        title: { de: "Entscheidungsuhr und Zeitbank", en: "Shot clock and time bank" },
+        body: {
+          de: "Öffne „Uhr“ → „Entscheidungsuhr & Zeitbank“. Wähle eine Person und „30 Sekunden starten“. Während die Frist läuft, gibt „+15 s“ Zeit aus dem persönlichen Vorrat von 60 Sekunden pro Runde hinzu. Ohne Namen gibt es eine gemeinsame Zeitbank. „Frist aufheben“ beendet die Entscheidungsuhr. Auch nach Ablauf entscheidet ihr am Tisch, wie die Hand weitergeht.",
+          en: "Open “Clock” → “Shot clock & time bank”. Choose a player and select “Start 30 seconds”. While it runs, tap “+15 s” to spend time from that player’s 60-second allowance per round. Without names, the table shares one bank. “Cancel shot clock” ends the countdown. If time runs out, the table decides how play continues.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'chip-cases',
+    icon: '🧮',
+    title: { de: "Chipkoffer und Reserven", en: "Chip cases and reserves" },
+    description: { de: "Mit dem tatsächlichen Bestand gleich große Stacks vorbereiten", en: "Build identical stacks from the chips you own" },
+    items: [
+      {
+        title: { de: "Koffer einrichten und speichern", en: "Set up and save a case" },
+        body: {
+          de: "Wähle im Spielabend „Mehr Funktionen“ → „Chipkoffer“ oder im klassischen Turnier „Struktur“ → „Chip-Werte“ → „Chipkoffer“. Starte mit „Muster laden“ oder gib einen eigenen Namen ein. Erfasse bis zu zehn Farben mit unterschiedlichen ganzzahligen Werten und bis zu 9.999 Chips je Wert. „Koffer speichern“ legt bis zu 20 Koffer lokal ab. Wähle einen gespeicherten Koffer zum Aktualisieren oder Löschen.",
+          en: "In game night, choose “More tools” → “Chip case”. In a classic tournament, go to “Structure” → “Chip Values” → “Chip case”. Use “Load sample” or enter your own name. Add up to ten colours with distinct whole-number values and up to 9,999 chips per value. “Save case” stores up to 20 cases locally. Select a saved case to update or delete it.",
+        },
+      },
+      {
+        title: { de: "Startstacks packen", en: "Prepare stacks" },
+        body: {
+          de: "Gib 2 bis 96 Personen, 0 bis 96 Extra-Einstiege und einen Startstack von 1 bis 250.000 ein. Die App sucht für jede Person und jeden reservierten Einstieg dieselbe exakte Stückelung. Ist das unmöglich, prüfe einen angebotenen kleineren Stack oder reduziere die Anzahl der Personen oder Reserven. Reserven sind eine Planungshilfe und melden niemanden an.",
+          en: "Enter 2–96 players, 0–96 extra entries and a starting stack of 1–250,000. The app looks for the same exact chip mix for every player and reserved entry. If that is impossible, review any smaller stack offered or reduce the player count or reserves. Planning extra stacks does not register anyone.",
+        },
+      },
+      {
+        title: { de: "Chipwechsel, Übernahme und Ausdruck", en: "Colour-up, applying and printing" },
+        body: {
+          de: "Prüfe für den ersten Chipwechsel, ob die übrigen Chips des nächsten Werts reichen. Die Rechnung umfasst die Reserve und rundet den Gesamtbedarf auf. Bei passender Teilnehmerzahl kannst du die Anzahl der Startchips übernehmen. Die Blindstruktur bleibt unverändert. Im laufenden Spielabend gilt der Stack für die nächste Runde. „Verteilung drucken“ öffnet ein Druckfenster.",
+          en: "For the first colour-up, check the remaining stock of the next denomination. The estimate includes reserves and rounds up the total required. Match the player count to apply the starting stack. The blind structure stays unchanged. During an active game night round, the stack applies to the next round. “Print allocation” opens a print window.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'night-rounds',
+    icon: '🃏',
+    title: { de: "Spielabend mit sieben Formaten", en: "Seven game night formats" },
+    description: { de: "Unter „Runde“ → „Turnierformat“ legst du vor dem Start die Regeln fest", en: "Before starting, set your rules under “Round” → “Tournament format”" },
+    items: [
+      {
+        title: { de: "Freizeit nach Platzierung", en: "Casual play by finish order" },
+        body: {
+          de: "Wähle „Freizeit · Platzierung“ und spielt bis zur letzten Person. Für ein Spiel ganz ohne Punkte wählst du bei der Formatwahl „Nur Platzierung“. Mit „Standardpunkte“ setzt du die Punkte für die ersten sieben Plätze auf 10, 7, 5, 4, 3, 2 und 1. Prüfe nach einem Formatwechsel auch die übrigen Bonusfelder.",
+          en: "Choose “Casual · Finish order” and play down to the last player. To play without points, select “Places only” by the format selector. “Standard scoring” resets points for the top seven places to 10, 7, 5, 4, 3, 2 and 1. Check other bonus settings after switching formats.",
+        },
+      },
+      {
+        title: { de: "Punkte-KO und Mystery-Punkte", en: "Knockout points and mystery points" },
+        body: {
+          de: "Im „Punkte-KO“ vergibst du mindestens einen Punkt für jeden K. o. Bei „Mystery-Punkte“ passt du unter „Lose mit Punkten“ den verdeckten Vorrat an. Pro K. o. zieht die App ein Los, bis der Vorrat leer ist. Dann mischt sie neu. Wer einen K. o. korrigiert, behält die Ziehung an dieser Stelle.",
+          en: "For “Knockout points”, set at least one point per knockout. For “Mystery points”, customise the hidden pool under “Point tickets”. Each knockout draws one ticket. Once the pool runs out it is reshuffled. Correcting a knockout keeps the draw for that step.",
+        },
+      },
+      {
+        title: { de: "Heads-up-Baum und Shootout mit Finale", en: "Heads-up bracket and shootout with final" },
+        body: {
+          de: "Im „Heads-up-Baum“ spielen Paare in Listen- oder Losreihenfolge. Freilose sind in der ersten Runde möglich. Tippe beim Sieger auf „Gewonnen“. Beim „Shootout mit Finale“ wähle 2 bis 10 Plätze pro Tisch. Die App verteilt die Personen möglichst gleichmäßig. Die Tischsieger kommen weiter, sobald alle Tische der Stufe fertig sind. Die Platzierung folgt der Reihenfolge des Ausscheidens.",
+          en: "In “Heads-up bracket”, pairs play in list or shuffled order. First-round byes are possible. Tap “Winner” next to the player who won. For “Shootout with final”, set 2–10 seats per table. Players are spread as evenly as possible. Table winners advance once all tables in the stage finish. Places follow elimination order.",
+        },
+      },
+      {
+        title: { de: "Qualifikation", en: "Qualifier" },
+        body: {
+          de: "Stelle „Gewonnene Startplätze“ auf mindestens einen Platz und weniger als die Teilnehmerzahl. Sobald nur noch entsprechend viele Personen übrig sind, haben sie ihren Startplatz sicher. Spielt bis zum Sieg weiter und prüft das Ergebnis. Die App markiert die Qualifizierten in der Wertung.",
+          en: "Set “Qualifying seats” to at least one and fewer than the number of players. Once the remaining field fits those seats, everyone left has qualified. Play on to the winner and review the result. The scores identify qualifying players.",
+        },
+      },
+      {
+        title: { de: "Zeitturnier und Chipzählung", en: "Timed tournament and chip count" },
+        body: {
+          de: "Setze „Zeitlimit in Minuten“ auf 1 bis 1.440. Geplante Pausen zählen mit, manuelle Unterbrechungen halten das Limit an. Endet der Blindplan früher, bleiben die letzten Blinds bestehen. Beendet nach Ablauf die letzte Hand. Trage unter „Runde“ für alle Verbliebenen ganze Chipstände ein, auch null. „Rest eintragen“ füllt das letzte offene Feld aus. Die Summe muss allen ausgegebenen Chips entsprechen. Löse Gleichstände mit den Pfeilen und markiere „Stichentscheid bestätigt“. Wähle „Ergebnis prüfen“.",
+          en: "Set “Time limit in minutes” to 1–1,440. Scheduled breaks count, manual pauses suspend the limit. If the blind schedule ends first, the last blinds stay in effect. Finish the last hand when time expires. Under “Round”, enter whole chip counts for all remaining players, including zero stacks. “Use remainder” fills the last empty field. The sum must equal all chips issued. Use the arrows to resolve ties, select “Tie-break confirmed”, then “Review result”.",
+        },
+      },
+      {
+        title: { de: "Sachpreise, Titelverteidigung und Last Longer", en: "Prizes, defending champion and Last Longer" },
+        body: {
+          de: "Unter „Punkte, Sachpreise und Bonus“ kannst du je Platz Punkte und einen Sachpreis eintragen. Mit „Platz ergänzen“ legst du weitere Ränge an. Vergib bei Bedarf Punkte für Teilnahme und K. o. sowie einen Bonus für das Ausschalten des Titelverteidigers. Spielt der letzte Sieger wieder mit, steht „Titelverteidiger übernehmen“ bereit. Unter „Last Longer · Nebenwertung“ wählst du mindestens zwei Personen aus. Wer davon am weitesten kommt, gewinnt die Nebenwertung.",
+          en: "Under “Points, prizes and bonuses”, assign points and a prize to each position. Use “Add place” for more ranks. Optionally award points for participation and knockouts, plus a bonus for eliminating the defending champion. If the last winner plays again, select “Use previous winner”. Under “Last Longer · Side contest”, choose at least two players. The one who finishes highest wins the side contest.",
+        },
+      },
+      {
+        title: { de: "Ausscheiden festhalten und korrigieren", en: "Recording and correcting eliminations" },
+        body: {
+          de: "Tippe unter „Runde“ bei der ausgeschiedenen Person auf „Raus“, prüfe „K. o. durch“ und tippe auf „K. o. bestätigen“. Kontrolliere „Punktedetails“ und „Verlauf der Runde“. Bis zum Abschluss oder zur Chipzählung kannst du „Letzten K. o. zurücknehmen“. Prüfe auch den vorläufigen Sieg und wähle „Ergebnis bestätigen und Runde beenden“. „Runde verwerfen“ beendet nur die laufende Runde ohne Eintrag im Archiv.",
+          en: "Under “Round”, tap “Out” beside the eliminated player, check “Knocked out by” and choose “Confirm knockout”. Check “Point breakdown” and “Round history”. Use “Undo last knockout” before confirming the result or starting the chip count. Review the provisional winner, then select “Confirm result and finish round”. “Discard round” ends only the current round without archiving it.",
+        },
+      },
+      {
+        title: { de: "Hand für Hand im Spielabend", en: "Hand for hand in game night" },
+        body: {
+          de: "Öffne bei mehreren Tischen „Runde“ → „Hand für Hand“. Markiere jeden fertigen Tisch oder lass ihn am gekoppelten Gerät bestätigen. Tische mit nur einer Person sind ausgenommen. Prüfe alle Meldungen und tippe auf „Nächste Hand freigeben“. Nach Änderungen am Spielfeld prüfst du die Tische neu. Die Uhr bedienst du im Spielabend separat.",
+          en: "With multiple tables, open “Round” → “Hand for hand”. Mark each finished table or have it confirm from a paired device. Skip tables with only one player. Check all reports and select “Release next hand”. Recheck tables after changes to the field. Game night clock controls are independent of these confirmations.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'night-results',
+    icon: '🏆',
+    title: { de: "Wertung, Archiv und Liga", en: "Standings, archive and league" },
+    description: { de: "Einen Spielabend auswerten, Ergebnisse teilen und Runden nachspielen", en: "Review a game night, share results and replay rounds" },
+    items: [
+      {
+        title: { de: "Runden und Teams vergleichen", en: "Comparing rounds and teams" },
+        body: {
+          de: "Öffne „Wertung“. „Dieser Abend“ zeigt eine laufende Runde zusätzlich als vorläufige Wertung. Für bestätigte Runden kannst du auch „Diesen Monat“, „Diese Saison“ oder „Alle Abende“ wählen. Für die Saison trägst du unter „Planen“ → „Saison oder Gruppe“ denselben Namen ein. Punkte, Siege, K. o. und die beste Platzierung entscheiden in dieser Reihenfolge. Bei Gleichstand teilen sich die Beteiligten den Rang. Teammitglieder sammeln gemeinsam Punkte.",
+          en: "Open “Scores”. “This night” also shows provisional scores during a round. For confirmed rounds, choose “This month”, “Current season” or “All nights”. To group a season, use the same name under “Plan” → “Season or group”. Rankings use points, wins, knockouts and best finish, in that order. Tied players share a rank. Team members pool their points.",
+        },
+      },
+      {
+        title: { de: "Pokale und Export", en: "Trophies and exports" },
+        body: {
+          de: "Die „Pokalsammlung“ zeigt Rundensiege und bei passenden Ergebnissen die meisten K. o. und Siegesserien. Mit „Wertung teilen“ gibst du die bestätigte Einzelwertung als Text weiter. „Ergebnisbild laden“ zeigt bis zu zehn Namen. „Tabelle als CSV“ exportiert die gesamte Einzelwertung des gewählten Zeitraums. Prüfe vor dem Teilen, welche Namen und Ergebnisse sichtbar sind.",
+          en: "The “Trophy cabinet” shows round victories and, where applicable, the most knockouts and winning streaks. “Share standings” shares confirmed individual scores as text. “Download results image” includes up to ten names. “Standings as CSV” exports the full individual standings for the selected period. Review names and scores before sharing.",
+        },
+      },
+      {
+        title: { de: "Runde nachspielen oder weiterspielen", en: "Replay or keep playing" },
+        body: {
+          de: "Wähle unter „Wertung“ → „Rundenarchiv“ die gewünschte Runde. Mit „Wiedergabe starten“ oder dem Schieberegler verfolgst du Start, einzelne K. o. und bestätigtes Ergebnis. Der Spielstand bleibt unverändert. „Nächste Runde“ bereitet eine weitere Runde für denselben Abend vor.",
+          en: "Under “Scores” → “Round archive”, select a round. Use “Start playback” or the slider to follow the start, each elimination and the confirmed result. Playback leaves the saved result unchanged. “Next round” sets up another round for the same night.",
+        },
+      },
+      {
+        title: { de: "Als Ligaspieltag übernehmen", en: "Recording a league game" },
+        body: {
+          de: "Wenn bereits eine Liga angelegt ist, wähle unter dem Rundenarchiv „Liga auswählen“ und „In eine Liga übernehmen“. Prüfe die Ziel-Liga vor der Bestätigung. Jede Runde lässt sich einmal als Spieltag ohne Geldbeträge in die aktive Saison übernehmen. Für die Platzierung gelten die Ligapunkte. Teilnahme-, K.-o.- und Titelboni der Runde kommen dazu.",
+          en: "If you already have a league, use “Choose league” below the archive and select “Record in a league”. Check the league before confirming. Each round can be recorded once as a game without money in the active season. League points apply to finishing positions. Participation, knockout and champion bonuses from the round are added.",
+        },
+      },
+    ],
+  },
+  {
+    id: 'night-devices',
+    icon: '📺',
+    title: { de: "Spielabend auf TV und Handy", en: "Game night on TV and phones" },
+    description: { de: "Einen gemeinsamen Bildschirm nutzen oder bis zu 16 Geräte einzeln freigeben", en: "Use a shared screen or approve up to 16 individual devices" },
+    items: [
+      {
+        title: { de: "TV-Anzeige auf dem eigenen Gerät", en: "TV display on your device" },
+        body: {
+          de: "Öffne „Mehr Funktionen“ → „TV-Anzeige“. Wähle „Auf diesem Gerät zeigen“ oder „TV-Fenster öffnen“ und verschiebe das Fenster auf den angeschlossenen Bildschirm. Erlaube bei Bedarf Pop-ups. Wähle dort „Willkommen“, „Uhr & Wertung“, „Nur die Uhr“, „Tischplan“ oder „Siegerehrung“. Ein „Hinweis auf dem TV“ erscheint ebenfalls im Bild. Mit „TV-Übertragung beenden“ stoppst du die Fensterübertragung.",
+          en: "Open “More tools” → “TV display”. Choose “Show on this device” or select “Open TV window” and move it to the connected screen. Allow pop-ups if needed. Select “Welcome”, “Clock and scores”, “Clock only”, “Table layout” or “Awards”. A “Message on TV” is visible on the screen as well. Choose “Stop TV broadcast” to stop sending to the separate window.",
+        },
+      },
+      {
+        title: { de: "Spielerportal online verbinden", en: "Connect the player portal online" },
+        body: {
+          de: "Wähle im Spielabend „Mehr Funktionen“ → „Geräte“ → „Portal online öffnen“. Lass die App offen. Teile den QR-Code oder nutze „Einladungslink kopieren“. Am Handy wählst du „Mit Spielabend verbinden“. Vergleiche beide Codes am Hauptgerät, wähle die Rolle und tippe nur bei Übereinstimmung auf „Freigeben“. PeerJS vermittelt die Verbindung über das Internet. WebRTC kann deine IP-Adresse an die Gegenseite übermitteln.",
+          en: "In game night, choose “More tools” → “Devices” → “Open portal online”. Keep the app open. Share the QR code or choose “Copy invitation link”. On the phone, tap “Join game night”. Compare the codes on both devices, assign a role and select “Approve” only if they match. PeerJS sets up the connection over the internet. WebRTC may share your IP address with the other device.",
+        },
+      },
+      {
+        title: { de: "Gast und persönlicher Platz", en: "Guest and personal seat" },
+        body: {
+          de: "„Gast“ sieht Uhr, Blinds und Spielerzahl und kann mit einem Namen zu- oder absagen oder „Vielleicht“ wählen. Ordne „Mein Platz“ nur der zugehörigen Person zu. Sie sieht zusätzlich den eigenen Platz und ihre verfügbare Wertung. Antworten prüfst du unter „Geräte“ und wählst „Übernehmen“ oder lehnst sie ab. Achte auf gleiche Namen, damit du keine fremde Antwort änderst.",
+          en: "A “Guest” sees the clock, blinds and player count and can enter a name to accept, decline or reply “Maybe”. Assign “My seat” only to the matching player. It also shows their personal seat and score when available. Under “Devices”, check each reply and choose “Accept” or decline it. Check matching names to avoid changing someone else’s reply.",
+        },
+      },
+      {
+        title: { de: "Tisch und Zeitassistenz", en: "Table and timekeeper" },
+        body: {
+          de: "„Tisch“ meldet die aktuelle Hand für den zugeordneten Tisch als beendet. Die Freigabe der nächsten Hand bleibt am Hauptgerät unter „Runde“. „Zeitassistenz“ darf die Uhr starten und pausieren. Während eines Start-Countdowns und nach Ablauf ist diese Bedienung gesperrt. Nutze auf dem Handy die Ansicht „Spielabend“ für die Bedienelemente.",
+          en: "“Table” reports the current hand as finished for its assigned table. The host releases the next hand under “Round”. “Timekeeper” can start and pause the clock. These controls are unavailable during a scheduled countdown and after time expires. Use the “Game night” view on the phone to access the controls.",
+        },
+      },
+      {
+        title: { de: "Freigaben begrenzen und beenden", en: "Limit or end access" },
+        body: {
+          de: "„Titel und Termin teilen“ und „Tageswertung mit Namen teilen“ sind anfangs ausgeschaltet. Aktiviere sie nur, wenn alle freigegebenen Geräte diese Daten sehen dürfen. Bei geteilter Wertung steht zusätzlich „Tageswertung“ am Handy bereit. „Widerrufen“ trennt ein Gerät. Mit „Portal schließen und alle trennen“ beendest du die Sitzung. Öffne das Portal erneut für einen neuen Einladungslink.",
+          en: "“Share title and date” and “Share named standings” are off by default. Turn them on only if all approved devices may see this information. Sharing scores also adds a “Standings” view on the phone. “Revoke” disconnects one device. Choose “Close portal and disconnect all” to end the session. Reopen the portal to get a new invitation link.",
+        },
+      },
+    ],
+  },
+  {
     id: 'home-night',
     icon: '🏠',
     title: { de: "Heimrunde mit acht Personen", en: "Home game for eight" },
@@ -184,7 +456,7 @@ export const helpSections: HelpSection[] = [
     id: 'director-guide',
     icon: '🧾',
     title: { de: "Turnierleitung am Spielabend", en: "Running a tournament" },
-    description: { de: "Kasse, Anmeldung, Tischwechsel und Hand für Hand findest du unter Spieler → Turnierleitung.", en: "Open Players → Tournament director for the ledger, registration, seating and hand-for-hand play." },
+    description: { de: "Unter „Spieler“ → „Turnierleitung“ findest du Kasse, Anmeldung, Tischwechsel und Ausnahmen für Hand für Hand.", en: "Open “Players” → “Tournament director” for the ledger, registration, seating and hand-for-hand exceptions." },
     items: [
       {
         title: { de: "1. Plätze und Warteliste", en: "1. Seats and waiting list" },
@@ -217,8 +489,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "5. Hand für Hand", en: "5. Hand for hand" },
         body: {
-          de: "Aktiviere bei mehreren belegten Tischen Hand für Hand. Bestätige unter Regeln die beendete Hand für jeden Tisch. Warte bei einer offenen Hand. Eine begründete Ausnahme gilt nur für diese Hand und bleibt im privaten Protokoll. Starte die Uhr anschließend selbst.",
-          en: "With several occupied tables, enable hand-for-hand play. Under Rules, confirm the completed hand at each table. Wait if one is still playing. A documented exception applies to this hand only and stays in the private log. Restart the timer yourself.",
+          de: "Aktiviere bei mehreren belegten Tischen Hand für Hand. Bestätige direkt bei der Uhr jeden Tisch, der die Hand beendet hat. Warte bei einer offenen Hand. Unter „Turnierleitung“ → „Regeln“ kannst du eine Ausnahme begründen. Sie gilt nur für diese Hand und bleibt im privaten Protokoll. Starte die Uhr anschließend selbst.",
+          en: "With several occupied tables, enable hand-for-hand play. At the clock, confirm each table as it completes the hand. Wait if one is still playing. Under “Tournament director” → “Rules”, record a reason for an exception. It applies to this hand only and stays in the private log. Restart the timer yourself.",
         },
       },
     ],
@@ -539,8 +811,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: 'Letzte Hand & Hand-for-Hand', en: 'Last Hand & Hand-for-Hand' },
         body: {
-          de: "L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe bei mehreren Tischen unter Turnierleitung → Regeln die Bestätigungen vor der Freigabe und starte die Uhr danach wieder.",
-          en: "Press L to announce the last hand or H for hand-for-hand play. With multiple tables, review confirmations under Tournament director → Rules before releasing the hand. Restart the clock afterwards.",
+          de: "L kündigt die letzte Hand an. Für Hand für Hand drücke H. Prüfe die Tischbestätigungen bei der Uhr und starte die Uhr nach der Freigabe wieder. Ausnahmen findest du unter „Turnierleitung“ → „Regeln“.",
+          en: "Press L to announce the last hand or H for hand-for-hand play. Check table confirmations at the clock, then restart it after releasing the hand. Find exceptions under “Tournament director” → “Rules”.",
         },
       },
       {
@@ -1018,6 +1290,55 @@ export const helpSections: HelpSection[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
+    question: { de: "Wie starte ich eine Runde ganz ohne Startgeld?", en: "How do I play without a buy-in?" },
+    answer: {
+      de: "Wähle „Spielabend“ → „Runde“. Zum Testen kannst du mit acht Platzhaltern spielen. Bei „Freizeit · Platzierung“ kannst du über „Nur Platzierung“ auch die Punkte abschalten. Wenn du allein Blinds und Pausen brauchst, wähle „Sofort-Timer“.",
+      en: "Choose “Game night” → “Round”. Try it with eight placeholders. In “Casual · Finish order”, choose “Places only” to disable points too. If you only need blinds and breaks, choose “Instant clock”.",
+    },
+  },
+  {
+    question: { de: "Warum startet der Timer nicht zur Einladungszeit?", en: "Why does the clock not start at the invitation time?" },
+    answer: {
+      de: "„Planen“ legt den Termin für Gäste und Kalender fest. Für einen Countdown wähle vor dem Start unter „Uhr“ → „Zeitplan & Blinds“ die automatische Startzeit und bestätige die Vorschau. Die Uhr verwendet die nächste passende Uhrzeit vor Ort.",
+      en: "“Plan” sets the date for guests and calendars. For a countdown, select the automatic start time before play under “Clock” → “Schedule & blinds” and confirm the preview. The clock uses the next occurrence in local time.",
+    },
+  },
+  {
+    question: { de: "Wann endet ein Zeitturnier?", en: "When does a timed tournament end?" },
+    answer: {
+      de: "Das Zeitlimit gilt für alle Level zusammen und enthält geplante Pausen. Manuelles Anhalten unterbricht die Gesamtzeit. Eine Änderung am Blindplan verändert das Limit nicht. Nach Ablauf beendest du die Hand, trägst die restlichen Chipstände ein und bestätigst das Ergebnis.",
+      en: "The limit covers all levels and scheduled breaks. Pausing manually suspends the overall clock. Editing the blind schedule leaves the limit unchanged. When time runs out, finish the hand, enter the remaining stacks and confirm the result.",
+    },
+  },
+  {
+    question: { de: "Warum reicht der Chipwert im Koffer und trotzdem fehlen Chips?", en: "Why can a case have enough value but too few chips?" },
+    answer: {
+      de: "Für jeden Startstack und jeden Extra-Einstieg braucht die App dieselbe Anzahl Chips je Wert. Versuche den vorgeschlagenen kleineren Stack, weniger Reserven oder andere Stückelungen. Prüfe anschließend, ob der erste Chipwechsel mit dem Restbestand klappt.",
+      en: "Every starting stack and extra entry needs the same count of each denomination. Try a suggested smaller stack, fewer reserves or a different chip mix. Then check whether the remaining stock covers the first colour-up.",
+    },
+  },
+  {
+    question: { de: "Wie kommen Rückmeldungen in die Gästeliste?", en: "How do RSVPs reach the guest list?" },
+    answer: {
+      de: "Nachrichten zu einer geteilten Einladung trägst du selbst unter „Planen“ ein. Im Spielerportal prüfst du jede Rückmeldung unter „Geräte“ und wählst „Übernehmen“. Sind alle Plätze belegt, landet eine weitere Zusage auf der Warteliste. Für eine laufende Runde bleibt die Besetzung bestehen.",
+      en: "Enter replies to a shared invitation yourself under “Plan”. In the player portal, review each RSVP under “Devices” and select “Accept”. If all seats are taken, the next acceptance joins the waiting list. An active round keeps its existing field.",
+    },
+  },
+  {
+    question: { de: "Welche Daten sehen Gäste auf dem Handy?", en: "What can guests see on a phone?" },
+    answer: {
+      de: "Freigegebene Geräte sehen Uhr, Blinds und Spielerzahl. Für einen persönlichen Platz musst du das Gerät einer Person zuordnen. Titel und Termin sowie die Tageswertung mit Namen haben eigene Freigaben. Der gemeinsame TV-Bildschirm kann je nach Profil Namen zeigen, auch wenn sie im Spielerportal verborgen sind.",
+      en: "Approved devices see the clock, blinds and player count. To show a personal seat, assign the device to a player. Sharing the title and date is separate from sharing named standings. Depending on the profile, the shared TV can show names even when they are hidden in the player portal.",
+    },
+  },
+  {
+    question: { de: "Warum weichen Ligapunkte und Spielabendpunkte voneinander ab?", en: "Why do league points differ from game night scores?" },
+    answer: {
+      de: "Bei „In eine Liga übernehmen“ zählt die Punktetabelle der gewählten Liga für die Platzierung. Die App übernimmt außerdem die Teilnahme-, K.-o.- und Titelboni der Runde. Die im Rundenarchiv gespeicherte Spielabendwertung bleibt unverändert.",
+      en: "“Record in a league” uses the selected league’s points for finishing positions. It also carries across participation, knockout and champion bonuses from that round. The game night scores in the round archive stay unchanged.",
+    },
+  },
+  {
     question: { de: 'Wie lese ich Gewinnverlauf und ROI?', en: 'How do I read the profit chart and ROI?' },
     answer: {
       de: 'Wähle unter Statistiken einen Zeitraum und bei Bedarf die Währung. Der Gewinnverlauf addiert die gespeicherten Bilanzen. Jeder Punkt steht für ein gespieltes Turnier. Wer aussetzt, hat dort keinen Punkt. Der ROI zeigt die Bilanz eines Turniers im Verhältnis zum gesamten Einsatz einschließlich Wiedereinstiegen, Rebuys, Add-ons und Kopfgeld. Bei 20 € Einsatz und 25 € Einnahmen sind das 5 € Gewinn und 25 % ROI.',
@@ -1066,8 +1387,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: 'Was passiert, wenn ein Tisch noch nicht fertig ist?', en: 'What if a table has not finished yet?' },
     answer: {
-      de: 'Bei Hand für Hand bleibt die pausierte Uhr gesperrt, bis alle belegten Tische bestätigt sind. Unter Turnierleitung → Regeln kannst du eine Ausnahme für die aktuelle Hand begründen. Die Uhr startest du danach selbst. Prüfe nach einem Platzwechsel erneut Button und Blinds.',
-      en: 'In hand-for-hand play, the paused clock stays locked until all occupied tables confirm. Under Tournament director → Rules, record a reason for a one-hand exception. Start the clock separately. Recheck the button and blinds after a move.',
+      de: 'Im klassischen Turnier bleibt bei Hand für Hand die pausierte Uhr gesperrt, bis du alle belegten Tische direkt bei der Uhr bestätigt hast. Unter Turnierleitung → Regeln kannst du eine Ausnahme für die aktuelle Hand begründen. Die Uhr startest du danach selbst. Prüfe nach einem Platzwechsel erneut Button und Blinds.',
+      en: 'During hand-for-hand play in a classic tournament, the paused clock stays locked until you confirm all occupied tables at the clock. Under Tournament director → Rules, record a reason for a one-hand exception. Start the clock separately. Recheck the button and blinds after a move.',
     },
   },
   {
