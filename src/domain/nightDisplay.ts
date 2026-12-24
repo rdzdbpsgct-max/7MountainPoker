@@ -1,4 +1,5 @@
-import type { NightPublic } from './nightPortal';
+import { validNightDate } from './nightCalendar';
+import { portalName, validNightClock, validNightText, type NightPublic } from './nightPortal';
 import type { Standing } from './night';
 
 export const NIGHT_TV_CHANNEL = 'poker-timer-night-tv-v1';
@@ -13,15 +14,30 @@ export interface NightScreen extends NightPublic {
   playing: boolean;
 }
 
+function count(value: number, max = 1_000_000_000) {
+  return Number.isSafeInteger(value) && value >= 0 && value <= max;
+}
+
+function standing(row: Standing, leader = false) {
+  // A tie can combine several names in the leader line.
+  return !!row && (leader ? validNightText(row.name, 16_384) : portalName(row.name))
+    && Number.isFinite(row.points) && count(row.knockouts) && count(row.wins)
+    && count(row.appearances) && count(row.best, 96) && count(row.streak);
+}
+
 // A broadcast is limited to this origin. Never send replies, private notes, draws or the address.
 export function nightScreenValid(value: unknown): value is NightScreen {
   const d = value as NightScreen;
-  const names = (arr: unknown) => Array.isArray(arr) && arr.every(i => typeof i === 'string');
-  return !!d && typeof d.title === 'string' && typeof d.date === 'string' && typeof d.notice === 'string'
-    && typeof d.priorWinner === 'string' && (d.leader === null || typeof d.leader?.name === 'string')
-    && names(d.podium) && names(d.last) && Array.isArray(d.tables) && d.tables.every(names)
-    && Array.isArray(d.scores) && d.scores.every(s => typeof s?.name === 'string' && Number.isInteger(s.rank) && Number.isInteger(s.knockouts) && Number.isFinite(s.points))
-    && typeof d.playing === 'boolean' && Number.isInteger(d.total) && Number.isInteger(d.active)
-    && !!d.clock && [d.clock.level, d.clock.small, d.clock.big, d.clock.ante, d.clock.nextSmall,
-      d.clock.nextBig, d.clock.startIn, d.clock.seconds, d.clock.breakIn].every(Number.isFinite);
+  const names = (arr: unknown, limit: number) => Array.isArray(arr) && arr.length <= limit && arr.every(portalName);
+  return !!d && validNightText(d.title, 80) && (d.date === '' || validNightDate(d.date)) && validNightText(d.notice, 160)
+    && validNightText(d.priorWinner, 40) && (d.leader === null || standing(d.leader, true))
+    && names(d.podium, 3) && names(d.last, 5) && Array.isArray(d.tables) && d.tables.length <= 96
+    && d.tables.every(table => names(table, 96)) && d.tables.flat().length === d.active
+    && Array.isArray(d.scores) && d.scores.length <= 96
+    && d.scores.every(s => standing(s) && count(s.rank, 96) && s.rank > 0)
+    && typeof d.playing === 'boolean' && count(d.total, 96) && count(d.active, d.total)
+    && (d.handOpen === undefined || typeof d.handOpen === 'boolean')
+    && count(d.hand) && (d.handNumber === undefined || count(d.handNumber))
+    && Array.isArray(d.ready) && d.ready.length <= 96 && d.ready.every(n => count(n, 96) && n > 0)
+    && validNightClock(d.clock);
 }

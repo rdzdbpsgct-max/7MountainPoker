@@ -1,3 +1,4 @@
+import { validNightDate } from './nightCalendar';
 import { isRecord } from './remoteProtocol';
 
 interface Score {
@@ -32,8 +33,10 @@ export interface NightPublic {
   scores: Score[];
   tables: string[][];
   playing?: boolean | undefined;
+  handOpen?: boolean | undefined;
   ready: number[];
   hand: number;
+  handNumber?: number | undefined;
 }
 
 export type Answer = 'yes' | 'maybe' | 'no';
@@ -66,6 +69,7 @@ export interface NightView {
   reply: Reply | null;
   table: number;
   hand: number;
+  handNumber?: number | undefined;
   ready: boolean;
   revision: number;
 }
@@ -85,18 +89,13 @@ export function buildNightInvite(host: string, secret: string) {
   return window.location.origin + import.meta.env.BASE_URL + '#club=' + host + '&s=' + secret + '&v=1';
 }
 
-function text(value: unknown, max: number): value is string {
+export function validNightText(value: unknown, max: number): value is string {
   return typeof value === 'string' && value.length <= max
     && !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(value);
 }
 
 export function portalName(value: unknown): value is string {
-  return text(value, 40) && !!value.trim() && value.trim() === value;
-}
-
-function localDate(value: unknown): value is string {
-  return typeof value === 'string' && (value === '' ||
-    (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value) && Number.isFinite(Date.parse(value))));
+  return validNightText(value, 40) && !!value.trim() && value.trim() === value;
 }
 
 function integer(value: unknown, max = 1_000_000_000): value is number {
@@ -119,12 +118,16 @@ export function hasTable(state: NightPublic, table: number) {
   return state.playing !== false && state.tables.length > 1 && Number.isInteger(table) && (state.tables[table - 1]?.length ?? 0) > 1;
 }
 
+function canConfirm(state: NightPublic, table: number) {
+  return state.handOpen !== false && state.clock.startIn === 0 && hasTable(state, table);
+}
+
 export function mayUse(role: Role, data: PortalAction, state: NightPublic) {
   if (data.kind === 'reply') {
     return role.kind === 'guest' || (role.kind === 'member' && role.name === data.name);
   }
   if (data.kind === 'ready') {
-    return role.kind === 'table' && hasTable(state, role.table)
+    return role.kind === 'table' && canConfirm(state, role.table)
       && data.hand === state.hand && !state.ready.includes(role.table);
   }
   return role.kind === 'assistant' && !state.clock.finished && state.clock.startIn === 0 && (data.kind === 'pause') === state.clock.running;
@@ -147,14 +150,18 @@ export function nightView(data: NightPublic, role: Role, access: NightAccess, re
       table: index + 1, seat: (data.tables[index]?.indexOf(role.name) ?? -1) + 1,
     };
   }
+  const assigned = canConfirm(data, table);
+  const ownReply = reply && (role.kind === 'guest' || role.kind === 'member' && role.name === reply.name)
+    ? { name: reply.name, answer: reply.answer, status: reply.status } : null;
   return {
-    title: access.plan && text(data.title, 80) ? data.title : '',
-    date: access.plan && localDate(data.date) ? data.date : '',
+    title: access.plan && validNightText(data.title, 80) ? data.title : '',
+    date: access.plan && validNightDate(data.date) ? data.date : '',
     clock: { running, seconds, small, big, ante, nextSmall, nextBig, breakIn, level, isBreak, elapsed, finished, startIn },
     active: data.active, total: data.total,
     scores: access.standings ? data.scores.slice(0, 96).filter(s => portalName(s.name)).map(scoreOnly) : [],
-    role: role.kind, personal, reply, table, hand: hasTable(data, table) ? data.hand : 0,
-    ready: hasTable(data, table) && data.ready.includes(table), revision,
+    role: role.kind, personal, reply: ownReply, table, hand: assigned ? data.hand : 0,
+    ...(assigned && data.handNumber !== undefined ? { handNumber: data.handNumber } : {}),
+    ready: assigned && data.ready.includes(table), revision,
   };
 }
 
@@ -164,24 +171,32 @@ function validScore(row: unknown): row is Score {
     && integer(row.wins) && integer(row.knockouts);
 }
 
+export function validNightClock(clock: unknown): clock is NightPublic['clock'] {
+  return isRecord(clock)
+    && [clock.running, clock.isBreak, clock.finished].every(v => typeof v === 'boolean')
+    && [clock.seconds, clock.small, clock.big, clock.ante, clock.nextSmall, clock.nextBig, clock.level,
+      clock.elapsed, clock.startIn].every(v => integer(v)) && (clock.breakIn === -1 || integer(clock.breakIn));
+}
+
 export function validNightView(data: unknown): data is NightView {
-  if (!isRecord(data) || Object.keys(data).length !== 13 || !text(data.title, 80) || !localDate(data.date)
-    || !integer(data.active, 96) || !integer(data.total, 96) || !integer(data.revision)
+  if (!isRecord(data) || Object.keys(data).length !== (data.handNumber === undefined ? 13 : 14)
+    || !validNightText(data.title, 80) || (data.date !== '' && !validNightDate(data.date))
+    || !integer(data.active, 96) || !integer(data.total, 96) || data.active > data.total || !integer(data.revision)
     || !Array.isArray(data.scores) || data.scores.length > 96 || !data.scores.every(validScore)) return false;
   const { clock, role, personal, reply } = data;
-  if (!isRecord(clock) || Object.keys(clock).length !== 13
-    || ![clock.running, clock.isBreak, clock.finished].every(v => typeof v === 'boolean')
-    || ![clock.seconds, clock.small, clock.big, clock.ante, clock.nextSmall, clock.nextBig, clock.level,
-      clock.elapsed, clock.startIn].every(v => integer(v)) || !(clock.breakIn === -1 || integer(clock.breakIn))) return false;
+  if (!validNightClock(clock) || Object.keys(clock).length !== 13) return false;
   if (role !== 'guest' && role !== 'member' && role !== 'table' && role !== 'assistant') return false;
   if (role === 'member' ? !isRecord(personal) || Object.keys(personal).length !== 5 || !portalName(personal.name)
     || !integer(personal.rank) || !integer(personal.table, 96) || !integer(personal.seat, 96)
+    || (personal.table === 0) !== (personal.seat === 0)
     || (personal.score === null ? personal.rank !== 0
       : !validScore(personal.score) || personal.score.name !== personal.name || personal.rank !== personal.score.rank)
     : personal !== null) return false;
   if (reply !== null && (!isRecord(reply) || Object.keys(reply).length !== 3 || !portalName(reply.name)
     || !answer(reply.answer) || (reply.status !== 'pending' && reply.status !== 'accepted' && reply.status !== 'declined')
-    || (role !== 'guest' && role !== 'member'))) return false;
-  return integer(data.hand) && typeof data.ready === 'boolean' && integer(data.table, 96)
+    || (role !== 'guest' && (role !== 'member' || !isRecord(personal) || personal.name !== reply.name)))) return false;
+  if (!integer(data.hand) || (data.handNumber !== undefined &&
+    (!integer(data.handNumber) || !data.handNumber || !data.hand))) return false;
+  return typeof data.ready === 'boolean' && (!data.ready || data.hand > 0) && integer(data.table, 96)
     && (role === 'table' ? data.table > 0 : data.table === 0 && data.hand === 0 && !data.ready);
 }

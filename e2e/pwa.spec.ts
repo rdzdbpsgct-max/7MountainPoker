@@ -202,3 +202,36 @@ test('defer an update through play and resume twice offline without automatic re
   await expect(update).toHaveCount(0);
   expect(reloads).toBe(0);
 });
+
+
+test('refresh on explicit update activation only while the prompt remains visible', async ({page})=>{
+  await skipWizard(page);
+  await page.goto('/');
+  await page.getByTestId('night-open').waitFor();
+  await page.waitForFunction(()=>navigator.serviceWorker.controller !== null);
+  const request = async () => {
+    await page.evaluate(()=>{
+      Object.defineProperty(navigator.serviceWorker,'getRegistration',{configurable:true,value:async()=>({
+        waiting:{postMessage:(message:{type:string})=>sessionStorage.setItem('test-update',message.type)},
+      })});
+      window.dispatchEvent(new CustomEvent('sw-update-available'));
+    });
+    await page.getByRole('button',{name:'Jetzt aktualisieren'}).click();
+    await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('test-update'))).toBe('SKIP_WAITING');
+  };
+  const activate = () => page.evaluate(()=>{navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));});
+  await request();
+  await Promise.all([page.waitForEvent('load'),activate()]);
+  await page.getByTestId('night-open').waitFor();
+  await page.evaluate(()=>sessionStorage.removeItem('test-update'));
+  await request();
+  await page.getByTestId('night-instant').click();
+  await expect(page.getByTestId('night-toggle')).toHaveAttribute('aria-pressed','true');
+  let navigations=0;
+  page.on('framenavigated',frame=>{if(frame===page.mainFrame()) navigations++;});
+  const time=page.getByTestId('night-clock');
+  const previous=await time.innerText();
+  await activate();
+  await expect(time).not.toHaveText(previous);
+  expect(navigations).toBe(0);
+});

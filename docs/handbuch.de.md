@@ -1,4 +1,4 @@
-# 7Mountain Poker 8.0.0 · Handbuch
+# 7Mountain Poker 8.0.1 · Handbuch
 
 [English](manual.en.md) · [Projekt](../README.md)
 
@@ -84,7 +84,7 @@ Wähle im Assistenten oder unter „Basis“ den „Spielabend“. Zum Ausprobie
 
 ### Termin und Einladung
 
-Trage unter „Planen“ Titel, Termin, Ort, Dauer und Hausregeln ein. Prüfe „Vorschau der Einladung“, bevor du „Einladung teilen“ wählst. Mit einem Termin kannst du über „Kalenderdatei laden“ eine ICS-Datei für deinen Kalender herunterladen. Wöchentliche und monatliche Wiederholungen und die Erinnerung zwei Stunden vorher hängen von der Kalender-App ab.
+Trage unter „Planen“ Titel, Termin, Ort, Dauer und Hausregeln ein. Prüfe „Vorschau der Einladung“, bevor du „Einladung teilen“ wählst. Mit einem Termin kannst du über „Kalenderdatei laden“ eine ICS-Datei für deinen Kalender herunterladen. Für monatliche Treffen am 29., 30. oder 31. gilt in kürzeren Monaten der letzte Tag. Danach gilt wieder der gewählte Tag. Wöchentliche und monatliche Wiederholungen und die Erinnerung zwei Stunden vorher hängen von der Kalender-App ab.
 
 ### Gästeliste und Teams
 
@@ -174,7 +174,7 @@ Stelle „Gewonnene Startplätze“ auf mindestens einen Platz und weniger als d
 
 ### Zeitturnier und Chipzählung
 
-Setze „Zeitlimit in Minuten“ auf 1 bis 1.440. Geplante Pausen zählen mit, manuelle Unterbrechungen halten das Limit an. Endet der Blindplan früher, bleiben die letzten Blinds bestehen. Beendet nach Ablauf die letzte Hand. Trage unter „Runde“ für alle Verbliebenen ganze Chipstände ein, auch null. „Rest eintragen“ füllt das letzte offene Feld aus. Die Summe muss allen ausgegebenen Chips entsprechen. Löse Gleichstände mit den Pfeilen und markiere „Stichentscheid bestätigt“. Wähle „Ergebnis prüfen“.
+Setze „Zeitlimit in Minuten“ auf 1 bis 1.440. Die Dauer der Kalendereinladung bleibt gleich. Geplante Pausen zählen mit, manuelle Unterbrechungen halten das Limit an. Endet der Blindplan früher, bleiben die letzten Blinds bestehen. Spielt die letzte Hand zu Ende. Mit „Letzte Hand nachtragen“ kannst du noch ein Ausscheiden erfassen oder korrigieren. Wähle anschließend „Zur Chipzählung“. Bei einer Änderung musst du die Chips neu zählen. Trage unter „Runde“ für alle Verbliebenen ganze Chipstände ein, auch null. „Rest eintragen“ füllt das letzte offene Feld aus. Die Summe muss allen ausgegebenen Chips entsprechen. Löse Gleichstände mit den Pfeilen und markiere „Stichentscheid bestätigt“. Wähle „Ergebnis prüfen“. Nach dem Neuladen bleiben Chipstände und Reihenfolge erhalten. Bestätige den Stichentscheid erneut.
 
 ### Sachpreise, Titelverteidigung und Last Longer
 
@@ -182,7 +182,7 @@ Unter „Punkte, Sachpreise und Bonus“ kannst du je Platz Punkte und einen Sac
 
 ### Ausscheiden festhalten und korrigieren
 
-Tippe unter „Runde“ bei der ausgeschiedenen Person auf „Raus“, prüfe „K. o. durch“ und tippe auf „K. o. bestätigen“. Kontrolliere „Punktedetails“ und „Verlauf der Runde“. Bis zum Abschluss oder zur Chipzählung kannst du „Letzten K. o. zurücknehmen“. Prüfe auch den vorläufigen Sieg und wähle „Ergebnis bestätigen und Runde beenden“. „Runde verwerfen“ beendet nur die laufende Runde ohne Eintrag im Archiv.
+Tippe unter „Runde“ bei der ausgeschiedenen Person auf „Raus“, prüfe „K. o. durch“ und tippe auf „K. o. bestätigen“. Kontrolliere „Punktedetails“ und „Verlauf der Runde“. Bis zum Abschluss kannst du „Letzten K. o. zurücknehmen“. Prüfe auch den vorläufigen Sieg und wähle „Ergebnis bestätigen und Runde beenden“. „Runde verwerfen“ beendet nur die laufende Runde ohne Eintrag im Archiv.
 
 ### Hand für Hand im Spielabend
 
@@ -196,7 +196,7 @@ Einen Spielabend auswerten, Ergebnisse teilen und Runden nachspielen
 
 ### Runden und Teams vergleichen
 
-Öffne „Wertung“. „Dieser Abend“ zeigt eine laufende Runde zusätzlich als vorläufige Wertung. Für bestätigte Runden kannst du auch „Diesen Monat“, „Diese Saison“ oder „Alle Abende“ wählen. Für die Saison trägst du unter „Planen“ → „Saison oder Gruppe“ denselben Namen ein. Punkte, Siege, K. o. und die beste Platzierung entscheiden in dieser Reihenfolge. Bei Gleichstand teilen sich die Beteiligten den Rang. Teammitglieder sammeln gemeinsam Punkte.
+Öffne „Wertung“. „Dieser Abend“ zeigt eine laufende Runde zusätzlich als vorläufige Wertung. Wer noch spielt, erhält darin die bereits sicheren Platzpunkte. Bei einer einzelnen Runde mit „Nur Platzierung“ gilt die Reihenfolge im Ergebnis. Für bestätigte Runden kannst du auch „Diesen Monat“, „Diese Saison“ oder „Alle Abende“ wählen. Für die Saison trägst du unter „Planen“ → „Saison oder Gruppe“ denselben Namen ein. Sonst entscheiden Punkte, Siege, K. o. und die beste Platzierung in dieser Reihenfolge. Bei Gleichstand teilen sich die Beteiligten den Rang. Teammitglieder sammeln gemeinsam Punkte.
 
 ### Pokale und Export
 
@@ -764,7 +764,7 @@ Stelle unter „Timer & Spielfluss“ die Dauer für „Call the Clock“ auf 10
 
 ### Wie starte ich eine Runde ganz ohne Startgeld?
 
-Wähle „Spielabend“ → „Runde“. Zum Testen kannst du mit acht Platzhaltern spielen. Bei „Freizeit · Platzierung“ kannst du über „Nur Platzierung“ auch die Punkte abschalten. Wenn du allein Blinds und Pausen brauchst, wähle „Sofort-Timer“.
+Wähle „Spielabend“ → „Runde“. Zum Testen kannst du mit acht Platzhaltern spielen. Bei „Freizeit · Platzierung“ kannst du über „Nur Platzierung“ auch die Punkte abschalten. Wenn du allein Blinds und Pausen brauchst, wähle „Sofort-Timer“. Im klassischen Turnier kannst du Startgeld, Rebuy und Add-On jeweils auf 0 setzen. Lass für eine Runde ohne Geld auch Bountys und Zuschüsse ausgeschaltet.
 
 ### Warum startet der Timer nicht zur Einladungszeit?
 

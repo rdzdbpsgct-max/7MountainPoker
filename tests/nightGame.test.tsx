@@ -218,3 +218,22 @@ describe('night controls', () => {
     expect(update.mock.calls[1]![0].ko).toBe(1);
   });
 });
+
+it('validates count drafts against the remaining field and strips them on archive and replay',()=>{
+  const pending=nightKnockout(start(3,{format:'timed'}),'P3','P2');
+  const one={name:'P1',input:'1500'};
+  const two={name:'P2',input:''};
+  const draft={...pending,countDraft:[one,two]};
+  expect(isNightGame(JSON.parse(JSON.stringify(draft)))).toBe(true);
+  for (const countDraft of [[one],[one,one],[one,{...two,name:'P3'}],[one,{...two,input:'-1'}],
+    [one,{...two,input:'1e2'}],[one,{...two,input:'100000000000'}],null]) {
+    expect(isNightGame({...pending,countDraft})).toBe(false);
+  }
+  expect(isNightGame({...start(2),countDraft:[one,two]})).toBe(false);
+  expect(undoNightKnockout(draft).countDraft).toBeUndefined();
+  expect(nightReplay(draft).every(frame=>frame.countDraft===undefined)).toBe(true);
+  const result=finishNightGame(draft,[{name:'P2',chips:1500},{name:'P1',chips:1500}]);
+  expect(result.finished).toBe(true);
+  expect(result.countDraft).toBeUndefined();
+  expect(isNightGame(result)).toBe(true);
+});

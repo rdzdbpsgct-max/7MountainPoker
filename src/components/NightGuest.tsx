@@ -31,11 +31,11 @@ function GuestClock({ data }: { data: NightView }) {
       {!c.isBreak && <p className="wrap-anywhere text-2xl sm:text-4xl">{c.small} / {c.big}
         {c.ante > 0 && <span className="block text-base">{t('timer.ante')} {c.ante}</span>}
       </p>}
-      {c.nextBig > 0 && <p className="wrap-anywhere text-lg text-gray-600 dark:text-gray-300 sm:text-2xl">
+      {!c.finished && c.nextBig > 0 && <p className="wrap-anywhere text-lg text-gray-600 dark:text-gray-300 sm:text-2xl">
         {t('timer.next')} {c.nextSmall} / {c.nextBig}
       </p>}
     </div>
-    {c.breakIn >= 0 && <p className="tabular-nums">{t('nightPortal.untilBreak', { time: time(c.breakIn) })}</p>}
+    {!c.finished && c.breakIn >= 0 && <p className="tabular-nums">{t('nightPortal.untilBreak', { time: time(c.breakIn) })}</p>}
   </section>;
 }
 
@@ -43,6 +43,7 @@ function PlayerTools({ data, send }: { data: NightView; send: (action: PortalAct
   const { t } = useTranslation();
   const [alias, setAlias] = useState(data.reply?.name ?? '');
   const { personal, reply, clock } = data;
+  const hand = data.handNumber ?? data.hand;
   const name = personal?.name ?? alias.trim();
   if (data.role === 'assistant') return <button type="button" className="desk-primary" disabled={clock.finished || clock.startIn > 0}
     onClick={() => send({ kind: clock.running ? 'pause' : 'start' })}>
@@ -52,7 +53,7 @@ function PlayerTools({ data, send }: { data: NightView; send: (action: PortalAct
     ? <p>{t('nightPortal.unavailable')}</p>
     : <button type="button" className="desk-primary" disabled={data.ready}
       onClick={() => send({ kind: 'ready', hand: data.hand })}>
-      {data.ready ? t('nightPortal.sent', { hand: data.hand }) : t('nightPortal.ready', { table: data.table, hand: data.hand })}
+      {data.ready ? t('nightPortal.sent', { hand }) : t('nightPortal.ready', { table: data.table, hand })}
     </button>;
   return <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900">
     {personal && <div className="space-y-1 rounded-xl bg-gray-100 p-3 dark:bg-gray-800">
@@ -118,8 +119,8 @@ function Connected({ data, send, profile, setProfile }: {
     {error && <p role="status">{t('nightPortal.noFull')}</p>}
     {view !== 'clock' && (data.title || data.date) && <div className="text-center">
       {data.title && <h2 className="wrap-anywhere text-xl font-bold">{data.title}</h2>}
-      {data.date && <time dateTime={data.date}>{new Date(data.date).toLocaleString(language === 'de' ? 'de-DE' : 'en-GB', {
-        dateStyle: 'medium', timeStyle: 'short',
+      {data.date && <time dateTime={data.date}>{new Date(data.date + ':00Z').toLocaleString(language === 'de' ? 'de-DE' : 'en-GB', {
+        dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
       })}</time>}
     </div>}
     {view !== 'scoreboard' && <GuestClock data={data} />}

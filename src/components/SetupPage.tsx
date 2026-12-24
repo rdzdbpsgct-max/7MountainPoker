@@ -10,6 +10,10 @@ import { SetupTabPlayers } from './SetupTabPlayers';
 import { SetupTabStructure } from './SetupTabStructure';
 import { SetupTabReview } from './SetupTabReview';
 
+const issueTabs: Record<StartIssue['field'], number> = {
+  league: 0, chips: 0, players: 1, tables: 1, blinds: 2, payout: 2, format: 2,
+};
+
 interface Props {
   config: TournamentConfig;
   setConfig: React.Dispatch<React.SetStateAction<TournamentConfig>>;
@@ -84,8 +88,7 @@ export function SetupPage({
   }, []);
 
   const focusIssue = ({ field, playerIndex, payoutTarget }: Omit<StartIssue, 'message'>) => {
-    const target = field === 'players' || field === 'tables' ? 1 : field === 'league' || field === 'chips' ? 0 : 2;
-    goToTab(target);
+    goToTab(issueTabs[field]);
     requestAnimationFrame(() => {
       const areaId = field === 'players' ? 'setup-player-count' : field === 'chips' || field === 'league' ? 'setup-basics' : 'setup-' + field;
       const area = document.getElementById(areaId);
@@ -104,12 +107,13 @@ export function SetupPage({
   };
 
   // --- Tab status computation ---
-  const tabStatus = useMemo(() => ({
-    basis: (config.name || config.buyIn > 0) ? 'complete' as const : 'incomplete' as const,
-    players: !issues.some(issue => issue.field === 'players' || issue.field === 'tables') ? 'complete' as const : 'incomplete' as const,
-    structure: !issues.some(issue => !['players', 'tables', 'league'].includes(issue.field)) ? 'complete' as const : 'incomplete' as const,
-    review: startErrors.length === 0 ? 'complete' as const : 'warning' as const,
-  }), [config.name, config.buyIn, issues, startErrors.length]);
+  const tabStatus = useMemo(() => {
+    const status = (tab: number) => issues.some(issue => issueTabs[issue.field] === tab) ? 'incomplete' as const : 'complete' as const;
+    return {
+      basis: status(0), players: status(1), structure: status(2),
+      review: issues.length === 0 ? 'complete' as const : 'warning' as const,
+    };
+  }, [issues]);
 
   // --- Keyboard: Cmd+1-4 to jump to tab ---
   useEffect(() => {

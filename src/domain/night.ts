@@ -3,6 +3,7 @@ import { defaultNightRules, isNightGame, isNightRules, nightGroups, nightScores,
 import type { NightGameState, NightPlayer, NightRules } from './nightGame';
 import { makeClock, newClock, restartClock, validClock } from './nightClock';
 import type { NightClockState } from './nightClock';
+import { nextInvitation, validNightDate } from './nightCalendar';
 import type { Answer } from './nightPortal';
 import type { GameDay, League } from './types';
 
@@ -31,18 +32,22 @@ export interface Night {
   shuffle: boolean;
   stack: number;
   minutes: number;
+  timeLimit?: number | undefined;
+  monthDay?: number | undefined;
   rules: NightRules;
   clock: NightClockState;
   game: NightGameState | null;
   history: Round[];
+  // The protocol token never resets, even when the displayed hand number does.
   hand: number;
+  handNumber?: number | undefined;
   ready: number[];
   view: 'simple' | 'advanced' | 'director';
 }
 
 export function newNight(): Night {
   return { event: generateId(), title: '', date: '', repeat: 'once', season: '', venue: '', house: '', notice: '',
-    guests: [], capacity: 96, onlyHere: false, shuffle: false, stack: 20000, minutes: 90,
+    guests: [], capacity: 96, onlyHere: false, shuffle: false, stack: 20000, minutes: 90, timeLimit: 90,
     rules: defaultNightRules(), clock: makeClock(), game: null, history: [],
     hand: 1, ready: [], view: 'simple' };
 }
@@ -60,9 +65,12 @@ export function validNight(value: unknown): value is Night {
   const id = (v: string) => legalName(v, 120) && !!v;
   return !!n && id(n.event) && legalName(n.title, 80) && legalName(n.season) && legalName(n.venue, 120)
     && legalName(n.notice, 160) && typeof n.house === 'string' && n.house.length <= 2000
-    && (n.date === '' || (typeof n.date === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(n.date) && Number.isFinite(Date.parse(n.date))))
+    && (n.date === '' || validNightDate(n.date))
     && ['once','weekly','monthly'].includes(n.repeat) && ['simple','advanced','director'].includes(n.view)
     && typeof n.onlyHere === 'boolean' && typeof n.shuffle === 'boolean'
+    && (n.timeLimit === undefined || integer(n.timeLimit,1440))
+    && (n.monthDay === undefined || integer(n.monthDay,31))
+    && (n.handNumber === undefined || integer(n.handNumber,1000000000))
     && integer(n.capacity, 96, 2) && integer(n.stack, 1000000000) && integer(n.minutes, 1440)
     && Array.isArray(n.guests) && n.guests.length <= 192
     && n.guests.every(g => g && legalName(g.name) && !!g.name && g.name.trim() === g.name
@@ -90,6 +98,13 @@ export function respond(guests: Guest[], name: string, answer: Attendance) {
   return guests.map(g => g === found ? next : g);
 }
 
+// A repeated RSVP cannot undo an in-person check-in.
+export function replyFromDevice(guests: Guest[], name: string, answer: Answer) {
+  const present = answer === 'yes' && guests.some(g =>
+    g.answer === 'here' && normalizePlayerName(g.name) === normalizePlayerName(name));
+  return respond(guests, name, present ? 'here' : answer);
+}
+
 export function field(n: Night) {
   const queue = n.guests.filter(g => g.answer === 'here' || (!n.onlyHere && g.answer === 'yes'));
   return { players: queue.slice(0, n.capacity).map(({ name, team }) => ({ name, team: team?.trim() })),
@@ -110,11 +125,12 @@ export function beginNightRound(n: Night, now = Date.now()): Night {
     }
   }
   const clock = restartClock(n.clock, (n.clock.timer.startedAt ?? 0) <= now);
-  return resetHand({ ...n, game: startNightGame(players, n.rules, n.stack), clock });
+  return { ...resetHand(n), handNumber: 1, timeLimit: n.timeLimit ?? n.minutes,
+    game: startNightGame(players, n.rules, n.stack), clock };
 }
 
 export function resetHand(n: Night) {
-  return { ...n, hand: n.hand + 1, ready: [] };
+  return { ...n, hand: n.hand + 1, handNumber: (n.handNumber ?? n.hand) + 1, ready: [] };
 }
 
 export function recordReady(n: Night, table: number, hand: number): Night {
@@ -123,7 +139,9 @@ export function recordReady(n: Night, table: number, hand: number): Night {
 }
 
 export function finishNightRound(n: Night, game: NightGameState, date = new Date()): Night {
-  if (!n.game || !game.finished || !isNightGame(game)) throw new Error('Unconfirmed round');
+  if (!n.game || !game.finished || !isNightGame(game)
+    || n.game.players !== game.players || n.game.rules !== game.rules || n.game.draws !== game.draws
+    || n.game.stack !== game.stack || n.game.events !== game.events) throw new Error('Unconfirmed round');
   const round = { event: n.event, title: n.title, season: n.season, id: generateId(), date: date.toISOString(), game };
   return resetHand({ ...n, history: [...n.history, round], game: null,
     clock: restartClock(n.clock), rules: { ...n.rules, champion: '', lastLonger: [] } });
@@ -131,19 +149,9 @@ export function finishNightRound(n: Night, game: NightGameState, date = new Date
 
 export function nextNight(n: Night): Night {
   if (n.game) return n;
-  let date = '';
-  if (n.date && n.repeat !== 'once') {
-    const next = new Date(n.date);
-    if (n.repeat === 'weekly') next.setDate(next.getDate() + 7);
-    else {
-      const day = next.getDate();
-      next.setDate(1);
-      next.setMonth(next.getMonth() + 2, 0);
-      next.setDate(Math.min(next.getDate(), day));
-    }
-    date = new Date(next.getTime() - next.getTimezoneOffset() * 60000).toISOString().slice(0,16);
-  }
-  return resetHand({ ...n, event: generateId(), date, notice: '', clock: { ...newClock(n.clock.levels), audio: n.clock.audio },
+  return resetHand({ ...n, ...nextInvitation(n), event: generateId(), notice: '',
+    rules: { ...n.rules, champion: '', lastLonger: [] },
+    clock: { ...newClock(n.clock.levels), audio: n.clock.audio },
     guests: n.guests.map(g => ({ ...g, answer: 'maybe' })) });
 }
 
@@ -164,17 +172,26 @@ export function compareStandings(a: Standing, b: Standing) {
 
 export function nightStandings(games: NightGameState[], teams = false) {
   const map = new Map<string, Standing>();
+  const rules = games.length === 1 && !teams ? games[0]?.rules : undefined;
+  const placesOnly = rules && !rules.places.some(Boolean) && rules.format !== 'mystery' && !rules.ko
+    && !rules.entry && !(rules.champion && rules.championBonus);
+  const compare = (a: Standing, b: Standing) => placesOnly ? a.best - b.best : compareStandings(a,b);
   for (const game of games) {
     const played = new Set<string>();
+    const remaining = game.players.length - game.events.length;
+    // A survivor is guaranteed at least the lowest award among the remaining places.
+    const guaranteed = !game.finished && remaining <= game.rules.places.length
+      ? Math.min(...game.rules.places.slice(0,remaining)) : 0;
     for (const s of nightScores(game)) {
       const name = teams ? s.team : s.name;
       if (!name) continue;
       const key = normalizePlayerName(name);
       const row = map.get(key) ?? { name, points: 0, wins: 0, knockouts: 0, appearances: 0, best: 0, streak: 0 };
-      row.points += s.points;
+      const place = s.place || remaining;
+      row.points += s.points + (s.place ? 0 : guaranteed);
       row.knockouts += s.knockouts;
       if (s.place === 1) row.wins++;
-      if (s.place && (!row.best || row.best > s.place)) row.best = s.place;
+      if (!row.best || row.best > place) row.best = place;
       if (!played.has(key)) {
         row.appearances++;
         if (game.finished) row.streak = s.place === 1 ? row.streak + 1 : 0;
@@ -184,10 +201,10 @@ export function nightStandings(games: NightGameState[], teams = false) {
     }
     if (game.finished) for (const [key, row] of map) if (!played.has(key)) row.streak = 0;
   }
-  const sorted = Array.from(map.values()).sort((a,b) => compareStandings(a,b) || a.name.localeCompare(b.name));
+  const sorted = Array.from(map.values()).sort((a,b) => compare(a,b) || a.name.localeCompare(b.name,undefined,{numeric:true}));
   let rank = 0;
   return sorted.map((row, i) => {
-    if (!i || compareStandings(sorted[i-1]!, row)) rank = i+1;
+    if (!i || compare(sorted[i-1]!, row)) rank = i+1;
     return { ...row, rank };
   });
 }

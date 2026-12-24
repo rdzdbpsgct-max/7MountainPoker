@@ -106,6 +106,23 @@ type Mode = 'setup' | 'game' | 'league';
 
 const DEFAULT_NAME_PATTERN = /^(Spieler|Player) (\d+)$/;
 
+// The banner unmounts when a tournament starts. A late activation must
+// never reload a game, a paired device or another tab without consent.
+async function acceptUpdate(button: HTMLButtonElement) {
+  const reload = () => { if (button.isConnected) window.location.reload(); };
+  const workers = navigator.serviceWorker;
+  const registration = await workers?.getRegistration(import.meta.env.BASE_URL).catch(() => undefined);
+  if (!button.isConnected) return;
+  if (!registration?.waiting) return reload();
+  workers.addEventListener('controllerchange', reload, { once: true });
+  try {
+    registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+  } catch {
+    workers.removeEventListener('controllerchange',reload);
+    reload();
+  }
+}
+
 function App() {
   useVisibleViewport();
   const { t, language } = useTranslation();
@@ -804,12 +821,8 @@ function App() {
         <div className="bg-amber-100 dark:bg-amber-900/30 border-b border-amber-300 dark:border-amber-700/50 px-4 py-2 flex items-center justify-center gap-3 text-sm">
           <span className="text-amber-800 dark:text-amber-200">{t('app.updateAvailable')}</span>
           <button
-            onClick={() => {
-              const updateFn = (window as unknown as Record<string, unknown>).__updateSW as (() => Promise<void>) | undefined;
-              if (updateFn) void updateFn();
-              else window.location.reload();
-            }}
-            className="min-h-9 px-3 py-1 rounded-lg text-white font-medium text-xs"
+            onClick={event => void acceptUpdate(event.currentTarget)}
+            className="min-h-11 px-3 py-1 rounded-lg text-white font-medium text-xs"
             style={{ background: 'var(--accent-700)' }}
           >
             {t('app.updateNow')}

@@ -3,6 +3,16 @@
 > Ausführliche technische Referenz (ausgelagert aus CLAUDE.md, damit diese unter 100 Zeilen bleibt).
 > Bei strukturellen Änderungen hier nachziehen: neue Dateien, Hooks, Domain-Module, Testdateien, Feature-Details.
 
+## Stand 8.0.1
+
+- `main.tsx` überlässt das Neuladen nach Updates `App.tsx`. Nur der bestätigende Tab und nur eine weiterhin sichtbare Updateleiste dürfen nach dem Wechsel des Service Workers neu laden. `e2e/pwa.spec.ts` prüft beide Fälle.
+
+- In `night.ts` und `nightCalendar.ts` bleiben Termindauer, optionales Rundenlimit und ursprünglicher Monatstag getrennt. Bei Daten aus 8.0.0 übernimmt `NightHome` die bisherige Dauer als Limit. `nightGame.ts` validiert den optionalen Zählentwurf gegen das aktive Feld. `NightCountForm` hält Eingaben und Reihenfolge im lokalen Spielstand. Abschluss, Rücknahme und Ausscheiden entfernen den Entwurf. Keine Änderung des Datenbankschemas.
+- `NightRound` und `NightGame` trennen Countdown, laufende Runde, letzte Hand und Chipzählung. `nightStandings` verwendet für aktive Spieler den kleinsten noch möglichen Platzbonus. `NightScores` vereinheitlicht Teamnamen wie die Abendwertung.
+- `nightClock.ts` begrenzt Zeitturniere vor dem nächsten Levelwechsel. `NightClock` und `NightSchedule` verwenden für feste Pausen die optionale `mealId`. `chipCase.ts` und `ChipCase` prüfen den Bestand vor einer Änderung.
+- `NightHome`, `NightGuest`, `nightChannel.ts` und `nightPortal.ts` unterscheiden die angezeigte Handnummer und die fortlaufende Kennung zur Prüfung von Tischmeldungen. Alte Geräte erhalten das bisherige Nachrichtenformat. Nach Überlastung wird die Ansicht vor der Synchronisierung geleert. `nightDisplay.ts` prüft die an `NightTV` gesendeten Daten.
+- `e2e/night-evening.spec.ts` spielt alle sieben Formate durch. `e2e/tournament-flow.spec.ts` prüft zusätzlich `SetupPage`, `RebuyEditor` und `AddOnEditor` mit null Startgeld sowie den Wechsel zwischen den Modi. `scripts/test-peerjs.mjs` prüft vier Geräte und den TV.
+
 ## Stand 8.0.0
 
 - `vite.config.ts` fasst Sprache, Design, Markenlogo und Symbole im gemeinsamen Paket `shared-ui` zusammen. TV, Gastgerät und Hauptgerät nutzen es bereits beim Start. Die eigentlichen Spielansichten bleiben getrennt nachladbar.

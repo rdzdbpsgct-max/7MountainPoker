@@ -1,3 +1,4 @@
+import { formatTime } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { beginNightRound, field, nightTables, recordReady, resetHand, type Night } from '../domain/night';
 import { nightRulesIssue, nightScores, type NightGameState } from '../domain/nightGame';
@@ -12,18 +13,20 @@ interface Props {
   number: number;
   timeUp: boolean;
   running: boolean;
+  startIn: number;
   onChange: (night: Night) => void;
   onFinish: (game: NightGameState) => void;
   navigate: (tab: 'clock' | 'plan' | 'cases' | 'demo') => void;
 }
 
-export function NightRound({ night:n, number, timeUp, running, onChange, onFinish, navigate }: Props) {
+export function NightRound({ night:n, number, timeUp, running, startIn, onChange, onFinish, navigate }: Props) {
   const { t } = useTranslation();
   const { players } = field(n);
   const issue = nightRulesIssue(players, n.rules, n.stack);
   const game = n.game;
   const tables = game ? nightTables(game) : [];
   const openTables = tables.filter(table => table.length > 1).length;
+  const cutoff = game?.rules.places.reduce((last,p,i)=>p>0 ? i+1 : last,0) ?? 0;
   const previous = n.history[n.history.length-1];
   const winner = previous && nightScores(previous.game)[0]?.name;
   function start() {
@@ -36,9 +39,9 @@ export function NightRound({ night:n, number, timeUp, running, onChange, onFinis
     return <div className="space-y-3">
       <section className="night-card space-y-3">
         <h2>{t('night.roundTitle',{n:number})}</h2>
-        {game.rules.places.length && active === game.rules.places.length+1 ? <p>{t('night.cutoff')}</p> : null}
-        {tables.length > 1 && <details open={n.view==='director'}>
-          <summary className="min-h-11 cursor-pointer py-3 font-semibold">{t('night.handoff')} · {t('night.hand',{n:n.hand})} · {n.ready.length}/{openTables}</summary>
+        {cutoff && active === cutoff+1 ? <p>{t('night.cutoff')}</p> : null}
+        {!startIn && !timeUp && tables.length > 1 && <details open={n.view==='director'}>
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">{t('night.handoff')} · {t('night.hand',{n:n.handNumber ?? n.hand})} · {n.ready.length}/{openTables}</summary>
           <p className="text-sm">{t('night.allReady')}</p>
           <div className="my-2 grid gap-2 sm:grid-cols-2">
             {tables.map((table,i) => <button key={i} className="desk-btn text-left py-2" disabled={table.length < 2} aria-pressed={n.ready.includes(i+1)}
@@ -50,7 +53,10 @@ export function NightRound({ night:n, number, timeUp, running, onChange, onFinis
           <button className="desk-primary" disabled={tables.some((group,i) => group.length > 1 && !n.ready.includes(i+1))}
             onClick={() => onChange(resetHand(n))}>{t('night.nextHand')}</button>
         </details>}
-        <NightGame game={game} timeUp={timeUp} onChange={next => onChange(resetHand({...n,game:next}))} onFinish={onFinish}/>
+        {startIn > 0 ? <button className="desk-btn w-full" onClick={()=>navigate('clock')}>
+          {t('night.startIn',{time:formatTime(startIn)})}
+        </button> : <NightGame game={game} timeUp={timeUp} onChange={next =>
+          onChange(next.events === game.events ? {...n,game:next} : resetHand({...n,game:next}))} onFinish={onFinish}/>}
       </section>
       <button className="desk-btn" onClick={() => {
         if (window.confirm(t('night.resetAsk'))) onChange(resetHand({ ...n, game:null,
@@ -69,7 +75,7 @@ export function NightRound({ night:n, number, timeUp, running, onChange, onFinis
       <button className="desk-primary" onClick={() => navigate('plan')}>{t('night.roster')}</button>
       {n.guests.length===0 && <button className="desk-btn w-full" data-testid="night-sample"
         onClick={() => onChange({...n,guests:Array.from({length:Math.min(8,n.capacity)},(_,i)=>({
-          name:t('logic.defaultPlayerName',{n:i+1}), answer:'here' as const}))})}>{t('night.sample')}</button>}
+          name:t('logic.defaultPlayerName',{n:i+1}), answer:'here' as const}))})}>{t('night.sample',{n:Math.min(8,n.capacity)})}</button>}
     </div>}
     {players.length > 0 && <p className="text-sm wrap-anywhere text-gray-600 dark:text-gray-300">{players.map(p=>p.name).join(' · ')}</p>}
     <NightRulesEditor rules={n.rules} players={players} onChange={rules => onChange({...n,rules})}/>
@@ -80,7 +86,7 @@ export function NightRound({ night:n, number, timeUp, running, onChange, onFinis
       <NumberStepper label={t('night.stack')} value={n.stack} onChange={v => onChange({...n,stack:Math.round(v)})}
         min={1} max={1000000000} step={1000} inputClassName="w-24"/></div>
     {n.rules.format==='timed' && <div className="flex items-center justify-between flex-wrap gap-2">{t('night.duration')}
-      <NumberStepper label={t('night.duration')} value={n.minutes} onChange={v => onChange({...n,minutes:Math.round(v)})}
+      <NumberStepper label={t('night.duration')} value={n.timeLimit ?? n.minutes} onChange={v => onChange({...n,timeLimit:Math.round(v)})}
         min={1} max={1440} step={5}/></div>}
     <label className="flex items-center gap-2 min-h-11">
       <input type="checkbox" checked={n.shuffle} onChange={e => onChange({...n,shuffle:e.target.checked})}/>{t('night.shuffle')}

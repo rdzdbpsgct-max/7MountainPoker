@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../i18n';
 import { formatElapsedTime, formatTime } from '../domain/logic';
-import { adjustClock, clockView, pauseClock, restartClock, resumeClock, spendBank, type NightClockState } from '../domain/nightClock';
+import { adjustClock, bankSeconds, clockView, pauseClock, restartClock, resumeClock, spendBank, type NightClockState } from '../domain/nightClock';
 import { announceBreakStart, announceLevelChange, initSpeech } from '../domain/speech';
 import { initAudio, playBeep } from '../domain/sounds';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -30,13 +30,14 @@ export function NightClock({ state, onChange, players, timedSeconds, stack = 200
   const shotBefore = useRef(shotLeft);
   const selected = players.includes(person) ? person : players[0] ?? '';
   const player = shotLeft ? state.shot!.player : selected;
-  const bank = state.banks?.find(b => b.player === player)?.left ?? 60;
+  const bank = bankSeconds(state, player);
   const deadline = now + (clock.startIn + clock.total) * 1000;
   const delay = state.targetAt ? Math.round((deadline - state.targetAt) / 60000) : 0;
   const wall = (stamp: number) => new Date(stamp).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const audio = state.audio ?? 'off';
   const scheduled = clock.startIn > 0;
   const live = scheduled || clock.running;
+  const finalTimedLevel = timedSeconds > 0 && clock.index === state.levels.length - 1;
   useWakeLock(live || shotLeft > 0);
 
   useEffect(() => {
@@ -53,14 +54,16 @@ export function NightClock({ state, onChange, players, timedSeconds, stack = 200
     const shotEnded = shotBefore.current > 0 && shotLeft === 0 && state.shot;
     shotBefore.current = shotLeft;
     previous.current = clock;
-    if (clock.finished && state.timer.status === 'running') onChange(pauseClock(state, timedSeconds));
+    const stopped = clock.finished && state.timer.status === 'running' ? pauseClock(state, timedSeconds, now) : state;
+    if (stopped.shot && !shotLeft) onChange({ ...stopped, shot: undefined });
+    else if (stopped !== state) onChange(stopped);
     if (audio === 'off') return;
     if (shotEnded || (clock.finished && !old.finished)) playBeep(1000, 500);
     if (!clock.running || (old.index === clock.index && !old.startIn)) return;
     if (audio === 'tone') playBeep(1000, 500);
     else if (clock.isBreak) announceBreakStart(Math.round(level.durationSeconds / 60), t);
     else announceLevelChange(clock.level, clock.small, clock.big, clock.ante, t);
-  }, [clock, timedSeconds, state, onChange, shotLeft, audio, level, t]);
+  }, [clock, timedSeconds, now, state, onChange, shotLeft, audio, level, t]);
   useEffect(() => {
     const sync = () => setFull(!!document.fullscreenElement && document.fullscreenElement === panel.current);
     const exit = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
@@ -77,8 +80,14 @@ export function NightClock({ state, onChange, players, timedSeconds, stack = 200
   }
   function toggle() {
     activate();
-    setNow(Date.now());
-    onChange(live ? pauseClock(state, timedSeconds) : resumeClock(state));
+    const at = Date.now();
+    setNow(at);
+    onChange(live ? pauseClock(state, timedSeconds, at) : resumeClock(state, at));
+  }
+  function adjust(kind: 'time' | 'jump', amount: number) {
+    const at = Date.now();
+    setNow(at);
+    onChange(adjustClock(state, kind, amount, timedSeconds, at));
   }
   async function fullscreen() {
     if (full) {
@@ -118,13 +127,13 @@ export function NightClock({ state, onChange, players, timedSeconds, stack = 200
         </div>
       </div>
       <div className="flex flex-wrap gap-2 items-center justify-center">
-        <button type="button" className="desk-btn" disabled={scheduled || clock.finished || !clock.index} onClick={() => onChange(adjustClock(state, 'jump', -1, timedSeconds))}>{t('controls.previous')}</button>
+        <button type="button" className="desk-btn" disabled={scheduled || clock.finished || !clock.index} onClick={() => adjust('jump', -1)}>{t('controls.previous')}</button>
         <button type="button" data-testid="night-toggle" className="btn-primary min-h-12 rounded-xl font-semibold px-4 disabled:opacity-50" onClick={toggle} disabled={clock.finished}
           aria-pressed={live}>{t(scheduled ? 'nightClock.cancelStart' : live ? 'controls.pause' : 'controls.start')}</button>
-        <button type="button" className="desk-btn" disabled={scheduled || clock.finished || clock.index + 1 >= state.levels.length} onClick={() => onChange(adjustClock(state, 'jump', 1, timedSeconds))}>{t('controls.next')}</button>
+        <button type="button" className="desk-btn" disabled={scheduled || clock.finished || clock.index + 1 >= state.levels.length} onClick={() => adjust('jump', 1)}>{t('controls.next')}</button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {[-60, 60].map(sec => <button key={sec} type="button" className="desk-btn" disabled={scheduled || clock.finished} onClick={() => onChange(adjustClock(state, 'time', sec, timedSeconds))}>{sec > 0 ? '+' : '−'}1′</button>)}
+        {[-60, 60].map(sec => <button key={sec} type="button" className="desk-btn" disabled={scheduled || clock.finished || finalTimedLevel} onClick={() => adjust('time', sec)}>{sec > 0 ? '+' : '−'}1′</button>)}
         <button type="button" className="desk-btn" onClick={() => void fullscreen()}>{t(full ? 'nightClock.shrink' : 'settings.fullscreen')}</button>
       </div>
       <p className="text-sm text-gray-700 dark:text-gray-300">{t('nightClock.planned', { time: wall(deadline), duration: formatElapsedTime(clock.total) })}</p>
@@ -153,7 +162,7 @@ export function NightClock({ state, onChange, players, timedSeconds, stack = 200
     </div>
     {editing && !clock.finished && <NightSchedule key={state.timer.status + '-' + clock.index}
       state={state} timedSeconds={timedSeconds} now={now} stack={stack} onChange={onChange} onClose={() => setEditing(false)} />}
-    {!clock.finished && <details className="rounded-xl bg-gray-100 dark:bg-gray-900 px-3">
+    {(!clock.finished || shotLeft > 0) && <details className="rounded-xl bg-gray-100 dark:bg-gray-900 px-3">
       <summary className="min-h-11 cursor-pointer py-3 font-semibold">{t('nightClock.shot')}</summary>
       <p>{t('nightClock.shotHint')}</p>
       {players.length > 0 && <select className="desk-field" disabled={!!shotLeft} value={player} aria-label={t('nightClock.player')} onChange={e => setPerson(e.target.value)}>
@@ -162,7 +171,9 @@ export function NightClock({ state, onChange, players, timedSeconds, stack = 200
       <div className="flex flex-wrap gap-2 py-3">
         <button type="button" className="desk-btn" onClick={() => {
           activate();
-          onChange({ ...state, shot: shotLeft ? undefined : { player: selected, endAt: Date.now() + 30000 } });
+          const at = Date.now();
+          setNow(at);
+          onChange({ ...state, shot: shotLeft ? undefined : { player: selected, endAt: at + 30000 } });
         }}>{t(shotLeft ? 'nightClock.cancel' : 'nightClock.startShot')}</button>
         <button type="button" className="desk-btn" disabled={!shotLeft || bank < 15} onClick={() => onChange(spendBank(state, Date.now()))}>{t('nightClock.extend', { n: bank })}</button>
       </div>

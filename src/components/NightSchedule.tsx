@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from '../i18n';
 import type { Level } from '../domain/types';
 import { formatElapsedTime, formatTime, generateId } from '../domain/logic';
-import { clockView, fitFuture, fitNight, newClock, nextNightTime, presetLevels, validNightLevels, type NightClockState } from '../domain/nightClock';
+import { clockView, fitFuture, fitNight, newClock, nextNightTime, presetLevels, refitLevels, validNightLevels, type NightClockState } from '../domain/nightClock';
 
 interface Props {
   state: NightClockState;
@@ -20,7 +20,7 @@ export function NightSchedule({ state, onChange, onClose, now, stack, timedSecon
   const [levels, setLevels] = useState(state.levels);
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
-  const [duration, setDuration] = useState(timedSeconds / 60);
+  const [duration, setDuration] = useState(fresh && !state.targetAt ? timedSeconds / 60 : 0);
   const [mealTime, setMealTime] = useState('');
   const [mealMinutes, setMealMinutes] = useState(20);
   const [fit, setFit] = useState(false);
@@ -32,7 +32,7 @@ export function NightSchedule({ state, onChange, onClose, now, stack, timedSecon
   }>();
   const [error, setError] = useState(false);
   const first = fresh ? 0 : view.index + 1;
-  const start = startTime ? nextNightTime(startTime, now) : now;
+  const start = startTime ? nextNightTime(startTime, now) : Math.max(now, state.timer.startedAt ?? 0);
   const end = start && (endTime ? nextNightTime(endTime, start) : duration ? start + duration * 60000 : state.targetAt);
   const dinner = mealTime && start ? nextNightTime(mealTime, start) : undefined;
   const wall = (stamp: number) => new Date(stamp).toLocaleString(language, { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -41,15 +41,18 @@ export function NightSchedule({ state, onChange, onClose, now, stack, timedSecon
     setError(true);
     const proposed = [...state.levels.slice(0, first), ...levels.slice(first)];
     if (!start || !validNightLevels(proposed) || !Number.isInteger(duration) || duration < 0 || duration > 1440 || (mealTime && !dinner)) return;
+    const priorMeal = state.mealAt && state.levels.find(l => l.type === 'break' && (!state.mealId || l.id === state.mealId));
+    const keepMeal = priorMeal && proposed.some(l => l.id === priorMeal.id);
+    const meal = keepMeal ? { mealAt: state.mealAt, mealId: priorMeal.id } : { mealAt: undefined, mealId: undefined };
     let candidate: NightClockState | null;
     if (fresh) {
-      const result = end && (duration || endTime || dinner || fit)
-        ? fitNight(proposed, start, end, dinner ?? undefined, mealMinutes) : proposed;
+      const result = end && dinner ? fitNight(proposed, start, end, dinner, mealMinutes)
+        : end && (duration || endTime || fit) ? refitLevels(proposed, start, end, meal.mealAt, meal.mealId) : proposed;
       if (!result || (dinner && !end) || (!end && (duration || endTime))) return;
       candidate = { ...state, ...newClock(result, startTime ? start : undefined),
-        targetAt: end ?? undefined, mealAt: dinner ?? undefined };
+        targetAt: end ?? undefined, ...(dinner ? { mealAt: dinner, mealId: result.find(l => l.type === 'break')?.id } : meal) };
     } else {
-      candidate = { ...state, levels: proposed };
+      candidate = { ...state, levels: proposed, ...meal };
       if (endTime || fit) candidate = end ? fitFuture(candidate, now, end) : null;
     }
     if (!candidate || !validNightLevels(candidate.levels)) return;
@@ -68,8 +71,8 @@ export function NightSchedule({ state, onChange, onClose, now, stack, timedSecon
   }
   function apply() {
     if (!preview || stale(Date.now())) return;
-    const { timer, levels, targetAt, mealAt } = preview.candidate;
-    onChange({ ...state, levels, targetAt, mealAt, timer: fresh ? timer : state.timer });
+    const { timer, levels, targetAt, mealAt, mealId } = preview.candidate;
+    onChange({ ...state, levels, targetAt, mealAt, mealId, timer: fresh ? timer : state.timer });
     onClose();
   }
   function edit(i: number, patch: Partial<Level>) {
@@ -121,6 +124,8 @@ export function NightSchedule({ state, onChange, onClose, now, stack, timedSecon
     <details>
       <summary className="min-h-11 py-3 cursor-pointer font-semibold">{t('nightClock.levels')}</summary>
       <div className="space-y-2 max-h-80 overflow-y-auto">
+        {!fresh && first === levels.length && levels.length < 60 && !(timedSeconds && first === state.levels.length) &&
+          <button type="button" className="desk-btn" onClick={() => add(view.index, false)}>{t('nightClock.addLevel')}</button>}
         {levels.map((l, i) => i >= first && <fieldset key={l.id} className="rounded-xl border border-gray-200 dark:border-gray-700 px-2 py-1">
           <legend className="px-1">{i + 1} · {t(l.type === 'break' ? 'timer.break' : 'nightClock.blinds')}</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

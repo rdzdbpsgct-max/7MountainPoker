@@ -1,7 +1,83 @@
-import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { test, expect, type Page } from '@playwright/test';
 import { goToSetup, startTournamentFast } from './helpers';
 
+async function exportStores(page: Page) {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('backup-export').click()]);
+  return JSON.parse(await readFile(await download.path(), 'utf8')).stores;
+}
+
 test.describe('Tournament Flow — Core Lifecycle', () => {
+  test('free rebuys and add-ons remain free after disabling and re-enabling both', async ({ page }) => {
+    await goToSetup(page);
+    await page.getByTestId('setup-tab-2').click();
+    await page.locator('#setup-format > button').click();
+    const rebuy = page.getByRole('button', { name: 'Rebuy aktivieren', exact: true });
+    const addOn = page.getByRole('button', { name: 'Add-On aktivieren', exact: true });
+    await rebuy.click();
+    await addOn.click();
+    const costs = page.getByRole('spinbutton', { name: 'Kosten', exact: true });
+    await expect(costs).toHaveCount(2);
+    for (const cost of await costs.all()) {
+      await cost.fill('0');
+      await cost.blur();
+    }
+    await page.getByRole('button', { name: 'Rebuy deaktivieren', exact: true }).click();
+    await rebuy.click();
+    await addOn.click();
+    await expect(costs.nth(0)).toHaveValue('0');
+    await expect(costs.nth(1)).toHaveValue('0');
+  });
+
+  test('free classic game keeps its own checkpoint across game night and saves one zero-cost result', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('poker-timer-tour-completed', 'true'));
+    await page.goto('/');
+    const next = page.getByTestId('wizard-next');
+    await next.click();
+    await next.click();
+    await page.locator('#wizard-buy-in').fill('0');
+    await next.click();
+    await next.click();
+    await page.getByTestId('wizard-customize').click();
+    const fee = page.getByRole('spinbutton', { name: 'Startgeld', exact: true });
+    await expect(fee).toHaveValue('0');
+    await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    await page.getByTestId('header-start').click();
+    const out = page.getByText('Raus', { exact: true });
+    await expect(out).toHaveCount(6);
+    await page.getByTitle('Nächstes Level (N)').click();
+    const timer = page.getByTestId('play-pause');
+    await expect(timer).toHaveAttribute('aria-pressed', 'true');
+    await timer.click();
+    await out.first().click();
+    await expect(out).toHaveCount(5);
+    await page.reload();
+    const saved = page.getByTestId('saved-timer');
+    await expect(saved).toContainText('5 im Spiel');
+    const before = await saved.innerText();
+    await page.getByTestId('night-instant').click();
+    await page.getByTestId('night-toggle').click();
+    await page.getByRole('button', { name: 'Zur Einrichtung' }).click();
+    await expect(saved).toHaveText(before);
+    await page.getByTestId('header-resume').click();
+    await expect(page.getByTestId('level-label')).toContainText('2');
+    await expect(out).toHaveCount(5);
+    for (let i = 0; i < 4; i++) await out.first().click();
+    await page.getByRole('button', { name: 'Turnier abschließen' }).click();
+    await expect(page.getByTestId('finished-tab-settle')).toBeVisible();
+    await page.reload();
+    await page.getByTestId('header-more').click();
+    await page.getByTestId('header-menu-backup').click();
+    const stores = await exportStores(page);
+    expect(stores.checkpoint).toBeNull();
+    expect(stores.history).toHaveLength(1);
+    const [result] = stores.history;
+    expect(result).toMatchObject({ buyIn: 0, prizePool: 0, playerCount: 6 });
+    expect(result.players).toHaveLength(6);
+    for (const player of result.players) expect(player).toMatchObject({ payout: 0, totalCost: 0, netBalance: 0 });
+  });
+
   test('Setup → Start → Play → Finish', async ({ page }) => {
     // Skip wizard, go to setup
     await goToSetup(page);
@@ -45,9 +121,7 @@ test.describe('Tournament Flow — Core Lifecycle', () => {
     await expect(page.getByTestId('header-backup')).toBeVisible();
     await page.reload();
     await page.getByTestId('header-backup').click();
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('backup-export').click()]);
-    const { readFile } = await import('node:fs/promises');
-    const { stores } = JSON.parse(await readFile(await download.path(), 'utf8'));
+    const stores = await exportStores(page);
     expect(stores.history).toHaveLength(1);
     expect(stores.history[0].events.filter((e: { type: string }) => e.type === 'player_eliminated')).toHaveLength(7);
     expect(stores.checkpoint).toBeNull();

@@ -1,6 +1,12 @@
 export type Language = 'de' | 'en';
 
 const de = {
+  'night.checkNews': "Kalenderdauer und Rundenlimit sind getrennt. Chipstände überstehen einen Neustart, und du kannst die letzte Hand nachtragen.",
+  'night.lastHand': "Letzte Hand nachtragen",
+  'night.toCount': "Zur Chipzählung",
+  'night.discardCounts': "Das Ändern der letzten Hand löscht die angefangene Chipzählung. Fortfahren?",
+  'night.noMatch': "Kein aktiver Name passt zur Suche.",
+  'chipCase.corrupt': 'Die gespeicherten Koffer sind beschädigt. Du kannst mit dem Muster rechnen. Zum Speichern stelle zuerst eine gültige Sicherung wieder her.',
   'night.winOne': "{n} Sieg",
   'night.roundOne': "{n} Runde",
   'night.personOne': "{n} Person",
@@ -270,7 +276,7 @@ const de = {
   'night.stack': "Startchips pro Person",
   'night.playNow': "Runde starten",
   'night.people': "{n} Personen",
-  'night.sample': "Mit 8 Platzhaltern spielen",
+  'night.sample': "Mit {n} Platzhaltern spielen",
   'night.shuffle': "Sitzreihenfolge auslosen",
   'night.duration': "Zeitlimit in Minuten",
   'night.next': "Nächste Runde",
@@ -2663,6 +2669,12 @@ const de = {
 export type TranslationKey = keyof typeof de;
 
 const en: Record<TranslationKey, string> = {
+  'night.checkNews': "Invitations and timed rounds have separate durations. Chip counts survive a restart and you can record the final hand.",
+  'night.lastHand': "Record final hand",
+  'night.toCount': "Back to chip count",
+  'night.discardCounts': "Changing the final hand clears the chip counts entered so far. Continue?",
+  'night.noMatch': "No active player matches your search.",
+  'chipCase.corrupt': 'The saved cases are damaged. You can still use the sample for calculations. Restore a valid backup before saving.',
   'night.winOne': "{n} win",
   'night.roundOne': "{n} round",
   'night.personOne': "{n} player",
@@ -2932,7 +2944,7 @@ const en: Record<TranslationKey, string> = {
   'night.stack': "Chips per player",
   'night.playNow': "Start round",
   'night.people': "{n} players",
-  'night.sample': "Play with 8 placeholders",
+  'night.sample': "Play with {n} placeholders",
   'night.shuffle': "Shuffle seats",
   'night.duration': "Time limit in minutes",
   'night.next': "Next round",

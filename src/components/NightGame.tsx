@@ -22,7 +22,9 @@ export function NightGame({ game, onChange, timeUp, onFinish }: Props) {
   const remaining = active.length;
   const headsUp = rules.format === 'headsUp';
   const shootout = rules.format === 'shootout';
-  const counted = rules.format === 'timed' && timeUp && remaining > 1;
+  const [lastHand, setLastHand] = useState(false);
+  const expired = rules.format === 'timed' && timeUp && remaining > 1;
+  const counted = expired && !lastHand;
   const rows = nightScores(game);
   const last = events[events.length - 1];
   const draw = game.draws[events.length - 1];
@@ -30,9 +32,10 @@ export function NightGame({ game, onChange, timeUp, onFinish }: Props) {
   const sideCount = active.filter(name => rules.lastLonger.includes(name)).length;
 
   function apply(next: NightGameState) {
+    if (game === next || (game.countDraft?.some(v=>v.input) && !window.confirm(t('night.discardCounts')))) return;
     setPicked(null);
     setFilter('');
-    if (game !== next) onChange(next);
+    onChange(next);
   }
   function isMatch(name: string) {
     return name.toLowerCase().includes(filter.trim().toLowerCase());
@@ -56,16 +59,21 @@ export function NightGame({ game, onChange, timeUp, onFinish }: Props) {
         {t('nightGame.ticketDraw', { name: last.by, n: draw })}
       </p>}
     </div>
+    {expired && !game.finished && <button className="desk-btn w-full" type="button"
+      onClick={() => {setPicked(null);setLastHand(!lastHand);}}>
+      {t(lastHand ? 'night.toCount' : 'night.lastHand')}
+    </button>}
     {!game.finished && !counted && last && <button type="button" className="desk-btn w-full" onClick={() => apply(undoNightKnockout(game))}>
       {t('nightGame.undo')}
     </button>}
-    {counted && !game.finished && <NightCountForm key={events.length} game={game} onFinish={onFinish} />}
+    {counted && !game.finished && <NightCountForm key={events.length} game={game} onChange={onChange} onFinish={onFinish} />}
     {!game.finished && !counted && remaining > 1 && <>
       {(headsUp || shootout) && <p className="text-sm text-gray-600 dark:text-gray-300">{t('nightGame.order')}</p>}
       {headsUp && <p className="font-semibold">{t('nightGame.whoWins')}</p>}
       {remaining > 12 && <input type="search" className="desk-field" value={filter}
         onChange={e => { setPicked(null); setFilter(e.target.value); }}
         placeholder={t('nightGame.search')} aria-label={t('nightGame.search')} />}
+      {filter && !active.some(isMatch) && <p role="status">{t('night.noMatch')}</p>}
       <div className={groups.length > 1 ? 'grid gap-3 md:grid-cols-2' : 'grid gap-3'}>
         {groups.map((group, i) => {
           if (!group.some(isMatch)) return null;

@@ -94,8 +94,11 @@ test('reject a failed rehearsal and leave the live stores and confirmed receipt 
 test('offline readiness checks the actual app files and current language without a network', async ({ page, context }) => {
   test.setTimeout(90000);
   await goToSetup(page);
-  // A registration can be ready while the worker is still activating.
-  await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated');
+  // Wait for clients.claim() as well as activation before the first reload.
+  await page.waitForFunction(async () => {
+    const { active } = await navigator.serviceWorker.ready;
+    return active?.state === 'activated' && active === navigator.serviceWorker.controller;
+  });
   await page.reload();
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
   await page.getByTestId('header-backup').click();

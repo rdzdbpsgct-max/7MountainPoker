@@ -11,8 +11,12 @@ const profiles: Profile[] = ['welcome','board','clockOnly','seatPlan','final'];
 
 export function NightTV({ source, onClose }: Props) {
   const { t, language } = useTranslation();
-  const [profile, setProfile] = useState<Profile | null>(() =>
-    profiles.find(p => p === sessionStorage.getItem('poker-timer-night-profile')) ?? null);
+  const [profile, setProfile] = useState<Profile | null>(() => {
+    try {
+      const value = sessionStorage.getItem('poker-timer-night-profile');
+      return profiles.find(p => p === value) ?? null;
+    } catch { return null; }
+  });
   const [live, setLive] = useState<NightScreen>();
   const [offset, setOffset] = useState(0);
   const d = source ?? live;
@@ -47,7 +51,10 @@ export function NightTV({ source, onClose }: Props) {
       <BrandLogo className="text-xl" onDark />
       <div className="flex flex-wrap items-center gap-2">
         <select className="desk-field w-auto! mt-0!" value={profile ?? ''} aria-label={t('night.tvSelect')}
-          onChange={e => { setProfile(e.target.value as Profile || null); sessionStorage.setItem('poker-timer-night-profile',e.target.value); }}>
+          onChange={e => {
+            setProfile(e.target.value as Profile || null);
+            try { sessionStorage.setItem('poker-timer-night-profile', e.target.value); } catch { /* Memory only. */ }
+          }}>
           <option value="">{t('night.auto')}</option>
           {profiles.map(p => <option value={p} key={p}>{t(('night.'+p) as 'night.board')}</option>)}
         </select>
@@ -61,7 +68,7 @@ export function NightTV({ source, onClose }: Props) {
       <h1 className="text-3xl font-extrabold md:text-5xl">{d.title || t('night.entry')}</h1>
       {selected === 'welcome' ? <section className="rounded-3xl bg-gray-900 py-14 px-6 space-y-5 text-2xl">
         <h2 className="text-brand font-extrabold text-5xl">{t('night.welcome')}</h2>
-        {d.date && <p>{new Date(d.date).toLocaleString(language,{dateStyle:'long',timeStyle:'short'})}</p>}
+        {d.date && <p>{new Date(d.date + ':00Z').toLocaleString(language,{dateStyle:'long',timeStyle:'short',timeZone:'UTC'})}</p>}
         {c.startIn > 0 && <p className="font-timer text-4xl">{t('night.startIn',{time:formatElapsedTime(c.startIn)})}</p>}
         <p>{t('night.people',{n:d.total})}</p>
         {d.priorWinner && <p>{t('night.newest')} · {d.priorWinner}</p>}
@@ -82,13 +89,16 @@ export function NightTV({ source, onClose }: Props) {
         {!d.tables.length && <p>{t('night.empty')}</p>}
       </div> : <section className={'grid items-center gap-6 '+(selected==='board' && d.scores.length ? 'lg:grid-cols-[1.7fr_1fr]' : '')}>
         <div className="rounded-3xl bg-gray-900 p-4 md:p-9 space-y-5 [container-type:inline-size]">
-          <p className="text-brand text-[4.5cqw] font-bold">{c.startIn ? t('night.startIn',{time:formatElapsedTime(c.startIn)}) :
-            (c.isBreak ? t('timer.break') : t('night.levels',{level:c.level}))+' · '+t(c.running?'night.clockLive':'night.clockPaused')}</p>
-          <div className="font-timer font-extrabold text-[min(26cqw,26vh)] leading-none">{formatTime(c.seconds)}</div>
-          <p className="text-[7cqw] font-bold">{c.small} / {c.big}{c.ante > 0 && ' + '+c.ante}</p>
+          <p className="text-brand text-[4.5cqw] font-bold">{c.finished ? t('nightClock.done')
+            : c.startIn ? t('night.startIn',{time:formatElapsedTime(c.startIn)})
+              : (c.isBreak ? t('timer.break') : t('night.levels',{level:c.level}))+' · '+t(c.running?'night.clockLive':'night.clockPaused')}</p>
+          <div role="timer" className={'font-timer font-extrabold leading-none ' + (c.seconds >= 3600 ? 'text-[min(18cqw,26vh)]' : 'text-[min(26cqw,26vh)]')}>
+            {c.seconds >= 3600 ? formatElapsedTime(c.seconds) : formatTime(c.seconds)}
+          </div>
+          {!c.isBreak && <p className="text-[7cqw] font-bold">{c.small} / {c.big}{c.ante > 0 && ' + '+c.ante}</p>}
           <div className="flex flex-wrap justify-around gap-3 border-t border-gray-700 pt-4 text-[clamp(16px,3cqw,38px)]">
-            {!!c.nextBig && <span>{t('night.nextBlind')} · {c.nextSmall} / {c.nextBig}</span>}
-            {c.breakIn >= 0 && <span>{t('night.breakIn',{time:formatTime(c.breakIn)})}</span>}
+            {!c.finished && !!c.nextBig && <span>{t('night.nextBlind')} · {c.nextSmall} / {c.nextBig}</span>}
+            {!c.finished && c.breakIn >= 0 && <span>{t('night.breakIn',{time:formatTime(c.breakIn)})}</span>}
             {!!d.total && <span>{t('night.players',{n:d.active,total:d.total})}</span>}
           </div>
         </div>

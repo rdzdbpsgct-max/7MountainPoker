@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from '../i18n';
 import { field, legalName, nextNight, respond, type Attendance, type Guest, type Night } from '../domain/night';
-import { nightCalendar } from '../domain/nightCalendar';
+import { nightCalendar, validNightDate } from '../domain/nightCalendar';
 import { downloadExport, getCached, normalizePlayerName } from '../domain/logic';
 import { NightShare } from './NightShare';
 import { NumberStepper } from './NumberStepper';
@@ -24,7 +24,8 @@ export function NightRoster({ night: n, onChange, setup, openRound }: Props) {
   const text = [title, date, n.venue, n.repeat !== 'once' && t(('night.' + n.repeat) as 'night.weekly' | 'night.monthly'),
     t('night.capacity') + ' · ' + n.capacity, n.house, t('night.reply')].filter(Boolean).join('\n');
   const change = (patch: Partial<Night>) => {
-    if (patch.date && !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(patch.date)) return;
+    if (patch.date && !validNightDate(patch.date)) return;
+    if (patch.date !== undefined || patch.repeat !== undefined) patch.monthDay = undefined;
     if ([patch.title,patch.venue,patch.season].some(s=>s && !legalName(s,120))) return;
     onChange({ ...n, ...patch });
   };
