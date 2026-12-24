@@ -1,10 +1,16 @@
-# 7Mountain Poker 7.25.0 · User guide
+# 7Mountain Poker 8.0.0 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
 Open Help & Guide using the question mark in the header or the More menu (⋯). The guide and FAQ each have their own search field.
 
 - [Getting Started](#getting-started)
+- [Game night without money](#game-night)
+- [Instant clock and schedule](#night-clock)
+- [Chip cases and reserves](#chip-cases)
+- [Seven game night formats](#night-rounds)
+- [Standings, archive and league](#night-results)
+- [Game night on TV and phones](#night-devices)
 - [Home game for eight](#home-night)
 - [Running a tournament](#director-guide)
 - [Monthly league and season final](#monthly-league)
@@ -32,7 +38,7 @@ Set up and start a tournament
 
 ### Setup Wizard
 
-On your first visit, choose “Start with 8 placeholder players” for a €10 buy-in and 20,000 chips per player. The clock waits for you to start it. Choose “Next, customize” to set the player count, buy-in, currency, chips and blind speed. You can also skip the wizard.
+Choose “Instant clock” for the timer alone or “Game night” for rounds without money. For a classic tournament, choose “Start with 8 placeholder players” on your first visit for a €10 buy-in and 20,000 chips per player. The clock waits for you to start it. Choose “Next, customize” to set the player count, buy-in, currency, chips and blind speed. You can also skip the wizard.
 
 ### Quick start outside a league
 
@@ -66,6 +72,170 @@ Choose “7MPX link” on a template, in the results or in the league standings.
 
 In setup, open “More” and choose “Start guided tour”. On a phone, the tour also points to the menu for more options. When there is no saved game to resume, choose “Start setup wizard” to run the wizard again. Save any draft you want to keep as a template first.
 
+<a id="game-night"></a>
+
+## ♠️ Game night without money
+
+Invite guests, assign seats and play several rounds in one night
+
+### Getting around
+
+Choose “Game night” in the wizard or under “Basics”. To try it out, open “Round” → “Watch demo”. See “Quick guide” for poker hand rankings. Under “Controls”, change the language and appearance. “Simple” shows four tabs and groups the chip case, TV and devices under “More tools”. “Advanced” shows all tabs directly. “Director” keeps table confirmations and round details open.
+
+### Date and invitation
+
+Under “Plan”, enter the title, date, location, duration and house rules. Check “Invitation preview” before choosing “Share invitation”. Set a date to use “Download calendar file” and import the ICS file into your calendar. Weekly and monthly repeats and the two-hour reminder depend on the calendar app.
+
+### Guest list and teams
+
+Separate names with commas or line breaks and choose “Add as attending”. You can also use “Names from setup” or “Choose regulars”. The list holds 192 guests with unique names up to 40 characters. Give teammates the same team name. Use consistent names across nights so the standings combine correctly.
+
+### Check-in and waiting list
+
+Set “Available seats” to 2–96. “Going” and “Checked in” count in list order. Extra players wait for a seat to open. Anyone changing from “Declined” or “Maybe” to attending joins the end of the list. With “Seat checked-in players only”, only “Checked in” counts. Changes during play apply to the next round.
+
+### Starting a round
+
+With at least two seated players, select “Set up round”. If the guest list is empty, use placeholders under “Round”. Check the format and starting stack. Optionally select “Shuffle seats”, “Schedule & blinds” or “Check chip case”. “Start round” resets the clock to level 1 and respects a pending automatic clock start.
+
+### Saving and planning the next night
+
+Game night is saved in this browser on this device. If a save fails, select “Retry save”. “Back to setup” pauses the clock and disconnects devices. Use “Open game night” to return to a round in progress. After finishing, select “Plan” → “Plan a new night” to reset replies to “Maybe”, reset the clock and advance a recurring date. The round archive stays intact.
+
+<a id="night-clock"></a>
+
+## ⏱️ Instant clock and schedule
+
+Start in one tap or plan your own blinds, breaks and finish time
+
+### Start without setup
+
+“Instant clock” in the wizard or under “Basics” starts or resumes the last game night clock. No names are required. If a round or clock is active, “Open clock” shows its current state. In game night, select “Clock” to see the time left, next blinds and next break.
+
+### Clock controls
+
+Select “Pause” or “Start” to pause or resume. “Back” and “Next” jump to the beginning of the adjacent stage. −1′ and +1′ adjust only the current time left. Use fullscreen or set “Level change sound” to “Muted”, “Alert tone” or “Voice Announcements”. Keep the app in the foreground to hear alerts.
+
+### Structure before starting
+
+Open “Clock” → “Schedule & blinds”. Select “Fast”, “Normal” or “Slow”. Under “Edit levels and breaks”, change blinds, ante and length in seconds, or add and remove stages. Use up to 60 stages, starting and ending with a playing level. If needed, “Reset clock” returns to level 1 and refills time banks. Resetting is unavailable during a timed tournament.
+
+### Start countdown and meal break
+
+Before starting, enter a duration or “Target finish time”. “Fixed break at” then replaces all other breaks. Enter its length in minutes. “Automatic start at” starts play after a countdown, independently of the invitation date. Times use the next applicable local time, including after midnight. Check “Preview” and select “Apply schedule”. Use “Cancel start” to stop the countdown.
+
+### Getting back on schedule
+
+Once play starts, the clock shows the projected finish. Open “Schedule & blinds” and set a new finish time or choose “Realign future levels with the target”. Review the preview and confirm. Only future levels are recalculated. Break lengths stay the same. Allow at least 30 seconds per stage. If the level changes, review the preview again.
+
+### Shot clock and time bank
+
+Open “Clock” → “Shot clock & time bank”. Choose a player and select “Start 30 seconds”. While it runs, tap “+15 s” to spend time from that player’s 60-second allowance per round. Without names, the table shares one bank. “Cancel shot clock” ends the countdown. If time runs out, the table decides how play continues.
+
+<a id="chip-cases"></a>
+
+## 🧮 Chip cases and reserves
+
+Build identical stacks from the chips you own
+
+### Set up and save a case
+
+In game night, choose “More tools” → “Chip case”. In a classic tournament, go to “Structure” → “Chip Values” → “Chip case”. Use “Load sample” or enter your own name. Add up to ten colours with distinct whole-number values and up to 9,999 chips per value. “Save case” stores up to 20 cases locally. Select a saved case to update or delete it.
+
+### Prepare stacks
+
+Enter 2–96 players, 0–96 extra entries and a starting stack of 1–250,000. The app looks for the same exact chip mix for every player and reserved entry. If that is impossible, review any smaller stack offered or reduce the player count or reserves. Planning extra stacks does not register anyone.
+
+### Colour-up, applying and printing
+
+For the first colour-up, check the remaining stock of the next denomination. The estimate includes reserves and rounds up the total required. Match the player count to apply the starting stack. The blind structure stays unchanged. During an active game night round, the stack applies to the next round. “Print allocation” opens a print window.
+
+<a id="night-rounds"></a>
+
+## 🃏 Seven game night formats
+
+Before starting, set your rules under “Round” → “Tournament format”
+
+### Casual play by finish order
+
+Choose “Casual · Finish order” and play down to the last player. To play without points, select “Places only” by the format selector. “Standard scoring” resets points for the top seven places to 10, 7, 5, 4, 3, 2 and 1. Check other bonus settings after switching formats.
+
+### Knockout points and mystery points
+
+For “Knockout points”, set at least one point per knockout. For “Mystery points”, customise the hidden pool under “Point tickets”. Each knockout draws one ticket. Once the pool runs out it is reshuffled. Correcting a knockout keeps the draw for that step.
+
+### Heads-up bracket and shootout with final
+
+In “Heads-up bracket”, pairs play in list or shuffled order. First-round byes are possible. Tap “Winner” next to the player who won. For “Shootout with final”, set 2–10 seats per table. Players are spread as evenly as possible. Table winners advance once all tables in the stage finish. Places follow elimination order.
+
+### Qualifier
+
+Set “Qualifying seats” to at least one and fewer than the number of players. Once the remaining field fits those seats, everyone left has qualified. Play on to the winner and review the result. The scores identify qualifying players.
+
+### Timed tournament and chip count
+
+Set “Time limit in minutes” to 1–1,440. Scheduled breaks count, manual pauses suspend the limit. If the blind schedule ends first, the last blinds stay in effect. Finish the last hand when time expires. Under “Round”, enter whole chip counts for all remaining players, including zero stacks. “Use remainder” fills the last empty field. The sum must equal all chips issued. Use the arrows to resolve ties, select “Tie-break confirmed”, then “Review result”.
+
+### Prizes, defending champion and Last Longer
+
+Under “Points, prizes and bonuses”, assign points and a prize to each position. Use “Add place” for more ranks. Optionally award points for participation and knockouts, plus a bonus for eliminating the defending champion. If the last winner plays again, select “Use previous winner”. Under “Last Longer · Side contest”, choose at least two players. The one who finishes highest wins the side contest.
+
+### Recording and correcting eliminations
+
+Under “Round”, tap “Out” beside the eliminated player, check “Knocked out by” and choose “Confirm knockout”. Check “Point breakdown” and “Round history”. Use “Undo last knockout” before confirming the result or starting the chip count. Review the provisional winner, then select “Confirm result and finish round”. “Discard round” ends only the current round without archiving it.
+
+### Hand for hand in game night
+
+With multiple tables, open “Round” → “Hand for hand”. Mark each finished table or have it confirm from a paired device. Skip tables with only one player. Check all reports and select “Release next hand”. Recheck tables after changes to the field. Game night clock controls are independent of these confirmations.
+
+<a id="night-results"></a>
+
+## 🏆 Standings, archive and league
+
+Review a game night, share results and replay rounds
+
+### Comparing rounds and teams
+
+Open “Scores”. “This night” also shows provisional scores during a round. For confirmed rounds, choose “This month”, “Current season” or “All nights”. To group a season, use the same name under “Plan” → “Season or group”. Rankings use points, wins, knockouts and best finish, in that order. Tied players share a rank. Team members pool their points.
+
+### Trophies and exports
+
+The “Trophy cabinet” shows round victories and, where applicable, the most knockouts and winning streaks. “Share standings” shares confirmed individual scores as text. “Download results image” includes up to ten names. “Standings as CSV” exports the full individual standings for the selected period. Review names and scores before sharing.
+
+### Replay or keep playing
+
+Under “Scores” → “Round archive”, select a round. Use “Start playback” or the slider to follow the start, each elimination and the confirmed result. Playback leaves the saved result unchanged. “Next round” sets up another round for the same night.
+
+### Recording a league game
+
+If you already have a league, use “Choose league” below the archive and select “Record in a league”. Check the league before confirming. Each round can be recorded once as a game without money in the active season. League points apply to finishing positions. Participation, knockout and champion bonuses from the round are added.
+
+<a id="night-devices"></a>
+
+## 📺 Game night on TV and phones
+
+Use a shared screen or approve up to 16 individual devices
+
+### TV display on your device
+
+Open “More tools” → “TV display”. Choose “Show on this device” or select “Open TV window” and move it to the connected screen. Allow pop-ups if needed. Select “Welcome”, “Clock and scores”, “Clock only”, “Table layout” or “Awards”. A “Message on TV” is visible on the screen as well. Choose “Stop TV broadcast” to stop sending to the separate window.
+
+### Connect the player portal online
+
+In game night, choose “More tools” → “Devices” → “Open portal online”. Keep the app open. Share the QR code or choose “Copy invitation link”. On the phone, tap “Join game night”. Compare the codes on both devices, assign a role and select “Approve” only if they match. PeerJS sets up the connection over the internet. WebRTC may share your IP address with the other device.
+
+### Guest and personal seat
+
+A “Guest” sees the clock, blinds and player count and can enter a name to accept, decline or reply “Maybe”. Assign “My seat” only to the matching player. It also shows their personal seat and score when available. Under “Devices”, check each reply and choose “Accept” or decline it. Check matching names to avoid changing someone else’s reply.
+
+### Table and timekeeper
+
+“Table” reports the current hand as finished for its assigned table. The host releases the next hand under “Round”. “Timekeeper” can start and pause the clock. These controls are unavailable during a scheduled countdown and after time expires. Use the “Game night” view on the phone to access the controls.
+
+### Limit or end access
+
+“Share title and date” and “Share named standings” are off by default. Turn them on only if all approved devices may see this information. Sharing scores also adds a “Standings” view on the phone. “Revoke” disconnects one device. Choose “Close portal and disconnect all” to end the session. Reopen the portal to get a new invitation link.
+
 <a id="home-night"></a>
 
 ## 🏠 Home game for eight
@@ -96,7 +266,7 @@ Review payments at the end. If everyone has paid in full, pay the three prizes f
 
 ## 🧾 Running a tournament
 
-Open Players → Tournament director for the ledger, registration, seating and hand-for-hand play.
+Open “Players” → “Tournament director” for the ledger, registration, seating and hand-for-hand exceptions.
 
 ### 1. Seats and waiting list
 
@@ -116,7 +286,7 @@ Pause the timer. Under Tables, review player moves before breaking a table or fo
 
 ### 5. Hand for hand
 
-With several occupied tables, enable hand-for-hand play. Under Rules, confirm the completed hand at each table. Wait if one is still playing. A documented exception applies to this hand only and stays in the private log. Restart the timer yourself.
+With several occupied tables, enable hand-for-hand play. At the clock, confirm each table as it completes the hand. Wait if one is still playing. Under “Tournament director” → “Rules”, record a reason for an exception. It applies to this hand only and stays in the private log. Restart the timer yourself.
 
 <a id="monthly-league"></a>
 
@@ -310,7 +480,7 @@ The bubble indicator appears when one more player remains than there are paid pl
 
 ### Last Hand & Hand-for-Hand
 
-Press L to announce the last hand or H for hand-for-hand play. With multiple tables, review confirmations under Tournament director → Rules before releasing the hand. Restart the clock afterwards.
+Press L to announce the last hand or H for hand-for-hand play. Check table confirmations at the clock, then restart it after releasing the hand. Find exceptions under “Tournament director” → “Rules”.
 
 ### Call the Clock
 
@@ -592,6 +762,34 @@ During play, open “TV / Display” under “Settings”. Choose the layout and
 
 ## FAQ
 
+### How do I play without a buy-in?
+
+Choose “Game night” → “Round”. Try it with eight placeholders. In “Casual · Finish order”, choose “Places only” to disable points too. If you only need blinds and breaks, choose “Instant clock”.
+
+### Why does the clock not start at the invitation time?
+
+“Plan” sets the date for guests and calendars. For a countdown, select the automatic start time before play under “Clock” → “Schedule & blinds” and confirm the preview. The clock uses the next occurrence in local time.
+
+### When does a timed tournament end?
+
+The limit covers all levels and scheduled breaks. Pausing manually suspends the overall clock. Editing the blind schedule leaves the limit unchanged. When time runs out, finish the hand, enter the remaining stacks and confirm the result.
+
+### Why can a case have enough value but too few chips?
+
+Every starting stack and extra entry needs the same count of each denomination. Try a suggested smaller stack, fewer reserves or a different chip mix. Then check whether the remaining stock covers the first colour-up.
+
+### How do RSVPs reach the guest list?
+
+Enter replies to a shared invitation yourself under “Plan”. In the player portal, review each RSVP under “Devices” and select “Accept”. If all seats are taken, the next acceptance joins the waiting list. An active round keeps its existing field.
+
+### What can guests see on a phone?
+
+Approved devices see the clock, blinds and player count. To show a personal seat, assign the device to a player. Sharing the title and date is separate from sharing named standings. Depending on the profile, the shared TV can show names even when they are hidden in the player portal.
+
+### Why do league points differ from game night scores?
+
+“Record in a league” uses the selected league’s points for finishing positions. It also carries across participation, knockout and champion bonuses from that round. The game night scores in the round archive stay unchanged.
+
 ### How do I read the profit chart and ROI?
 
 In Statistics, choose a period and a currency if needed. The profit chart adds up recorded balances. Each point marks a tournament played. There is no point for a missed game. ROI compares the balance for one tournament with the full cost, including re-entries, rebuys, add-ons and bounties. Spending €20 and receiving €25 gives a €5 profit and 25% ROI.
@@ -626,7 +824,7 @@ Quick start and the wizard support up to 48 people. Choose 96 under Players for 
 
 ### What if a table has not finished yet?
 
-In hand-for-hand play, the paused clock stays locked until all occupied tables confirm. Under Tournament director → Rules, record a reason for a one-hand exception. Start the clock separately. Recheck the button and blinds after a move.
+During hand-for-hand play in a classic tournament, the paused clock stays locked until you confirm all occupied tables at the clock. Under Tournament director → Rules, record a reason for a one-hand exception. Start the clock separately. Recheck the button and blinds after a move.
 
 ### Where are the ledger and waiting list?
 

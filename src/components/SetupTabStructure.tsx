@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { lazy, Suspense, useCallback, useMemo } from 'react';
 import type { TournamentConfig } from '../domain/types';
 import { CURRENCY_SYMBOLS } from '../domain/types';
 import type { AppFeature } from '../domain/entitlements';
@@ -21,6 +21,8 @@ import { BlindGenerator } from './BlindGenerator';
 import { CollapsibleSection } from './CollapsibleSection';
 import { CollapsibleSubSection } from './CollapsibleSubSection';
 import { NumberStepper } from './NumberStepper';
+
+const ChipCase = lazy(() => import('./ChipCase').then(m => ({ default: m.ChipCase })));
 
 interface Props {
   payoutIssues: import('../domain/startValidation').StartIssue[];
@@ -302,6 +304,11 @@ export function SetupTabStructure({
             playerCount={config.players.length}
           />
         )}
+        <details className="mt-3">
+          <summary className="desk-btn flex items-center cursor-pointer">{t('night.cases')}</summary>
+          <Suspense fallback={null}><ChipCase players={Math.max(2, config.players.length)}
+            initialStack={config.startingChips} onApply={startingChips => setConfig(prev => ({ ...prev, startingChips }))} /></Suspense>
+        </details>
         {/* Chip-Blind compatibility warning */}
         {blindChipConflicts.length > 0 && (
           <div className="mt-2 px-3 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700/40 rounded-lg">

@@ -31,7 +31,7 @@ import type { TournamentTemplate } from './templatePersistence';
 // ---------------------------------------------------------------------------
 
 /** Stores that hold a single value (key-value pattern). */
-type SingletonStore = 'config' | 'settings' | 'checkpoint';
+type SingletonStore = 'night' | 'chipCases' | 'config' | 'settings' | 'checkpoint';
 
 /** Stores that hold arrays of items with an `id` field. */
 type CollectionStore = 'templates' | 'history' | 'players' | 'leagues' | 'gameDays' | 'events' | 'series' | 'customAudio' | 'audioMappings';
@@ -41,6 +41,8 @@ export type StoreKey = SingletonStore | CollectionStore;
 
 /** Map from store name to its value type. */
 export interface StoreTypeMap {
+  night: import('./night').Night | null;
+  chipCases: import('./chipCase').CaseBook | null;
   config: TournamentConfig | null;
   settings: Settings | null;
   checkpoint: TournamentCheckpoint | null;
@@ -73,7 +75,7 @@ interface CollectionItemMap {
 // ---------------------------------------------------------------------------
 
 const DB_NAME = 'poker-timer-db';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 const RECOVERY_KEY = 'poker-timer-fallback-updated';
 const MIGRATED_KEY = 'poker-timer-migrated';
 
@@ -90,6 +92,8 @@ export const MAX_EVENT_ENTRIES = 1000;
 
 /** localStorage keys that should be migrated to IndexedDB. */
 const MIGRATION_MAP: Record<string, StoreKey> = {
+  'poker-timer-night': 'night',
+  'poker-timer-chip-cases': 'chipCases',
   'poker-timer-config': 'config',
   'poker-timer-settings': 'settings',
   'poker-timer-checkpoint': 'checkpoint',
@@ -116,6 +120,8 @@ const COLLECTION_STORES: ReadonlySet<string> = new Set([
 // ---------------------------------------------------------------------------
 
 const cache: StoreTypeMap = {
+  night: null,
+  chipCases: null,
   config: null,
   settings: null,
   checkpoint: null,
@@ -212,6 +218,11 @@ export const migrations: Record<number, (database: any) => void> = {
       }
     }
   },
+  5: (database) => {
+    for (const store of ['night', 'chipCases']) {
+      if (!database.objectStoreNames.contains(store)) database.createObjectStore(store);
+    }
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -280,6 +291,8 @@ export async function resetStorage(): Promise<void> {
   ready = false;
   db = null;
   useLocalStorageFallback = false;
+  cache.night = null;
+  cache.chipCases = null;
   cache.config = null;
   cache.settings = null;
   cache.checkpoint = null;

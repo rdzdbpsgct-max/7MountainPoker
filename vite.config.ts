@@ -61,6 +61,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // These small modules are always needed on first paint. Keep them in
+          // one request even when the TV, guest and host load as separate entries.
+          if (id.includes('/src/theme/') || id.includes('/src/i18n/')
+            || id.endsWith('/src/components/BrandLogo.tsx') || id.endsWith('/src/components/AppIcon.tsx')) {
+            return 'shared-ui';
+          }
           if (!id.includes('node_modules')) return;
           if (id.includes('/node_modules/react/')
             || id.includes('/node_modules/react-dom/')
@@ -125,7 +131,7 @@ export default defineConfig({
       manifest: {
         name: '7Mountain Poker - Tournament Timer',
         short_name: '7Mountain Poker',
-        description: 'Poker tournament timer for home games',
+        description: 'Poker-Timer und Spielabende ohne Geld · Poker tournament timer and game night planner',
         theme_color: '#080e18',
         background_color: '#080e18',
         display: 'standalone',

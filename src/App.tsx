@@ -54,7 +54,8 @@ import {
 } from './domain/speech';
 import { setAudioMasterVolume, setAudioLanguage, setAudioCategories } from './domain/audioService';
 // Setup-mode components (static imports — used immediately on load)
-import { isTourCompleted } from './domain/configPersistence';
+import { NightLaunch, type NightStart } from './hooks/nightLaunch';
+import { isTourCompleted, markWizardCompleted } from './domain/configPersistence';
 import { useModalManager } from './hooks/useModalManager';
 import { useAppHeaderCallbacks } from './hooks/useAppHeaderCallbacks';
 import { ToastContainer } from './components/Toast';
@@ -85,6 +86,7 @@ import { useCheckpointManager } from './hooks/useCheckpointManager';
 
 // Game-mode components (lazy — only needed after tournament starts)
 // DisplayMode is now rendered in a separate TV window via TVDisplayWindow
+const NightHome = lazy(() => import('./components/NightHome').then(m => ({ default: m.NightHome })));
 const SetupWizard = lazy(() => import('./components/SetupWizard').then(m => ({ default: m.SetupWizard })));
 
 const CallTheClock = lazy(() => import('./components/CallTheClock').then(m => ({ default: m.CallTheClock })));
@@ -120,6 +122,8 @@ function App() {
     setAudioLanguage(language);
   }, [language]);
 
+  const [night, setNight] = useState<NightStart | null>(() =>
+    !location.hash && sessionStorage.getItem('poker-timer-night-open') === 'yes' && getCached('night') ? 'resume' : null);
   const [mode, setMode] = useState<Mode>('setup');
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [whatsNewReleases] = useState<WhatsNewRelease[]>(
@@ -757,8 +761,23 @@ function App() {
     { setSettings, handleExitToSetup },
   );
 
+  if (night) return <Suspense fallback={<p role="status" className="p-5">{t('night.entry')}</p>}>
+    <NightHome start={night} setup={config} onExit={() => {
+      sessionStorage.removeItem('poker-timer-night-open');
+      setNight(null);
+    }} />
+  </Suspense>;
+
   return (
-    <>
+    <NightLaunch value={action => {
+      if (mode !== 'setup') return;
+      if (wizardTourTimeoutRef.current) clearTimeout(wizardTourTimeoutRef.current);
+      markWizardCompleted();
+      modals.setShowWizard(false);
+      modals.setShowTour(false);
+      sessionStorage.setItem('poker-timer-night-open', 'yes');
+      setNight(action);
+    }}>
     {printing && mode !== 'league' && (
       <SectionErrorBoundary>
         <PrintView config={config} result={mode === 'game' ? finishedResult : null} />
@@ -1113,7 +1132,7 @@ function App() {
       {newsVisible && <WhatsNewDialog releases={whatsNewReleases} onClose={closeNews} />}
       <ToastContainer />
     </div>
-    </>
+    </NightLaunch>
   );
 }
 

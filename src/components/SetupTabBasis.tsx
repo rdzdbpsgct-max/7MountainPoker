@@ -1,3 +1,4 @@
+import { NightLaunchButtons } from './NightLaunchButtons';
 import { AppIcon } from './AppIcon';
 import { usePlayerProfiles } from '../hooks/usePlayerProfiles';
 import { StartPreview } from './StartPreview';
@@ -29,6 +30,17 @@ import { shouldShowBackupReminder, snoozeBackupReminder } from '../domain/dataSa
 import { getCached } from '../domain/storage';
 import { CollapsibleSection } from './CollapsibleSection';
 import { NumberStepper } from './NumberStepper';
+
+// Keep the expanded controls together even when the new launch options or
+// a late font swap push the last row below a landscape phone's viewport.
+function revealControls(element: HTMLDivElement | null) {
+  if (!element) return;
+  const reveal = () => element.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+  reveal();
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
+  observer?.observe(element);
+  return () => observer?.disconnect();
+}
 
 interface QuickStart {
   league?: string | undefined;
@@ -252,6 +264,7 @@ export function SetupTabBasis({
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-gray-950 via-gray-950/75 via-40% to-transparent md:via-25% md:to-70%" />
           {t('preset.title')}
         </h2>
+        <NightLaunchButtons />
         <div className="grid gap-2 md:grid-cols-3 md:gap-3">
           {getBuiltInPresets().map((preset) => (
             <Fragment key={preset.id}>
@@ -301,7 +314,7 @@ export function SetupTabBasis({
                 </div>
               </div>
               {expandedPresetId === preset.id && (
-                <div className="col-span-full md:order-last grid sm:grid-cols-[1fr_auto] items-center gap-2 border border-gray-200 dark:border-gray-700 p-3 rounded-xl bg-white dark:bg-gray-900">
+                <div ref={revealControls} className="col-span-full md:order-last grid sm:grid-cols-[1fr_auto] items-center gap-2 border border-gray-200 dark:border-gray-700 p-3 rounded-xl bg-white dark:bg-gray-900">
                   <div className="flex items-center flex-wrap justify-between sm:justify-start gap-2">
                     <span className="text-sm text-gray-700 dark:text-gray-300">{t('setup.quickStartPlayers')}</span>
                     <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={players => setQuick({ ...quick, players })} min={2} max={DEFAULT_FIELD_LIMIT} step={1} inputClassName="w-14" />
@@ -377,7 +390,7 @@ export function SetupTabBasis({
                     },
                   }));
                 }}
-                min={1}
+                min={0}
                 step={1}
                 inputClassName="w-16"
                 label={t('app.buyIn')}

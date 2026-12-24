@@ -108,8 +108,75 @@ try {
   await phone.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(page.getByTestId('play-pause')).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(() => activeChannels(page)).toBe(1);
+
+  // A new game night uses independent, default-deny role grants.
+  const night = await (await localContext(hostBrowser)).newPage();
+  const tablet = await (await localContext(mobileBrowser)).newPage();
+  await tablet.setViewportSize({ width: 390, height: 844 });
+  const button = (p, name) => p.getByRole('button', { name, exact: true });
+  await night.goto(origin);
+  await night.getByTestId('night-open').click();
+  await night.getByTestId('night-nav-plan').click();
+  await night.getByLabel('Name des Abends').fill('Donnerstagsrunde');
+  await button(night, 'Mehr Funktionen').click();
+  await night.getByTestId('night-nav-portal').click();
+  await button(night, 'Portal online öffnen').click();
+  await button(night, 'Einladungslink kopieren').click();
+  await tablet.goto(await night.evaluate(() => window.testLink));
+  await expect(button(tablet, 'Mit Spielabend verbinden')).toBeVisible();
+  await expect(tablet).toHaveURL(origin + '/');
+  await expect.poll(() => activeChannels(night)).toBe(0);
+  await button(tablet, 'Mit Spielabend verbinden').click();
+  await expect(tablet.locator('code')).toBeVisible({ timeout: 15_000 });
+  await expect(night.locator('code')).toHaveText(await tablet.locator('code').innerText());
+  await expect(tablet.getByRole('timer')).toHaveCount(0);
+  await button(night, 'Freigeben').click();
+  await expect(tablet.getByRole('timer')).toBeVisible();
+  await expect(tablet.getByText('Donnerstagsrunde')).toHaveCount(0);
+  await night.getByLabel('Titel und Termin teilen').check();
+  await expect(tablet.getByText('Donnerstagsrunde')).toBeVisible();
+  await tablet.getByLabel('Spitzname').fill('Joker');
+  await button(tablet, 'Zusage').click();
+  await expect(tablet.getByRole('status')).toContainText('Wartet auf Bestätigung');
+  await button(night, 'Übernehmen').click();
+  await expect(tablet.getByRole('status')).toContainText('Übernommen');
+  await night.getByTestId('night-nav-plan').click();
+  await expect(night.getByRole('combobox', { name: 'Rückmeldung für Joker' })).toHaveValue('yes');
+  await expect.poll(() => activeChannels(night)).toBe(1);
+  await button(night, 'Mehr Funktionen').click();
+  await night.getByTestId('night-nav-portal').click();
+  await button(tablet, 'Nur Uhr').click();
+  // Rotating the invitation blocks new joins but preserves individual grants.
+  await button(night, 'Neuen Link erstellen').click();
+  await tablet.evaluate(() => window.testConnections[0].close());
+  await expect.poll(() => tablet.evaluate(() => window.testConnections.length), { timeout: 15_000 }).toBeGreaterThan(1);
+  await expect(tablet.getByRole('timer')).toBeVisible({ timeout: 15_000 });
+  await expect(button(tablet, 'Nur Uhr')).toHaveAttribute('aria-pressed', 'true');
+  await expect(tablet.getByText('Joker')).toHaveCount(0);
+  await button(tablet, 'Spielabend').click();
+  await expect(tablet.getByRole('status')).toContainText('Übernommen');
+  await button(night, 'Widerrufen').click();
+  await expect(tablet.getByRole('timer')).toHaveCount(0, { timeout: 15_000 });
+  await expect.poll(() => activeChannels(night)).toBe(0);
+
+  const assistant = await (await localContext(mobileBrowser)).newPage();
+  await button(night, 'Einladungslink kopieren').click();
+  await assistant.goto(await night.evaluate(() => window.testLink));
+  await button(assistant, 'Mit Spielabend verbinden').click();
+  await expect(assistant.locator('code')).toBeVisible({ timeout: 15_000 });
+  await expect(night.locator('code')).toHaveText(await assistant.locator('code').innerText());
+  await night.getByRole('combobox', { name: /Rolle für/ }).selectOption('assistant');
+  await button(night, 'Freigeben').click();
+  await button(assistant, 'Start').click();
+  await expect(button(night, 'Uhr pausieren')).toBeVisible();
+  await expect(button(assistant, 'Zusage')).toHaveCount(0);
+  await button(assistant, 'Pause').click();
+  await expect(button(night, 'Uhr starten')).toBeVisible();
+  await button(night, 'Portal schließen und alle trennen').click();
+  await expect(assistant.getByRole('timer')).toHaveCount(0, { timeout: 15_000 });
+  await expect.poll(() => activeChannels(night)).toBe(0);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ browser: hostBrowser.version(), processes: 2, dataChannels: 2,
+  console.log(JSON.stringify({ browser: hostBrowser.version(), processes: 2, dataChannels: 2, portal: true,
     signalling: 'local', iceServers: 0, passed: true }));
 } finally {
   await Promise.all([mobileBrowser?.close(), hostBrowser?.close()]);

@@ -1,6 +1,26 @@
 # Roadmap — 7Mountain Poker
 
-Historische Planung vom März 2026. Den aktuellen Stand der Umsetzung dokumentieren [Ausbauplan](docs/ausbauplan-7.10.md) und [Changelog](CHANGELOG.md).
+## Spielabend und Turniere ohne Geld
+
+Die neun geplanten Etappen sind in Version 8.0.0 zusammengeführt. Die Nummern links benennen die Planungsstufen. Es gab keine gesonderten Zwischenveröffentlichungen.
+
+| Etappe | Umsetzung | Einstieg |
+| --- | --- | --- |
+| 7.26 | Spielabend ohne Beträge, reine Platzierung, Punkte und Sachpreise | Runde |
+| 7.27 | Sofort-Timer, Zeitplan, Zielzeit, feste Pause und Countdown | Uhr |
+| 7.28 | Eigene Chipkoffer, Stückelung und Reserven | Chipkoffer |
+| 7.29 | Einladungen, Kalender, Zusagen, Warteliste und mehrere Runden | Planen |
+| 7.30 | Punkte, Boni, Pokale, Teams und Übernahme in die Liga | Wertung |
+| 7.31 | Heads-up, Shootout, Zeitturnier, Mystery, Punkte-KO und Qualifikation | Runde |
+| 7.32 | Begrüßung, Sitzplan, Uhr, Live-Wertung und Siegerehrung | TV-Anzeige |
+| 7.33 | Tischfreigaben, Entscheidungsuhr, Zeitbank, Demo und Wiederholung | Runde, Uhr und Wertung |
+| 8.0 | Spielerportal mit persönlichen Plätzen, Rückmeldungen, Zeitassistenz und laufender Synchronisierung | Geräte |
+
+Die Turnierleitung speichert lokal. Für die Kopplung müssen beide Geräte online sein. Einladungen und Kalenderdateien verschickt die Turnierleitung selbst. Eine zentrale Kontodatenbank oder dauerhafte Cloud-Kopien sind nicht vorgesehen.
+
+[Handbuch](docs/handbuch.de.md) · [English guide](docs/manual.en.md) · [Testplan](TESTPLAN.md) · [Changelog](CHANGELOG.md)
+
+## Historische Planung vom März 2026
 
 Implementierungsplan zur schrittweisen Weiterentwicklung der App.
 Basierend auf Markt- und Gap-Analyse (Stand: März 2026).

@@ -14,6 +14,7 @@ import {
 } from '../domain/logic';
 import { useTranslation } from '../i18n';
 import { useDialogA11y } from '../hooks/useDialogA11y';
+import { NightLaunchButtons } from './NightLaunchButtons';
 import { BrandLogo } from './BrandLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NumberStepper } from './NumberStepper';
@@ -126,7 +127,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="wizard-step-title"
-        className="w-full max-w-[34rem] rounded-3xl border border-white/30 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-2xl shadow-black/30 animate-scale-in"
+        className="w-full max-w-[34rem] max-h-[98dvh] overflow-y-auto rounded-3xl border border-white/30 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-2xl shadow-black/30 animate-scale-in"
       >
         <div className={isFirst ? 'sr-only' : 'px-4 pt-3 sm:px-7 sm:pt-4 [@media(max-height:500px)]:pt-1'}>
           <div className="flex items-center justify-between">
@@ -200,6 +201,7 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                     <path d="M4 12h16m-7-7 7 7-7 7" />
                   </svg>
                 </button>
+                <div className="mt-3"><NightLaunchButtons /></div>
                 <div className="mt-5 flex items-center justify-between gap-2 [@media(max-height:500px)]:mt-2">
                   <LanguageSwitcher />
                   {skipButton}
@@ -245,8 +247,8 @@ export function SetupWizard({ onComplete, onSkip }: Props) {
                       inputId="wizard-buy-in"
                       label={t('app.buyIn')}
                       value={buyIn}
-                      onChange={(v) => setBuyIn(Math.max(1, v))}
-                      min={1}
+                      onChange={(v) => setBuyIn(Math.max(0, v))}
+                      min={0}
                       step={1}
                       inputClassName="w-24 text-center"
                     />

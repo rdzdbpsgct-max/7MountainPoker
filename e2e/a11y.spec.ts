@@ -47,6 +47,23 @@ test.describe('Accessibility (axe, WCAG 2.1 AA)', () => {
   // The app's CSP blocks injected scripts — allow axe only inside these tests.
   test.use({ bypassCSP: true, reducedMotion: 'reduce' });
 
+  test('game night on a phone, including optional tools', async ({page}) => {
+    await page.setViewportSize({width:360,height:800});
+    await goToSetup(page);
+    await page.getByTestId('night-open').click();
+    await page.getByText('Mehr Funktionen',{exact:true}).click();
+    await page.getByTestId('night-nav-cases').click();
+    await expectNoViolations(page);
+    await page.getByTestId('night-nav-plan').click();
+    await expectNoViolations(page);
+    await page.getByTestId('night-nav-play').click();
+    await page.getByTestId('night-sample').click();
+    await expectNoViolations(page);
+    await page.getByTestId('night-start').click();
+    await expect(page.getByTestId('night-game')).toBeVisible();
+    await expectNoViolations(page);
+  });
+
   test('setup screen', async ({ page }) => {
     await goToSetup(page);
     await expectNoViolations(page);
