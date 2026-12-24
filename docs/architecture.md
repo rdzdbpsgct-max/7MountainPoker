@@ -5,6 +5,7 @@
 
 ## Stand 8.0.0
 
+- `vite.config.ts` fasst Sprache, Design, Markenlogo und Symbole im gemeinsamen Paket `shared-ui` zusammen. TV, Gastgerät und Hauptgerät nutzen es bereits beim Start. Die eigentlichen Spielansichten bleiben getrennt nachladbar.
 - `App.tsx` öffnet über `hooks/nightLaunch.ts` und `NightLaunchButtons.tsx` die nachgeladene `NightHome.tsx`. Der klassische Spielstand bleibt getrennt. Das Sitzungsmerkmal öffnet bei einem Reload denselben Bereich. `NightRoster.tsx` verwaltet Gäste, Termine und Rückmeldungen. `nightCalendar.ts` erzeugt lokale Kalenderzeiten, Wiederholungen und die Erinnerung. `NightShare.tsx` teilt nur den angezeigten Text.
 - `night.ts` bündelt Spielabend, Warteliste, Runde, Freigaben, Archiv und Ligaspieltag. `nightGame.ts` liefert Regeln, Tische, K.-o.-Folge, Mystery-Lose, Zeitwertung und Wiederholung. `NightRound`, `NightRulesEditor`, `NightGame`, `NightBracket`, `NightCountForm` und `NightScores` verwenden dieselbe Logik. `NightResults` und `NightReplay` unterscheiden bestätigte und vorläufige Ergebnisse. Der Spieltag hat die stabile ID `night-<Runden-ID>`. `league.ts` erhält die Zusatzpunkte beim Neuberechnen mit geänderten Platzpunkten.
 - `nightClock.ts` verwendet `timerAt`. `NightClock` bleibt auch beim Wechsel der Ansicht aktiv. `NightSchedule` prüft einen Entwurf vor der Übernahme gegen die laufende Uhr. `chipCase.ts` und `ChipCase.tsx` planen Bestände unabhängig von den klassischen Chipfarben.
