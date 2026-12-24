@@ -31,6 +31,17 @@ import { getCached } from '../domain/storage';
 import { CollapsibleSection } from './CollapsibleSection';
 import { NumberStepper } from './NumberStepper';
 
+// Keep the expanded controls together even when the new launch options or
+// a late font swap push the last row below a landscape phone's viewport.
+function revealControls(element: HTMLDivElement | null) {
+  if (!element) return;
+  const reveal = () => element.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+  reveal();
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(reveal);
+  observer?.observe(element);
+  return () => observer?.disconnect();
+}
+
 interface QuickStart {
   league?: string | undefined;
   preset: string | null;
@@ -303,7 +314,7 @@ export function SetupTabBasis({
                 </div>
               </div>
               {expandedPresetId === preset.id && (
-                <div className="col-span-full md:order-last grid sm:grid-cols-[1fr_auto] items-center gap-2 border border-gray-200 dark:border-gray-700 p-3 rounded-xl bg-white dark:bg-gray-900">
+                <div ref={revealControls} className="col-span-full md:order-last grid sm:grid-cols-[1fr_auto] items-center gap-2 border border-gray-200 dark:border-gray-700 p-3 rounded-xl bg-white dark:bg-gray-900">
                   <div className="flex items-center flex-wrap justify-between sm:justify-start gap-2">
                     <span className="text-sm text-gray-700 dark:text-gray-300">{t('setup.quickStartPlayers')}</span>
                     <NumberStepper label={t('setup.quickStartPlayers')} value={quickStartPlayers} onChange={players => setQuick({ ...quick, players })} min={2} max={DEFAULT_FIELD_LIMIT} step={1} inputClassName="w-14" />
