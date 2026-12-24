@@ -52,6 +52,17 @@ describe('physical chip inventory', () => {
     }
   });
 
+  it('handles empty colours, the full 96+96 field and a non-divisible target', () => {
+    const box = stock([1, 25, 1000, 125000], [0, 1, 1, 384]);
+    const exact = planCase(box, 96, 96, 250000)!;
+    expect(exact).toMatchObject({ maxEntries: 192, value: 250000 });
+    expect(exact.rows[3]).toMatchObject({ each: 2, issued: 192, reserved: 192, bank: 0 });
+    const short = planCase(box, 96, 96, 249999)!;
+    expect(short).toMatchObject({ maxEntries: 0, value: 125000 });
+    expect(short.rows[3]).toMatchObject({ each: 1, issued: 96, reserved: 96, bank: 192 });
+    expect(planCase(stock([1, 100], [0, 0]), 8, 2, 250000)).toMatchObject({ maxEntries: 0, value: 0 });
+  });
+
   it('rejects duplicate names, values and malformed backup data', () => {
     const box = stock([25], [5]);
     expect(validCaseBook({ cases: [box] })).toBe(true);

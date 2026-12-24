@@ -20,7 +20,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
     onChange({
       ...rebuy,
       enabled: !rebuy.enabled,
-      rebuyCost: rebuy.rebuyCost || buyIn,
+      rebuyCost: rebuy.rebuyCost ?? buyIn,
       rebuyChips: rebuy.rebuyChips || startingChips,
     });
   };
@@ -46,7 +46,7 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
       {/* Toggle */}
       <button
         onClick={toggle}
-        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+        className={`min-h-11 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
           rebuy.enabled
             ? 'bg-accent-700 text-white'
             : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'
@@ -65,8 +65,8 @@ export function RebuyEditor({ rebuy, onChange, buyIn, startingChips, currency }:
               <NumberStepper
                 label={t('rebuyEditor.cost')}
                 value={rebuy.rebuyCost}
-                onChange={(v) => onChange({ ...rebuy, rebuyCost: Math.max(1, v) })}
-                min={1}
+                onChange={(rebuyCost) => onChange({ ...rebuy, rebuyCost })}
+                min={0}
                 step={1}
               />
               <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>

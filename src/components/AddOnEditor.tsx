@@ -30,7 +30,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
     onChange({
       ...addOn,
       enabled: !addOn.enabled,
-      cost: addOn.cost || buyIn,
+      cost: addOn.cost ?? buyIn,
       chips: addOn.chips || startingChips,
     });
   };
@@ -42,7 +42,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
     onChange({
       ...addOn,
       enabled: true,
-      cost: addOn.cost || buyIn,
+      cost: addOn.cost ?? buyIn,
       chips: addOn.chips || startingChips,
     });
   };
@@ -52,7 +52,7 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
       {/* Toggle */}
       <button
         onClick={toggle}
-        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+        className={`min-h-11 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
           addOn.enabled
             ? 'bg-accent-700 text-white'
             : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'
@@ -94,8 +94,8 @@ export function AddOnEditor({ addOn, onChange, buyIn, startingChips, rebuyEnable
               <NumberStepper
                 label={t('addOnEditor.cost')}
                 value={addOn.cost}
-                onChange={(v) => onChange({ ...addOn, cost: Math.max(1, v) })}
-                min={1}
+                onChange={(cost) => onChange({ ...addOn, cost })}
+                min={0}
                 step={1}
               />
               <span className="text-gray-500 dark:text-gray-400 text-xs">{sym}</span>

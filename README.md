@@ -8,10 +8,10 @@
 
 [Deutsch](#deutsch) · [English](#english) · [Website](https://7mountain-poker.vercel.app/)
 
-[![Version](https://img.shields.io/badge/Version-8.0.0-blue?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/Version-8.0.1-blue?style=flat-square)](#)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-32daa0?style=flat-square&logo=github)](https://rdzdbpsgct-max.github.io/7MountainPoker/)
 [![Vercel](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://7mountainpoker.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-1896%20passed-brightgreen?style=flat-square)](#)
+[![Tests](https://img.shields.io/badge/Tests-1925%20passed-brightgreen?style=flat-square)](#)
 [![Build](https://img.shields.io/badge/Build-passing-brightgreen?style=flat-square)](#)
 [![PWA](https://img.shields.io/badge/PWA-installierbar-7c3aed?style=flat-square)](#)
 
@@ -51,7 +51,7 @@ Mit dem Buchsymbol öffnest du die **Anleitung**. Unter **Bedienung** wählst du
 | [Zeitplan](docs/handbuch.de.md#night-clock) | Wähle eine von drei Geschwindigkeiten oder passe Blinds, Ante und Pausen selbst an. Automatischer Start und Zielzeit funktionieren auch über Mitternacht. Während des Spiels werden nach Vorschau nur künftige Level neu berechnet. |
 | [Zeitbank](docs/handbuch.de.md#night-clock) | Unter **Uhr → Entscheidungsuhr & Zeitbank** stehen 30 Sekunden pro Entscheidung und 60 zusätzliche Sekunden pro Person und Runde zur Verfügung. Verlängere in Schritten von 15 Sekunden. Ohne Namen gibt es einen gemeinsamen Vorrat. |
 | [Chipkoffer](docs/handbuch.de.md#chip-cases) | Speichere bis zu 20 Koffer mit jeweils bis zu zehn Chipwerten. Berechne identische Stacks, plane weitere Einstiege und prüfe den ersten Chipwechsel. Übernimm den passenden Startstack oder drucke die Verteilung aus. Auch unter **Struktur → Chip-Werte** im klassischen Turnier. |
-| [Sieben Formate](docs/handbuch.de.md#night-rounds) | Freizeit nach Platzierung, Punkte-KO, Mystery-Punkte, Heads-up-Baum, Shootout mit Finale, Zeitturnier und Qualifikation. Beim Zeitturnier zählen geplante Pausen zum Limit, manuelle Unterbrechungen halten es an. |
+| [Sieben Formate](docs/handbuch.de.md#night-rounds) | Freizeit nach Platzierung, Punkte-KO, Mystery-Punkte, Heads-up-Baum, Shootout mit Finale, Zeitturnier und Qualifikation. Beim Zeitturnier zählen geplante Pausen zum Limit, manuelle Unterbrechungen halten es an. Die Einladungsdauer ist unabhängig. Chipstände bleiben beim Neuladen erhalten. |
 | [Punkte und Preise](docs/handbuch.de.md#night-rounds) | Vergib Platz-, Teilnahme- und K.-o.-Punkte, Sachpreise und einen Bonus für das Ausschalten des Titelverteidigers. Für Last Longer wählst du mindestens zwei Personen aus. |
 | [Rundenarchiv](docs/handbuch.de.md#night-results) | Vergleiche Abend, Monat, Saison oder alle Abende. Sieh dir Rundensiege, K.-o.-Rekorde und Siegesserien an. Teile Text, ein Bild der ersten zehn Plätze oder die Tabelle als CSV. Beim Übertragen in eine Liga gelten deren Platzpunkte plus die Boni der Runde. |
 | [TV-Anzeige](docs/handbuch.de.md#night-devices) | Nutze ein zweites Fenster am selben Gerät für Begrüßung, Uhr mit Wertung, reine Uhr, Tischplan oder Siegerehrung. Der gemeinsame Bildschirm kann Namen und Hinweise zeigen. |
@@ -223,7 +223,7 @@ Tap the book icon to open the **Guide**. Choose your language and view under **C
 | [Schedule](docs/manual.en.md#night-clock) | Choose one of three speeds or customise blinds, antes and breaks. Automatic starts and target finish times work across midnight. During play, preview adjustments to future levels only. |
 | [Time bank](docs/manual.en.md#night-clock) | Under **Clock → Shot clock & time bank**, allow 30 seconds per decision and 60 extra seconds per player per round. Extend in 15-second steps. Without player names, the table shares a single bank. |
 | [Chip case](docs/manual.en.md#chip-cases) | Save up to 20 cases with ten denominations each. Calculate identical stacks, reserve extra entries and check the first colour-up. Apply the starting stack or print the allocation. Also available in classic tournaments under **Structure → Chip Values**. |
-| [Seven formats](docs/manual.en.md#night-rounds) | Casual finish order, knockout points, mystery points, heads-up bracket, shootout with final, timed tournament and qualifier. In timed tournaments, scheduled breaks count towards the limit. Pausing manually suspends it. |
+| [Seven formats](docs/manual.en.md#night-rounds) | Casual finish order, knockout points, mystery points, heads-up bracket, shootout with final, timed tournament and qualifier. In timed tournaments, scheduled breaks count towards the limit. Pausing manually suspends it. The invitation has its own duration. Chip counts survive a reload. |
 | [Points and prizes](docs/manual.en.md#night-rounds) | Award points for finishing positions, participation and knockouts. Add prizes and a bonus for eliminating the defending champion. Choose at least two players for Last Longer. |
 | [Round archive](docs/manual.en.md#night-results) | Compare a night, month, season or all nights. Review round wins, knockout records and winning streaks. Share text, a top-ten image or CSV standings. League games use the league’s place points plus bonuses from the round. |
 | [TV display](docs/manual.en.md#night-devices) | Open a second window on the same device for a welcome screen, clock with scores, clock only, table layout or awards. The shared screen can show names and messages. |
@@ -377,13 +377,13 @@ Please make sure `npm run lint` and `npm run test` pass without errors.
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-1896_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1925_Tests-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 
 - **React 19** — Funktionale Komponenten und Hooks / Functional components and hooks
 - **TypeScript 5.9** — Strikte Typisierung / Strict typing
 - **Vite 8** — Build-Tool (Rolldown) / Build tool
 - **Tailwind CSS 4** — Styling mit / with index.css
-- **Vitest 5** — 1896 Tests / Unit tests
+- **Vitest 5** — 1925 Tests / Unit tests
 - **GitHub Actions** — CI/CD mit Deploy auf GitHub Pages / with deploy to GitHub Pages
 - **Vercel** — Automatische Veröffentlichung von `main` / Automatic production deployment from `main`
 - **PWA** — vite-plugin-pwa, offline-fähig / offline-capable
@@ -422,10 +422,10 @@ npm run docs:check     # Handbücher und Übersetzungen / manuals and translatio
 npm run lint        # ESLint + docs:check
 npm audit --omit=dev --audit-level=moderate
 npm audit --include=dev --audit-level=moderate
-npm run test        # 1896 Tests in 83 Dateien / test files
+npm run test        # 1925 Tests in 83 Dateien / test files
 npm run build       # Production-Build → ./dist
 npm run test:peerjs  # WebRTC mit lokaler Vermittlung / local signalling
-npm run test:e2e:cross -- --workers=3 --retries=0   # 185 × Chromium + 185 × WebKit
+npm run test:e2e:cross -- --workers=3 --retries=0   # 191 × Chromium + 191 × WebKit
 npm run test:duration            # Beschleunigter Offline-Test / accelerated offline test
 npm run test:duration -- --real  # Drei echte Stunden / three hours of wall-clock time
 ```
@@ -556,8 +556,9 @@ tests/
   desk.test.ts          # Kasse und 48er-Probe / ledger and 48-player rehearsal
   audit-lifecycle.test.ts # Kasse, Liga, Serie / payments, leagues and series
   audit-devices.test.ts # Gerätefreigabe / device pairing
-                        # gesamt / total: 1896 Tests (83 Testdateien / test files)
+                        # gesamt / total: 1925 Tests (83 Testdateien / test files)
 e2e/
+  night-evening.spec.ts # Vollständige Spielabende / complete game nights
   night.spec.ts         # Spielabend / game night workflows
   night-tools.spec.ts   # Sofort-Timer, Zeitbank und Chips / instant clock, time bank and chips
   output.spec.ts        # Druck, PDF und Tastatur / printing, PDF and keyboard
@@ -570,6 +571,12 @@ e2e/
   local-director.spec.ts # Mobil, Laptop, Abschluss und Wiederaufnahme / responsive layouts and recovery
   a11y.spec.ts          # axe-Prüfung WCAG 2.1 AA + Handy-Layout / accessibility + phone layout
 ```
+
+## Änderungen in 8.0.1 / Changes in 8.0.1
+
+Zeitturniere erlauben das Nachtragen der letzten Hand. Die Live-Wertung berücksichtigt sichere Platzpunkte. Auch bei kostenlosem Rebuy und Add-On lässt sich ein klassisches Turnier vollständig abschließen. [Prüfbericht](docs/pruefbericht-8.0.1.md)
+
+Timed tournaments let you record the final hand after time expires. Live scores include guaranteed place points. Classic tournaments support free rebuys and add-ons through to the final result.
 
 ## Änderungen in 8.0.0 / Changes in 8.0.0
 

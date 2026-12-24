@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, useLayoutEffect, useEffect, useMemo, useRef }
 import { useTranslation, type TranslationKey } from '../i18n';
 import { getCached, saveAtomically, setCached, formatTime } from '../domain/logic';
 import type { TournamentConfig } from '../domain/types';
-import { field, finishNightRound, legalName, newNight, nightStandings, nightTables, recordReady, respond, validNight, type Night } from '../domain/night';
+import { field, finishNightRound, legalName, newNight, nightStandings, nightTables, recordReady, replyFromDevice, validNight, type Night } from '../domain/night';
 import { NIGHT_TV_CHANNEL, type NightScreen } from '../domain/nightDisplay';
 import { clockView, pauseClock, resumeClock, restartClock } from '../domain/nightClock';
 import { nightDemo, nightScores, type NightGameState } from '../domain/nightGame';
@@ -31,7 +31,7 @@ type Tab = typeof tabs[number] | 'demo';
 function openNight(start: NightStart): Night | null {
   const saved = getCached('night');
   if (saved && !validNight(saved)) return null;
-  const night = saved ?? newNight();
+  const night = saved && saved.timeLimit === undefined ? { ...saved, timeLimit: saved.minutes } : saved ?? newNight();
   if (start!=='instant' || night.game || night.clock.timer.status==='running') return night;
   return { ...night, clock: night.clock.timer.remainingSeconds ? resumeClock(night.clock) : restartClock(night.clock,true) };
 }
@@ -59,9 +59,11 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
   const retry=useRef<(() => void) | null>(null);
   const [now,setNow]=useState(Date.now);
   const [broadcast,setBroadcast]=useState(false);
-  const [demo] = useState(()=>nightDemo(language));
+  const demo = useMemo(()=>nightDemo(language),[language]);
+  const [caseOpened,setCaseOpened] = useState(false);
+  const playing=!!n.game;
   const heading=useRef<HTMLHeadingElement>(null);
-  const timed = n.game?.rules.format==='timed' ? n.minutes*60 : 0;
+  const timed = n.game?.rules.format==='timed' ? (n.timeLimit ?? n.minutes)*60 : 0;
   const clock=clockView(n.clock, now, timed);
   const current = useMemo(()=>n.history.filter(r=>r.event===n.event),[n.event,n.history]);
   const {players}=field(n);
@@ -72,8 +74,8 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
   const podium=last ? nightScores(last.game).slice(0,3).map(s=>s.name) : [];
   const data: NightScreen = {
     title:n.title, date:n.date, active:active.length, total:n.game?.players.length ?? active.length,
-    clock, tables, hand:n.hand, ready:n.ready, scores:scores.slice(0,96), playing:!!n.game, notice:n.notice,
-    podium, priorWinner:podium[0]??'',leader:scores[0] ? {...scores[0],name:scores.filter(r=>r.rank===1).map(r=>r.name).join(" · ")} : null,
+    clock, tables, hand:n.hand, handNumber:n.handNumber ?? n.hand, handOpen:!timed || !clock.finished, ready:n.ready, scores:scores.slice(0,96), playing:!!n.game, notice:n.notice,
+    podium, priorWinner:podium[0]??'',leader:scores[0] && (current.length || n.game?.events.length) ? {...scores[0],name:scores.filter(r=>r.rank===1).map(r=>r.name).join(" · ")} : null,
     last:n.game?.events.slice(-5).reverse().map(e=>e.out)??[],
   };
   const shared=useRefSync(data);
@@ -100,9 +102,10 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
   useLayoutEffect(()=>{
     window.scrollTo(0,0);
     heading.current?.focus({preventScroll:true});
-  },[tab]);
+  },[tab,playing]);
 
   function navigate(next:Tab) {
+    if (next==='cases') setCaseOpened(true);
     setMore(false);
     setTab(next);
   }
@@ -113,6 +116,7 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
     try {
       if (!validNight(value)) throw Error('Invalid night');
       await saveAtomically(()=>setCached('night',{...value}));
+      setNow(Date.now());
       setNight(getCached('night')!);
       retry.current=null;
       setError(false);
@@ -160,7 +164,7 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
           {tab!=='clock' && <div className="flex items-center gap-1">
             <button onClick={()=>navigate('clock')} className="font-timer font-bold text-xl px-2 min-h-11" aria-label={t('night.clock')+' '+formatTime(quickTime)}>{formatTime(quickTime)}</button>
             <button className="desk-btn inline-flex justify-center items-center" disabled={clock.finished}
-              aria-label={t(nowLive?'night.stopClock':'night.runClock')} onClick={()=>setNight({...n,clock:nowLive?pauseClock(n.clock,timed):resumeClock(n.clock)})}>
+              aria-label={t(clock.startIn?'nightClock.cancelStart':nowLive?'night.stopClock':'night.runClock')} onClick={()=>setNight({...n,clock:nowLive?pauseClock(n.clock,timed):resumeClock(n.clock)})}>
               {nowLive ? <span className="text-xl" aria-hidden="true">Ⅱ</span> : <AppIcon name="play" size={16}/>}</button>
           </div>}
         </div>
@@ -177,19 +181,19 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
           {n.view==='simple' && <button className="desk-btn inline-flex items-center gap-2 text-sm" aria-expanded={!shortTab} onClick={()=>{
             if (pending) navigate('portal'); else if (!shortTab && ['cases','display','portal'].includes(tab)) navigate('play');else setMore(!more);
           }}><AppIcon name="settings" size={18}/>{t('night.tools')}</button>}
-          {n.view==='director' && <p className="text-sm font-bold">
-            {t('night.roundTitle',{n:current.length+1})} · {t('night.hand',{n:n.hand})} · {t('night.handoff')} {n.ready.length}/{tables.filter(g=>g.length>1).length}
+          {n.view==='director' && game && !clock.startIn && data.handOpen && <p className="text-sm font-bold">
+            {t('night.roundTitle',{n:current.length+1})} · {t('night.hand',{n:n.handNumber ?? n.hand})} · {t('night.handoff')} {n.ready.length}/{tables.filter(g=>g.length>1).length}
           </p>}
         </div>
         {!!timed && clock.finished && tab!=='play' && <button className="desk-primary" onClick={()=>navigate('play')}>{t('night.timeUp')}</button>}
         <div hidden={tab!=='clock'}><NightClock key={n.event} state={n.clock} players={active} timedSeconds={timed}
           locked={!!timed} stack={game?.stack??n.stack} onChange={clock=>{if (!saving.current) setNight(prev=>({...prev,clock}));}}/></div>
-        {tab==='plan' && <NightRoster night={n} onChange={setNight} openRound={()=>navigate('play')}
-          setup={setup.players.map(p=>p.name).filter(name=>name.trim() && legalName(name))}/>}
+        <div hidden={tab!=='plan'}><NightRoster key={n.event} night={n} onChange={setNight} openRound={()=>navigate('play')}
+          setup={setup.players.map(p=>p.name).filter(name=>name.trim() && legalName(name))}/></div>
         <div hidden={tab!=='play'}><NightRound night={n} number={current.length+1} timeUp={!!timed && clock.finished}
-          running={clock.running} onChange={next=>{
+          running={clock.running} startIn={clock.startIn} onChange={next=>{
             // A visible change to the round must survive an immediate reload.
-            if (next.game!==n.game) void commit(next);
+            if (next.game?.events!==n.game?.events) void commit(next);
             else setNight(next);
           }} onFinish={finish} navigate={navigate}/></div>
         {tab==='results' && <NightResults night={n} start={()=>navigate('play')} demo={()=>navigate('demo')}/>}
@@ -198,9 +202,9 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
           <p>{t('night.demoTip')}</p>
           <NightReplay game={demo} autoplay/>
         </section>}
-        {tab==='cases' && <div className="night-card">
+        {caseOpened && <div hidden={tab!=='cases'} className="night-card">
           {game && <p className="text-sm mb-3">{t('night.nextStack')}</p>}
-          <ChipCase players={players.length || 8} initialStack={n.stack} onApply={stack=>{setNight({...n,stack});navigate('play');}}/>
+          <ChipCase players={players.length} initialStack={n.stack} onApply={stack=>{setNight({...n,stack});navigate('play');}}/>
         </div>}
         {tab==='display' && <div className="night-card space-y-4">
           <h2>{t('night.tvTitle')}</h2>
@@ -216,9 +220,9 @@ function Host({ initial, start, setup, onExit }: Props & {initial:Night}) {
             onReply={(name,answer)=>{
               if (saving.current) return false;
               const latest=currentState.current;
-              const next=respond(latest.guests,name,answer);
+              const next=replyFromDevice(latest.guests,name,answer);
               if (next===latest.guests) return false;
-              setNight(prev=>({...prev,guests:respond(prev.guests,name,answer)}));
+              setNight(prev=>({...prev,guests:replyFromDevice(prev.guests,name,answer)}));
               return true;
             }}
             onReady={(table,hand)=>{if (!saving.current) setNight(prev=>recordReady(prev,table,hand));}}

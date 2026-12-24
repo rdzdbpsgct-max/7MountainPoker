@@ -45,6 +45,7 @@ interface Channel {
   lastSent: string;
   authorized: boolean;
   sequence: number;
+  supportsHandNumber: boolean;
 }
 
 const lifetime = 60_000;
@@ -184,7 +185,7 @@ export class NightHost {
 
   private accept(conn: DataConnection) {
     const c: Channel = { conn, grant: null, context: '', nonce: generateSecret(),
-      lastSent: '', authorized: false, expires: Date.now() + 20_000, sequence: 0 };
+      lastSent: '', authorized: false, expires: Date.now() + 20_000, sequence: 0, supportsHandNumber: false };
     this.channels.add(c);
     const start = () => send(conn, { type: 'challenge', nonce: c.nonce });
     if (conn.open) start();
@@ -211,6 +212,7 @@ export class NightHost {
 
   private async authenticate(c: Channel, msg: Record<string, unknown>) {
     if (msg.type !== 'hello' || typeof msg.proof !== 'string' || !(msg.id === null || isToken(msg.id))) return this.drop(c, true);
+    c.supportsHandNumber = msg.handNumber === true;
     const known = msg.id ? this.grants.get(msg.id) : null;
     if (msg.id && (!known?.role || (!known.link && known.expires <= Date.now()))) return this.drop(c, true);
     const invitation = this.secret;
@@ -304,6 +306,8 @@ export class NightHost {
     const c = g.link;
     if (!c?.authorized || !g.role || !this.active(c)) return;
     const data = nightView(this.data, g.role, this.access, g.reply, this.revision);
+    // Version 1 clients reject any unknown field. They still use the monotonic hand ID.
+    if (!c.supportsHandNumber) delete data.handNumber;
     if (!validNightView(data)) return this.drop(c, true);
     const current = JSON.stringify(data);
     if (current === c.lastSent) return;
@@ -313,7 +317,8 @@ export class NightHost {
 
   publish(data: NightPublic, access: NightAccess) {
     const changed = this.data.title !== data.title || this.data.date !== data.date;
-    if (changed || this.data.playing !== data.playing || this.data.hand !== data.hand || this.data.clock.running !== data.clock.running ||
+    if (changed || this.data.playing !== data.playing || this.data.hand !== data.hand ||
+      this.data.handOpen !== data.handOpen || this.data.handNumber !== data.handNumber || this.data.clock.running !== data.clock.running ||
       JSON.stringify(this.data.tables) !== JSON.stringify(data.tables)) this.revision++;
     this.data = data;
     this.access = access;
@@ -405,7 +410,7 @@ export class NightClient {
           const secret = this.key ?? await importHmacKey(this.secret);
           key = this.key ?? await deviceKey(secret, context);
           const proof = await signMessage(secret, 'join:' + context);
-          if (this.conn === conn) send(conn, { type: 'hello', id: this.id, proof });
+          if (this.conn === conn) send(conn, { type: 'hello', id: this.id, proof, handNumber: true });
           return;
         }
         if (msg.type === 'confirm' && key && !this.id) {
@@ -435,7 +440,9 @@ export class NightClient {
       this.timer = setTimeout(() => this.reconnect(peer), lifetime);
     };
     conn.on('data', raw => {
-      if (!rate.allow()) return;
+      // A discarded snapshot can leave withdrawn standings visible indefinitely on a paused clock.
+      // Clear the view and request a fresh snapshot through the existing device grant.
+      if (!rate.allow()) return this.reconnect(peer);
       queue = queue.then(() => receive(raw)).catch(() => { if (this.conn === conn) this.deny(); });
     });
     const lost = () => { void queue.then(() => this.reconnect(peer)); };

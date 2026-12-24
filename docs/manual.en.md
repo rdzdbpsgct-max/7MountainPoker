@@ -1,4 +1,4 @@
-# 7Mountain Poker 8.0.0 · User guide
+# 7Mountain Poker 8.0.1 · User guide
 
 [Deutsch](handbuch.de.md) · [Project](../README.md)
 
@@ -84,7 +84,7 @@ Choose “Game night” in the wizard or under “Basics”. To try it out, open
 
 ### Date and invitation
 
-Under “Plan”, enter the title, date, location, duration and house rules. Check “Invitation preview” before choosing “Share invitation”. Set a date to use “Download calendar file” and import the ICS file into your calendar. Weekly and monthly repeats and the two-hour reminder depend on the calendar app.
+Under “Plan”, enter the title, date, location, duration and house rules. Check “Invitation preview” before choosing “Share invitation”. Set a date to use “Download calendar file” and import the ICS file into your calendar. Monthly events on the 29th, 30th or 31st fall on the last day of shorter months, then return to the original day. Weekly and monthly repeats and the two-hour reminder depend on the calendar app.
 
 ### Guest list and teams
 
@@ -174,7 +174,7 @@ Set “Qualifying seats” to at least one and fewer than the number of players.
 
 ### Timed tournament and chip count
 
-Set “Time limit in minutes” to 1–1,440. Scheduled breaks count, manual pauses suspend the limit. If the blind schedule ends first, the last blinds stay in effect. Finish the last hand when time expires. Under “Round”, enter whole chip counts for all remaining players, including zero stacks. “Use remainder” fills the last empty field. The sum must equal all chips issued. Use the arrows to resolve ties, select “Tie-break confirmed”, then “Review result”.
+Set “Time limit in minutes” to 1–1,440. The calendar invitation keeps its own duration. Scheduled breaks count, manual pauses suspend the limit. If the blind schedule ends first, the last blinds stay in effect. Finish the last hand when time expires. Choose “Record final hand” to add or correct an elimination, then “Back to chip count”. Changes require a fresh count. Under “Round”, enter whole chip counts for all remaining players, including zero stacks. “Use remainder” fills the last empty field. The sum must equal all chips issued. Use the arrows to resolve ties, select “Tie-break confirmed”, then “Review result”. Reloading keeps the counts and their order. Confirm any tie-break again.
 
 ### Prizes, defending champion and Last Longer
 
@@ -182,7 +182,7 @@ Under “Points, prizes and bonuses”, assign points and a prize to each positi
 
 ### Recording and correcting eliminations
 
-Under “Round”, tap “Out” beside the eliminated player, check “Knocked out by” and choose “Confirm knockout”. Check “Point breakdown” and “Round history”. Use “Undo last knockout” before confirming the result or starting the chip count. Review the provisional winner, then select “Confirm result and finish round”. “Discard round” ends only the current round without archiving it.
+Under “Round”, tap “Out” beside the eliminated player, check “Knocked out by” and choose “Confirm knockout”. Check “Point breakdown” and “Round history”. Use “Undo last knockout” before confirming the result. Review the provisional winner, then select “Confirm result and finish round”. “Discard round” ends only the current round without archiving it.
 
 ### Hand for hand in game night
 
@@ -196,7 +196,7 @@ Review a game night, share results and replay rounds
 
 ### Comparing rounds and teams
 
-Open “Scores”. “This night” also shows provisional scores during a round. For confirmed rounds, choose “This month”, “Current season” or “All nights”. To group a season, use the same name under “Plan” → “Season or group”. Rankings use points, wins, knockouts and best finish, in that order. Tied players share a rank. Team members pool their points.
+Open “Scores”. “This night” also shows provisional scores during a round, including guaranteed place points for remaining players. A single “Places only” round uses finish order. For confirmed rounds, choose “This month”, “Current season” or “All nights”. To group a season, use the same name under “Plan” → “Season or group”. Other rankings use points, wins, knockouts and best finish, in that order. Tied players share a rank. Team members pool their points.
 
 ### Trophies and exports
 
@@ -764,7 +764,7 @@ During play, open “TV / Display” under “Settings”. Choose the layout and
 
 ### How do I play without a buy-in?
 
-Choose “Game night” → “Round”. Try it with eight placeholders. In “Casual · Finish order”, choose “Places only” to disable points too. If you only need blinds and breaks, choose “Instant clock”.
+Choose “Game night” → “Round”. Try it with eight placeholders. In “Casual · Finish order”, choose “Places only” to disable points too. If you only need blinds and breaks, choose “Instant clock”. In a classic tournament, set the buy-in, rebuy and add-on costs to 0. Keep bounties and contributions off to play without money.
 
 ### Why does the clock not start at the invitation time?
 

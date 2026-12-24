@@ -19,17 +19,14 @@ import { registerSW } from 'virtual:pwa-register';
 // Boot messages and secondary windows render before the language provider mounts.
 setCurrentLanguage(storedLanguage());
 const embedded = window.self !== window.top;
-const updateSW = !embedded && registerSW({
+if (!embedded) registerSW({
+  // Only the window whose user accepted the update may refresh. Workbox's
+  // isUpdate flag can also be false for an update in a first-install tab.
+  onNeedReload() { /* App handles the explicit controller change. */ },
   onNeedRefresh() {
     window.dispatchEvent(new CustomEvent('sw-update-available'));
   },
-  onOfflineReady() {
-    // Silently ready
-  },
 });
-
-// Expose for App.tsx
-(window as unknown as Record<string, unknown>).__updateSW = updateSW;
 
 const hash = window.location.hash;
 const isNightTV = hash === '#night-tv';

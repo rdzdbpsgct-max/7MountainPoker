@@ -28,13 +28,16 @@ function gcd(a: number, b: number): number {
 // Bounded change in O(colours × target / gcd). The last coin on each
 // reachable path lets us recover an exact stack even for unusual values.
 function makeStack(chips: ChipStock[], capacity: number[], target: number) {
-  const unit = chips.reduce((n, chip) => gcd(n, chip.value), 0);
+  // Empty colours and denominations larger than the stack cannot help.
+  // Ignore them in the GCD so they do not inflate the search space.
+  const unit = chips.reduce((n, chip, i) => capacity[i] && chip.value <= target ? gcd(n, chip.value) : n, 0);
+  if (!unit) return { value: 0, stack: chips.map(() => 0) };
   const limit = Math.floor(target / unit);
   const last = new Int8Array(limit + 1).fill(-1);
   last[0] = chips.length;
   const used = new Uint16Array(limit + 1);
   for (let i = chips.length - 1; i >= 0 && last[limit] === -1; --i) {
-    if (!capacity[i]) continue;
+    if (!capacity[i] || chips[i]!.value > target) continue;
     const value = chips[i]!.value / unit;
     for (let sum = value; sum <= limit; sum++) {
       if (last[sum] !== -1) continue;
@@ -68,6 +71,7 @@ export function planCase(box: Inventory, players: number, extra: number, target:
   const exact = makeStack(chips, capacity, target);
   let min = exact.value === target ? entries : 0;
   let max = Math.min(Math.floor(chips.reduce((s, c) => s + c.count * c.value, 0) / target), 192);
+  if (exact.value < target) max = Math.min(max, entries - 1);
   // Identical stacks are still feasible after removing any participant.
   while (min < max) {
     const n = Math.ceil((min + max) / 2);

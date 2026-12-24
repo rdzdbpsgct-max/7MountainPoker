@@ -1,3 +1,8 @@
+import { createElement } from 'react';
+import { render } from '@testing-library/react';
+import { LanguageProvider } from '../src/i18n';
+import { NightTV } from '../src/components/NightTV';
+import { nightScreenValid, type NightScreen } from '../src/domain/nightDisplay';
 import { EventEmitter } from 'node:events';
 import {
   buildNightInvite, mayUse, nightView, parseNightInvite, portalName, validAction, validNightView,
@@ -102,6 +107,8 @@ it('preserves shared places in the public and personal standings', () => {
 it('accepts only well-formed snapshots, bounded names and a closed set of requests', () => {
   const view = nightView(state, guest, shared, null, 2);
   expect(validNightView({ ...view, extra: true })).toBe(false);
+  expect(validNightView({ ...view, date: '2027-02-29T19:00' })).toBe(false);
+  expect(nightView({ ...state, date: '2027-02-29T19:00' }, guest, shared, null, 2).date).toBe('');
   expect(validNightView({ ...view, clock: { ...state.clock, elapsed: NaN } })).toBe(false);
   expect(validNightView({ ...view, scores: Array(1000).fill(state.scores[0]) })).toBe(false);
   expect(validNightView({ ...view, scores: [{ ...state.scores[0], note: 'hidden' }] })).toBe(false);
@@ -118,6 +125,11 @@ it('restricts table, member and assistant actions to the current hand, own name 
   expect(mayUse(table, ready, state)).toBe(true);
   expect(mayUse({ ...table, table: 1 }, ready, state)).toBe(false);
   expect(mayUse(table, ready, { ...state, playing: false })).toBe(false);
+  const countdown = { ...state, clock: { ...state.clock, startIn: 15, running: false } };
+  expect(mayUse(table, ready, countdown)).toBe(false);
+  expect(nightView(countdown, table, hidden, null, 2).hand).toBe(0);
+  expect(mayUse(table, ready, { ...state, handOpen: false })).toBe(false);
+  expect(nightView({ ...state, handOpen: false }, table, hidden, null, 2).hand).toBe(0);
   const single = { ...state, tables: [['Ace', 'Queen', 'King']] };
   expect(mayUse({ ...table, table: 1 }, ready, single)).toBe(false);
   expect(nightView(single, { ...table, table: 1 }, hidden, null, 2).hand).toBe(0);
@@ -129,6 +141,49 @@ it('restricts table, member and assistant actions to the current hand, own name 
   expect(mayUse({ kind: 'member', name: 'King' }, { kind: 'reply', name: 'Ace', answer: 'no' }, state)).toBe(false);
   expect(mayUse({ kind: 'assistant' }, { kind: 'start' }, state)).toBe(false);
   expect(mayUse({ kind: 'assistant' }, { kind: 'pause' }, state)).toBe(true);
+});
+
+it('strips extra reply data and refuses cross-role or contradictory snapshots', () => {
+  const role = { kind: 'member', name: 'King' } as const;
+  const reply = { name: 'King', answer: 'yes', status: 'pending', notes: 'private' } as const;
+  const own = nightView(state, role, hidden, reply, 5);
+  expect(own.reply).toEqual({ name: 'King', answer: 'yes', status: 'pending' });
+  expect(nightView(state, { kind: 'assistant' }, hidden, reply, 5).reply).toBeNull();
+  const foreign = { ...own.reply!, name: 'Ace' };
+  expect(nightView(state, role, hidden, foreign, 5).reply).toBeNull();
+  expect(validNightView({ ...own, reply: foreign })).toBe(false);
+  expect(validNightView({ ...own, personal: { ...own.personal, seat: 0 } })).toBe(false);
+  expect(validNightView({ ...own, active: 5 })).toBe(false);
+  const table = nightView(state, { kind: 'table', table: 2 }, hidden, null, 5);
+  expect(validNightView({ ...table, hand: 0, ready: true })).toBe(false);
+});
+
+const screen: NightScreen = {
+  ...state, playing: true, notice: '', priorWinner: '', last: [], podium: [], leader: null,
+  scores: state.scores.map(row => ({ ...row, best: 1, appearances: 1, streak: 1 })),
+};
+
+it('validates TV clock, leaders, seats and public text before rendering a broadcast', () => {
+  const live = { ...screen, leader: screen.scores[0], clock: { ...state.clock, index: 1, total: 1024 } };
+  expect(nightScreenValid(live)).toBe(true);
+  for (const patch of [
+    { notice: 'a'.repeat(161) }, { date: 'invalid' }, { tables: [['Ace\nKing']] },
+    { active: 97 }, { scores: [{ ...screen.scores[0], rank: -1 }] },
+    { leader: { name: 'King', points: {} } }, { last: Array(6).fill('Ace') },
+    { clock: { ...state.clock, running: 'no' } }, { clock: { ...state.clock, seconds: -1 } },
+  ]) expect(nightScreenValid({ ...live, ...patch })).toBe(false);
+});
+
+it('shows a real break and an expired timer on TV without phantom blinds or a next level', () => {
+  const view = (clock: NightScreen['clock']) => createElement(LanguageProvider, {
+    children: createElement(NightTV, { source: { ...screen, clock } }),
+  });
+  const page = render(view({ ...screen.clock, isBreak: true, small: 0, big: 0 }));
+  expect(page.queryByText('0 / 0')).toBeNull();
+  expect(page.getByText('Danach · 100 / 200')).toBeVisible();
+  page.rerender(view({ ...screen.clock, running: false, finished: true, seconds: 0 }));
+  expect(page.getByText(/Zeit abgelaufen/)).toBeVisible();
+  expect(page.queryByText(/Danach|Pause in|Pausiert/)).toBeNull();
 });
 
 const sessions: Array<{ destroy: () => void }> = [];
@@ -187,6 +242,55 @@ it('keeps RSVPs private, requires local review and clears stale replies when the
   host.decide(member.id, true);
   expect(onReply).toHaveBeenCalledTimes(1);
   await vi.waitFor(() => expect(member.current().view).toMatchObject({ reply: null, scores: [], date: '' }));
+});
+
+it('clears private standings even when a burst of edits exceeds the receive limit', async () => {
+  const { connect, host } = await start();
+  const phone = await connect(guest);
+  host.publish(state, shared);
+  await vi.waitFor(() => expect(phone.current().view?.scores).toEqual(state.scores));
+  // A paused clock can leave the final update as the last snapshot indefinitely.
+  const paused = { ...state, clock: { ...state.clock, running: false } };
+  for (let i = 0; i < 30; i++) host.publish({ ...paused, title: 'Cup ' + i }, shared);
+  host.publish(paused, hidden);
+  await vi.waitFor(() => expect(phone.current().view?.scores ?? []).toEqual([]));
+  if (phone.current().phase === 'reconnecting') phone.client.retry();
+  await vi.waitFor(() => expect(phone.current().view).toMatchObject({ title: '', date: '', scores: [] }));
+});
+
+it('shows a round-relative hand while accepting only the monotonic hand ID', async () => {
+  const { host, onReady, connect } = await start();
+  host.publish({ ...state, handNumber: 1 }, hidden);
+  const table = await connect({ kind: 'table', table: 2 });
+  const view = table.current().view!;
+  expect(view).toMatchObject({ hand: 3, handNumber: 1 });
+  expect(validNightView({ ...view, handNumber: 0 })).toBe(false);
+  expect(validNightView({ ...view, handNumber: '1' })).toBe(false);
+  expect(validNightView({ ...view, hand: 0 })).toBe(false);
+  await table.client.submit({ kind: 'ready', hand: 1 });
+  await table.client.submit({ kind: 'ready', hand: 3 });
+  await vi.waitFor(() => expect(onReady).toHaveBeenCalledExactlyOnceWith(2, 3));
+  host.publish({ ...state, hand: 4, handNumber: 1 }, hidden);
+  await vi.waitFor(() => expect(table.current().view).toMatchObject({ hand: 4, handNumber: 1 }));
+  await table.client.submit({ kind: 'ready', hand: 3 });
+  await table.client.submit({ kind: 'ready', hand: 4 });
+  await vi.waitFor(() => expect(onReady.mock.calls).toEqual([[2, 3], [2, 4]]));
+});
+
+it('keeps table devices running the original v1 protocol connected', async () => {
+  const { host, connect } = await start();
+  host.publish({ ...state, handNumber: 1 }, hidden);
+  const send = Link.prototype.send;
+  const legacy = vi.spyOn(Link.prototype, 'send').mockImplementation(function (this: Link, data: string) {
+    const message = JSON.parse(data);
+    if (message.type === 'hello') delete message.handNumber;
+    send.call(this, JSON.stringify(message));
+  });
+  try {
+    const table = await connect({ kind: 'table', table: 2 });
+    expect(table.current().view?.hand).toBe(3);
+    expect(table.current().view).not.toHaveProperty('handNumber');
+  } finally { legacy.mockRestore(); }
 });
 
 it('keeps grants across channel loss, drops duplicate actions and rejects a rotated link', async () => {

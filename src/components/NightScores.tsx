@@ -1,4 +1,5 @@
 import type { NightGameState } from '../domain/nightGame';
+import { normalizePlayerName } from '../domain/logic';
 import { nightScores } from '../domain/nightGame';
 import { useTranslation } from '../i18n';
 
@@ -9,9 +10,13 @@ interface Props {
 export function NightScores({ game }: Props) {
   const { t, language } = useTranslation();
   const rows = nightScores(game);
-  const teams = new Map<string, number>();
+  const teams = new Map<string, { name: string; points: number }>();
   for (const row of rows) {
-    if (row.team) teams.set(row.team, (teams.get(row.team) ?? 0) + row.points);
+    if (!row.team) continue;
+    const key = normalizePlayerName(row.team);
+    const team = teams.get(key) ?? { name: row.team, points: 0 };
+    team.points += row.points;
+    teams.set(key,team);
   }
   const { rules } = game;
   const scored = rules.places.some(Boolean) || !!rules.entry || !!rules.ko || rules.format === 'mystery'
@@ -41,7 +46,7 @@ export function NightScores({ game }: Props) {
     </ul>
     {scored && teams.size > 0 && <div>
       <h4 className="font-bold">{t('nightGame.teamPoints')}</h4>
-      {Array.from(teams).sort((a, b) => b[1] - a[1]).map(([team, points]) =>
+      {Array.from(teams.values()).sort((a,b)=>b.points-a.points).map(({name:team, points}) =>
         <div key={team} className="flex justify-between gap-2 py-1">
           <span className="min-w-0 break-words">{team}</span>
           <span className="shrink-0">{t('nightGame.points', { n: points })}</span>

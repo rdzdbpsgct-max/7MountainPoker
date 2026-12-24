@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { getCached, printTicket, saveAtomically, setCached } from '../domain/logic';
-import { MAX_CASES, MAX_STACK, planCase, validCase, type ChipStock, type Inventory } from '../domain/chipCase';
+import { MAX_CASES, MAX_STACK, planCase, validCase, validCaseBook, type ChipStock, type Inventory } from '../domain/chipCase';
 import { useTranslation, type TranslationKey } from '../i18n';
 
 interface Props {
@@ -19,12 +19,17 @@ const sample: Inventory['chips'] = [
 
 export function ChipCase({ players, initialStack = 10000, onApply }: Props) {
   const { t } = useTranslation();
-  const [book, setBook] = useState(() => getCached('chipCases')?.cases ?? []);
+  const [saved, setSaved] = useState(() => {
+    const stored = getCached('chipCases');
+    return stored === null ? [] : validCaseBook(stored) ? stored.cases : null;
+  });
+  const book = saved ?? [];
   const [box, setBox] = useState<Inventory>(() => book[0] ?? { name: t('chipCase.sample'), chips: sample });
   const [count, setCount] = useState<number>();
   const entries = count ?? (players >= 2 ? players : 8);
   const [extra, setExtra] = useState(0);
-  const [stack, setStack] = useState(initialStack);
+  const [draftStack, setStack] = useState<number>();
+  const stack = draftStack ?? initialStack;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<TranslationKey>();
   const valid = validCase(box);
@@ -42,14 +47,14 @@ export function ChipCase({ players, initialStack = 10000, onApply }: Props) {
     setMessage(undefined);
   }
   async function save(remove: boolean) {
-    if (busy || !valid || (match < 0 && (book.length >= MAX_CASES || remove))) return;
+    if (saved === null || busy || !valid || (match < 0 && (book.length >= MAX_CASES || remove))) return;
     if (match >= 0 && !window.confirm(t(remove ? 'chipCase.deleteConfirm' : 'chipCase.updateConfirm', { name: box.name }))) return;
     const cases = book.filter((_, i) => i !== match);
     if (!remove) cases.unshift({ ...box, name: box.name.trim() });
     setBusy(true);
     try {
       await saveAtomically(() => setCached('chipCases', { cases }));
-      setBook(cases);
+      setSaved(cases);
       setMessage(remove ? 'chipCase.deleted' : 'chipCase.saved');
     } catch { setMessage('home.failed'); }
     finally { setBusy(false); }
@@ -81,12 +86,13 @@ export function ChipCase({ players, initialStack = 10000, onApply }: Props) {
     <div className="flex flex-wrap gap-2">
       <button type="button" className="desk-btn" disabled={box.chips.length >= 10}
         onClick={() => edit({ ...box, chips: [...box.chips, { color: '#a855f7', value: 0, count: 50 }] })}>{t('chipCase.add')}</button>
-      <button type="button" className="desk-btn" disabled={busy || !valid || (match < 0 && book.length >= MAX_CASES)} onClick={() => void save(false)}>{t(match >= 0 ? 'chipCase.update' : 'chipCase.save')}</button>
+      <button type="button" className="desk-btn" disabled={saved === null || busy || !valid || (match < 0 && book.length >= MAX_CASES)} onClick={() => void save(false)}>{t(match >= 0 ? 'chipCase.update' : 'chipCase.save')}</button>
       {match >= 0 && <button type="button" className="desk-btn" disabled={busy || !valid} onClick={() => void save(true)}>{t('chipCase.delete')}</button>}
     </div>
+    {saved === null && <p role="alert">{t('chipCase.corrupt')}</p>}
     {message && <p role="status">{t(message)}</p>}
     {!valid ? <p role="alert">{t('chipCase.invalid')}</p> : <p>{t('chipCase.total', { n: box.chips.reduce((a, c) => a + c.count, 0), saved: book.length })}</p>}
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" onChange={() => setMessage(undefined)}>
       <label>{t('chipCase.players')}<input className="desk-field" type="number" min={2} max={96} inputMode="numeric" value={entries || ''} onChange={e => setCount(Number(e.target.value))} /></label>
       <label>{t('chipCase.extra')}<input className="desk-field" type="number" min={0} max={96} inputMode="numeric" value={extra} onChange={e => setExtra(Number(e.target.value))} /></label>
       <label className="col-span-2 sm:col-span-1">{t('chipCase.stack')}<input className="desk-field" type="number" min={1} max={MAX_STACK} inputMode="numeric" value={stack || ''} onChange={e => setStack(Number(e.target.value))} /></label>

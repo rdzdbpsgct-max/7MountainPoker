@@ -5,6 +5,16 @@ All notable changes to the 7Mountain Poker app.
 
 ---
 
+## 8.0.1 — Spielabend vom Start bis zur Wertung
+
+- Ein bestätigtes App-Update lädt den zustimmenden Tab nach Aktivierung neu. Ein zwischenzeitlich gestartetes Spiel bleibt geöffnet.
+- Einladungsdauer und Zeitlimit lassen sich getrennt festlegen. Monatliche Termine kehren nach kurzen Monaten zum gewählten Tag zurück.
+- Nach dem Zeitlimit lässt sich die letzte Hand nachtragen. Angefangene Chipzählungen und die Reihenfolge bei Gleichstand überstehen einen Neustart. Den Stichentscheid bitte erneut bestätigen.
+- Die Uhr hält am Zeitlimit die zuletzt gültigen Blinds. Countdown, feste Pause, Zielzeit, Zeitbank und TV berücksichtigen Übergänge und Unterbrechungen.
+- Jede Runde beginnt bei Hand 1. Das Portal verwirft veraltete Tischmeldungen und blendet bei Überlastung veraltete Freigaben aus. Eine erneute Zusage erhält den Check-in.
+- Die Live-Wertung berücksichtigt sichere Platzpunkte. Eine einzelne Runde mit reiner Platzierung folgt dem Ergebnis. Teamnamen werden einheitlich zusammengefasst.
+- Entwürfe der Gästeliste und des Chipkoffers bleiben beim Reiterwechsel erhalten. Im klassischen Turnier sind 0 für Startgeld, Rebuy und Add-On möglich.
+
 ## 8.0.0 — Spielabende ohne Geld
 
 - Aus dem Startdialog oder der Basis direkt die Uhr starten, Gäste planen oder eine Runde anlegen. Das klassische Turnier bleibt separat und akzeptiert auch null Startgeld.

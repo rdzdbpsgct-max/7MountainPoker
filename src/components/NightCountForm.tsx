@@ -5,12 +5,14 @@ import { NightScores } from './NightScores';
 
 interface Props {
   game: NightGameState;
+  onChange: (game: NightGameState) => void;
   onFinish: (game: NightGameState) => void;
 }
 
-export function NightCountForm({ game, onFinish }: Props) {
+export function NightCountForm({ game, onChange, onFinish }: Props) {
   const { t, language } = useTranslation();
-  const [values, setValues] = useState(() => nightGroups(game).flat().map(name => ({ name, input: '' })));
+  const values = game.countDraft ?? nightGroups(game).flat().map(name => ({ name, input: '' }));
+  const setValues = (countDraft: typeof values) => onChange({ ...game, countDraft });
   const [tieConfirmed, setTieConfirmed] = useState(false);
   const [review, setReview] = useState(false);
   const total = game.stack * game.players.length;
@@ -28,6 +30,7 @@ export function NightCountForm({ game, onFinish }: Props) {
     setTieConfirmed(false);
   };
   const change = (index: number, input: string) => {
+    if (!/^\d{0,11}$/.test(input)) input = '';
     setValues(values.map((v, i) => i === index ? { ...v, input } : v));
     setTieConfirmed(false);
   };

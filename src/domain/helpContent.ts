@@ -153,8 +153,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "Termin und Einladung", en: "Date and invitation" },
         body: {
-          de: "Trage unter „Planen“ Titel, Termin, Ort, Dauer und Hausregeln ein. Prüfe „Vorschau der Einladung“, bevor du „Einladung teilen“ wählst. Mit einem Termin kannst du über „Kalenderdatei laden“ eine ICS-Datei für deinen Kalender herunterladen. Wöchentliche und monatliche Wiederholungen und die Erinnerung zwei Stunden vorher hängen von der Kalender-App ab.",
-          en: "Under “Plan”, enter the title, date, location, duration and house rules. Check “Invitation preview” before choosing “Share invitation”. Set a date to use “Download calendar file” and import the ICS file into your calendar. Weekly and monthly repeats and the two-hour reminder depend on the calendar app.",
+          de: "Trage unter „Planen“ Titel, Termin, Ort, Dauer und Hausregeln ein. Prüfe „Vorschau der Einladung“, bevor du „Einladung teilen“ wählst. Mit einem Termin kannst du über „Kalenderdatei laden“ eine ICS-Datei für deinen Kalender herunterladen. Für monatliche Treffen am 29., 30. oder 31. gilt in kürzeren Monaten der letzte Tag. Danach gilt wieder der gewählte Tag. Wöchentliche und monatliche Wiederholungen und die Erinnerung zwei Stunden vorher hängen von der Kalender-App ab.",
+          en: "Under “Plan”, enter the title, date, location, duration and house rules. Check “Invitation preview” before choosing “Share invitation”. Set a date to use “Download calendar file” and import the ICS file into your calendar. Monthly events on the 29th, 30th or 31st fall on the last day of shorter months, then return to the original day. Weekly and monthly repeats and the two-hour reminder depend on the calendar app.",
         },
       },
       {
@@ -303,8 +303,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "Zeitturnier und Chipzählung", en: "Timed tournament and chip count" },
         body: {
-          de: "Setze „Zeitlimit in Minuten“ auf 1 bis 1.440. Geplante Pausen zählen mit, manuelle Unterbrechungen halten das Limit an. Endet der Blindplan früher, bleiben die letzten Blinds bestehen. Beendet nach Ablauf die letzte Hand. Trage unter „Runde“ für alle Verbliebenen ganze Chipstände ein, auch null. „Rest eintragen“ füllt das letzte offene Feld aus. Die Summe muss allen ausgegebenen Chips entsprechen. Löse Gleichstände mit den Pfeilen und markiere „Stichentscheid bestätigt“. Wähle „Ergebnis prüfen“.",
-          en: "Set “Time limit in minutes” to 1–1,440. Scheduled breaks count, manual pauses suspend the limit. If the blind schedule ends first, the last blinds stay in effect. Finish the last hand when time expires. Under “Round”, enter whole chip counts for all remaining players, including zero stacks. “Use remainder” fills the last empty field. The sum must equal all chips issued. Use the arrows to resolve ties, select “Tie-break confirmed”, then “Review result”.",
+          de: "Setze „Zeitlimit in Minuten“ auf 1 bis 1.440. Die Dauer der Kalendereinladung bleibt gleich. Geplante Pausen zählen mit, manuelle Unterbrechungen halten das Limit an. Endet der Blindplan früher, bleiben die letzten Blinds bestehen. Spielt die letzte Hand zu Ende. Mit „Letzte Hand nachtragen“ kannst du noch ein Ausscheiden erfassen oder korrigieren. Wähle anschließend „Zur Chipzählung“. Bei einer Änderung musst du die Chips neu zählen. Trage unter „Runde“ für alle Verbliebenen ganze Chipstände ein, auch null. „Rest eintragen“ füllt das letzte offene Feld aus. Die Summe muss allen ausgegebenen Chips entsprechen. Löse Gleichstände mit den Pfeilen und markiere „Stichentscheid bestätigt“. Wähle „Ergebnis prüfen“. Nach dem Neuladen bleiben Chipstände und Reihenfolge erhalten. Bestätige den Stichentscheid erneut.",
+          en: "Set “Time limit in minutes” to 1–1,440. The calendar invitation keeps its own duration. Scheduled breaks count, manual pauses suspend the limit. If the blind schedule ends first, the last blinds stay in effect. Finish the last hand when time expires. Choose “Record final hand” to add or correct an elimination, then “Back to chip count”. Changes require a fresh count. Under “Round”, enter whole chip counts for all remaining players, including zero stacks. “Use remainder” fills the last empty field. The sum must equal all chips issued. Use the arrows to resolve ties, select “Tie-break confirmed”, then “Review result”. Reloading keeps the counts and their order. Confirm any tie-break again.",
         },
       },
       {
@@ -317,8 +317,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "Ausscheiden festhalten und korrigieren", en: "Recording and correcting eliminations" },
         body: {
-          de: "Tippe unter „Runde“ bei der ausgeschiedenen Person auf „Raus“, prüfe „K. o. durch“ und tippe auf „K. o. bestätigen“. Kontrolliere „Punktedetails“ und „Verlauf der Runde“. Bis zum Abschluss oder zur Chipzählung kannst du „Letzten K. o. zurücknehmen“. Prüfe auch den vorläufigen Sieg und wähle „Ergebnis bestätigen und Runde beenden“. „Runde verwerfen“ beendet nur die laufende Runde ohne Eintrag im Archiv.",
-          en: "Under “Round”, tap “Out” beside the eliminated player, check “Knocked out by” and choose “Confirm knockout”. Check “Point breakdown” and “Round history”. Use “Undo last knockout” before confirming the result or starting the chip count. Review the provisional winner, then select “Confirm result and finish round”. “Discard round” ends only the current round without archiving it.",
+          de: "Tippe unter „Runde“ bei der ausgeschiedenen Person auf „Raus“, prüfe „K. o. durch“ und tippe auf „K. o. bestätigen“. Kontrolliere „Punktedetails“ und „Verlauf der Runde“. Bis zum Abschluss kannst du „Letzten K. o. zurücknehmen“. Prüfe auch den vorläufigen Sieg und wähle „Ergebnis bestätigen und Runde beenden“. „Runde verwerfen“ beendet nur die laufende Runde ohne Eintrag im Archiv.",
+          en: "Under “Round”, tap “Out” beside the eliminated player, check “Knocked out by” and choose “Confirm knockout”. Check “Point breakdown” and “Round history”. Use “Undo last knockout” before confirming the result. Review the provisional winner, then select “Confirm result and finish round”. “Discard round” ends only the current round without archiving it.",
         },
       },
       {
@@ -339,8 +339,8 @@ export const helpSections: HelpSection[] = [
       {
         title: { de: "Runden und Teams vergleichen", en: "Comparing rounds and teams" },
         body: {
-          de: "Öffne „Wertung“. „Dieser Abend“ zeigt eine laufende Runde zusätzlich als vorläufige Wertung. Für bestätigte Runden kannst du auch „Diesen Monat“, „Diese Saison“ oder „Alle Abende“ wählen. Für die Saison trägst du unter „Planen“ → „Saison oder Gruppe“ denselben Namen ein. Punkte, Siege, K. o. und die beste Platzierung entscheiden in dieser Reihenfolge. Bei Gleichstand teilen sich die Beteiligten den Rang. Teammitglieder sammeln gemeinsam Punkte.",
-          en: "Open “Scores”. “This night” also shows provisional scores during a round. For confirmed rounds, choose “This month”, “Current season” or “All nights”. To group a season, use the same name under “Plan” → “Season or group”. Rankings use points, wins, knockouts and best finish, in that order. Tied players share a rank. Team members pool their points.",
+          de: "Öffne „Wertung“. „Dieser Abend“ zeigt eine laufende Runde zusätzlich als vorläufige Wertung. Wer noch spielt, erhält darin die bereits sicheren Platzpunkte. Bei einer einzelnen Runde mit „Nur Platzierung“ gilt die Reihenfolge im Ergebnis. Für bestätigte Runden kannst du auch „Diesen Monat“, „Diese Saison“ oder „Alle Abende“ wählen. Für die Saison trägst du unter „Planen“ → „Saison oder Gruppe“ denselben Namen ein. Sonst entscheiden Punkte, Siege, K. o. und die beste Platzierung in dieser Reihenfolge. Bei Gleichstand teilen sich die Beteiligten den Rang. Teammitglieder sammeln gemeinsam Punkte.",
+          en: "Open “Scores”. “This night” also shows provisional scores during a round, including guaranteed place points for remaining players. A single “Places only” round uses finish order. For confirmed rounds, choose “This month”, “Current season” or “All nights”. To group a season, use the same name under “Plan” → “Season or group”. Other rankings use points, wins, knockouts and best finish, in that order. Tied players share a rank. Team members pool their points.",
         },
       },
       {
@@ -1292,8 +1292,8 @@ export const faqEntries: FaqEntry[] = [
   {
     question: { de: "Wie starte ich eine Runde ganz ohne Startgeld?", en: "How do I play without a buy-in?" },
     answer: {
-      de: "Wähle „Spielabend“ → „Runde“. Zum Testen kannst du mit acht Platzhaltern spielen. Bei „Freizeit · Platzierung“ kannst du über „Nur Platzierung“ auch die Punkte abschalten. Wenn du allein Blinds und Pausen brauchst, wähle „Sofort-Timer“.",
-      en: "Choose “Game night” → “Round”. Try it with eight placeholders. In “Casual · Finish order”, choose “Places only” to disable points too. If you only need blinds and breaks, choose “Instant clock”.",
+      de: "Wähle „Spielabend“ → „Runde“. Zum Testen kannst du mit acht Platzhaltern spielen. Bei „Freizeit · Platzierung“ kannst du über „Nur Platzierung“ auch die Punkte abschalten. Wenn du allein Blinds und Pausen brauchst, wähle „Sofort-Timer“. Im klassischen Turnier kannst du Startgeld, Rebuy und Add-On jeweils auf 0 setzen. Lass für eine Runde ohne Geld auch Bountys und Zuschüsse ausgeschaltet.",
+      en: "Choose “Game night” → “Round”. Try it with eight placeholders. In “Casual · Finish order”, choose “Places only” to disable points too. If you only need blinds and breaks, choose “Instant clock”. In a classic tournament, set the buy-in, rebuy and add-on costs to 0. Keep bounties and contributions off to play without money.",
     },
   },
   {

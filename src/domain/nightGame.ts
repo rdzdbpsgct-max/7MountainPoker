@@ -43,6 +43,7 @@ export interface NightGameState {
   // A pre-shuffled bag keeps each draw stable across undo, reload and replay.
   draws: number[];
   counts?: NightCount[] | undefined;
+  countDraft?: { name: string; input: string }[] | undefined;
   finished: boolean;
 }
 
@@ -189,13 +190,13 @@ export function nightGroups(game: NightGameState): string[][] {
 
 export function nightKnockout(game: NightGameState, out: string, by: string, at = Date.now()): NightGameState {
   if (game.finished) return game;
-  const next = { ...game, events: [...game.events, { out, by, at }] };
+  const next = { ...game, countDraft: undefined, events: [...game.events, { out, by, at }] };
   return stagesFor(next) ? next : game;
 }
 
 export function undoNightKnockout(game: NightGameState): NightGameState {
   if (game.finished || !game.events.length) return game;
-  return { ...game, events: game.events.slice(0, -1) };
+  return { ...game, countDraft: undefined, events: game.events.slice(0, -1) };
 }
 
 /** Equal stacks use the host's confirmed tie order. No chips may be lost or duplicated. */
@@ -219,7 +220,7 @@ export function finishNightGame(game: NightGameState, counts?: NightCount[]): Ni
   const active = nightGroups(game).flat();
   if (counts !== undefined) {
     if (!validCounts(game, counts, active)) return game;
-    return { ...game, counts: counts.map(c => ({ ...c })), finished: true };
+    return { ...game, countDraft: undefined, counts: counts.map(c => ({ ...c })), finished: true };
   }
   return active.length === 1 ? { ...game, finished: true } : game;
 }
@@ -239,6 +240,14 @@ export function isNightGame(value: unknown): value is NightGameState {
   }
   const active = nightGroups(g).flat();
   if (!active.length) return false;
+  if (g.countDraft !== undefined) {
+    const names = new Set(active);
+    if (g.finished || g.rules.format !== 'timed' || active.length < 2 || !Array.isArray(g.countDraft)
+      || g.countDraft.length !== active.length) return false;
+    for (const row of g.countDraft) {
+      if (!row || !names.delete(row.name) || typeof row.input !== 'string' || !/^\d{0,11}$/.test(row.input)) return false;
+    }
+  }
   return g.counts === undefined ? (!g.finished || active.length === 1) : g.finished && validCounts(g, g.counts, active);
 }
 
@@ -281,7 +290,7 @@ export function nightScores(game: NightGameState): NightScore[] {
 /** Start, each knockout and the confirmed result, without leaking the final stacks into earlier steps. */
 export function nightReplay(game: NightGameState): NightGameState[] {
   const snapshots = Array.from({ length: game.events.length + 1 }, (_, step) => ({
-    ...game, events: game.events.slice(0, step), finished: false, counts: undefined,
+    ...game, events: game.events.slice(0, step), finished: false, counts: undefined, countDraft: undefined,
   }));
   return game.finished ? [...snapshots, game] : snapshots;
 }
