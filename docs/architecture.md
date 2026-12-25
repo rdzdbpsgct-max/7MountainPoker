@@ -223,6 +223,8 @@ src/
 │   │   ├── SeatingScreen.tsx    # SVG oval poker table seating diagram
 │   │   ├── LeagueScreen.tsx      # League standings display for TV mode
 │   │   ├── CrossDeviceDisplay.tsx  # PeerJS-based cross-device display client
+│   │   ├── SidePotScreen.tsx    # Side pot split on the TV (pots, eligible players, payouts once resolved)
+│   │   ├── SeasonHighlights.tsx # Season highlights slide on the TV (only after activation, from finished games)
 │   │   └── index.ts             # Barrel export
 │   ├── AppHeader.tsx            # App header: mode toggle, clock, theme/language/voice switchers, feature gates
 │   ├── FeatureGateModal.tsx     # Modal for locked features (freemium paywall)
@@ -251,6 +253,8 @@ src/
 │   ├── SeriesManager.tsx         # Tournament series CRUD modal with standings and export
 │   ├── CustomAudioEditor.tsx     # Drag & drop audio upload + announcement mapping editor
 │   ├── DataBackupModal.tsx       # Data safety dialog: backup export, confirmed restore (with pre-backup), persistent storage status
+│   ├── RestorePreview.tsx       # Shows the scope of a backup before it replaces local data
+│   ├── OfflineCheck.tsx         # Offline readiness: cached version, storage probe, local TV channel, voice pack
 │   ├── IcmCalculator.tsx        # ICM Calculator modal (Malmuth-Harville equity, lazy-loaded)
 │   ├── LevelPreview.tsx         # Next-level sidebar
 │   ├── NumberStepper.tsx        # Custom +/- stepper with long-press support
@@ -258,9 +262,16 @@ src/
 │   ├── PlayerManager.tsx        # Add/edit/delete/seat players with drag & drop + autocomplete
 │   ├── PlayerPanel.tsx          # Active players, elimination, bounty tracking
 │   ├── RebuyEditor.tsx          # Rebuy limit config
+│   ├── AlertEditor.tsx          # Custom level/time alerts in setup (add, edit, remove)
+│   ├── PayoutOverlay.tsx        # Payout overlay in game mode: places, amounts, bubble marker
 │   ├── RebuyStatus.tsx          # Rebuy active indicator
 │   ├── BubbleIndicator.tsx      # Bubble / In The Money visual banner
 │   ├── SetupPage.tsx            # Setup mode UI — collapsible sections, config editors, audio settings, start button
+│   ├── SetupTabs.tsx            # Sticky setup tab bar with completion status and progress bar
+│   ├── SetupTabPlayers.tsx      # Setup tab "Players": player list, multi-table seating, summaries
+│   ├── SetupTabStructure.tsx    # Setup tab "Structure": blinds, chips, rebuy/add-on/bounty, payouts
+│   ├── SetupQRCode.tsx          # QR code linking to the app (for guests' phones)
+│   ├── OnboardingTour.tsx       # Spotlight tour over the setup start screen; skips steps without a visible target
 │   ├── SetupWizard.tsx          # Guided first-time setup wizard (5 steps, currency, "Start now")
 │   ├── SetupAudioSection.tsx    # "Audio & announcements" section in the Start tab (incl. sound test)
 │   ├── SoundTestButton.tsx      # Plays chime + voice sample, explains blocked/muted audio
@@ -282,8 +293,32 @@ src/
 │   ├── SharedLeagueView.tsx      # Shared league standings from QR code
 │   ├── SharedResultView.tsx     # Read-only modal for QR-shared tournament results
 │   ├── TournamentHistory.tsx    # Tournament history modal with standings, player stats, export
+│   ├── StatsDashboard.tsx       # Statistics dashboard: player trends and charts, money split per currency
+│   ├── RecordBook.tsx           # Record book, computed when expanded
+│   ├── EveningRecap.tsx         # Shares only the eveningRecap text via Web Share or clipboard
+│   ├── SeatingOverlay.tsx       # Seating search by name, table or seat
+│   ├── RegistrationDesk.tsx     # Director panel: registration and entries (lazy-loaded)
+│   ├── SeatingDesk.tsx          # Director panel: seating and table moves (lazy-loaded)
+│   ├── RulesDesk.tsx            # Director panel: rules and hand releases (lazy-loaded)
+│   ├── LicenseActivation.tsx    # Optional license entry (P-256 signature, only with VITE_APP_TIER=free)
+│   ├── NightClock.tsx           # Game night: clock with fixed breaks (mealId)
+│   ├── NightSchedule.tsx        # Game night: schedule; host or timekeeper starts the clock or changes it
+│   ├── NightRound.tsx           # Game night: countdown and running round
+│   ├── NightGame.tsx            # Game night: running game, last hand and chip count
+│   ├── NightRulesEditor.tsx     # Game night: round rules (format, time limit, scoring)
+│   ├── NightBracket.tsx         # Game night: read-only bracket in knockout seat order
+│   ├── NightCountForm.tsx       # Game night: chip count entry, keeps input and tie order in the local state
+│   ├── NightScores.tsx          # Game night: team/round scores with normalized team names
+│   ├── NightResults.tsx         # Game night: confirmed vs. provisional results
+│   ├── NightReplay.tsx          # Game night: replay of finished rounds
+│   ├── NightTV.tsx              # Game night on the TV (data checked by nightDisplay.ts)
+│   ├── NightPortal.tsx          # Game night host side of the player portal (pairing, reconnect, revoke via nightChannel.ts)
+│   ├── NightGuest.tsx           # Game night guest/player view; public displays never fall back to personal controls
 │   ├── Toast.tsx                # Lightweight toast notification system (portal-based, auto-dismiss)
 │   ├── TournamentStats.tsx      # Live stats bar (players, prizepool, avg BB, time)
+│   ├── TournamentSidebar.tsx    # Game-mode sidebar: rebuys/add-ons and payout places
+│   ├── TournamentTimeline.tsx   # Timeline modal of the tournament events (start, levels, eliminations, finish)
+│   ├── Sparkline.tsx            # Tiny SVG trend line (league/statistics tables)
 │   └── modes/                   # Mode container components (extracted from App.tsx)
 │       ├── GameModeContainer.tsx         # Game mode orchestrator
 │       ├── LeagueModeContainer.tsx       # League mode container
@@ -300,6 +335,7 @@ src/
 │   ├── chips.ts                 # Chip denominations, color-up, compatibility checks
 │   ├── validation.ts            # Config validation, rebuy/late-reg checks
 │   ├── tournament.ts            # Results, payouts, stats, CSV/text export, league standings, mystery bounty; prize pool breakdown (house fee, added money, guarantee)
+│   ├── payoutTemplates.ts       # Predefined payout distributions (e.g. Standard 50/30/20, Top-Heavy)
 │   ├── settlement.ts            # Settle-up (minimizeTransfers, computeSettlement), payment tracking (due/open/paid)
 │   ├── branding.ts              # sanitizeBranding (logo data-URL whitelist), hasSponsorSlide, computeBurnInOffset
 │   ├── achievements.ts          # League badges (computePlayerBadges) + nemesis/favourite victim (computeRivalries)
@@ -320,6 +356,7 @@ src/
 │   ├── tournamentEvents.ts       # Tournament event creation, filtering, i18n-aware text formatting
 │   ├── toast.ts                  # Toast notification context and hook (useToast)
 │   ├── helpContent.ts            # Bilingual help content data — sections, FAQ, keyboard shortcuts
+│   ├── whatsNew.ts              # "What's new" entries per version + numeric compareVersions
 │   ├── voiceCache.ts            # Voice MP3 offline cache for the active language (audio-index.json, Cache API)
 │   ├── displayChannel.ts         # BroadcastChannel communication for TV display window
 │   ├── displayLayouts.ts         # Display layout variants (Standard, Compact, Timer-Only, Ultra Large)
@@ -327,6 +364,8 @@ src/
 │   ├── presentationApi.ts        # Presentation API progressive enhancement for second-screen
 │   ├── remote.ts                # PeerJS-based remote control (host + controller, signaling via PeerJS Cloud)
 │   ├── sounds.ts                # Web Audio API sound effects (beeps, victory, bubble, ITM)
+│   ├── audioContext.ts          # Shared AudioContext singleton; iOS playback session so the silent switch does not mute announcements
+│   ├── audioCategories.ts       # Per-category audio toggles (kept separate to avoid circular imports)
 │   ├── speech.ts                # Voice announcements — ElevenLabs MP3 (German) + Web Speech API fallback
 │   ├── audioPlayer.ts           # MP3 playback engine — sequential file playback with timeout fallbacks
 │   ├── audioService.ts          # AudioService facade — centralized volume/language sync across sound modules
@@ -336,6 +375,8 @@ src/
 │   ├── cloudExport.ts           # Cloud Export — JSON/CSV/text, Web Share API, File System Access API
 │   ├── dataSafety.ts            # Backup bookkeeping + reminder logic, navigator.storage.persist()/estimate()
 │   ├── entitlements.ts          # Feature gate / freemium entitlement checks, feature discovery
+│   ├── license.ts               # Optional offline P-256 licenses (public key only in the browser build)
+│   ├── alertEngine.ts           # User-defined alerts: defaults, text interpolation, when to fire
 │   ├── monetizationTelemetry.ts # Telemetry for feature access and trial usage
 │   ├── recovery.ts              # Error recovery and fallback strategies
 │   └── startValidation.ts       # Pre-tournament start validation
@@ -365,6 +406,8 @@ src/
 │   ├── useUndoManager.ts         # Undo/Redo stack management (push, undo, redo callbacks)
 │   ├── useVoiceCacheWarmup.ts   # Aktualisiert bereits heruntergeladene Sprachpakete der aktiven Sprache
 │   ├── useOnlineStatus.ts       # Online/offline detection
+│   ├── useAppHeaderCallbacks.ts # Bundles all AppHeader callbacks from App.tsx (incl. validated start)
+│   ├── useRefSync.ts            # Ref that always holds the latest value (no stale closures in effects)
 │   └── useInstallPrompt.ts      # PWA install prompt
 ├── theme/                       # Dark/Light mode system
 │   ├── index.ts                 # Public re-exports
